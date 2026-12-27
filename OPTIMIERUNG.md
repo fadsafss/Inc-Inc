@@ -53,3 +53,57 @@ Trenne Eingaben, Spiellogik und Darstellung klar. Halte die Dateien nachvollzieh
 3. Framezeiten p50/p95/p99, Frames über 33 und 50 ms, Eingabe bis sichtbarer Reaktion, Zahl der vollständigen Render-Aufrufe, Trefferquote und Ressourcen pro Minute vor und nachher berichten. Ziel: keine systematisch übersprungenen gültigen Eingaben und weniger Spitzen. Keine Tricks durch langsamere Simulation oder seltenere Eingabeverarbeitung.
 4. Alle Tabs, insbesondere Rune Rolls, Prestige-Zoom, volles Inventar, Arena, Offline-Fortschritt, F8, alten Save laden, speichern und neu laden testen. Bestehende Tests mit python -X utf8 src/build.py und danach python -X utf8 test/run.py ausführen. Für visuelle Vergleiche python -X utf8 test/run.py bilder. Falls Browser fehlen, verfügbare Alternativen nutzen und Lücken benennen.
 5. KONTEXT.md aktualisieren. Vor dem Push Remote-Stand und Diff prüfen, index.html unverändert lassen. Committen, pushen und Commit auf GitHub prüfen, bei geschütztem Hauptbranch per Pull Request. Keine fremden Änderungen überschreiben. Kurzer deutscher Abschlussbericht mit Messwerten, offenen Punkten und Commit-Link.
+
+## Umsetzung (Claude, 27.12.2026)
+
+Vorher ist `neu.html` aus 0f57c08. Gemessen mit `test/perf.py`: unsichtbares Edge, 1600x900, GPU aus, Prozessor auf ein Viertel gebremst (`cpu=4`), Median aus drei Läufen, fester Zufall. Die Läufe dauern je 2 bis 5 Sekunden, dazu kommt ein Dauerlauf in der Mine über 32 Sekunden und drei Autosaves.
+
+### Eingabe (28 belegte Felder, ohne Auto Drill und Multi Mine)
+| Ablauf | vorher | nachher |
+|---|---|---|
+| Klicks alle 100 ms | 14 / 28 | 28 / 28 |
+| Klicks alle 40 ms | 7 / 28 | 28 / 28 |
+| Ziehen, 48 ms je Feld | 7 / 28 | 28 / 28 |
+| Ziehen, 20 ms je Feld | 3 / 28 | 28 / 28 |
+| Touch, Tippen alle 50 ms | 9 / 28 | 28 / 28 |
+| Touch, Wischen 30 ms je Feld | 5 / 28 | 28 / 28 |
+| Halten auf einem Feld | rund 5 Schläge/s | rund 5 Schläge/s |
+
+Von der Eingabe bis zum sichtbar geänderten Feld (p95): 27 bis 37 ms mit der Maus. Vorher lag der Wert bei Klicks über 1 s, weil verlorene Klicks nie etwas änderten.
+
+**Folge für das Balancing:** Credits je Minute von Hand steigen bei schnellem Klicken und Ziehen im selben Verhältnis wie die Trefferquote, im Test 2-mal (100 ms) bis 9-mal (Ziehen mit 20 ms je Feld), jeweils solange volle Felder da sind. Im normalen Spiel begrenzt der Respawn. Mit Auto Drill, Multi Mine und schnellem Respawn waren es bei 20 Klicks je Sekunde 21 % mehr. Halten bleibt gleich. Nichts wurde ausgeglichen.
+
+### Last (Millisekunden Arbeit je Sekunde, gebremster Prozessor)
+| Ansicht | Skript | Stilberechnung | gesamt |
+|---|---|---|---|
+| Mine | 234 → 114 | 142 → 22 | 760 → 492 |
+| Buttons | 247 → 137 | 210 → 106 | 819 → 593 |
+| Runes | 171 → 98 | 1,5 → 1,5 | 258 → 179 |
+| Prestige | 164 → 96 | 136 → 16 | 695 → 484 |
+| Achievements | 225 → 125 | 139 → 17 | 734 → 485 |
+| Dungeon, Battle | 216 → 117 | 183 → 61 | 689 → 482 |
+| Dungeon, Equipment (200 Items) | 168 → 97 | 139 → 17 | 808 → 573 |
+| Dungeon, Arena | 246 → 142 | 180 → 61 | 855 → 626 |
+| Buttons mit F8 offen | 252 → 136 | 212 → 101 | 824 → 583 |
+
+Bildzeiten in diesen Ansichten: p95 vorher und nachher 16,7 bis 16,8 ms, p99 in Mine und Arena von 33 auf 17 ms, kein Bild über 50 ms. Dauerlauf über drei Autosaves: p99 vorher und nachher 16,8 ms, gesamt 649 → 431 ms/s. Stresstest (Automation an, 20 Klicks je Sekunde): p95 bleibt bei 33 ms, p99 von 50 auf 33 ms, Bilder über 50 ms von 2 auf 0, volle Aufbauten je Sekunde von 12,2 auf 9. Die Gesamtlast steigt dort von 966 auf 1080 ms/s, weil fast dreimal so viele Schläge ankommen und gezeichnet werden.
+
+12 Stunden Offline (Ascension 5, alles ausgebaut, Prozessor ungebremst): 5,4 → 2,5 s.
+
+### Was geändert wurde
+- **Mine-Eingabe** in `src/mine-ui.js`: keine Sperre mehr über verschiedene Felder, Zwischenpunkte schneller Bewegungen zählen mit, je Finger ein eigener Zustand. Anzeige höchstens einmal je Bild, nur geänderte Felder.
+- **`live()`** sucht seine Elemente nur nach einem Umbau neu statt in jedem Bild, `render()` ruft es nicht mehr doppelt auf.
+- **Zahlen** ändern den Textknoten statt ihn zu tauschen. Vorher rechnete der Browser bei jeder Zahl alle `:has()`-Regeln neu.
+- **`runeDef()`** zerlegte bei jedem Aufruf die Id, das war ein Drittel der Offline-Rechnung. Jetzt feste Tabelle.
+- **`advance()`** rechnet die Boni je Bild einmal statt zweimal.
+- **Farm-Statistik** zählt 60 Sekunden Spielzeit. Vorher landete die ganze Offline-Zeit in der „letzten Minute“. Im Testmodus mit höherem Tempo gilt sie jetzt je Spielsekunde.
+
+### Geprüft und bewusst gelassen
+Equip Best (rund 12 ms), Loot bei vollem Inventar (0,02 ms je Item), Inventarliste (4 ms), Speichern (0,2 ms bei 30 KB), Sicherungen (1 bis 2 ms). Speicher bleibt nach 160 Runden durch alle Menüs bei rund 3 MB, Listener werden nicht mehr. Ein Umbau hätte dort keinen spürbaren Nutzen.
+
+### Nachweis, dass nichts anders rechnet oder aussieht
+- 20 Läufe (Ascension 0, 2, 3, 4, 5, je Stats und Runes, je offline und Bild für Bild mit Handschlägen) mit festem Zufall enden alt und neu mit demselben Spielstand, Wert für Wert.
+- 48 Ansichten bei 1600x900, 1180x820 und 500x900: Texte gleich, höchstens 5 Bildpunkte minimal anders.
+
+### Lücken
+Kein echtes iPad und kein Safari. Die Bildzeiten stammen aus Edge ohne GPU, Firefox lief nur durch die Funktionstests. Die größte verbliebene Last ist das Zeichnen selbst (laufende Zahlen und Leisten), sie ließe sich nur über das Aussehen senken.

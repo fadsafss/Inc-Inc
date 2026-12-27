@@ -17,7 +17,13 @@ VIER = VOLL + "s.asc=4;s.mine.d=s.mine.at=330;E=compute(s);fillGrid(s);[9e5,4e5,
 DG = VOLL + "s.asc=5;{const g=s.dg;g.max=48;g.stufe=48;g.coins=5e6;g.gems=4200;g.chests=[34,12,3,1,0];g.up={dmg:22,hp:18,def:15,as:6,cc:4,coin:5};g.runen={soldier:812,guardian:600,steel:300,swift:120,hunter:44,assassin:20,berserker:6,treasure:2,monarch:1};g.perm={coin:[1,1,0,0,0],hits:[1,0,0,0,0]};g.arena.best=4.2e5;for(let i=0;i<40;i++)gibItem(s,dgItem(s,30+i%19),null);['WAFFE','helm','brust','hose','stiefel','ring','amulett','schild'].forEach((t,i)=>{if(t!=='schild'||'WAFFE'==='sw1')g.eq[DTYP[t].slot]=(it=>(g.inv.push(it),it.id))(dgItem(s,48,t,2+i%5));});dgNeu();dgStep(s,3.1,null);dgAuswahl=g.inv[4].id;}"
 DG1, DG2 = DG.replace('WAFFE', 'sw1'), DG.replace('WAFFE', 'sw2')
 
-def browser(name, js, frist=55):
+def browser(name, js):
+    """Ein Browser startet manchmal nicht richtig. Bleibt die Antwort aus, gibt es genau einen zweiten Versuch; ein echter Hänger im Spiel fällt auch dort auf."""
+    t = versuch(name, js, 30)
+    if t is None: print(f'{name}: keine Antwort, zweiter Versuch'); t = versuch(name, js, 55)
+    return t or 'FEHLER keine Antwort'
+
+def versuch(name, js, frist):
     fertig, text = threading.Event(), []
     seite = (rumpf + js + ende).encode()
     class H(http.server.BaseHTTPRequestHandler):
@@ -29,12 +35,12 @@ def browser(name, js, frist=55):
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as p:
         url = f'http://127.0.0.1:{srv.server_port}/'
-        cmd = [FF, '--headless', '--no-remote', '--profile', p, url] if name == 'Firefox' else [EDGE, '--headless', '--disable-gpu', '--user-data-dir=' + p, url]
+        cmd = [FF, '--headless', '--no-remote', '--profile', p, url] if name == 'Firefox' else [EDGE, '--headless', '--disable-gpu', '--window-size=1600,900', '--user-data-dir=' + p, url]
         proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         fertig.wait(frist)
         subprocess.run(['taskkill', '/F', '/T', '/PID', str(proc.pid)], capture_output=True)
     srv.shutdown()
-    return text[0] if text else 'FEHLER keine Antwort'
+    return text[0] if text else None
 
 def bild(name, zustand, tab, groesse='1600,900'):
     ziel = os.path.join(ROOT, 'test', 'bilder'); os.makedirs(ziel, exist_ok=True)

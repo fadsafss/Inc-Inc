@@ -109,6 +109,8 @@ Von Hand: Runes oder Stats wählen, Prestige, Ascension, Challenges, Events, Ach
 - GUI für Dungeon, Ore Index und Mine-Reiter ist funktional, das Design macht der Nutzer. Figuren: `FIG`, `figurSvg()`, `feindSvg()`, Icons: `dungeonArt()` in `src/dungeon-ui.js`, CSS am Ende von `rahmen.html`.
 - Handy-Ansicht nur per Screenshot bei 500 px geprüft, nicht auf einem echten Gerät.
 
+- Schnelles Klicken und Ziehen in der Mine bringt seit dem Leistungsumbau mehr Credits, weil jeder Treffer zählt (Zahlen in `OPTIMIERUNG.md`). Mit echtem Spielen prüfen, ob die frühe Mine dadurch zu schnell geht.
+
 ## 5. Dateien
 | Pfad | Inhalt |
 |---|---|
@@ -116,10 +118,13 @@ Von Hand: Runes oder Stats wählen, Prestige, Ascension, Challenges, Events, Ach
 | `neu.html` | neue Fassung zum Testen, **wird gebaut, nie direkt ändern** |
 | `src/logic.js` | Regeln und Balancing-Tabellen, ohne Oberfläche |
 | `src/dungeon.js`, `src/dungeon-ui.js` | Dungeon: Regeln und Tabellen, Oberfläche |
-| `src/ui.js`, `src/dev.js` | Oberfläche, Testmodus (F8) |
+| `src/mine-ui.js` | Mine: Ansicht, Felder, Eingabe mit Maus und Touch |
+| `src/ui.js`, `src/dev.js` | übrige Oberfläche, Spielschleife, Speichern; Testmodus (F8) |
 | `src/rahmen.html` | HTML, CSS, Bilder und Schrift, mit Platzhaltern für die JS-Dateien |
 | `src/build.py`, `src/bot.js`, `src/dgbot.js`, `src/sim.py` | bauen, Tempo messen |
 | `test/run.py`, `test/tests.js` | Tests in Firefox und Edge, Screenshots |
+| `test/perf.py` | misst Trefferquote, Bildzeiten und Last mit echten Eingaben, auch zwei Fassungen im Vergleich |
+| `OPTIMIERUNG.md` | Auftrag, Umsetzung und Messwerte des Leistungsumbaus |
 | `KONTEXT.md`, `CLAUDE.md`, `AGENTS.md` | dieser Kontext, Regeln für Claude, Regeln für ChatGPT/Codex und andere |
 
 ## 6. Technische Regeln
@@ -130,7 +135,12 @@ Von Hand: Runes oder Stats wählen, Prestige, Ascension, Challenges, Events, Ach
 - **Freigabe** (nur auf ausdrücklichen Wunsch des Nutzers): `python -X utf8 src/build.py freigabe` schreibt `index.html` mit den alten Schlüsseln, bestehende Stände laufen weiter.
 - Testmodus: F8 oder Settings, Knopf „Testmodus öffnen“ (auch für Geräte ohne Tastatur).
 - Nach jeder Änderung an `s.dg` außerhalb von `dungeon.js` `dgNeu()` rufen, sonst gelten alte Werte.
-- `dungeon-ui.js` steht vor `ui.js` und darf beim Laden nichts daraus benutzen.
+- `dungeon-ui.js` und `mine-ui.js` stehen vor `ui.js` und dürfen beim Laden nichts daraus benutzen.
+- Ein Bild läuft so: `tick()` rechnet, `haltTick()` wiederholt gehaltene Buttons, `renderBald()`-Wünsche werden einmal gebaut, `minenBild()` zeigt geschlagene Felder, `live()` bewegt Leisten und Zahlen. Eingaben rechnen sofort, zeigen aber erst im Bild; darin nie direkt `render()` aufrufen.
+- Wer `data-num` oder `data-bar` am DOM vorbei an `put()` einfügt, ruft danach `domNeu()` auf. Laufende Zahlen nur mit `schreibText()` setzen: `textContent` lässt den Browser alle `:has()`-Regeln neu rechnen.
+- Mit `data-eigen="name"` lässt `put()` den Inhalt eines Elements in Ruhe. So gehören die Felder der Mine allein `wandBild()`.
+- Mine-Eingabe: Druck und neu berührtes Feld schlagen sofort, dasselbe Feld frühestens nach `HALTEN` ms wieder (außer bei neuem Druck). Keine Sperre über verschiedene Felder legen.
+- `runeDef()`, `tileChancen()` und `runenEffekt()` nutzen feste Tabellen, weil sich `POOLS` und `ASC` im Lauf nie ändern.
 - Neue Automation: Tree-Eintrag, ID in `AUTOS`, Aufruf in `step()`, Platz in `ORT` (`ui.js`).
 ```
 python -X utf8 src/build.py                       neu.html bauen
@@ -161,3 +171,4 @@ python -X utf8 src/sim.py builds=1 arten=x        Builds in der Arena vergleiche
 | 27.12.2026 | Claude | Testmodus-Knopf und Touch-Anpassung in `ButtonRunes-Dungeon-Asche.html` übernommen, `src/` noch nicht nachgezogen | ja, Firefox und Edge; ein Multi-Kill-Test passt nicht mehr zur neuen Sieg-Zählung |
 | 27.12.2026 | ChatGPT | neues Dungeon-GUI mit Pixel-Art, Umgebungen, Gegnern und steigenden Siegen je Stage | - |
 | 27.12.2026 | Claude | `src/` aus `index.html` zurückgeholt (Bau war zeichengleich). Leggings und acht Slots, Multi-Stage, Dungeon-Rune-Seite, Dungeon bis Stage 1.000 und darüber, Arena mit freier Schwierigkeit und neuen Belohnungen. Alles in `neu.html`, `index.html` unverändert | ja, 90 Tests je in Firefox und Edge, Neuladen, Tempo per Bot, Screenshots 1600x900, 1280x720, 1180x820 und 500 px. Nicht auf echtem iPad |
+| 27.12.2026 | Claude | `OPTIMIERUNG.md` umgesetzt: Mine-Eingabe ohne verlorene Treffer (`src/mine-ui.js`), Anzeige und Offline-Rechnung schneller, Messwerkzeug `test/perf.py`. Kein Balancing geändert, `index.html` unverändert | ja, 105 Tests je in Firefox und Edge, Neuladen, Vorher-nachher-Messung, Bild- und Rechenvergleich mit der alten Fassung. Nicht auf echtem iPad |
