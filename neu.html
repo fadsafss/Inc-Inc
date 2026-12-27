@@ -1209,12 +1209,15 @@ function mergeState(o){
 }
 const runeOk=k=>k==='secret'||/^\d+_\d+$/.test(k)&&!!POOLS[k.split('_')[0]]?.runes[k.split('_')[1]];
 const rid=(p,i)=>p+'_'+i;
-function runeDef(id){if(id==='secret')return[SECRET.name,SECRET.chance,SECRET.key,SECRET.per,SECRET.cap,SECRET.extra];const[p,i]=id.split('_');return POOLS[p].runes[i];}
+/* Die Tabellen ändern sich nie, deshalb wird jede Id nur einmal zerlegt. Offline fragt das Spiel hier millionenfach nach. */
+const RUNEDEF=new Map([['secret',[SECRET.name,SECRET.chance,SECRET.key,SECRET.per,SECRET.cap,SECRET.extra]]]),RUNEIDS=POOLS.map((P,p)=>P.runes.map((r,i)=>{const id=rid(p,i);RUNEDEF.set(id,r);return id;}));
+const runeDef=id=>RUNEDEF.get(id);
 const DUP=Object.fromEntries(DUSTUP.map(u=>[u.id,u]));
 const dustZuschlag=(s,id)=>1+DUP[id].p*(s.dustUp[id]||0);
 /* Cap und Buff einer Rune samt Rune Capacity, Rune Power, Fusion und Rune Effect. All-Stats-Runen bleiben davon unberührt. */
 function runeCap(s,id){const d=runeDef(id);return d[2]==='all'?d[4]:Math.floor(d[4]*dustZuschlag(s,'cap')+1e-9);}
-const runenEffekt=s=>{let f=1;for(let i=0;i<s.asc;i++)f*=ASC[i].boni.runeeff||1;return f;};
+const RUNENEFFEKT=[1];ASC.forEach((a,i)=>RUNENEFFEKT.push(RUNENEFFEKT[i]*(a.boni.runeeff||1)));
+const runenEffekt=s=>RUNENEFFEKT[s.asc];
 function runeBuff(s,id){const d=runeDef(id);return 1+d[3]*Math.min(runeCap(s,id),s.runes[id]||0)*(d[2]==='all'?1:dustZuschlag(s,'power')*(1+FUSION.per*(s.fusion[id]||0))*runenEffekt(s));}
 function cappedCount(s){let n=0;for(const k in s.runes)if(s.runes[k]>=runeCap(s,k))n++;return n;}
 /* Bleibt diese Rune bei der nächsten Ascension? */
@@ -1348,7 +1351,7 @@ function fusAlle(s){const sing=s.sing,runen=[];
 function rollRunes(s,n,luck,out){
  if(n<1)return;s.rolls=plus(s.rolls,n);
  while(TEST.drop.length)gibRune(s,TEST.drop.shift(),1,out);
- for(const p of s.pools){if(!U.pool(s,p))continue;POOLS[p].runes.forEach((r,i)=>{if(!(r[5]&&r[5].weg))gibRune(s,rid(p,i),sample(n,Math.min(1,luck/r[1])),out);});}
+ for(const p of s.pools){if(!U.pool(s,p))continue;POOLS[p].runes.forEach((r,i)=>{if(!(r[5]&&r[5].weg))gibRune(s,RUNEIDS[p][i],sample(n,Math.min(1,luck/r[1])),out);});}
  gibRune(s,'secret',sample(n,1/SECRET.chance),out); // Luck hilft hier nicht
 }
 /* Meldet Neues, noch nicht volle und seltene Runen. Der Deckel hält lange Offline-Zeiten klein. */
@@ -1364,16 +1367,16 @@ const mkFeld=(k,d)=>{const h=tileHP(d)*(TILEHP[k]||ORES[k]?.x?.hp||1);return{k,h
 /* Gewicht eines Erzes: steigt von ab bis spitze, fällt danach mit der dritten Potenz */
 const erzGewicht=(s,o,d)=>d<o.ab||(o.asc||0)>s.asc?0:o.gew*Math.min(1,(d-o.ab+1)/(o.spitze-o.ab+1))*(d>o.spitze?Math.pow(o.spitze/d,3):1);
 /* Chancen je Feld als [[Art, Anteil], ...], Summe 1. Dieselbe Liste würfelt und steht in der Anzeige. */
-let chSchl='',chListe=null;
+let chD,chAsc,chG,chL,chListe=null;
 function tileChancen(s,d){
- const g=Math.min(CFG.geodeMax,CFG.geode*(E?E.geo:1)),L=E?E.oreluck:1,schl=d+':'+s.asc+':'+g+':'+L;if(schl===chSchl)return chListe;
+ const g=Math.min(CFG.geodeMax,CFG.geode*(E?E.geo:1)),L=E?E.oreluck:1;if(chListe&&d===chD&&s.asc===chAsc&&g===chG&&L===chL)return chListe;
  const x=d>=CFG.kristallAb?CFG.kristall:0,st=d>=CFG.steinBis?0:CFG.stein*(1-(d-1)/(CFG.steinBis-1)),rest=1-g-x;
  // Ore Luck: das häufigste Erz bleibt, je seltener, desto stärker steigt das Gewicht. Danach wird auf 1 normiert.
  const w=ORES.map(o=>erzGewicht(s,o,d)),folge=w.map((g,i)=>[g,i]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]);folge.forEach(([,i],r)=>{w[i]*=Math.pow(L,r/Math.max(1,folge.length-1));});
  const sum=w.reduce((a,b)=>a+b,0),l=[['g',g],['x',x],['s',rest*st],...w.map((v,i)=>[i,rest*(1-st)*v/sum])].filter(e=>e[1]>0);
- chSchl=schl;chListe=l;return l;}
+ chD=d;chAsc=s.asc;chG=g;chL=L;chListe=l;return l;}
 const erzSchnitt=(s,d)=>{let a=0,b=0;for(const[k,p]of tileChancen(s,d))if(typeof k==='number'){a+=p*ORES[k].wert;b+=p;}return a/b;};
-function mkTile(s,d){let r=Math.random();const l=tileChancen(s,d);for(const[k,p]of l){r-=p;if(r<0)return mkFeld(k,d);}return mkFeld(l[l.length-1][0],d);}
+function mkTile(s,d){let r=Math.random();const l=tileChancen(s,d);for(let i=0;i<l.length;i++){r-=l[i][1];if(r<0)return mkFeld(l[i][0],d);}return mkFeld(l[l.length-1][0],d);}
 function fillGrid(s){s.mine.grid=Array.from({length:CFG.felder},()=>mkTile(s,s.mine.at));}
 /* Mining Credits samt Boni. Ab Ascension 2 fließt der eingestellte Teil in Transcendence. */
 function gibCredits(s,w){const g=w*E.credit,t=s.asc>=TRANS.ab?s.transAn:0;s.life.credits=plus(s.life.credits,g);
@@ -1427,8 +1430,9 @@ function step(s,dt,out){
  else{s.wNext-=dt;if(s.wNext<=0){const a=WEATHER.filter(w=>w.u(s)),w=a[Math.floor(Math.random()*a.length)];startEvent(s,w.id);if(out)out.push({k:'wth',id:w.id});}}
 }
 /* Lange Zeiträume (offline, vorspulen) in Schritten von höchstens 1 Sekunde: Gröber würde der Auto Drill nachwachsende
-   Felder verpassen, weil er je Schritt nur einmal über die Wand kommt. Bei schnellem Respawn halbe Sekunden. */
-function advance(s,sec,out){const n=Math.max(1,Math.ceil(sec/(compute(s).respawn<1?.5:1)));for(let i=0;i<n;i++)step(s,sec/n,out);}
+   Felder verpassen, weil er je Schritt nur einmal über die Wand kommt. Bei schnellem Respawn halbe Sekunden.
+   Ein normales Bild ist immer genau ein Schritt, dafür braucht es kein zweites compute(). */
+function advance(s,sec,out){const n=sec<=.5?1:Math.ceil(sec/(compute(s).respawn<1?.5:1));for(let i=0;i<n;i++)step(s,sec/n,out);}
 /*<<< src/logic.js */
 /*>>> src/dungeon.js *//* ==========================================================================
    DUNGEON (ab Ascension 5) ohne Oberfläche. Läuft in step() mit und hält nichts außerhalb von s.dg fest.
@@ -1673,9 +1677,14 @@ function dgKill(s,out){const g=s.dg,k=g.kampf,st=g.stufe;k.n++;g.life.kills++;if
 /* Niederlage: nichts geht verloren, weiter eine Stufe darunter */
 function dgTod(s){const g=s.dg;g.life.tode++;if(g.stufe===g.max){g.sieg=0;g.ein=1;}g.zurueck=DCFG.erneut;const st=g.stufe-1;if(st>0)dgStufe(s,istBoss(st)?st-1:st); // nicht auf einem Boss landen
  else g.kampf={...neuKampf(s),a:g.kampf.a,t:g.kampf.t,n:g.kampf.n,tod:g.kampf.tod};g.kampf.tod++;g.kampf.re=DCFG.respawn*2;g.kampf.f=0;}
+/* Farm-Statistik: Beute der letzten 60 Sekunden Spielzeit. Nach Offline-Zeit oder Vorspulen bleibt so nur das Ende stehen. */
+let farm={g:null,z:0,l:[]};
+function farmUhr(g,dt){if(farm.g!==g)farm={g,z:0,l:[]};farm.z+=dt;const l=farm.l;let n=0;while(n<l.length&&l[n][0]<farm.z-60)n++;if(n)l.splice(0,n);}
+function farmLog(g,kills,coins,gear,chests){if(farm.g===g)farm.l.push([farm.z,kills,coins,gear,chests]);}
 function dgStep(s,dt,out){
+ farmUhr(s.dg,dt);
  dgRollen(s,dt,out);if(s.dg.ar){arenaStep(s,dt,out);return;}
- const g=s.dg;if(g!==runOwner)farmLog(g);if(!g.kampf)g.kampf=neuKampf(s);let rest=dt,schutzZ=0;
+ const g=s.dg;if(!g.kampf)g.kampf=neuKampf(s);let rest=dt,schutzZ=0;
  while(rest>1e-9&&schutzZ++<500){const k=g.kampf,w=dgW(s);k.hp=Math.min(k.hp,w.hp);k.tS=Math.min(k.tS,1/w.as);
   if(k.re>0){const t=Math.min(k.re,rest);k.re-=t;rest-=t;k.hp=Math.min(w.hp,k.hp+w.hp*DCFG.regen*t);if(k.re<=1e-9){const f=feind(g.stufe);k.re=k.z=k.h=0;k.f=k.fx=f.hp*(spawnData(g).v===4?2:1);k.tS=Math.min(k.tS,1/w.as);k.tF=DCFG.feindTakt;}continue;}
   const t=Math.min(k.tS,k.tF,rest);k.tS-=t;k.tF-=t;rest-=t;k.z+=t;k.hp=Math.min(w.hp,k.hp+w.hp*DCFG.regen*t);
@@ -1895,16 +1904,9 @@ function dgBewegt(){
   el.animate([{opacity:1,transform:'translateY(0)'},{opacity:1,offset:.55},{opacity:0,transform:ruhig()?'none':'translateY(-2rem)'}],{duration:620})
  }
 }
-let farmView=false,runLog=[],runOwner,runStart=0;
-function farmLog(g,n,c,h,l){
- const now=performance.now();
- if(g!==runOwner){runOwner=g;runLog=[];runStart=now}
- if(n)runLog.push([now,n,c,h,l]);
- while(runLog.length&&runLog[0][0]<now-60000)runLog.shift();
-}
+let farmView=false;
 function farmStats(g){
- farmLog(g);
- const t=Math.max(1,Math.min(60,(performance.now()-runStart)/1000)),sum=i=>runLog.reduce((a,x)=>a+x[i],0),n=sum(1);
+ const da=farm.g===g,t=Math.max(1,Math.min(60,da?farm.z:0)),sum=i=>da?farm.l.reduce((a,x)=>a+x[i],0):0,n=sum(1);
  return '<dl class="fliste dgwerte">'+dgZeile('Messzeit',Math.floor(t)+' / 60 s')+dgZeile('Kills / s',kommaZ(n/t))+dgZeile('Coins / s',kurz(sum(2)/t))+dgZeile('Gear / min',kommaZ(sum(3)*60/t))+dgZeile('Chests / min',kommaZ(sum(4)*60/t))+dgZeile('Zeit je Gegner',n?kommaZ(t/n)+' s':'–')+'</dl><p class="muted">Letzte 60 Sekunden · Besiegte Gegner ohne virtuelle Kills. Coins ohne Verkäufe.</p>'
 }
 function pixelHero(eq){

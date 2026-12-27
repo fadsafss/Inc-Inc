@@ -331,12 +331,15 @@ function mergeState(o){
 }
 const runeOk=k=>k==='secret'||/^\d+_\d+$/.test(k)&&!!POOLS[k.split('_')[0]]?.runes[k.split('_')[1]];
 const rid=(p,i)=>p+'_'+i;
-function runeDef(id){if(id==='secret')return[SECRET.name,SECRET.chance,SECRET.key,SECRET.per,SECRET.cap,SECRET.extra];const[p,i]=id.split('_');return POOLS[p].runes[i];}
+/* Die Tabellen ändern sich nie, deshalb wird jede Id nur einmal zerlegt. Offline fragt das Spiel hier millionenfach nach. */
+const RUNEDEF=new Map([['secret',[SECRET.name,SECRET.chance,SECRET.key,SECRET.per,SECRET.cap,SECRET.extra]]]),RUNEIDS=POOLS.map((P,p)=>P.runes.map((r,i)=>{const id=rid(p,i);RUNEDEF.set(id,r);return id;}));
+const runeDef=id=>RUNEDEF.get(id);
 const DUP=Object.fromEntries(DUSTUP.map(u=>[u.id,u]));
 const dustZuschlag=(s,id)=>1+DUP[id].p*(s.dustUp[id]||0);
 /* Cap und Buff einer Rune samt Rune Capacity, Rune Power, Fusion und Rune Effect. All-Stats-Runen bleiben davon unberührt. */
 function runeCap(s,id){const d=runeDef(id);return d[2]==='all'?d[4]:Math.floor(d[4]*dustZuschlag(s,'cap')+1e-9);}
-const runenEffekt=s=>{let f=1;for(let i=0;i<s.asc;i++)f*=ASC[i].boni.runeeff||1;return f;};
+const RUNENEFFEKT=[1];ASC.forEach((a,i)=>RUNENEFFEKT.push(RUNENEFFEKT[i]*(a.boni.runeeff||1)));
+const runenEffekt=s=>RUNENEFFEKT[s.asc];
 function runeBuff(s,id){const d=runeDef(id);return 1+d[3]*Math.min(runeCap(s,id),s.runes[id]||0)*(d[2]==='all'?1:dustZuschlag(s,'power')*(1+FUSION.per*(s.fusion[id]||0))*runenEffekt(s));}
 function cappedCount(s){let n=0;for(const k in s.runes)if(s.runes[k]>=runeCap(s,k))n++;return n;}
 /* Bleibt diese Rune bei der nächsten Ascension? */
@@ -470,7 +473,7 @@ function fusAlle(s){const sing=s.sing,runen=[];
 function rollRunes(s,n,luck,out){
  if(n<1)return;s.rolls=plus(s.rolls,n);
  while(TEST.drop.length)gibRune(s,TEST.drop.shift(),1,out);
- for(const p of s.pools){if(!U.pool(s,p))continue;POOLS[p].runes.forEach((r,i)=>{if(!(r[5]&&r[5].weg))gibRune(s,rid(p,i),sample(n,Math.min(1,luck/r[1])),out);});}
+ for(const p of s.pools){if(!U.pool(s,p))continue;POOLS[p].runes.forEach((r,i)=>{if(!(r[5]&&r[5].weg))gibRune(s,RUNEIDS[p][i],sample(n,Math.min(1,luck/r[1])),out);});}
  gibRune(s,'secret',sample(n,1/SECRET.chance),out); // Luck hilft hier nicht
 }
 /* Meldet Neues, noch nicht volle und seltene Runen. Der Deckel hält lange Offline-Zeiten klein. */
@@ -486,16 +489,16 @@ const mkFeld=(k,d)=>{const h=tileHP(d)*(TILEHP[k]||ORES[k]?.x?.hp||1);return{k,h
 /* Gewicht eines Erzes: steigt von ab bis spitze, fällt danach mit der dritten Potenz */
 const erzGewicht=(s,o,d)=>d<o.ab||(o.asc||0)>s.asc?0:o.gew*Math.min(1,(d-o.ab+1)/(o.spitze-o.ab+1))*(d>o.spitze?Math.pow(o.spitze/d,3):1);
 /* Chancen je Feld als [[Art, Anteil], ...], Summe 1. Dieselbe Liste würfelt und steht in der Anzeige. */
-let chSchl='',chListe=null;
+let chD,chAsc,chG,chL,chListe=null;
 function tileChancen(s,d){
- const g=Math.min(CFG.geodeMax,CFG.geode*(E?E.geo:1)),L=E?E.oreluck:1,schl=d+':'+s.asc+':'+g+':'+L;if(schl===chSchl)return chListe;
+ const g=Math.min(CFG.geodeMax,CFG.geode*(E?E.geo:1)),L=E?E.oreluck:1;if(chListe&&d===chD&&s.asc===chAsc&&g===chG&&L===chL)return chListe;
  const x=d>=CFG.kristallAb?CFG.kristall:0,st=d>=CFG.steinBis?0:CFG.stein*(1-(d-1)/(CFG.steinBis-1)),rest=1-g-x;
  // Ore Luck: das häufigste Erz bleibt, je seltener, desto stärker steigt das Gewicht. Danach wird auf 1 normiert.
  const w=ORES.map(o=>erzGewicht(s,o,d)),folge=w.map((g,i)=>[g,i]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]);folge.forEach(([,i],r)=>{w[i]*=Math.pow(L,r/Math.max(1,folge.length-1));});
  const sum=w.reduce((a,b)=>a+b,0),l=[['g',g],['x',x],['s',rest*st],...w.map((v,i)=>[i,rest*(1-st)*v/sum])].filter(e=>e[1]>0);
- chSchl=schl;chListe=l;return l;}
+ chD=d;chAsc=s.asc;chG=g;chL=L;chListe=l;return l;}
 const erzSchnitt=(s,d)=>{let a=0,b=0;for(const[k,p]of tileChancen(s,d))if(typeof k==='number'){a+=p*ORES[k].wert;b+=p;}return a/b;};
-function mkTile(s,d){let r=Math.random();const l=tileChancen(s,d);for(const[k,p]of l){r-=p;if(r<0)return mkFeld(k,d);}return mkFeld(l[l.length-1][0],d);}
+function mkTile(s,d){let r=Math.random();const l=tileChancen(s,d);for(let i=0;i<l.length;i++){r-=l[i][1];if(r<0)return mkFeld(l[i][0],d);}return mkFeld(l[l.length-1][0],d);}
 function fillGrid(s){s.mine.grid=Array.from({length:CFG.felder},()=>mkTile(s,s.mine.at));}
 /* Mining Credits samt Boni. Ab Ascension 2 fließt der eingestellte Teil in Transcendence. */
 function gibCredits(s,w){const g=w*E.credit,t=s.asc>=TRANS.ab?s.transAn:0;s.life.credits=plus(s.life.credits,g);
@@ -549,5 +552,6 @@ function step(s,dt,out){
  else{s.wNext-=dt;if(s.wNext<=0){const a=WEATHER.filter(w=>w.u(s)),w=a[Math.floor(Math.random()*a.length)];startEvent(s,w.id);if(out)out.push({k:'wth',id:w.id});}}
 }
 /* Lange Zeiträume (offline, vorspulen) in Schritten von höchstens 1 Sekunde: Gröber würde der Auto Drill nachwachsende
-   Felder verpassen, weil er je Schritt nur einmal über die Wand kommt. Bei schnellem Respawn halbe Sekunden. */
-function advance(s,sec,out){const n=Math.max(1,Math.ceil(sec/(compute(s).respawn<1?.5:1)));for(let i=0;i<n;i++)step(s,sec/n,out);}
+   Felder verpassen, weil er je Schritt nur einmal über die Wand kommt. Bei schnellem Respawn halbe Sekunden.
+   Ein normales Bild ist immer genau ein Schritt, dafür braucht es kein zweites compute(). */
+function advance(s,sec,out){const n=sec<=.5?1:Math.ceil(sec/(compute(s).respawn<1?.5:1));for(let i=0;i<n;i++)step(s,sec/n,out);}

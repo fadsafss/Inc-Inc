@@ -171,16 +171,9 @@ function dgBewegt(){
   el.animate([{opacity:1,transform:'translateY(0)'},{opacity:1,offset:.55},{opacity:0,transform:ruhig()?'none':'translateY(-2rem)'}],{duration:620})
  }
 }
-let farmView=false,runLog=[],runOwner,runStart=0;
-function farmLog(g,n,c,h,l){
- const now=performance.now();
- if(g!==runOwner){runOwner=g;runLog=[];runStart=now}
- if(n)runLog.push([now,n,c,h,l]);
- while(runLog.length&&runLog[0][0]<now-60000)runLog.shift();
-}
+let farmView=false;
 function farmStats(g){
- farmLog(g);
- const t=Math.max(1,Math.min(60,(performance.now()-runStart)/1000)),sum=i=>runLog.reduce((a,x)=>a+x[i],0),n=sum(1);
+ const da=farm.g===g,t=Math.max(1,Math.min(60,da?farm.z:0)),sum=i=>da?farm.l.reduce((a,x)=>a+x[i],0):0,n=sum(1);
  return '<dl class="fliste dgwerte">'+dgZeile('Messzeit',Math.floor(t)+' / 60 s')+dgZeile('Kills / s',kommaZ(n/t))+dgZeile('Coins / s',kurz(sum(2)/t))+dgZeile('Gear / min',kommaZ(sum(3)*60/t))+dgZeile('Chests / min',kommaZ(sum(4)*60/t))+dgZeile('Zeit je Gegner',n?kommaZ(t/n)+' s':'–')+'</dl><p class="muted">Letzte 60 Sekunden · Besiegte Gegner ohne virtuelle Kills. Coins ohne Verkäufe.</p>'
 }
 function pixelHero(eq){
