@@ -10,7 +10,7 @@ const DCFG={ab:5,
  kraft:20,                    // Stage Power: Reduktion = Defense / (Defense + Stage Power)
  boss:{hp:3,sd:1.6,coins:1,gear:1,chest:1,respawn:1}, // Faktoren; respawn: Pause nach einem Boss
  respawn:1.5,respawnMin:.25,               // Sekunden bis zum nächsten Gegner
- coins:3,gear:.09,chest:.06,  // Coins je Gegner auf Stufe 1, Chancen je Gegner
+ coins:2.2,gear:.06,chest:.04,  // Coins je Gegner auf Stufe 1, Chancen je Gegner
  dmg:6,hp:100,def:8,as:1,cc:.05,cd:1.5,     // Startwerte der Figur
  asMax:5,ccMax:1,                          // harte Grenzen; überschüssiges Attack Speed verfällt (Umwandlung wäre hier einzubauen)
  heil:.3,regen:.02,                        // Heilung je Sieg und je Sekunde, Anteil der Health
@@ -23,7 +23,7 @@ const DCFG={ab:5,
  skipMax:10};                              // Multi-Stage überspringt nie mehr als so viele Stufen auf einmal
 /* Wachstum je Stufe als Faktor, gültig ab der genannten Stufe. Items wachsen mit itemW (6,5 %) je Level:
    Gegner müssen auf Dauer nah daran bleiben, sonst entsteht eine Wand. Hinter der letzten Zeile geht es endlos so weiter. */
-const WEG={hp:[[1,1.115],[100,1.112],[250,1.087],[350,1.0768]],sd:[[1,1.085],[100,1.101],[250,1.088],[350,1.0768]],kraft:[[1,1.075],[100,1.099],[250,1.084],[350,1.0768]],coins:[[1,1.08]]};
+const WEG={hp:[[1,1.115],[100,1.112],[250,1.087],[350,1.0768]],sd:[[1,1.085],[100,1.101],[250,1.088],[350,1.0768]],kraft:[[1,1.075],[100,1.099],[250,1.084],[350,1.0768]],coins:[[1,1.08],[350,1.0765]]};
 function wuchs(k,st){const t=WEG[k];let x=0;for(let i=0;i<t.length&&st>t[i][0];i++)x+=(Math.min(st,t[i+1]?t[i+1][0]:Infinity)-t[i][0])*Math.log(t[i][1]);return Math.exp(Math.min(x,600));}
 /* Werte auf Items. g: Wert auf Level 1 bei Faktor 1, w: 'flach' wächst mit itemW, sonst Zuschlag je Level bis max,
    s: Gewicht im Equipment Score, p: Anzeige in Prozent */
@@ -207,12 +207,14 @@ const gearChance=(s,st)=>Math.min(1,DCFG.gear*(istBoss(st)?DCFG.boss.gear:1)*dgW
 const worlds=['Forgotten Dungeon','Overgrown Ruins','Crystal Caverns','Frozen Fortress','Infernal Depths','Ancient Temple','Abyssal Citadel','Eternal Sanctuary'];
 const creatures=('Green Slime|Goblin|Skeleton|Giant Rat|Goblin Warrior|Goblin King|Poison Slime|Forest Wolf|Mushroom Fighter|Goblin Shaman|Treant|Ancient Guardian|Crystal Slime|Cave Bat|Undead Miner|Crystal Spider|Stone Golem|Amethyst Colossus|Frost Slime|Ice Wolf|Frozen Skeleton|Ice Mage|Frost Knight|Glacial Tyrant|Magma Slime|Imp|Hellhound|Burning Skeleton|Lava Golem|Infernal Overlord|Mummy|Scarab|Temple Guard|Cursed Pharaoh|Sand Golem|Anubis|Abyss Slime|Shadow Assassin|Void Bat|Abyss Mage|Death Knight|Abyss Monarch|Light Spirit|Divine Wolf|Celestial Knight|Fallen Angel|Divine Golem|Seraphim').split('|');
 const zone=st=>[50,100,200,350,500,750,1000,Infinity].findIndex(x=>st<=x);
-const dgSiege=st=>istBoss(st)?1:[3,5,8,12,18,25,35,50,65,75][[10,50,100,200,350,500,750,950,1000,Infinity].findIndex(x=>st<=x)];
+/* Siege je Stage und Loot-Rolls eines Bosses, gültig bis zu der genannten Stage. Getrennt, damit Bosse farmen nicht mit den Siegen mitwächst. */
+const SIEGE=[[10,3,3],[50,5,4],[100,10,5],[200,18,6],[350,32,8],[500,55,11],[750,95,16],[950,150,22],[1000,210,28],[Infinity,240,30]];
+const siegeZeile=st=>SIEGE.find(x=>st<=x[0]),dgSiege=st=>istBoss(st)?1:siegeZeile(st)[1],bossLoot=st=>siegeZeile(st-1)[2];
 const rareNames=['','Golden','Empowered','Treasure','Corrupted','Rainbow'];
 function foeRoll(){const x=Math.random();return {mob:Math.floor(Math.random()*5),v:x<.0001?5:x<.0011?4:x<.0031?3:x<.0071?2:x<.0171?1:0}}
 function spawnData(g){return g.spawn||(g.spawn=foeRoll())}
 function yieldsFor(s,st){
- const w=dgW(s),v=spawnData(s.dg).v,b=istBoss(st),n=(b?dgSiege(st-1)*(1+(w.kills-1)*.2):w.kills)*(v===4?5:v===5?25:1);
+ const w=dgW(s),v=spawnData(s.dg).v,b=istBoss(st),n=(b?bossLoot(st)*(1+(w.kills-1)*.2):w.kills)*(v===4?5:v===5?25:1);
  return {n,coins:feind(st).coins*w.coin*(v===1?5:1),gear:Math.min(1,gearChance(s,st)*(v===2?3:1)),chest:v===3?1:chestChance(s,st)}
 }
 function belohne(s,st,out){

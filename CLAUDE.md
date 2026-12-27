@@ -33,7 +33,7 @@ Node wird nicht gebraucht. Nach jeder Balancing-Änderung das Tempo messen. Neue
 - Prestige richtet sich nach dem aktuellen Cash (ab 1M, 1000-mal Cash = 10-mal Points).
 - Wenig Text: keine Erklärsätze, keine Max-Anzeigen, Buffs erst zeigen, wenn man die Rune hat.
 - Standard-Begriffe (Cash, Multiplier, Rebirth, Prestige, Achievements), kein Pay-to-Win.
-- Tempo: etwa 3, 5 und 7 Stunden bis Ascension 1, 2 und 3. Wände höchstens 20 bis 30 Minuten, kein Zwang zu AFK.
+- Tempo: Gesamtzeit etwa 4 h bis Ascension 3, 8 h bis Ascension 5, 30 h bis Stage 1.000. Ascension 6 ab Stage 1.000. Wände höchstens 20 bis 30 Minuten, kein Zwang zu AFK.
 - Automation für fast alles, die letzte mit Ascension 3. Nie automatisch: Fusion, Challenges, Events, Achievements, Prestige auslösen, Runes und Stats zugleich.
 
 Nicht im sichtbaren Browser des Nutzers testen (Spoiler).

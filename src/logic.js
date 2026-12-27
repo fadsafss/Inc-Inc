@@ -28,14 +28,15 @@ const CFG={
   kopplung:1/3,                   // Rebirth verstärkt Multiplier usw. mit (1 + Wert)^kopplung
   softExp:.5,                     // Softcap: Ertrag mal (Softcap / Wert)^softExp
   autoRate:.3,                    // Autos: Anteil des besten bezahlbaren Buttons pro Sekunde
-  runeBase:2,                     // Runen pro Sekunde ohne Boni; sie rollen nur im Runes-Menü
+  basis:{cash:5,frost:2,credit:3,dmg:3,dust:3}, // Grundwerte, die alles von Anfang an vervielfachen
+  runeBase:4,                     // Runen pro Sekunde ohne Boni; sie rollen nur im Runes-Menü
   runeAt:5,winterAt:1e6,winterExp:1/3, // Runes ab Rebirth, Prestige ab Cash; tausendmal so viel Cash gibt zehnmal so viele Points
   autoPP:.01,                     // Passive Prestige: Anteil der möglichen Prestige Points pro Sekunde
   weatherFirst:300,weatherMin:420,weatherMax:720,weatherDur:100, // Events: erstes, Pause von/bis, Dauer (Sekunden)
   offlineMax:12*3600,
   // Mine
   felder:28,                      // Felder je Wand
-  quota:20,quotaPlus:16,quotaQuad:.3,quotaMax:1e5, // Blöcke bis zur nächsten Tiefe: Start, mehr je Tiefe, Zuschlag im Quadrat der Tiefe, Obergrenze
+  quota:20,quotaPlus:11,quotaQuad:0.17,quotaMax:1e5, // Blöcke bis zur nächsten Tiefe: Start, mehr je Tiefe, Zuschlag im Quadrat der Tiefe, Obergrenze
   tiefeMax:[50,100,250,1000,2500], // tiefste Ebene je Ascension (0 bis 4), der letzte Wert gilt auch danach
   krit:5,                         // Critical Mine: so viel Schaden macht ein Treffer
   blockHP:3,blockBreite:5,blockExp:3, // Leben = blockHP x (1 + (Tiefe-1)/blockBreite)^blockExp; zählt für Drill, Geoden, Kristalle
@@ -149,11 +150,11 @@ const ORES=[
  {n:'Obsidian',wert:750,ab:45,spitze:160,gew:4,asc:1,f:'#6d5a8c'},
  {n:'Starstone',wert:2000,ab:70,spitze:220,gew:3,asc:2,f:'#ffe9a8'},
  {n:'Meteorite',wert:5000,ab:110,spitze:300,gew:2,asc:2,f:'#c9774a'},
- {n:'Voidstone',wert:12500,ab:160,spitze:400,gew:1.3,asc:3,f:'#8f6bff'},
+ {n:'Voidstone',wert:12500,ab:125,spitze:400,gew:1.3,asc:3,f:'#8f6bff'},
  {n:'Singularite',wert:30000,ab:250,spitze:600,gew:.8,asc:3,f:'#f3f0ff'},
- {n:'Titanium',wert:75000,ab:170,spitze:450,gew:.8,asc:4,f:'#9fb4c8',x:{hp:4},d:'Besonders hart'},
- {n:'Amethyst',wert:1.2e5,ab:185,spitze:550,gew:.6,asc:4,f:'#c77dff',x:{rollen:10},d:'Rollt Runen'},
- {n:'Mythril',wert:2.5e5,ab:200,spitze:700,gew:.45,asc:4,f:'#4fd8c4',x:{kette:2},d:'Baut 2 Felder mit ab'},
+ {n:'Titanium',wert:75000,ab:140,spitze:450,gew:.8,asc:4,f:'#9fb4c8',x:{hp:4},d:'Besonders hart'},
+ {n:'Amethyst',wert:1.2e5,ab:150,spitze:550,gew:.6,asc:4,f:'#c77dff',x:{rollen:10},d:'Rollt Runen'},
+ {n:'Mythril',wert:2.5e5,ab:162,spitze:700,gew:.45,asc:4,f:'#4fd8c4',x:{kette:2},d:'Baut 2 Felder mit ab'},
  {n:'Celestium',wert:6e5,ab:225,spitze:900,gew:.3,asc:4,f:'#8fb8ff',x:{cash:60},d:'Gibt Cash'},
  {n:'Aetherium',wert:1.5e6,ab:260,spitze:1300,gew:.2,asc:4,f:'#ff9ecf',x:{frisch:1},d:'Füllt die Wand'},
  {n:'Eternium',wert:4e6,ab:310,spitze:2000,gew:.12,asc:4,f:'#ffd98a',x:{tiefe:50},d:'Zählt 50-mal für die Tiefe'}
@@ -184,13 +185,13 @@ const FORGE=[
  {id:'sift',n:'Dust Sifter',d:'Rune Dust ×1,1',asc:1,ab:30,c:1e6,g:3,max:25,lv:{dust:1.1}},
  {id:'star',n:'Star Drill',d:'Auto Drill ×1,25',asc:2,ab:50,c:1e8,g:2.4,max:35,lv:{auto:1.25}},
  {id:'finder',n:'Geode Finder',d:'Geoden ×1,1',asc:2,ab:70,c:3e8,g:3,max:20,lv:{geo:1.1}},
- {id:'grav',n:'Gravity Pick',d:'Mining Credits ×1,1',asc:3,ab:100,c:2e11,g:3,max:25,lv:{credit:1.1}},
- {id:'oluck',n:'Ore Luck',d:'Seltene Erze ×1,05',asc:4,ab:1,c:1e12,g:2.4,max:30,lv:{oreluck:1.05}},
- {id:'multi',n:'Multi Mine',d:'+2 % Chance auf ein zweites Feld',asc:4,ab:1,c:2e12,g:2.4,max:25,p:.02},
- {id:'dbl',n:'Double Ore',d:'+2 % Chance, doppelt für den Ore Index zu zählen',asc:4,ab:1,c:3e12,g:2.4,max:25,p:.02},
- {id:'krit',n:'Critical Mine',d:'+2 % Chance auf ×5 Mining Damage',asc:4,ab:1,c:5e12,g:2.4,max:25,p:.02},
- {id:'magnet',n:'Ore Magnet',d:'Mining Credits ×1,1',asc:4,ab:180,c:1e13,g:2.8,max:25,lv:{credit:1.1}},
- {id:'index',n:'Index Power',d:'Ore Index +2 %',asc:4,ab:190,c:2e13,g:2.8,max:25,p:.02}
+ {id:'grav',n:'Gravity Pick',d:'Mining Credits ×1,1',asc:3,ab:100,c:1e11,g:3,max:25,lv:{credit:1.1}},
+ {id:'oluck',n:'Ore Luck',d:'Seltene Erze ×1,05',asc:4,ab:1,c:2e11,g:2.4,max:30,lv:{oreluck:1.05}},
+ {id:'multi',n:'Multi Mine',d:'+2 % Chance auf ein zweites Feld',asc:4,ab:1,c:5e11,g:2.4,max:25,p:.02},
+ {id:'dbl',n:'Double Ore',d:'+2 % Chance, doppelt für den Ore Index zu zählen',asc:4,ab:1,c:1e12,g:2.4,max:25,p:.02},
+ {id:'krit',n:'Critical Mine',d:'+2 % Chance auf ×5 Mining Damage',asc:4,ab:1,c:2e12,g:2.4,max:25,p:.02},
+ {id:'magnet',n:'Ore Magnet',d:'Mining Credits ×1,1',asc:4,ab:145,c:3e12,g:2.8,max:25,lv:{credit:1.1}},
+ {id:'index',n:'Index Power',d:'Ore Index +2 %',asc:4,ab:155,c:6e12,g:2.8,max:25,p:.02}
 ];
 const WEATHER=[
  {id:'rain',n:'Stat Event',d:'Multiplier und Rebirth',m:{mult:3,rebirth:3},h:{mult:5,rebirth:5},u:()=>true},
@@ -203,15 +204,15 @@ const WEATHER=[
    weich: Diese Ascension setzt nichts zurück außer dem Zähler der verdienten Prestige Points für die nächste.
    runeeff stärkt nur den Teil eines Runen-Buffs über ×1. Eine weitere Zeile genügt für die nächste Ascension. */
 const ASC=[
- {n:'Evolution',pp:1e6,tiefe:25,boni:{cash:5,mult:2,rebirth:1.5,frost:2,luck:1.5,speed:1.25,bulk:1.5,dmg:3,credit:1.5},
+ {n:'Evolution',pp:2e5,tiefe:18,boni:{cash:5,mult:3,rebirth:2,frost:2,luck:3,speed:1.25,bulk:1.5,dmg:3,credit:1.5},
   neu:['Neuer Wert: Evolution','Volcanic Runes','Neue Erze und Mine bis Tiefe 100','Neue Prestige-Upgrades und Auto Mine','Neue Rune Upgrades']},
- {n:'Transcendence',pp:1e13,tiefe:80,boni:{cash:3,rebirth:2,super:1.5,frost:2,luck:1.5,speed:1.25,bulk:1.5,dmg:3,credit:1.5,dust:1.5},
+ {n:'Transcendence',pp:5e11,tiefe:58,boni:{cash:3,rebirth:2,super:1.5,frost:2,luck:1.5,speed:1.25,bulk:1.5,dmg:3,credit:1.5,dust:1.5},
   neu:['Transcendence','Celestial Runes','Challenges','Auto Evolution, Auto Dust, Auto Tree, Triple Runes','Neue Erze und Mine bis Tiefe 250']},
- {n:'Singularity',pp:2e17,tiefe:135,boni:{cash:5,super:2,evo:1.5,frost:2,luck:1.5,speed:1.25,bulk:1.5,dmg:8,credit:3,dust:1.5},
+ {n:'Singularity',pp:1e16,tiefe:108,boni:{cash:5,super:2,evo:1.5,frost:2,luck:1.5,speed:1.25,bulk:1.5,dmg:8,credit:3,dust:1.5},
   neu:['Singularity durch Rune Fusion','Void Runes','Neue Challenges','Passive Prestige','Neue Erze und Mine bis Tiefe 1.000','Rune Retention für spätere Ascensions']},
- {n:'Mining Expansion',weich:true,pp:1e22,tiefe:175,boni:{dmg:2,credit:2,resp:1.5,oreluck:1.5,dust:1.25},
+ {n:'Mining Expansion',weich:true,pp:1e20,tiefe:136,boni:{dmg:2,credit:2,resp:1.5,oreluck:1.5,dust:1.25},
   neu:['Sechs neue Erze','Mine bis Tiefe 2.500','Ore Luck, Multi Mine, Double Ore, Critical Mine, Ore Magnet, Index Power','Stats, Runen, Mine und Upgrades bleiben']},
- {n:'Dungeon',weich:true,pp:5e22,tiefe:220,boni:{luck:2,speed:1.5,bulk:1.5,dust:2,runeeff:1.1},
+ {n:'Dungeon',weich:true,pp:5e20,tiefe:170,boni:{luck:2,speed:1.5,bulk:1.5,dust:2,runeeff:1.1},
   neu:['Dungeon mit Bossen','Equipment und Chests','Dungeon Runes','Arena','Stats, Runen, Mine und Upgrades bleiben']}
 ];
 /* Ab dieser Ascension behält ein Ascension-Reset seltene Runen. Welche: POOLS[].halten oder h:true/false an der Rune */
@@ -390,7 +391,7 @@ const indexWert=(s,l)=>l?1+(INDEX.boni[l-1]-1)*(1+minePlus(s,'index')):1;
 const indexBonus=(s,k)=>indexWert(s,indexStufe(s,k));
 const INDEXKEYS=['s',...ORES.map((_,i)=>String(i))];
 function compute(s){
- const E={};for(const k in KEYTXT)E[k]=1;
+ const E={};for(const k in KEYTXT)E[k]=CFG.basis[k]||1;
  jederBonus(s,(k,f)=>{E[k]*=f;});
  const drill=regel(s).mine?0:s.mine.up.drill;E.drill=drill?CFG.drill*Math.pow(CFG.drillWachstum,drill-1)*Math.sqrt(E.dmg)*E.auto:0;
  E.respawn=Math.max(CFG.neuMin,CFG.neu*Math.pow(CFG.neuFaktor,regel(s).mine?0:s.mine.up.resp||0))/E.resp;

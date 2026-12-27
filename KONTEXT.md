@@ -26,10 +26,10 @@ Alle Zahlen stehen oben in `src/logic.js` und `src/dungeon.js` in Tabellen und w
 - **Werte:** Cash, Multiplier, Rebirth, Super Rebirth, ab Ascension 1 Evolution. Ein Button kostet den Wert davor und setzt alles darunter auf 0.
 - **Runen:** Forest, Abyss, Volcanic (Asc 1), Celestial (Asc 2), Void (Asc 3), dazu geheim `secret`. Kopien über dem Cap werden zu Rune Dust für die Rune Upgrades.
 - **Prestige** ab 1M Cash, tausendmal Cash = zehnmal Points. **Mine** mit Mining Credits.
-- **Ascension 1 bis 3** setzt fast alles zurück und braucht Prestige Points und Minentiefe: 1M / Tiefe 25, 10T / Tiefe 80, 200Qa / Tiefe 135.
+- **Ascension 1 bis 3** setzt fast alles zurück und braucht Prestige Points und Minentiefe: 200K / Tiefe 18, 500B / Tiefe 58, 10Qa / Tiefe 108.
 - **Ab Ascension 2:** Transcendence und Challenges. **Ab Ascension 3:** Rune Fusion (Singularity) und Rune Retention.
 
-- **Ascension 4 und 5** (`weich:true` in `ASC`) setzen nichts zurück, nur den Zähler `ascPP`/`ascT` für die nächste. Es gibt keine eigenen „Ascension Trees“, nur den Prestige Tree, und der bleibt. Voraussetzung: 10Sx PP / Tiefe 175 und 50Sx PP / Tiefe 220.
+- **Ascension 4 und 5** (`weich:true` in `ASC`) setzen nichts zurück, nur den Zähler `ascPP`/`ascT` für die nächste. Es gibt keine eigenen „Ascension Trees“, nur den Prestige Tree, und der bleibt. Voraussetzung: 100Qi PP / Tiefe 136 und 500Qi PP / Tiefe 170.
 
 ### Ore Index (ab Mine, nicht erst ab Ascension 4)
 - `s.index`: Zähler je Erz (`'s'` = Stein, sonst Index in `ORES`), gilt für immer. Tabelle `INDEX`: 7 Meilensteine ×1,02 bis ×1,8, seltene Erze brauchen weniger. Jedes Erz stärkt einen eigenen Wert, nie All Stats.
@@ -42,8 +42,8 @@ Alle Zahlen stehen oben in `src/logic.js` und `src/dungeon.js` in Tabellen und w
 
 ### Ascension 5: Dungeon (`src/dungeon.js`, Stand in `s.dg`)
 - Läuft in jedem Menü mit, `dgStep()` hängt in `step()`. Sechs Reiter: Battle, Equipment, Upgrades, Chests, Runes, Arena.
-- 3 bis 75 Siege je Stage (steigend, `dgSiege()`), jede 10. ein einzelner Boss. Wer verliert oder nach 45 s nicht fertig ist, fällt eine Stage zurück und versucht es nach 15 Siegen wieder. Nichts geht verloren. Acht Umgebungen (`zone()`), kein Ende bei 1.000: Es geht bis 5.000 weiter (`DCFG.stMax`).
-- **Wachstum je Stage** steht zentral in `WEG` (`wuchs(k, stage)`): Leben ×1,115 → 1,112 (ab 100) → 1,087 (ab 250) → 1,0768 (ab 350). Schaden ×1,085 → 1,101 → 1,088 → 1,0768. Stage Power ×1,075 → 1,099 → 1,084 → 1,0768. Coins ×1,08. Items ×1,065 je Level.
+- 3 bis 240 Siege je Stage (steigend, Tabelle `SIEGE`; ihre dritte Spalte sind die Loot-Rolls des Bosses, bewusst viel weniger als die Siege, sonst ist Boss-Farmen am schnellsten), jede 10. ein einzelner Boss. Wer verliert oder nach 45 s nicht fertig ist, fällt eine Stage zurück und versucht es nach 15 Siegen wieder. Nichts geht verloren. Acht Umgebungen (`zone()`), kein Ende bei 1.000: Es geht bis 5.000 weiter (`DCFG.stMax`).
+- **Wachstum je Stage** steht zentral in `WEG` (`wuchs(k, stage)`): Leben ×1,115 → 1,112 (ab 100) → 1,087 (ab 250) → 1,0768 (ab 350). Schaden ×1,085 → 1,101 → 1,088 → 1,0768. Stage Power ×1,075 → 1,099 → 1,084 → 1,0768. Coins ×1,08 → 1,0765 (ab 350). Items ×1,065 je Level.
 - Reduktion = Defense / (Defense + Stage Power). Attack Speed höchstens 5/s, Crit Chance 100 %. Überschuss verfällt.
 - Base Damage/Health/Defense: bis Level 500, je Level Grundwert ×1,08 und der ganze Wert ×1,025.
 - **Acht Slots:** links Helmet, Chestplate, Leggings, Boots, rechts Amulet, Main Hand, Off Hand, Ring. Leggings (`hose`) haben nur Health und Defense. Ohne Leggings zeigt die Figur ihre eigene Stoffhose.
@@ -72,38 +72,33 @@ Alle Zahlen stehen oben in `src/logic.js` und `src/dungeon.js` in Tabellen und w
 Ein Klick statt vieler: „Alle kaufen“ (Mine, Rune Upgrades, Prestige), „Alle abholen“ (Achievements), „Fuse All“ mit Popup (Asc 3).
 Von Hand: Runes oder Stats wählen, Prestige, Ascension, Challenges, Events, Achievements, Fusion, Transcendence-Anteil.
 
-### Tempo (Bot, 27.12.2026)
-| | Dauer |
+### Tempo (Bot, 27.12.2026, Vorgabe des Nutzers: Ascension 3 nach 4 h, Ascension 5 nach 8 h, Stage 1.000 nach 30 h Gesamtzeit)
+| | Gesamtzeit, vier Spielweisen |
 |---|---|
-| Ascension 1 | 2,3 bis 3,5 h |
-| Ascension 2 | weitere 4,0 bis 5,2 h |
-| Ascension 3 | weitere 4,9 bis 5,2 h, zusammen 11,2 bis 13,5 h |
-| Ascension 4 | weitere rund 8 h (eine Spielweise) |
-| Ascension 5 | weitere rund 6,5 h (eine Spielweise) |
+| Ascension 1 | 0,8 bis 1,0 h |
+| Ascension 2 | 1,8 bis 2,1 h |
+| Ascension 3 | 3,5 bis 3,9 h |
+| Ascension 4 | 6,0 bis 6,4 h |
+| Ascension 5 | 7,9 bis 8,3 h |
 
-- Der Ore Index beschleunigt den Weg bis Ascension 3. Dafür sind Ascension 2 und 3 teurer geworden (vorher 3T / 75 und 50Qa / 125).
-- Bis Ascension 3 höchstens 30 Minuten zwischen Meilensteinen, danach bis zu rund 100 Minuten.
-- Dungeon (`src/dgbot.js`, je ein Lauf mit echten Formeln, ohne geschenktes Equipment). Zeiten bis Stage:
+- Umgesetzt als Mischung: Grundwerte `CFG.basis` und `runeBase`, stärkere Boni von Ascension 1, weniger Blöcke je Tiefe (`quotaPlus`, `quotaQuad`), niedrigere Ziele in `ASC`. Erze und Upgrades ab Ascension 3 liegen früher, damit sie vor dem nächsten Ziel kommen. Längste Pause zwischen Meilensteinen 30 Minuten.
+- Dungeon (`src/dgbot.js`), Zeit ab Ascension 5 bis Stage 1.000:
 
-| Spielweise | 100 | 250 | 500 | 750 | 1.000 |
-|---|---|---|---|---|---|
-| gemischt | 2,2 h | 5,7 h | 9,2 h | 10,9 h | 11,9 h |
-| offensiv | 1,5 h | 5,9 h | 10,1 h | 11,1 h | 12,0 h |
-| ausgewogen | 2,1 h | 6,3 h | 11,2 h | 12,1 h | 13,1 h |
-| defensiv | 2,3 h | 7,9 h | 13,4 h | 15,4 h | 16,8 h |
-| Bosse farmen | 1,8 h | 5,4 h | 8,4 h | 9,9 h | 11,2 h |
-| AFK, seltene Besuche | 6,1 h | 17,0 h | 31,2 h | 46,2 h | 66,0 h |
+| Spielweise | Läufe | Dauer |
+|---|---|---|
+| gemischt, offensiv, ausgewogen | 8 | 14,8 bis 26,7 h, Mittel 22,1 h |
+| Bosse farmen | 2 | 13,2 und 19,9 h |
+| nur defensiv (vor der letzten Senkung des Boss-Loots) | 2 | 35,5 und 40,4 h |
 
-- Der Bot kauft und tauscht ohne Pausen perfekt. Menschen brauchen spürbar länger. Aktiv keine Wand über 1 h, AFK höchstens 1,7 h. Einzelne Läufe streuen um mehrere Stunden.
-- Multi-Stage greift vor allem ab etwa Stage 650 (0 bis 44 Stages je Lauf bis 1.000).
-- Kein Mensch hat die Fassung bisher ganz durchgespielt.
+- Bis Stage 100 rund 3 h, 250 rund 11 h, 500 rund 18 h. Glück bei den Funden macht viele Stunden aus, einzelne Läufe sagen wenig: immer mehrere messen. AFK ist mit den neuen Werten nicht gemessen.
+- Der Bot kauft und tauscht ohne Pausen perfekt. Menschen brauchen spürbar länger. Kein Mensch hat die Fassung bisher ganz durchgespielt.
 
 ## 4. Offen
 - Kopfzeile bei Ascension 3 auf Desktop angepasst. Mobil horizontal scrollbar. Auf echten Geräten noch prüfen.
 - Nur aufgefallen, nicht geändert: Haken an gekauften Tree-Knoten unsichtbar (Grün auf Grün); unentdeckte Rune ist im Detailfeld ein schwarzer Kreis.
 - Tempo mit echtem Spielen vergleichen. Alle Zahlen ab Ascension 4 sind erste Schätzungen.
-- Lange Pausen zwischen Meilensteinen nach Ascension 3.
-- Nach Stage 500 geht es schneller als davor (rund 3 h bis 1.000). Mit echtem Spielen prüfen, Stellschraube ist der letzte Wert in `WEG.hp`.
+- In 4 von 8 normalen Dungeon-Läufen gab es eine Wand über 1 h (bis 2,9 h, meist um Stage 170 bis 190). Stellschraube: `WEG.hp` ab Stage 100.
+- Ascension 6 soll ab Stage 1.000 kommen. Inhalt und Boni hat der Nutzer noch nicht festgelegt, deshalb ist nichts davon gebaut.
 - In der Arena liegen offensiv, ausgewogen und defensiv im Score eng beieinander (offensiv leicht vorn, defensiv schafft höhere Schwierigkeiten).
 - Sehr hohe Highscores (ab etwa 1e40) geben große Boni. Wirkung auf das Spiel nach Ascension 5 ist nicht gemessen.
 - GUI für Dungeon, Ore Index und Mine-Reiter ist funktional, das Design macht der Nutzer. Figuren: `FIG`, `figurSvg()`, `feindSvg()`, Icons: `dungeonArt()` in `src/dungeon-ui.js`, CSS am Ende von `rahmen.html`.
@@ -172,3 +167,4 @@ python -X utf8 src/sim.py builds=1 arten=x        Builds in der Arena vergleiche
 | 27.12.2026 | ChatGPT | neues Dungeon-GUI mit Pixel-Art, Umgebungen, Gegnern und steigenden Siegen je Stage | - |
 | 27.12.2026 | Claude | `src/` aus `index.html` zurückgeholt (Bau war zeichengleich). Leggings und acht Slots, Multi-Stage, Dungeon-Rune-Seite, Dungeon bis Stage 1.000 und darüber, Arena mit freier Schwierigkeit und neuen Belohnungen. Alles in `neu.html`, `index.html` unverändert | ja, 90 Tests je in Firefox und Edge, Neuladen, Tempo per Bot, Screenshots 1600x900, 1280x720, 1180x820 und 500 px. Nicht auf echtem iPad |
 | 27.12.2026 | Claude | `OPTIMIERUNG.md` umgesetzt: Mine-Eingabe ohne verlorene Treffer (`src/mine-ui.js`), Anzeige und Offline-Rechnung schneller, Messwerkzeug `test/perf.py`. Kein Balancing geändert, `index.html` unverändert | ja, 105 Tests je in Firefox und Edge, Neuladen, Vorher-nachher-Messung, Bild- und Rechenvergleich mit der alten Fassung. Nicht auf echtem iPad |
+| 27.12.2026 | Claude | Balancing nach Vorgabe: Ascension 3 nach 4 h, Ascension 5 nach 8 h, Stage 1.000 nach 30 h (Variante C und 3). Boss-Loot von den Siegen je Stage getrennt | ja, 107 Tests je in Firefox und Edge, Neuladen, Tempo per Bot |
