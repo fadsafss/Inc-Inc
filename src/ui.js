@@ -1,13 +1,14 @@
 
 /* ==========================================================================
    OBERFLÄCHE. render() baut alle 120 ms HTML und gleicht es mit put()/morph() ab,
+   Einzelne Eingaben melden sich mit renderBald(), dann baut die Spielschleife im nächsten Bild einmal neu.
    live() bewegt pro Bild Leisten (data-bar) und Zahlen (data-num).
    Klicks laufen über data-a und das Objekt ACT, Tooltips über data-tip und TIPP.
    ========================================================================== */
 const $=q=>document.querySelector(q),KEY='findling-save';
 /* key ist der gerade benutzte Speicherschlüssel: KEY im echten Spiel, DEV_CFG.key im Testmodus.
    Alles, was speichert, geht über key. Der Testmodus kann den echten Stand deshalb nicht überschreiben. */
-let s,key=KEY,tab='steine',feed=[],lastT=Date.now(),lastGlyph='0_0',flash=0,holding=null,holdT=0,dead=false,seenTab={};
+let s,key=KEY,tab='steine',feed=[],lastT=Date.now(),lastGlyph='0_0',flash=0,dead=false,seenTab={};
 let tempo=1; // Spielgeschwindigkeit, nur der Testmodus ändert sie
 
 /* Einstellungen gelten für das Gerät und liegen getrennt vom Spielstand */
@@ -193,10 +194,20 @@ const STATBILD=i=>['cash','mult','rebirth','super','evo'][i]||'evo';
 const signs={speed:'blitz',luck:'klee',bulk:'steine',frost:'krone',dmg:'menu-Mine',evo:'evo',mine:'minepower',pp:'krone',resp:'uhr',value:'credit',power:'power',cap:'cap',raff:'raff',star:'star',sift:'sift',finder:'finder',grav:'grav',anvil:'balken',oluck:'oreluck',oreluck:'oreluck',multi:'steine',dbl:'doppelt',krit:'orekrit',magnet:'magnet',index:'index',runeeff:'power',geo:'geode',auto:'bohrer'};
 
 /* DOM abgleichen statt ersetzen, damit Klicks und Fokus nie verloren gehen */
-function morph(a,b){const x=[...a.childNodes],y=[...b.childNodes];for(let i=0;i<y.length;i++){const o=x[i],n=y[i];if(!o){a.appendChild(n);continue;}if(o.nodeType!==n.nodeType||o.nodeName!==n.nodeName){a.replaceChild(n,o);continue;}
- if(n.nodeType===3){if(o.data!==n.data)o.data=n.data;continue;}if(o.dataset?.pop&&n.dataset?.pop)continue;if(o.dataset&&o.dataset.num&&o.dataset.num===n.dataset.num)continue;for(const t of[...o.attributes])if(!(t.name==='open'&&o.nodeName==='DETAILS')&&!n.hasAttribute(t.name)&&!(t.name==='style'&&n.dataset.bar))o.removeAttribute(t.name);for(const t of n.attributes)if(o.getAttribute(t.name)!==t.value)o.setAttribute(t.name,t.value);if(o.nodeName!=='TEXTAREA')morph(o,n);}
- for(let i=y.length;i<x.length;i++)x[i].remove();}
-function put(el,h){if(el._h===h)return;el._h=h;const t=document.createElement('template');t.innerHTML=h;const box=el.cloneNode(false);box.appendChild(document.importNode(t.content,true));morph(el,box);}
+function gleicheAn(o,n){
+ const leiste=n.hasAttribute('data-bar'); // deren style gehört live()
+ for(let i=o.attributes.length-1;i>=0;i--){const t=o.attributes[i].name;if(!n.hasAttribute(t)&&!(t==='open'&&o.nodeName==='DETAILS')&&!(t==='style'&&leiste))o.removeAttribute(t);}
+ for(const t of n.attributes)if(o.getAttribute(t.name)!==t.value)o.setAttribute(t.name,t.value);}
+/* Diese Teile füllt jemand anders: data-pop die Kampfanimation, data-num live(), data-eigen eine eigene Funktion wie wandBild() */
+const fremd=(o,n)=>n.hasAttribute('data-pop')&&o.hasAttribute('data-pop')||['data-num','data-eigen'].some(k=>n.hasAttribute(k)&&o.getAttribute(k)===n.getAttribute(k));
+function morph(a,b){let o=a.firstChild,n=b.firstChild;
+ while(n){const n2=n.nextSibling;if(!o){a.appendChild(n);n=n2;continue;}const o2=o.nextSibling;
+  if(o.nodeType!==n.nodeType||o.nodeName!==n.nodeName)a.replaceChild(n,o);
+  else if(n.nodeType===3){if(o.data!==n.data)o.data=n.data;}
+  else if(n.nodeType===1&&!fremd(o,n)){gleicheAn(o,n);if(o.nodeName!=='TEXTAREA')morph(o,n);}
+  o=o2;n=n2;}
+ while(o){const o2=o.nextSibling;o.remove();o=o2;}}
+function put(el,h){if(el._h===h)return;el._h=h;const t=document.createElement('template');t.innerHTML=h;morph(el,t.content);domNeu();}
 function toast(t){const d=document.createElement('div');d.textContent=t;$('#toast').appendChild(d);while($('#toast').children.length>3)$('#toast').firstChild.remove();setTimeout(()=>d.remove(),4200);}
 
 /* ---- Dialoge ----
@@ -205,7 +216,7 @@ function toast(t){const d=document.createElement('div');d.textContent=t;$('#toas
 const SPERRE=400; // Millisekunden: Der zweite Klick eines Doppelklicks bestätigt nichts
 const HINTEN=['#top','nav','main','#drops','#dev'];
 let offen=null;
-function dialog(d){offen={...d,seit:Date.now(),vorher:offen?offen.vorher:document.activeElement};gehalten.clear();holding=null;tippWeg();zeigeDialog();
+function dialog(d){offen={...d,seit:Date.now(),vorher:offen?offen.vorher:document.activeElement};gehalten.clear();minenStopp();tippWeg();zeigeDialog();
  const b=$('#decke [autofocus]')||$('#decke button');if(b)b.focus();}
 const modal=(html,fest)=>dialog({html,fest});
 function zeigeDialog(){const d=offen,decke=$('#decke');decke.hidden=!d;for(const q of HINTEN){const e=$(q);if(e)e.inert=!!d;}
@@ -336,25 +347,6 @@ const KOPF={
  asc:()=>`<span class="guthaben">${ASC[s.asc]?.n||'Singularity'} · Stufe ${s.asc}${ASC[s.asc]?' → '+(s.asc+1):''}</span>`
 
 };
-const wartet=new WeakMap();
-function ring(t){if(!wartet.has(t))wartet.set(t,Math.max(t.re,.01));const v=Math.max(0,Math.min(100,Math.round(100*(1-t.re/wartet.get(t)))));return`<svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14"/><circle class="r1" cx="18" cy="18" r="14" pathLength="100" stroke-dasharray="${v} 100"/></svg>`;}
-const FORGEBILD={pick:'menu-Mine',drill:'bohrer',wire:'cash',can:'balken',thread:'klee',clock:'blitz',lens:'krone',anvil:'super'};
-
-let msicht='mine';
-function vGrube(){if(msicht==='up')return vMineUps();if(msicht==='index')return vIndex();const m=s.mine,front=m.at===m.d,qz=quota(m.d),ende=m.d>=tiefeMax(s);let h=`<div class="grube"><div><div class="kopf"><h3>Tiefe ${m.at}</h3><button class="klein" data-a="tiefe" data-v="${m.at-10}"${m.at<=1?' disabled':''} aria-label="10 Ebenen hoch">−10</button><button class="klein" data-a="tiefe" data-v="${m.at-1}"${m.at<=1?' disabled':''}>Hoch</button><button class="klein" data-a="tiefe" data-v="${m.at+1}"${front?' disabled':''}>Runter</button><button class="klein" data-a="tiefe" data-v="${m.at+10}"${front?' disabled':''} aria-label="10 Ebenen runter">+10</button>${front?'':`<button class="klein" data-a="tiefe" data-v="${m.d}">Ganz runter (${m.d})</button>`}</div><div class="wand" id="wand">`;
- m.grid.forEach((t,i)=>{h+=t.hp<=0?`<div class="leer" data-t="${i}">${ring(t)}</div>`:`<div class="${holding===i?'h':''}" data-t="${i}">${erz(t.k)}${t.hp<t.mx?bar(`t:${i}`):''}</div>`;});
- h+='</div>';if(front)h+=ende&&m.q>=qz?`<p class="hin">Tiefste Ebene${ASC[s.asc]?' bis zur nächsten Ascension':''}</p>`:`<p style="margin-bottom:6px">${m.q} / ${qz} bis Tiefe ${m.d+1}</p>${bar('q')}`;
- h+=`<p class="hin" style="margin-top:12px"><span tabindex="0" ${tip('dmg')}>Damage ${mal(E.dmg)}</span>${E.drill?`, Auto ${mal(E.drill)}/s`:''}, Respawn ${komma(E.respawn.toFixed(2))} s</p></div>
-<div class="mtab"><table class="erzt"><thead><tr><th>Tiefe ${m.at}</th><th>Chance</th><th>Credits</th><th>Abgebaut</th></tr></thead><tbody>${tileChancen(s,m.at).map(([k,p])=>{const isOre=typeof k==='number';return`<tr><td style="color:${feldFarbe(k)}">${erz(k)} ${isOre?ORES[k].n:FELDNAME[k]}</td><td>${pz(p)}</td><td>${isOre?'+'+mal(ORES[k].wert*E.credit):k==='x'?'+'+mal(erzSchnitt(s,m.at)*CFG.kristallWert*E.credit):k==='g'?'Runen':'Cash'}</td><td>${isOre||k==='s'?kurz(s.index[k]||0):''}</td></tr>`;}).join('')}</tbody></table></div></div>`;return h;}
-function vMineUps(){const m=s.mine;let h=`<div class="mups">${s.tree.k2?autoSchalter('k2'):''}${alleKnopf('alleMine',FORGE.some(u=>forgeKauf(s,u)))}<div class="ups">`;
- for(const u of FORGE){if(!forgeOffen(s,u))continue;const l=m.up[u.id]||0;h+=upKachel('forge',u,l,lvCost(u,l),'Credits',forgeKauf(s,u));}
- return h+'</div></div>';}
-/* Ore Index: jede Karte hängt nur an s.index und der aktuellen Tiefe. Erze späterer Ascensions tauchen nicht auf. */
-function vIndex(){const ch=Object.fromEntries(tileChancen(s,s.mine.at));
- return`<div class="oindex">${INDEXKEYS.filter(k=>k==='s'||(ORES[k].asc||0)<=s.asc||s.index[k]).map(k=>{const n=s.index[k]||0,l=indexStufe(s,k),z=indexZiele(k),o=ORES[k],r=DRAR[INDEX.rar[k]],key=INDEX.erz[k][0],p=ch[k];
-  return`<div class="pane${n?'':' leer'}">${k==='s'?sym('ores'):erz(k)}<section><h3>${n?indexName(k):'???'}</h3><small style="color:${r.c}">${r.n}</small><b class="mint">${l?`${KEYTXT[key]} ×${mal(indexBonus(s,k))}`:''}</b>
-  <p>${n?kurz(n)+' abgebaut':'Noch nicht gefunden'}</p><p class="muted">${k==='s'?`Tiefe 1 bis ${CFG.steinBis-1}`:`Ab Tiefe ${o.ab}`}${p?`, hier ${pz(p)}`:''}${n&&o&&o.d?`<br>${o.d}`:''}</p></section>
-  <footer>${breit('ix:'+k,l<z.length?`${kurz(n)} / ${kurz(z[l])}`:kurz(n))}${l<z.length&&n?`<small>Dann ×${mal(indexWert(s,l+1))}</small>`:''}</footer></div>`;}).join('')}</div>`;}
 /* Ascension, Transcendence, Challenges */
 const boniText=m=>Object.entries(m).map(([k,f])=>`${KEYTXT[k]} ×${mal(f)}`).join(', ');
 const ulist=l=>`<ul class="alist">${l.map(x=>`<li>${x}</li>`).join('')}</ul>`;
@@ -456,14 +448,28 @@ function ziel(){if(!U.runes(s))return s.max[1]<1?['Multiplier',s.st[0],STATS[1].
 function vZiel(){const z=ziel();if(!z)return'';const frei=z[3]==='PP'&&s.frost>=z[2];return`<div class="ziel${frei?' frei':''}"><h3>Nächstes Ziel</h3><b>${z[0]}</b>${bar('ziel')}<p>${frei?`${kurz(z[2])} PP · Kaufbar`:`${kurz(Math.floor(z[1]))} / ${kurz(z[2])} ${z[3]}`}</p></div>`;}
 function vRolle(){return`<div class="rolle${s.pools.length>2?' zwei drei':s.pools.length>1?' zwei':''}">${tab?`<div class="steine">${s.pools.map(p=>`<div class="p${p}">${packBild(p,flash>Date.now()?'neu':'')}<b>${POOLS[p].name}</b></div>`).join('')}</div>`:''}${bar('roll')}<p>${rollt()?`${mal(E.rps)} Runen/s`:'Pausiert'}</p></div>`;}
 function vDrops(){if(!U.runes(s))return vZiel();return vZiel()+vRolle()+`<div class="drops"><h3>Letzte Drops</h3><ul id="feed">${feed.slice(0,4).map(f=>`<li class="r${rar(f.id)}">${gem(f.id)}<b>${runeDef(f.id)[0]}</b><small>${f.t}</small></li>`).join('')}</ul></div>`;}
-/* Läuft bei jedem Bild: Zahlen oben und alle Leisten */
-const shown=new WeakMap();
-function barVal(k){const a=k.split(':');if(a[0]==='dg')return dgBar(a);if(a[0]==='ix'){const z=indexZiele(a[1])[indexStufe(s,a[1])];return z?(s.index[a[1]]||0)/z:1;}if(a[0]==='p')return s.st[a[1]-1]/btnCost(+a[1],+a[2]);if(a[0]==='r')return(s.runes[a[1]]||0)/runeCap(s,a[1]);if(a[0]==='a'){const f=ascFordert(s)[a[1]];return f?f.hat/f.soll:1;}if(a[0]==='c'){const z=chalZiel(s,CHAL.find(c=>c.id===a[1]));return z?s.st[0]/z:1;}if(a[0]==='t'){const t=s.mine.grid[a[1]];return t?t.hp/t.mx:0;}if(a[0]==='q')return s.mine.q/quota(s.mine.d);if(k==='ziel'){const z=ziel();return z?z[1]/z[2]:0;}if(a[0]==='f'){const x=ACH.find(x=>x.id===a[1]),z=achZiel(s,x);return z?achWert(s,x)/z:1;}if(k==='roll')return!rollt()?0:E.rps>6?1:s.acc%1;return 0;}
-function live(dt){document.querySelectorAll('[data-num]').forEach(e=>{const k=e.dataset.num,t=k==='f'?fmt(s.frost,1):k==='0'?fmt(s.st[0],1):k==='trans'||k==='sing'?mal(s[k]):mal(s.st[k]);if(e.textContent!==t){e.textContent=t;e.style.setProperty('--n',t.length);}});
- document.querySelectorAll('[data-bar]').forEach(e=>{const k=e.dataset.bar,z=Math.max(0,Math.min(1,barVal(k))),o=shown.get(e);let v=k==='dg:strike'||ruhig()||!o||o.k!==k||(k==='roll'&&z<o.v)?z:o.v+(z-o.v)*Math.min(1,dt*16);if(Math.abs(v-z)<.0005)v=z;if(!o||o.v!==v||o.k!==k){e.style.transform=`scaleX(${v.toFixed(4)})`;shown.set(e,{k,v});}});}
+/* Läuft bei jedem Bild: Zahlen oben und alle Leisten. Die Liste der Elemente gilt, bis jemand domNeu() meldet:
+   put() und wandBild() tun das selbst, wer sonst data-num oder data-bar einfügt, muss es auch. */
+const shown=new WeakMap();let liveZiele=null;
+const domNeu=()=>{liveZiele=null;};
+function barVal(k,a=k.split(':')){if(a[0]==='dg')return dgBar(a);if(a[0]==='ix'){const z=indexZiele(a[1])[indexStufe(s,a[1])];return z?(s.index[a[1]]||0)/z:1;}if(a[0]==='p')return s.st[a[1]-1]/btnCost(+a[1],+a[2]);if(a[0]==='r')return(s.runes[a[1]]||0)/runeCap(s,a[1]);if(a[0]==='a'){const f=ascFordert(s)[a[1]];return f?f.hat/f.soll:1;}if(a[0]==='c'){const z=chalZiel(s,CHAL.find(c=>c.id===a[1]));return z?s.st[0]/z:1;}if(a[0]==='t'){const t=s.mine.grid[a[1]];return t?t.hp/t.mx:0;}if(a[0]==='q')return s.mine.q/quota(s.mine.d);if(k==='ziel'){const z=ziel();return z?z[1]/z[2]:0;}if(a[0]==='f'){const x=ACH.find(x=>x.id===a[1]),z=achZiel(s,x);return z?achWert(s,x)/z:1;}if(k==='roll')return!rollt()?0:E.rps>6?1:s.acc%1;return 0;}
+/* Ändert den vorhandenen Textknoten. textContent würde ihn austauschen, und jede :has()-Regel im CSS müsste neu gerechnet werden. */
+function schreibText(e,t){const f=e.firstChild;if(f&&f.nodeType===3&&!f.nextSibling)f.data=t;else e.textContent=t;}
+const zahlText=k=>k==='f'?fmt(s.frost,1):k==='0'?fmt(s.st[0],1):k==='trans'||k==='sing'?mal(s[k]):mal(s.st[k]);
+function sammleZiele(){
+ const num=[...document.querySelectorAll('[data-num]')].map(e=>({e,k:e.dataset.num,t:e.textContent,n:+e.style.getPropertyValue('--n')||0}));
+ const bar=[...document.querySelectorAll('[data-bar]')].map(e=>{const k=e.dataset.bar;let o=shown.get(e);if(!o||o.k!==k||!e.style.transform){o={e,k,a:k.split(':'),v:null,t:''};shown.set(e,o);}return o;});
+ return liveZiele={num,bar};}
+function live(dt){const{num,bar}=liveZiele||sammleZiele(),still=ruhig();
+ for(const o of num){const t=zahlText(o.k);if(o.t===t)continue;o.t=t;schreibText(o.e,t);if(o.n!==t.length){o.n=t.length;o.e.style.setProperty('--n',o.n);}}
+ for(const o of bar){const z=Math.max(0,Math.min(1,barVal(o.k,o.a)));let v=o.k==='dg:strike'||still||o.v===null||(o.k==='roll'&&z<o.v)?z:o.v+(z-o.v)*Math.min(1,dt*16);
+  if(Math.abs(v-z)<.0005)v=z;if(o.v===v)continue;o.v=v;const t=`scaleX(${v.toFixed(4)})`;if(o.t!==t){o.t=t;o.e.style.transform=t;}}}
 const rollt=()=>s.mode==='runes';
 function modus(){s.mode=tab==='runen'&&U.runes(s)?'runes':'stats';}
-function render(){if(document.hidden)return;document.body.classList.toggle('wideAsc',tab==='asc'||tab==='dungeon');put($('#top'),vTop());put($('nav'),vNav());put($('#ruhe'),vMitte());const T=TABS.find(t=>t[0]===tab);$('#fenster').hidden=!T;if(T){$('#fenster').className=T[3];put($('#tsym'),menuBild(T[1]));put($('#titel'),T[1]);put($('#kopf'),KOPF[tab]?KOPF[tab]():'');put($('#inhalt'),VIEW[tab]());}put($('#drops'),vDrops());baumSkala();if(offen&&!offen.html)zeigeDialog();zeigeTipp();if(tab==='dungeon')dgBewegt();if(DEV)DEV.render();live(0);}
+/* renderBald() sammelt mehrere Eingaben zu einem Aufbau im nächsten Bild */
+let renderNeu=false;
+const renderBald=()=>{renderNeu=true;};
+function render(){renderNeu=false;if(document.hidden)return;document.body.classList.toggle('wideAsc',tab==='asc'||tab==='dungeon');put($('#top'),vTop());put($('nav'),vNav());put($('#ruhe'),vMitte());const T=TABS.find(t=>t[0]===tab);$('#fenster').hidden=!T;if(T){$('#fenster').className=T[3];put($('#tsym'),menuBild(T[1]));put($('#titel'),T[1]);put($('#kopf'),KOPF[tab]?KOPF[tab]():'');put($('#inhalt'),VIEW[tab]());wandBild();}put($('#drops'),vDrops());baumSkala();if(offen&&!offen.html)zeigeDialog();zeigeTipp();if(tab==='dungeon')dgBewegt();if(DEV)DEV.render();if(!liveZiele)live(0);}
 /* Baum an schmale Fenster anpassen; unter 80 % bleibt er lesbar und wird verschiebbar. baumZoom kommt von den Knöpfen dazu,
    baumNeu stellt die Ansicht nach dem Öffnen und Zoomen in die Mitte. */
 function baumSkala(){const w=$('.baumw');if(!w)return;const rem=parseFloat(getComputedStyle(document.documentElement).fontSize),z=String(Math.max(.8,Math.min(1,Math.floor(w.clientWidth/(66.25*rem)*1000)/1000))*baumZoom),f=$('#fenster').style;if(f.getPropertyValue('--z')!==z)f.setProperty('--z',z);
@@ -494,7 +500,7 @@ function ladeSicherungen(){try{const l=JSON.parse(localStorage.getItem(key+'-sic
 function sichere(grund){sicherungen=[{zeit:Date.now(),grund,stand:JSON.parse(JSON.stringify(s))},...sicherungen].slice(0,5);return schreibe(key+'-sicherungen',JSON.stringify(sicherungen));}
 /* Einziger Weg, den laufenden Spielstand auszutauschen */
 function setzeStand(n){ascPage="overview";dgAuswahl=dgLetzteTruhe=drWahl=null;dgZuletzt={};s=n;dgNeu();E=compute(s);seenTab=s.seen&&typeof s.seen==='object'?{...s.seen}:{};feed=[];sicht=0;for(const k in gewaehlt)delete gewaehlt[k];
- lastGlyph=Object.keys(s.runes).sort((a,b)=>runeDef(b)[1]-runeDef(a)[1])[0]||'0_0';gehalten.clear();holding=null;lastT=Date.now();
+ lastGlyph=Object.keys(s.runes).sort((a,b)=>runeDef(b)[1]-runeDef(a)[1])[0]||'0_0';gehalten.clear();minenStopp();lastT=Date.now();
  if(tab&&!TABS.find(t=>t[0]===tab)[2]())tab='steine';modus();}
 const verpacke=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
 /* Liest einen Code. Wirft einen Error mit verständlicher Meldung. */
@@ -518,7 +524,7 @@ const ACT={
  asPage(d){ascPage=d.v;$('#inhalt').scrollTop=0;},
  
  zoom(d){baumZoom=d.v==='0'?1:Math.max(.64,Math.min(1.953125,baumZoom*(d.v==='+'?1.25:.8)));if(Math.abs(baumZoom-1)<.01)baumZoom=1;baumNeu=true;},
- tab(d){baumNeu=true;gehalten.delete('maus');holding=null;codeFehler='';tippWeg();tab=d.v===tab&&d.v!=='x'?null:d.v==='x'?null:d.v;if(tab){seenTab[tab]=1;s.seen={...seenTab};$('#inhalt').scrollTop=0;}modus();},
+ tab(d){baumNeu=true;gehalten.delete('maus');minenStopp();codeFehler='';tippWeg();tab=d.v===tab&&d.v!=='x'?null:d.v==='x'?null:d.v;if(tab){seenTab[tab]=1;s.seen={...seenTab};$('#inhalt').scrollTop=0;}modus();},
  press(d){if(!mausDruck)druck(+d.i,+d.k);mausDruck=false;},wetter(){if(s.wth&&!s.wth.hit){s.wth.hit=true;s.wcaught++;}},// Pack antippen: rollen lassen und zeigen; läuft es schon, erst zeigen und beim zweiten Mal abwählen
  pool(d){const p=+d.v;if(s.pools.includes(p)&&sicht!==p){sicht=p;return;}togglePool(s,p);sicht=s.pools.includes(p)?p:s.pools[0];},
  rune(d){gewaehlt[sicht]=d.v;},
@@ -573,11 +579,11 @@ const taste=e=>{const m=/^(?:Digit|Numpad)([1-9])$/.exec(e.code)||/^([1-9])$/.ex
 const tippt=()=>/^(TEXTAREA|INPUT|SELECT)$/.test(document.activeElement.nodeName);
 const tasteFrei=()=>!dead&&!rollt()&&!offen&&!tippt();
 function tastenDruck(i){if(!U.stat(s,i))return;const k=tierMax(s,i);if(k>=0)druck(i,k);}
-function haltTick(now){if(!gehalten.size)return;if(!tasteFrei()){gehalten.clear();return;}let n=0;for(const h of gehalten.values())if(now>=h.t&&tierMax(s,h.i)>=h.ab){tastenDruck(h.i);const z=h.t+1000/HALTRATE;h.t=z<now?now+1000/HALTRATE:z;n++;}if(n)render();}
+function haltTick(now){if(!gehalten.size)return;if(!tasteFrei()){gehalten.clear();return;}let n=0;for(const h of gehalten.values())if(now>=h.t&&tierMax(s,h.i)>=h.ab){tastenDruck(h.i);const z=h.t+1000/HALTRATE;h.t=z<now?now+1000/HALTRATE:z;n++;}if(n)renderBald();}
 const halte=(wer,i,ab)=>gehalten.set(wer,{i,ab,t:performance.now()+1000/HALTRATE});
 /* Linke Maustaste: drückt sofort den Button darunter und dann wie die Taste weiter. Auf einem gesperrten Button wartet sie, bis er frei ist. */
 let mausDruck=false;
-document.addEventListener('pointerdown',e=>{mausDruck=false;const b=e.target.closest('[data-a=press]');if(!b||e.button||e.pointerType==='touch'||!tasteFrei())return;mausDruck=true;const i=+b.dataset.i,k=+b.dataset.k,frei=tierMax(s,i)>=k;if(frei)druck(i,k);halte('maus',i,frei?0:k);render();});
+document.addEventListener('pointerdown',e=>{mausDruck=false;const b=e.target.closest('[data-a=press]');if(!b||e.button||e.pointerType==='touch'||!tasteFrei())return;mausDruck=true;const i=+b.dataset.i,k=+b.dataset.k,frei=tierMax(s,i)>=k;if(frei)druck(i,k);halte('maus',i,frei?0:k);renderBald();});
 for(const n of['pointerup','pointercancel'])addEventListener(n,()=>{gehalten.delete('maus');setTimeout(()=>{mausDruck=false;});});
 /* Escape schließt immer nur das Oberste: Dialog, Eingabefeld, Testmenü, Menü */
 function escape_(){if(offen){if(!offen.fest)dialogZu();}else if(tippt())document.activeElement.blur();else if(DEV&&DEV.offen)DEV.zu();else if(tab){ACT.tab({v:'x'});}}
@@ -596,11 +602,6 @@ document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||dead)
  const i=taste(e);if(i&&tasteFrei()){tastenDruck(i);halte(i,i,0);render();}});
 document.addEventListener('keyup',e=>gehalten.delete(taste(e)));
 addEventListener('blur',()=>gehalten.clear());
-const tileAt=e=>{const t=document.elementFromPoint(e.clientX,e.clientY);const x=t&&t.closest('[data-t]');return x?+x.dataset.t:null;};
-document.addEventListener('pointerdown',e=>{if(e.button||dead||!e.target.closest('#wand'))return;e.preventDefault();holding=tileAt(e);if(Date.now()-holdT>140){swing();holdT=Date.now();}});
-document.addEventListener('pointermove',e=>{if(holding!==null){const t=tileAt(e);if(t!==null)holding=t;}});
-for(const n of['pointerup','pointercancel','blur'])window.addEventListener(n,()=>{holding=null;});
-function swing(){if(holding===null||tab!=='grube'||!U.mine(s))return;const o=[];hit(s,holding,E.dmg,true,o);events(o);render();}
 addEventListener('storage',e=>{if(e.key===key&&e.newValue&&!dead){dead=true;modal('<h2>Das Spiel läuft in einem anderen Tab</h2><p>Damit sich die Spielstände nicht überschreiben, steht dieser Tab still. Zum Weiterspielen hier neu laden und den anderen Tab schließen.</p>',true);}});
 addEventListener('pagehide',save);
 // Aus dem Zurück-Cache kommt ein veralteter Stand: frisch laden, statt den neueren zu überschreiben
@@ -623,10 +624,10 @@ function tick(){
  if(dead)return;const now=Date.now(),dt=(now-lastT)/1000;lastT=now;if(dt<=0)return;
  if(dt>300&&tempo){offline(dt);return;} // Rechner war im Ruhezustand
  if(tempo){const out=[];advance(s,dt*tempo,out);events(out);}
- if(holding!==null&&now-holdT>=195){holdT=now;swing();}
+ minenHalten(now);
 }
 start();
 {let p=performance.now();
  // Das nächste Bild wird zuerst angemeldet: Ein einzelner Fehler hält das Spiel so nicht dauerhaft an
- const frame=t=>{requestAnimationFrame(frame);if(!dead){tick();haltTick(performance.now());live(Math.min(.1,(t-p)/1000));if(DEV)DEV.bild(t-p);}p=t;};requestAnimationFrame(frame);
+ const frame=t=>{requestAnimationFrame(frame);if(!dead){tick();haltTick(performance.now());if(renderNeu)render();minenBild();live(Math.min(.1,(t-p)/1000));if(DEV)DEV.bild(t-p);}p=t;};requestAnimationFrame(frame);
  setInterval(()=>{if(document.hidden)tick();},250);setInterval(()=>{if(!dead)render();},120);setInterval(save,10000);}
