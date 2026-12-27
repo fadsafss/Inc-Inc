@@ -97,7 +97,7 @@ Von Hand: Runes oder Stats wählen, Prestige, Ascension, Challenges, Events, Ach
 - Kopfzeile bei Ascension 3 auf Desktop angepasst. Mobil horizontal scrollbar. Auf echten Geräten noch prüfen.
 - Nur aufgefallen, nicht geändert: Haken an gekauften Tree-Knoten unsichtbar (Grün auf Grün); unentdeckte Rune ist im Detailfeld ein schwarzer Kreis.
 - Tempo mit echtem Spielen vergleichen. Alle Zahlen ab Ascension 4 sind erste Schätzungen.
-- In 4 von 8 normalen Dungeon-Läufen gab es eine Wand über 1 h (bis 2,9 h, meist um Stage 170 bis 190). Stellschraube: `WEG.hp` ab Stage 100.
+- In 3 von 8 normalen Dungeon-Läufen gab es eine Wand über 1 h (meist gut 1 h, einmal 2,9 h, um Stage 170 bis 190). Stellschraube: `WEG.hp` ab Stage 100.
 - Ascension 6 soll ab Stage 1.000 kommen. Inhalt und Boni hat der Nutzer noch nicht festgelegt, deshalb ist nichts davon gebaut.
 - In der Arena liegen offensiv, ausgewogen und defensiv im Score eng beieinander (offensiv leicht vorn, defensiv schafft höhere Schwierigkeiten).
 - Sehr hohe Highscores (ab etwa 1e40) geben große Boni. Wirkung auf das Spiel nach Ascension 5 ist nicht gemessen.
