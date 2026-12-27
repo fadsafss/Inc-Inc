@@ -1,0 +1,553 @@
+
+'use strict';
+/* ==========================================================================
+   SPIELLOGIK ohne Oberfläche. Alle Balancing-Werte stehen in den Tabellen
+   hier oben: STATS, CFG, POOLS, SECRET, DUST, DUSTUP, TREE, ORES, FORGE, WEATHER,
+   INDEX (Ore Index), ASC (Ascension), RETENTION, TRANS, FUSION, CHAL (Challenges), ACH (Achievements).
+   Der Dungeon (Ascension 5) steht mit eigenen Tabellen in dungeon.js.
+   IDs nie umbenennen oder neu vergeben, sie stehen in den Spielständen.
+   asc:n an einem Eintrag heißt: erst ab Ascension n vorhanden.
+   ========================================================================== */
+
+/* Testmodus (F8). aktiv:false schaltet ihn komplett ab: kein Menü, keine Taste. */
+const DEV_CFG={aktiv:true,taste:'F8',key:'findling-dev'};
+
+/* Werte von unten nach oben. Ein Button kostet den Wert davor und setzt alles darunter auf 0.
+   key: Name in den Boni, kosten: Grundpreis, soft: ab hier sinkt der Ertrag,
+   auto: Upgrade, das automatisch kauft, braucht: Upgrade, das den Wert freischaltet */
+const STATS=[
+ {n:'Cash',key:'cash'},
+ {n:'Multiplier',key:'mult',kosten:10,soft:1e7,auto:'f2'},
+ {n:'Rebirth',key:'rebirth',kosten:50,soft:1e4,auto:'f7'},
+ {n:'Super Rebirth',key:'super',kosten:100,soft:100,auto:'f12',braucht:'f4'},
+ {n:'Evolution',key:'evo',kosten:1000,soft:50,auto:'h1',braucht:'f4',asc:1}
+];
+const CFG={
+  ertrag:2,                       // jeder Button gibt genau x2 vom Button davor ...
+  preise:[1,5,20],preisSprung:100, // ... und kostet 1, 5, 20, 100, 500, 2K ... mal den Grundpreis
+  kopplung:1/3,                   // Rebirth verstärkt Multiplier usw. mit (1 + Wert)^kopplung
+  softExp:.5,                     // Softcap: Ertrag mal (Softcap / Wert)^softExp
+  autoRate:.3,                    // Autos: Anteil des besten bezahlbaren Buttons pro Sekunde
+  runeBase:2,                     // Runen pro Sekunde ohne Boni; sie rollen nur im Runes-Menü
+  runeAt:5,winterAt:1e6,winterExp:1/3, // Runes ab Rebirth, Prestige ab Cash; tausendmal so viel Cash gibt zehnmal so viele Points
+  autoPP:.01,                     // Passive Prestige: Anteil der möglichen Prestige Points pro Sekunde
+  weatherFirst:300,weatherMin:420,weatherMax:720,weatherDur:100, // Events: erstes, Pause von/bis, Dauer (Sekunden)
+  offlineMax:12*3600,
+  // Mine
+  felder:28,                      // Felder je Wand
+  quota:20,quotaPlus:16,quotaQuad:.3,quotaMax:1e5, // Blöcke bis zur nächsten Tiefe: Start, mehr je Tiefe, Zuschlag im Quadrat der Tiefe, Obergrenze
+  tiefeMax:[50,100,250,1000,2500], // tiefste Ebene je Ascension (0 bis 4), der letzte Wert gilt auch danach
+  krit:5,                         // Critical Mine: so viel Schaden macht ein Treffer
+  blockHP:3,blockBreite:5,blockExp:3, // Leben = blockHP x (1 + (Tiefe-1)/blockBreite)^blockExp; zählt für Drill, Geoden, Kristalle
+  geode:.025,geodeMax:.15,kristall:.01,kristallAb:5, // Anteile an der Wand
+  stein:.35,steinBis:10,          // Stein nimmt bis zu dieser Tiefe gleichmäßig auf 0 ab
+  geodeHP:3,kristallHP:6,steinHP:.6, // Leben im Vergleich zum Erz
+  steinCash:1,geodeRolls:45,geodeLuck:4, // Stein: Sekunden Cash. Geode: Sekunden Runen mit so viel Luck
+  kristallWert:25,                // Kristall: so viele durchschnittliche Erze dieser Tiefe
+  neu:5,neuFaktor:.92,neuMin:.2,  // Sekunden bis ein Feld nachwächst, Faktor je Upgrade-Level, Untergrenze
+  drill:.35,drillWachstum:1.28
+};
+/* Obergrenze für alle Werte. Unendlich würde als null gespeichert und wäre nach dem Laden 0. */
+const ZMAX=1e300;
+const plus=(a,b)=>{const x=a+b;return x<ZMAX?x:ZMAX;};
+/* Nur vom Testmodus gesetzt: Zusatzfaktoren, erzwungene Drops, Eventdauer, Autos aus */
+const TEST={mul:null,drop:[],dauer:0,autosAus:false,pools:false};
+
+/* Rune: [Name, 1/x, Wirkung, Bonus je Kopie, Cap, Extras]
+   Extras (freiwillig): dust = fester Dust je Kopie, h = true/false erzwingt oder verbietet Rune Retention,
+   weg = Text statt Chance für Runen, die man nicht würfelt.
+   halten am Pool: ab dieser Seltenheit bleiben seine Runen durch Rune Retention erhalten. */
+const POOLS=[
+ {name:'Forest Rune',halten:1e6,runes:[
+  ['Moss Rune',3,'cash',.01,200],['Root Rune',10,'mult',.01,200],['Leaf Rune',50,'cash',.05,80],['Bloom Rune',300,'mult',.05,80],
+  ['Vine Rune',2500,'rebirth',.1,40],['Elder Rune',1e5,'speed',.05,20],['Spirit Rune',5e7,'luck',.2,20],['Primordial Rune',1e12,'all',.1,10]]},
+ {name:'Abyss Rune',braucht:'f8',halten:1e7,runes:[
+  ['Bubble',10,'cash',.02,450],['Coral',120,'rebirth',.02,200],['Pearl',2000,'mult',.1,90],['Shark',8e4,'frost',.05,40],
+  ['Anglerfish',5e6,'super',.2,20],['Kraken',5e9,'bulk',.1,20],['Leviathan',1e12,'luck',.5,8],['Atlantis',1e14,'frost',1,4]]},
+ {name:'Volcanic Rune',asc:1,halten:1e13,runes:[
+  ['Ember',50,'cash',.01,200],['Ash',3000,'mult',.02,100],['Basalt',5e5,'credit',.02,50],['Magma',1e8,'super',.05,40],
+  ['Salamander',3e10,'evo',.05,20],['Geyser',1e13,'speed',.05,10],['Phoenix',1e15,'frost',.25,8],['Caldera',1e18,'luck',.5,4]]},
+ {name:'Celestial Rune',asc:2,halten:1e17,runes:[
+  ['Stardust',1e4,'cash',.02,200],['Comet',3e6,'rebirth',.02,100],['Nebula',1e9,'dust',.02,50],['Eclipse',1e12,'trans',.05,20],
+  ['Pulsar',3e14,'speed',.05,10],['Quasar',1e17,'bulk',.1,10],['Zodiac',1e19,'frost',.25,8],['Supernova',1e21,'luck',.5,4]]},
+ {name:'Void Rune',asc:3,halten:1e18,runes:[
+  ['Shade',1e9,'cash',.02,200],['Rift',1e12,'mult',.02,100],['Echo',1e14,'credit',.04,50],['Eventide',1e16,'dust',.05,20],
+  ['Null',1e18,'evo',.1,10],['Oblivion',1e20,'bulk',.1,10],['Entropy',1e22,'sing',.25,4],['Eternity',1e24,'all',.25,4]]}
+];
+const SECRET={name:'Glitched',chance:4e5,key:'luck',per:.25,cap:4,extra:{h:true}};
+/* Alle Boni-Schlüssel mit Anzeigenamen; die Werte aus STATS kommen automatisch dazu.
+   all wirkt nur auf die Werte aus STATS, nie auf Runen, Mine, Dust oder Prestige Points. */
+const KEYTXT={...Object.fromEntries(STATS.map(x=>[x.key,x.n])),all:'All Stats',speed:'Rune Speed',luck:'Rune Luck',bulk:'Rune Bulk',frost:'Prestige Points',
+ dmg:'Mining Damage',credit:'Mining Credits',auto:'Auto Drill',geo:'Geoden',dust:'Rune Dust',raff:'Dust seltener Runen',trans:'Transcendence',sing:'Singularity',
+ resp:'Ore Respawn',oreluck:'Ore Luck',runeeff:'Rune Effect'};
+
+/* Rune Dust je Kopie über dem Cap: (1/x-Wert / bezug)^exp, mindestens 1.
+   Glitched ignoriert Rune Luck. Deshalb zählt dort x mal aktuelles Luck, sonst wäre sie später viel zu billig.
+   selten: ab dieser Seltenheit wirkt die Rare Rune Refinery. */
+const DUST={bezug:3,exp:.5,selten:1e4};
+/* Upgrades für Rune Dust. ab: insgesamt verdienter Dust, ab dem es erscheint. lv: Faktor je Level, p: Zuschlag je Level (addiert) */
+const DUSTUP=[
+ {id:'luck',n:'Rune Luck',d:'Rune Luck ×1,1',ab:0,c:100,g:2.6,max:40,lv:{luck:1.1}},
+ {id:'cash',n:'Cash Empowerment',d:'Cash ×1,2',ab:0,c:200,g:2.5,max:35,lv:{cash:1.2}},
+ {id:'speed',n:'Rune Speed',d:'Rune Speed ×1,05',ab:50,c:500,g:3,max:25,lv:{speed:1.05}},
+ {id:'dust',n:'Dust Multiplier',d:'Rune Dust ×1,1',ab:150,c:1000,g:3,max:35,lv:{dust:1.1}},
+ {id:'bulk',n:'Rune Bulk',d:'Rune Bulk ×1,1',ab:300,c:3000,g:3.6,max:25,lv:{bulk:1.1}},
+ {id:'mine',n:'Mining Empowerment',d:'Mining Damage ×1,15 und Mining Credits ×1,05',ab:500,c:5000,g:3,max:30,lv:{dmg:1.15,credit:1.05}},
+ {id:'pp',n:'Prestige Empowerment',d:'Prestige Points ×1,1',ab:700,c:10000,g:3.2,max:25,lv:{frost:1.1}},
+ {id:'power',n:'Rune Power',d:'Runen-Buffs +1 %, nicht bei All Stats',ab:1500,c:20000,g:3.2,max:30,p:.01},
+ {id:'cap',n:'Rune Capacity',d:'Rune Caps +2 %, nicht bei All Stats',ab:2500,c:40000,g:3.2,max:30,p:.02},
+ {id:'raff',n:'Rare Rune Refinery',d:'Dust seltener Runen ×1,15',ab:4000,c:1e5,g:3.2,max:25,lv:{raff:1.15}},
+ {id:'mult',n:'Multiplier Empowerment',d:'Multiplier ×1,1',asc:1,ab:2e4,c:1e7,g:3.5,max:25,lv:{mult:1.1}},
+ {id:'evo',n:'Evolution Empowerment',d:'Evolution ×1,1',asc:1,ab:1e5,c:1e9,g:4.5,max:20,lv:{evo:1.1}},
+ {id:'trans',n:'Transcendent Dust',d:'Transcendence ×1,1',asc:2,ab:1e6,c:1e13,g:5,max:15,lv:{trans:1.1}},
+ {id:'sing',n:'Singular Dust',d:'Singularity ×1,1',asc:3,ab:1e7,c:1e17,g:5,max:15,lv:{sing:1.1}}
+];
+
+const TREE=[
+ {id:'f1',n:'Starter Boost',d:'Cash und Multiplier ×3',c:1,m:{cash:3,mult:3}},
+ {id:'f2',n:'Auto Multiplier',d:'',c:2,r:'f1'},
+ {id:'f3',n:'Fast Runes',d:'Rune Speed ×1,5',c:3,r:'f1',m:{speed:1.5}},
+ {id:'f4',n:'Super Rebirth',d:'Neuer Wert',c:6,r:'f2'},
+ {id:'f5',n:'Lucky',d:'Rune Luck ×2',c:8,r:'f3',m:{luck:2}},
+ {id:'f6',n:'Mine',d:'Neues Menü',c:15,r:'f4'},
+ {id:'f7',n:'Auto Rebirth',d:'',c:60,r:'f4'},
+ {id:'f8',n:'Abyss Rune',d:'Neue Runen',c:200,r:'f5'},
+ {id:'f10',n:'More Prestige',d:'Prestige Points ×2',c:600,r:'f6',m:{frost:2}},
+ {id:'f9',n:'Double Bulk',d:'Rune Bulk ×2',c:2000,r:'f8',m:{bulk:2}},
+ {id:'f12',n:'Auto Super',d:'',c:5000,r:'f7'},
+ {id:'f13',n:'Stat Boost',d:'All Stats ×1,05',c:4000,g:2.6,max:40,r:'f10',lv:{all:1.05}},
+ {id:'f14',n:'Super Lucky',d:'Rune Luck ×3',c:20000,r:'f9',m:{luck:3}},
+ {id:'f15',n:'Dual Runes',d:'Zwei auf einmal rollen',c:100000,r:'f14'},
+ {id:'f11',n:'Rune Speed',d:'Rune Speed ×1,1',c:3000,g:5,max:15,r:'f8',lv:{speed:1.1}},
+ {id:'f16',n:'Mine Power',d:'Mining Damage ×1,5',c:500,g:6,max:15,r:'f6',lv:{dmg:1.5}},
+ {id:'g1',n:'Volcanic Heat',d:'Rune Speed ×1,25',asc:1,c:5e6,r:'f15',m:{speed:1.25}},
+ {id:'g2',n:'Evolved Cash',d:'Cash ×2',asc:1,c:2e8,r:'g1',m:{cash:2}},
+ {id:'g3',n:'Evolution Boost',d:'Evolution ×1,12',asc:1,c:3e7,g:4,max:15,r:'g1',lv:{evo:1.12}},
+ {id:'g4',n:'Rich Veins',d:'Mining Credits ×1,5',asc:1,c:1e6,r:'f16',m:{credit:1.5}},
+ {id:'h1',n:'Auto Evolution',d:'',asc:2,c:1e10,r:'g3'},
+ {id:'h2',n:'Auto Dust',d:'Kauft Rune Upgrades von selbst',asc:2,c:2e11,r:'g2'},
+ {id:'h3',n:'Triple Runes',d:'Drei auf einmal rollen',asc:2,c:5e12,r:'g2'},
+ {id:'k1',n:'Passive Prestige',d:'1 % der Prestige Points pro Sekunde, ohne Reset',asc:3,c:3e19,r:'h1'},
+ {id:'k2',n:'Auto Mine',d:'Kauft Mine Upgrades von selbst',asc:1,c:5e6,r:'g4'},
+ {id:'h4',n:'Auto Tree',d:'Kauft den Prestige Tree von selbst',asc:2,c:1e14,r:'h2'}
+];
+/* Alles, was von selbst läuft, in der Reihenfolge der Settings. Schlüssel = Tree-Upgrade.
+   Abgeschaltete stehen in s.autoAus. Fusion, Challenges, Events und Achievements bleiben absichtlich Handarbeit. */
+const AUTOS=['f2','f7','f12','h1','k2','h2','h4','k1'];
+/* Erze. wert: Mining Credits, ab: erste Tiefe, spitze: Tiefe mit dem höchsten Gewicht, danach wird es seltener,
+   gew: Gewicht beim Auswürfeln, f: Farbe. Die echten Chancen je Tiefe rechnet tileChancen() aus.
+   x: Besonderheit beim Abbauen, d: ihr Text. hp = härter für den Drill, rollen = Sekunden Runen, kette = baut so viele andere
+   Felder mit ab, cash = Sekunden Cash, frisch = alle Felder wachsen sofort nach, tiefe = zählt so oft für die nächste Tiefe. */
+const ORES=[
+ {n:'Copper',wert:1,ab:1,spitze:4,gew:100,f:'#d08a5e'},
+ {n:'Iron',wert:3,ab:3,spitze:10,gew:70,f:'#b9bec6'},
+ {n:'Silver',wert:8,ab:6,spitze:18,gew:45,f:'#e4e9ef'},
+ {n:'Gold',wert:20,ab:10,spitze:30,gew:28,f:'#f2c94f'},
+ {n:'Diamond',wert:50,ab:15,spitze:50,gew:16,f:'#7fdcee'},
+ {n:'Emerald',wert:125,ab:21,spitze:80,gew:9,f:'#62cf8b'},
+ {n:'Ruby',wert:300,ab:30,spitze:120,gew:6,asc:1,f:'#f0566a'},
+ {n:'Obsidian',wert:750,ab:45,spitze:160,gew:4,asc:1,f:'#6d5a8c'},
+ {n:'Starstone',wert:2000,ab:70,spitze:220,gew:3,asc:2,f:'#ffe9a8'},
+ {n:'Meteorite',wert:5000,ab:110,spitze:300,gew:2,asc:2,f:'#c9774a'},
+ {n:'Voidstone',wert:12500,ab:160,spitze:400,gew:1.3,asc:3,f:'#8f6bff'},
+ {n:'Singularite',wert:30000,ab:250,spitze:600,gew:.8,asc:3,f:'#f3f0ff'},
+ {n:'Titanium',wert:75000,ab:170,spitze:450,gew:.8,asc:4,f:'#9fb4c8',x:{hp:4},d:'Besonders hart'},
+ {n:'Amethyst',wert:1.2e5,ab:185,spitze:550,gew:.6,asc:4,f:'#c77dff',x:{rollen:10},d:'Rollt Runen'},
+ {n:'Mythril',wert:2.5e5,ab:200,spitze:700,gew:.45,asc:4,f:'#4fd8c4',x:{kette:2},d:'Baut 2 Felder mit ab'},
+ {n:'Celestium',wert:6e5,ab:225,spitze:900,gew:.3,asc:4,f:'#8fb8ff',x:{cash:60},d:'Gibt Cash'},
+ {n:'Aetherium',wert:1.5e6,ab:260,spitze:1300,gew:.2,asc:4,f:'#ff9ecf',x:{frisch:1},d:'Füllt die Wand'},
+ {n:'Eternium',wert:4e6,ab:310,spitze:2000,gew:.12,asc:4,f:'#ffd98a',x:{tiefe:50},d:'Zählt 50-mal für die Tiefe'}
+];
+/* Ore Index: Jedes abgebaute Erz zählt für immer in s.index (Schlüssel = Index in ORES, 's' = Stein).
+   boni: Faktor je Meilenstein. ziele: Mengen je Klasse, seltene Erze brauchen weniger.
+   rar: Rarity zur Anzeige (Index in DRAR).
+   erz: [Boni-Schlüssel, Klasse]; jeder Schlüssel kommt nur einmal vor, All Stats gibt es hier nie. */
+const INDEX={
+ boni:[1.02,1.05,1.1,1.2,1.35,1.55,1.8],
+ ziele:[[1,10,100,1e3,1e4,1e5,1e6],[1,10,50,500,5e3,5e4,5e5],[1,5,25,200,2e3,2e4,2e5],[1,3,15,100,1e3,1e4,1e5],[1,3,10,50,250,2500,25e3]],
+ rar:{s:0,0:0,1:0,2:1,3:1,4:2,5:2,6:3,7:3,8:4,9:4,10:5,11:5,12:4,13:4,14:5,15:5,16:6,17:6},
+ erz:{s:['cash',2],0:['mult',0],1:['dmg',0],2:['rebirth',0],3:['frost',0],4:['luck',1],5:['speed',1],6:['credit',1],7:['bulk',2],8:['super',2],9:['auto',2],10:['sing',3],11:['geo',3],
+  12:['resp',3],13:['dust',3],14:['evo',3],15:['trans',4],16:['raff',4],17:['oreluck',4]}
+};
+/* Mine Upgrades, bezahlt mit Mining Credits. ab: nötige Tiefe, lv: Faktor je Level, p: Zuschlag je Level (addiert, wirkt über minePlus) */
+const FORGE=[
+ {id:'pick',n:'Pickaxe',d:'Mining Damage ×1,25',ab:1,c:10,g:1.6,max:60,lv:{dmg:1.25}},
+ {id:'drill',n:'Auto Drill',d:'Baut von selbst ab',ab:1,c:25,g:1.75,max:40},
+ {id:'resp',n:'Faster Respawn',d:'Felder wachsen 8 % schneller nach',ab:1,c:40,g:1.9,max:40},
+ {id:'wire',n:'Cash Boost',d:'Cash ×1,2',ab:1,c:60,g:2.2,max:40,lv:{cash:1.2}},
+ {id:'value',n:'Ore Value',d:'Mining Credits ×1,1',ab:2,c:80,g:2.2,max:40,lv:{credit:1.1}},
+ {id:'can',n:'Stat Boost',d:'Multiplier und Rebirth ×1,1',ab:3,c:150,g:2.4,max:35,lv:{mult:1.1,rebirth:1.1}},
+ {id:'thread',n:'Rune Luck',d:'Rune Luck ×1,1',ab:6,c:500,g:2.8,max:30,lv:{luck:1.1}},
+ {id:'clock',n:'Rune Speed',d:'Rune Speed ×1,05',ab:10,c:2000,g:3.5,max:20,lv:{speed:1.05}},
+ {id:'lens',n:'Prestige Boost',d:'Prestige Points ×1,1',ab:15,c:4000,g:3,max:30,lv:{frost:1.1}},
+ {id:'anvil',n:'All Stats',d:'All Stats ×1,05',ab:21,c:30000,g:6,max:5,lv:{all:1.05}},
+ {id:'sift',n:'Dust Sifter',d:'Rune Dust ×1,1',asc:1,ab:30,c:1e6,g:3,max:25,lv:{dust:1.1}},
+ {id:'star',n:'Star Drill',d:'Auto Drill ×1,25',asc:2,ab:50,c:1e8,g:2.4,max:35,lv:{auto:1.25}},
+ {id:'finder',n:'Geode Finder',d:'Geoden ×1,1',asc:2,ab:70,c:3e8,g:3,max:20,lv:{geo:1.1}},
+ {id:'grav',n:'Gravity Pick',d:'Mining Credits ×1,1',asc:3,ab:100,c:2e11,g:3,max:25,lv:{credit:1.1}},
+ {id:'oluck',n:'Ore Luck',d:'Seltene Erze ×1,05',asc:4,ab:1,c:1e12,g:2.4,max:30,lv:{oreluck:1.05}},
+ {id:'multi',n:'Multi Mine',d:'+2 % Chance auf ein zweites Feld',asc:4,ab:1,c:2e12,g:2.4,max:25,p:.02},
+ {id:'dbl',n:'Double Ore',d:'+2 % Chance, doppelt für den Ore Index zu zählen',asc:4,ab:1,c:3e12,g:2.4,max:25,p:.02},
+ {id:'krit',n:'Critical Mine',d:'+2 % Chance auf ×5 Mining Damage',asc:4,ab:1,c:5e12,g:2.4,max:25,p:.02},
+ {id:'magnet',n:'Ore Magnet',d:'Mining Credits ×1,1',asc:4,ab:180,c:1e13,g:2.8,max:25,lv:{credit:1.1}},
+ {id:'index',n:'Index Power',d:'Ore Index +2 %',asc:4,ab:190,c:2e13,g:2.8,max:25,p:.02}
+];
+const WEATHER=[
+ {id:'rain',n:'Stat Event',d:'Multiplier und Rebirth',m:{mult:3,rebirth:3},h:{mult:5,rebirth:5},u:()=>true},
+ {id:'stars',n:'Luck Event',d:'Rune Luck',m:{luck:3},h:{luck:5},u:s=>U.runes(s)},
+ {id:'quake',n:'Mining Event',d:'Mining Damage',m:{dmg:3},h:{dmg:5},u:s=>U.mine(s)},
+ {id:'cold',n:'Prestige Event',d:'Prestige Points',m:{frost:2},h:{frost:3},u:s=>s.winters>2}
+];
+/* Ascension. Index = bisherige Ascension. pp: in dieser Ascension verdiente Prestige Points, tiefe: Mine.
+   boni gelten dauerhaft und werden immer aus s.asc berechnet, nie gespeichert.
+   weich: Diese Ascension setzt nichts zurück außer dem Zähler der verdienten Prestige Points für die nächste.
+   runeeff stärkt nur den Teil eines Runen-Buffs über ×1. Eine weitere Zeile genügt für die nächste Ascension. */
+const ASC=[
+ {n:'Evolution',pp:1e6,tiefe:25,boni:{cash:5,mult:2,rebirth:1.5,frost:2,luck:1.5,speed:1.25,bulk:1.5,dmg:3,credit:1.5},
+  neu:['Neuer Wert: Evolution','Volcanic Runes','Neue Erze und Mine bis Tiefe 100','Neue Prestige-Upgrades und Auto Mine','Neue Rune Upgrades']},
+ {n:'Transcendence',pp:1e13,tiefe:80,boni:{cash:3,rebirth:2,super:1.5,frost:2,luck:1.5,speed:1.25,bulk:1.5,dmg:3,credit:1.5,dust:1.5},
+  neu:['Transcendence','Celestial Runes','Challenges','Auto Evolution, Auto Dust, Auto Tree, Triple Runes','Neue Erze und Mine bis Tiefe 250']},
+ {n:'Singularity',pp:2e17,tiefe:135,boni:{cash:5,super:2,evo:1.5,frost:2,luck:1.5,speed:1.25,bulk:1.5,dmg:8,credit:3,dust:1.5},
+  neu:['Singularity durch Rune Fusion','Void Runes','Neue Challenges','Passive Prestige','Neue Erze und Mine bis Tiefe 1.000','Rune Retention für spätere Ascensions']},
+ {n:'Mining Expansion',weich:true,pp:1e22,tiefe:175,boni:{dmg:2,credit:2,resp:1.5,oreluck:1.5,dust:1.25},
+  neu:['Sechs neue Erze','Mine bis Tiefe 2.500','Ore Luck, Multi Mine, Double Ore, Critical Mine, Ore Magnet, Index Power','Stats, Runen, Mine und Upgrades bleiben']},
+ {n:'Dungeon',weich:true,pp:5e22,tiefe:220,boni:{luck:2,speed:1.5,bulk:1.5,dust:2,runeeff:1.1},
+  neu:['Dungeon mit Bossen','Equipment und Chests','Dungeon Runes','Arena','Stats, Runen, Mine und Upgrades bleiben']}
+];
+/* Ab dieser Ascension behält ein Ascension-Reset seltene Runen. Welche: POOLS[].halten oder h:true/false an der Rune */
+const RETENTION={ab:3};
+/* Transcendence: Ein einstellbarer Teil der neuen Mining Credits wird umgewandelt.
+   wirkung: Zuschlag je Zehnerpotenz, stufen: Meilensteine */
+const TRANS={ab:2,kurs:.001,anteile:[0,.25,.5,.75],wirkung:{evo:.1,luck:.1,cash:.15},
+ stufen:[{bei:100,m:{speed:1.25}},{bei:1e4,m:{bulk:1.25}},{bei:1e6,m:{frost:1.5}},{bei:1e8,m:{dust:1.5}},{bei:1e10,m:{luck:1.5}}]};
+/* Rune Fusion: verbraucht nur Kopien über dem Cap, stärkt den Buff der Rune um per je Stufe und gibt Singularity.
+   Kosten = Grund-Cap x start x wachstum^Stufe. All-Stats-Runen lassen sich nicht fusionieren. */
+const FUSION={ab:3,max:10,start:2,wachstum:10,per:.05,wirkung:{cash:.3,super:.2,dust:.2}};
+/* Challenges: regel schaltet etwas ab (autos, runen, mine, baum) oder schwächt Werte (m). Ziel ist Cash. lohn gilt je Stufe dauerhaft. */
+const CHAL=[
+ {id:'c1',n:'Handarbeit',d:'Alle Autos stehen still',asc:2,regel:{autos:1},ziel:[1e22,1e29,1e35],lohn:{mult:1.25}},
+ {id:'c2',n:'Rune Silence',d:'Runen geben keine Buffs',asc:2,regel:{runen:1},ziel:[1e19,1e23,1e26],lohn:{luck:1.25}},
+ {id:'c3',n:'Inflation',d:'Cash nur ein Millionstel',asc:2,regel:{m:{cash:1e-6}},ziel:[1e16,1e22,1e28],lohn:{cash:1.5}},
+ {id:'c4',n:'Cave-in',d:'Mine Upgrades wirken nicht',asc:2,regel:{mine:1},ziel:[1e21,1e27,1e33],lohn:{credit:1.25}},
+ {id:'c5',n:'Bare Roots',d:'Boni aus dem Prestige Tree wirken nicht',asc:3,regel:{baum:1},ziel:[1e29,1e32,1e35],lohn:{dust:1.25}},
+ {id:'c6',n:'Event Horizon',d:'Keine Autos, keine Runen-Buffs',asc:3,regel:{autos:1,runen:1},ziel:[1e25,1e27,1e29],lohn:{evo:1.25}}
+];
+/* Achievements: je Reihe ist nur der nächste Meilenstein sichtbar und wird von Hand abgeholt.
+   feld: Pfad im Spielstand (oder wert: Funktion). Jeder Meilenstein gibt +b auf key, innerhalb einer Reihe addiert. {z} = Ziel */
+const ACH=[
+ {id:'presses',n:'Total Buttons Pressed',t:'Drücke {z} Buttons',feld:'presses',ziele:[100,1e3,1e4,1e5,1e6,1e7,1e8],key:'mult',b:.03},
+ {id:'rolls',n:'Total Rune Rolls',t:'Rolle {z} Runen',feld:'rolls',ziele:[1e3,1e5,1e7,1e9,1e11,1e13,1e15],key:'speed',b:.02,u:s=>U.runes(s)},
+ {id:'copies',n:'Total Rune Copies',t:'Sammle {z} Kopien',feld:'life.copies',ziele:[1e3,1e5,1e7,1e9,1e11,1e13,1e15],key:'dust',b:.05,u:s=>U.runes(s)},
+ {id:'unique',n:'Unique Runes Discovered',t:'Entdecke {z} verschiedene Runen',wert:s=>Object.keys(s.disc).length,ziele:[5,10,15,20,25,30,35,41],key:'luck',b:.05,u:s=>U.runes(s)},
+ {id:'maxed',n:'Maxed Runes',t:'Hab {z} Runen gleichzeitig voll',feld:'life.maxed',ziele:[3,8,14,20,26,32],key:'bulk',b:.03,u:s=>U.runes(s)},
+ {id:'dust',n:'Total Rune Dust Earned',t:'Verdiene {z} Rune Dust',feld:'life.dust',ziele:[100,1e4,1e6,1e8,1e10,1e12,1e14],key:'dust',b:.05,u:s=>s.life.dust>0},
+ {id:'depth',n:'Highest Mining Depth',t:'Erreiche Tiefe {z}',feld:'life.depth',ziele:[5,10,25,50,100,250,500,1000],key:'credit',b:.05,u:s=>U.mineJe(s)},
+ {id:'ores',n:'Total Ores Mined',t:'Bau {z} Erze ab',feld:'life.ores',ziele:[100,1e3,1e4,1e5,1e6,1e7,1e8],key:'credit',b:.03,u:s=>U.mineJe(s)},
+ {id:'geo',n:'Total Geodes Opened',t:'Öffne {z} Geoden',feld:'life.geo',ziele:[5,50,500,3000,15000,60000],key:'dmg',b:.05,u:s=>U.mineJe(s)},
+ {id:'credits',n:'Total Mining Credits Earned',t:'Verdiene {z} Mining Credits',feld:'life.credits',ziele:[1e3,1e5,1e7,1e9,1e11,1e13],key:'credit',b:.03,u:s=>U.mineJe(s)},
+ {id:'cash',n:'Highest Cash',t:'Besitze {z} Cash',feld:'max.0',ziele:[1e6,1e9,1e12,1e15,1e18,1e21,1e24,1e27,1e30],key:'cash',b:.1},
+ {id:'mult',n:'Highest Multiplier',t:'Besitze {z} Multiplier',feld:'max.1',ziele:[1e3,1e6,1e9,1e12,1e15,1e18],key:'mult',b:.05,u:s=>s.max[1]>0},
+ {id:'rebirth',n:'Highest Rebirth',t:'Besitze {z} Rebirth',feld:'max.2',ziele:[100,1e4,1e6,1e8,1e10,1e12],key:'rebirth',b:.05,u:s=>s.max[2]>0},
+ {id:'super',n:'Highest Super Rebirth',t:'Besitze {z} Super Rebirth',feld:'max.3',ziele:[10,1e3,1e5,1e7,1e9],key:'super',b:.05,u:s=>s.max[3]>0},
+ {id:'events',n:'Events Caught',t:'Aktiviere {z} Events',feld:'wcaught',ziele:[10,50,200,500],key:'frost',b:.03,u:s=>s.wcaught>0||!!s.wth},
+ {id:'asc',n:'Ascensions',t:'Erreiche Ascension {z}',wert:s=>s.asc,ziele:ASC.map((_,i)=>i+1),key:'frost',b:.1,u:s=>U.asc(s)},
+ {id:'chal',n:'Challenges Completed',t:'Schaffe {z} Challenge-Stufen',wert:s=>chalZahl(s),ziele:[1,3,6,10,14,18],key:'evo',b:.05,u:s=>s.asc>=2}
+];
+const autoAn=(s,id)=>!!s.tree[id]&&!s.autoAus[id];
+/* Was ist frei? */
+const U={
+ runes:s=>s.max[2]>=CFG.runeAt||s.winters>0||s.asc>0, winter:s=>s.max[0]>=CFG.winterAt||s.winters>0||s.asc>0,
+ mine:s=>!!s.tree.f6, mineJe:s=>!!s.tree.f6||s.asc>0,
+ asc:s=>s.asc>0||!!s.ascFrei||!!s.tree.f10,dungeon:s=>s.asc>=DCFG.ab,
+ stat:(s,i)=>(STATS[i].asc||0)<=s.asc&&(!STATS[i].braucht||!!s.tree[STATS[i].braucht]),
+ pool:(s,p)=>TEST.pools||(POOLS[p].asc||0)<=s.asc&&(!POOLS[p].braucht||!!s.tree[POOLS[p].braucht]),
+ auto:(s,i)=>!!STATS[i].auto&&autoAn(s,STATS[i].auto)&&!TEST.autosAus&&!regel(s).autos,
+ hands:s=>s.tree.h3?3:s.tree.f15?2:1
+};
+/* sv: Fassung des Spielstands. Ohne sv stammt er aus der Zeit vor Mining Credits, Rune Dust und Ascension.
+   max, presses, rolls, winters, frostTot, wcaught, life, index, dg, disc, ach und chalDone gelten für immer, alles andere setzt eine Ascension zurück. */
+function newState(){return{v:1,sv:2,mode:'stats',t:0,last:Date.now(),st:STATS.map(()=>0),max:STATS.map(()=>0),presses:0,runT:0,fastWinter:1e9,
+ winters:0,frost:0,frostTot:0,tree:{},runes:{},pools:[0],rolls:0,acc:0,
+ mine:{d:1,at:1,q:0,ores:ORES.map(()=>0),up:{},grid:[],geo:0,broken:0,tgt:null},credits:0,index:{},dg:dgNeuStand(),
+ dust:0,dustUp:{},disc:{},ach:{},life:{copies:0,ores:0,geo:0,credits:0,dust:0,depth:0,maxed:0},
+ asc:0,ascFrei:0,ascPP:0,ascT:0,trans:0,transAn:0,sing:0,fusion:{},chal:null,chalDone:{},autoAus:{},
+ wth:null,wNext:CFG.weatherFirst,wcaught:0};}
+
+/* Sieht das nach einem Spielstand aus? (Import und Start) */
+const istStand=o=>!!o&&typeof o==='object'&&o.v===1&&Array.isArray(o.st);
+/* Übernimmt v, wo es zum Typ der Vorgabe d passt. Unbekannte Felder bleiben erhalten. */
+function uebernimm(d,v){
+ if(v===undefined||v===null)return d;
+ if(Array.isArray(d)){
+  if(!Array.isArray(v))return d;
+  return d.length&&typeof d[0]==='number'?d.map((x,i)=>typeof v[i]==='number'?v[i]:x).concat(v.slice(d.length)):v;
+ }
+ if(d&&typeof d==='object'){
+  if(typeof v!=='object'||Array.isArray(v))return d;
+  const r={...v};for(const k in d)r[k]=uebernimm(d[k],v[k]);return r;
+ }
+ return d===null||typeof v===typeof d?v:d;
+}
+/* Macht aus einem alten, fremden oder beschädigten Spielstand einen gültigen: neue Felder kommen dazu,
+   negative, unendliche und unbekannte Einträge fliegen raus. */
+function mergeState(o){
+ const n=uebernimm(newState(),o),neu=newState(),alt=!(o.sv>=2);
+ const zahl=(v,d=0)=>typeof v==='number'&&v>=0?Math.min(v,ZMAX):d;
+ const ganz=(v,min,max)=>Math.min(max,Math.max(min,Math.floor(zahl(v,min))));
+ const stufen=(m,def)=>{const r={};for(const k in m){const max=def(k),v=Math.floor(m[k]);if(max&&v>0)r[k]=Math.min(max,v);}return r;};
+ for(const k of['t','presses','runT','fastWinter','winters','frost','frostTot','rolls','wNext','wcaught','credits','dust','ascPP','ascT','trans','sing'])n[k]=zahl(n[k],neu[k]);
+ for(const k in neu.life)n.life[k]=zahl(n.life[k]);
+ n.asc=ganz(n.asc,0,ASC.length);
+ n.st=n.st.map(v=>zahl(v));n.max=n.max.map(v=>zahl(v));n.acc=zahl(n.acc)%1;n.wNext=Math.min(n.wNext,CFG.weatherMax);
+ n.runes=stufen(n.runes,k=>runeOk(k)&&ZMAX); // zählt über den Cap hinaus weiter
+ n.disc=stufen(n.disc,k=>runeOk(k)&&1);for(const k in n.runes)n.disc[k]=1;
+ if(alt){ // Stand von früher: das gekaufte alte Upgrade "Ascension" erfüllt die Voraussetzungen für Ascension 1
+  n.ascFrei=n.tree.f17||o.ended?1:0;n.ascPP=n.frostTot;}
+ n.ascFrei=n.ascFrei?1:0;
+ if(n.autoDust===false)n.autoAus.h2=1;if(n.autoMine===false)n.autoAus.k2=1;delete n.autoDust;delete n.autoMine; // früher zwei einzelne Schalter
+ n.autoAus=stufen(n.autoAus,k=>AUTOS.includes(k)&&1);
+ n.tree=stufen(n.tree,k=>{const u=TREE.find(u=>u.id===k);return u&&(u.max||1);});
+ n.dustUp=stufen(n.dustUp,k=>DUSTUP.find(u=>u.id===k)?.max);
+ n.ach=stufen(n.ach,k=>ACH.find(a=>a.id===k)?.ziele.length);
+ n.fusion=stufen(n.fusion,k=>runeOk(k)&&runeDef(k)[2]!=='all'&&FUSION.max);
+ n.chalDone=stufen(n.chalDone,k=>CHAL.find(c=>c.id===k)?.ziel.length);
+ {const c=n.chal&&CHAL.find(c=>c.id===n.chal.id);n.chal=c&&c.asc<=n.asc&&(n.chalDone[c.id]||0)<c.ziel.length?{id:c.id}:null;}
+ if(!TRANS.anteile.includes(n.transAn))n.transAn=0;
+ n.pools=[...new Set(n.pools)].filter(p=>Number.isInteger(p)&&POOLS[p]&&U.pool(n,p)).slice(0,U.hands(n));if(!n.pools.length)n.pools=[0];
+ if(n.mode!=='runes'||!U.runes(n))n.mode='stats';
+ const m=n.mine;m.up=stufen(m.up,k=>{const u=FORGE.find(u=>u.id===k);return u&&u.max;});
+ m.ores=m.ores.map(v=>zahl(v));m.geo=zahl(m.geo);
+ if(!o.index)n.index={...m.ores.map(Math.floor)}; // vor dem Ore Index: mit dem beginnen, was der Stand noch weiß
+ n.index=stufen(n.index,k=>(k==='s'||/^\d+$/.test(k)&&!!ORES[k])&&ZMAX);
+ n.dg=dgMerge(n.dg,o.dg);m.broken=zahl(m.broken);
+ m.d=ganz(m.d,1,CFG.tiefeMax[CFG.tiefeMax.length-1]);m.at=ganz(m.at,1,m.d);m.q=ganz(m.q,0,quota(m.d));m.grid=[];m.tgt=null;
+ if(alt){ // Erze werden zu Mining Credits, die Lebenszeit-Werte starten mit dem, was der alte Stand noch weiß
+  const c=Math.floor(m.ores.reduce((a,x,i)=>a+x*(ORES[i]?ORES[i].wert:0),0));n.credits=zahl(c);m.ores=ORES.map(()=>0);
+  let kopien=0;for(const k in n.runes)kopien+=n.runes[k];
+  Object.assign(n.life,{copies:kopien,ores:m.broken,geo:m.geo,credits:n.credits,depth:n.tree.f6?m.d:0,maxed:cappedCount(n)});
+ }
+ const w=n.wth;n.wth=w&&WEATHER.some(x=>x.id===w.id)&&zahl(w.left)>0?{id:w.id,left:Math.min(w.left,CFG.weatherDur),hit:!!w.hit}:null;
+ return n;
+}
+const runeOk=k=>k==='secret'||/^\d+_\d+$/.test(k)&&!!POOLS[k.split('_')[0]]?.runes[k.split('_')[1]];
+const rid=(p,i)=>p+'_'+i;
+function runeDef(id){if(id==='secret')return[SECRET.name,SECRET.chance,SECRET.key,SECRET.per,SECRET.cap,SECRET.extra];const[p,i]=id.split('_');return POOLS[p].runes[i];}
+const DUP=Object.fromEntries(DUSTUP.map(u=>[u.id,u]));
+const dustZuschlag=(s,id)=>1+DUP[id].p*(s.dustUp[id]||0);
+/* Cap und Buff einer Rune samt Rune Capacity, Rune Power, Fusion und Rune Effect. All-Stats-Runen bleiben davon unberührt. */
+function runeCap(s,id){const d=runeDef(id);return d[2]==='all'?d[4]:Math.floor(d[4]*dustZuschlag(s,'cap')+1e-9);}
+const runenEffekt=s=>{let f=1;for(let i=0;i<s.asc;i++)f*=ASC[i].boni.runeeff||1;return f;};
+function runeBuff(s,id){const d=runeDef(id);return 1+d[3]*Math.min(runeCap(s,id),s.runes[id]||0)*(d[2]==='all'?1:dustZuschlag(s,'power')*(1+FUSION.per*(s.fusion[id]||0))*runenEffekt(s));}
+function cappedCount(s){let n=0;for(const k in s.runes)if(s.runes[k]>=runeCap(s,k))n++;return n;}
+/* Bleibt diese Rune bei der nächsten Ascension? */
+const runeSelten=id=>{const d=runeDef(id),x=d[5];return x&&x.h!==undefined?x.h:id!=='secret'&&d[1]>=POOLS[id.split('_')[0]].halten;};
+const bleibt=(s,id)=>s.asc>=RETENTION.ab&&(s.runes[id]||0)>0&&runeSelten(id);
+/* Challenges */
+const KEINE={},regel=s=>s.chal?CHAL.find(c=>c.id===s.chal.id).regel:KEINE;
+const chalZahl=s=>Object.values(s.chalDone).reduce((a,x)=>a+x,0);
+const chalZiel=(s,c)=>c.ziel[s.chalDone[c.id]||0];
+function chalStart(s,id){const c=CHAL.find(c=>c.id===id);if(!c||s.chal||c.asc>s.asc||!chalZiel(s,c))return false;resetRun(s);s.chal={id};E=compute(s);return true;}
+function chalEnde(s){s.chal=null;E=compute(s);}
+/* Achievements */
+const lesPfad=(s,p)=>p.split('.').reduce((o,k)=>o[k],s);
+const achWert=(s,a)=>a.feld?lesPfad(s,a.feld):a.wert(s);
+const achZiel=(s,a)=>a.ziele[s.ach[a.id]||0];
+const achFertig=(s,a)=>{const z=achZiel(s,a);return z!==undefined&&achWert(s,a)>=z;};
+function achHol(s,id){const a=ACH.find(a=>a.id===id);if(!a||!achFertig(s,a))return false;s.ach[id]=(s.ach[id]||0)+1;E=compute(s);return true;}
+/* Rundet auf Zahlen, die auch nach mehrmaligem Verdoppeln sauber aussehen */
+const GLATT=[1,1.5,2,2.5,3,4,5,6,8,10];
+function glatt(x){if(x<=1)return 1;const p=Math.pow(10,Math.floor(Math.log10(x)+1e-9)),m=x/p;let b=1;for(const g of GLATT){if(p===1&&g%1)continue;if(Math.abs(Math.log(m/g))<Math.abs(Math.log(m/b)))b=g;}return b*p;}
+function lvCost(u,l){return glatt(u.c*Math.pow(u.g||1,l));}
+/* Einzige Quelle aller Boni: ruft fn(schlüssel, faktor, herkunft) für jeden aktiven Bonus auf.
+   compute() multipliziert sie, die Tooltips und die Debug-Anzeige listen sie auf. */
+function jederBonus(s,fn){
+ const R=regel(s);
+ if(!R.runen)for(const id in s.runes){const d=runeDef(id);fn(d[2],runeBuff(s,id),d[0]);}
+ if(!R.baum)for(const n of TREE){const l=s.tree[n.id];if(!l)continue;for(const k in n.m)fn(k,n.m[k],n.n);for(const k in n.lv)fn(k,Math.pow(n.lv[k],l),n.n);}
+ if(!R.mine)for(const n of FORGE){const l=s.mine.up[n.id];if(l)for(const k in n.lv)fn(k,Math.pow(n.lv[k],l),'Mine: '+n.n);}
+ for(const n of DUSTUP){const l=s.dustUp[n.id];if(l)for(const k in n.lv)fn(k,Math.pow(n.lv[k],l),'Dust: '+n.n);}
+ for(let i=0;i<s.asc;i++)for(const k in ASC[i].boni)fn(k,ASC[i].boni[k],'Ascension '+(i+1));
+ for(const a of ACH){const l=s.ach[a.id];if(l)fn(a.key,1+a.b*l,'Achievement: '+a.n);}
+ for(const c of CHAL){const l=s.chalDone[c.id];if(l)for(const k in c.lohn)fn(k,Math.pow(c.lohn[k],l),'Challenge: '+c.n);}
+ if(s.trans>0){const l=Math.log10(1+s.trans);for(const k in TRANS.wirkung)fn(k,1+TRANS.wirkung[k]*l,'Transcendence');
+  for(const x of TRANS.stufen)if(s.trans>=x.bei)for(const k in x.m)fn(k,x.m[k],'Transcendence '+x.bei.toLocaleString('de-DE'));}
+ if(s.sing>0){const l=Math.log10(1+s.sing);for(const k in FUSION.wirkung)fn(k,1+FUSION.wirkung[k]*l,'Singularity');}
+ for(const k in s.index){const b=indexBonus(s,k);if(b>1)fn(INDEX.erz[k][0],b,'Ore Index: '+indexName(k));}
+ dgBoni(s,fn);
+ for(const k in R.m)fn(k,R.m[k],'Challenge-Regel');
+ if(s.wth){const w=WEATHER.find(w=>w.id===s.wth.id),m=s.wth.hit?w.h:w.m;for(const k in m)fn(k,m[k],w.n);}
+ for(const k in TEST.mul)fn(k,TEST.mul[k],'Testmodus');
+}
+/* Ore Index */
+const FORGEP=Object.fromEntries(FORGE.filter(u=>u.p).map(u=>[u.id,u.p]));
+const minePlus=(s,id)=>regel(s).mine?0:FORGEP[id]*(s.mine.up[id]||0);
+const indexName=k=>k==='s'?'Stein':ORES[k].n,indexZiele=k=>INDEX.ziele[INDEX.erz[k][1]];
+function indexStufe(s,k){const z=indexZiele(k),n=s.index[k]||0;let l=0;while(l<z.length&&n>=z[l])l++;return l;}
+const indexWert=(s,l)=>l?1+(INDEX.boni[l-1]-1)*(1+minePlus(s,'index')):1;
+const indexBonus=(s,k)=>indexWert(s,indexStufe(s,k));
+const INDEXKEYS=['s',...ORES.map((_,i)=>String(i))];
+function compute(s){
+ const E={};for(const k in KEYTXT)E[k]=1;
+ jederBonus(s,(k,f)=>{E[k]*=f;});
+ const drill=regel(s).mine?0:s.mine.up.drill;E.drill=drill?CFG.drill*Math.pow(CFG.drillWachstum,drill-1)*Math.sqrt(E.dmg)*E.auto:0;
+ E.respawn=Math.max(CFG.neuMin,CFG.neu*Math.pow(CFG.neuFaktor,regel(s).mine?0:s.mine.up.resp||0))/E.resp;
+ E.multi=minePlus(s,'multi');E.dbl=minePlus(s,'dbl');E.krit=minePlus(s,'krit');
+ E.speed*=CFG.runeBase;E.rps=E.speed*E.bulk;
+ return E;
+}
+/* Herkunft eines Multiplikators als [[Name, Faktor], ...], größter zuerst */
+function quellen(s,...keys){const q=[];jederBonus(s,(k,f,n)=>{if(f!==1&&keys.includes(k))q.push([n,f]);});return q.sort((a,b)=>b[1]-a[1]);}
+function statQuellen(s,i){
+ const q=quellen(s,STATS[i].key,'all'),v=verstaerkt(s,i);
+ if(v!==1)q.unshift([STATS[i+1].n,v]);
+ if(i&&softMul(s,i)<1)q.push(['Softcap',softMul(s,i)]);
+ return q;
+}
+let E=null;
+/* Verstärkung durch den nächsthöheren Wert: Multiplier wirkt voll auf Cash, danach gilt CFG.kopplung */
+const verstaerkt=(s,i)=>i+1>=STATS.length?1:i===0?1+s.st[1]:Math.pow(1+s.st[i+1],CFG.kopplung);
+const statMul=(s,i)=>E.all*E[STATS[i].key]*verstaerkt(s,i);
+const cashRate=s=>Math.min(ZMAX,statMul(s,0));
+// Preise laufen 1, 5, 20, 100, 500, 2K ... und bleiben dadurch immer glatt
+function tierMax(s,i){const v=s.st[i-1]*(1+1e-9);if(v<STATS[i].kosten)return-1;let k=3*Math.floor(Math.log10(v/STATS[i].kosten)/2);while(btnCost(i,k+1)<=v)k++;while(btnCost(i,k)>v)k--;return k;}
+const btnCost=(i,k)=>STATS[i].kosten*Math.pow(CFG.preisSprung,Math.floor(k/3))*CFG.preise[k%3];
+const softMul=(s,i)=>s.st[i]>STATS[i].soft?Math.pow(STATS[i].soft/s.st[i],CFG.softExp):1;
+const btnGain=(s,i,k)=>Math.min(ZMAX,Math.pow(CFG.ertrag,k)*statMul(s,i)*softMul(s,i));
+function press(s,i,k){if(!U.stat(s,i)||s.st[i-1]<btnCost(i,k)*(1-1e-9))return 0;const g=btnGain(s,i,k);s.st[i]=plus(s.st[i],g);for(let j=0;j<i;j++)s.st[j]=0;s.presses++;return g;}
+const frostGain=s=>s.st[0]<CFG.winterAt?0:Math.floor(1e-9+Math.pow(s.st[0]/CFG.winterAt,CFG.winterExp)*E.frost);
+function resetRun(s){s.st=STATS.map(()=>0);s.runT=0;}
+function gibPP(s,g){s.frost=plus(s.frost,g);s.frostTot=plus(s.frostTot,g);s.ascPP=plus(s.ascPP,g);}
+function winter(s){const g=frostGain(s);if(g<1)return 0;gibPP(s,g);s.winters++;s.fastWinter=Math.min(s.fastWinter,s.runT);resetRun(s);return g;}
+const treeDa=(s,n)=>(n.asc||0)<=s.asc,treeOffen=(s,n)=>treeDa(s,n)&&(!n.r||!!s.tree[n.r]);
+const treeKauf=(s,n)=>treeOffen(s,n)&&(s.tree[n.id]||0)<(n.max||1)&&s.frost>=lvCost(n,s.tree[n.id]||0);
+function buyTree(s,id){const n=TREE.find(n=>n.id===id),l=s.tree[id]||0;if(!n||!treeKauf(s,n))return false;s.frost-=lvCost(n,l);s.tree[id]=l+1;E=compute(s);return true;}
+/* Ascension */
+function ascFordert(s){const a=ASC[s.asc];if(!a)return[];const frei=s.asc===0&&s.ascFrei;
+ return[['Prestige Points in dieser Ascension',s.ascPP,a.pp],['Tiefe der Mine',U.mine(s)?s.mine.d:0,a.tiefe]].map(([n,hat,soll])=>({n,hat,soll,ok:!!frei||hat>=soll}));}
+const ascBereit=s=>!!ASC[s.asc]&&ascFordert(s).every(f=>f.ok);
+/* Setzt alles unterhalb der Ascension zurück. Nur was hier steht, geht verloren. Behaltene Runen geben keinen Dust. */
+const ASC_RESET=['st','runT','frost','tree','pools','acc','mine','credits','dust','dustUp','trans','transAn','sing','chal','ascPP','ascT','ascFrei','wth','wNext'];
+function ascReset(s){const n=newState(),runen={},fusion={};
+ for(const id in s.runes)if(bleibt(s,id)){runen[id]=s.runes[id];if(s.fusion[id])fusion[id]=s.fusion[id];}
+ for(const k of ASC_RESET)s[k]=n[k];s.runes=runen;s.fusion=fusion;E=compute(s);}
+function ascend(s){if(!ascBereit(s))return false;if(ASC[s.asc].weich){s.ascPP=0;s.ascT=0;}else ascReset(s);s.asc++;E=compute(s);return true;}
+/* Runen */
+/* Wie viele von n Würfen mit Chance p treffen? Kleine Fälle genau, seltene über Poisson, viele über die Normalverteilung. */
+function sample(n,p){
+ if(p>=1)return n;
+ if(p>.5)return n-sample(n,1-p); // die Näherungen unten sind nur für kleine Chancen genau
+ const m=n*p;
+ if(!(m>0))return 0;
+ if(m<1e-3)return Math.random()<-Math.expm1(-m)?1:0; // bleibt auch bei 1 zu 100 Billiarden genau, wo 1-p schon auf 1 rundet
+ if(n<=25||m<25&&p>.05){let c=0;for(let i=0;i<n;i++)if(Math.random()<p)c++;return c;}
+ if(m<25){const L=Math.exp(-m);let k=0,q=1;do{k++;q*=Math.random();}while(q>L);return Math.min(n,k-1);}
+ const z=Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random());
+ return Math.max(0,Math.min(n,Math.round(m+z*Math.sqrt(m*(1-p)))));
+}
+/* Dust je Kopie über dem Cap, ohne und mit Boni */
+function dustBasis(id,luck){const d=runeDef(id);return d[5]&&d[5].dust||Math.max(1,Math.round(Math.pow(d[1]*(id==='secret'?Math.max(1,luck):1)/DUST.bezug,DUST.exp)));}
+const dustWert=id=>dustBasis(id,E.luck)*E.dust*(runeDef(id)[1]>=DUST.selten?E.raff:1);
+function gibDust(s,g){s.dust=plus(s.dust,g);s.life.dust=plus(s.life.dust,g);}
+/* Kopien zählen immer weiter; jede über dem Cap gibt Dust. 195 von 200 plus 20 ergibt 215 Kopien und Dust für 15. */
+function gibRune(s,id,c,out){if(!(c>0))return;const have=s.runes[id]||0,cap=runeCap(s,id),jetzt=plus(have,c),ueber=jetzt-Math.max(cap,have);
+ const neu=!s.disc[id];s.runes[id]=jetzt;s.disc[id]=1;s.life.copies=plus(s.life.copies,c);
+ if(ueber>0)gibDust(s,ueber*dustWert(id));
+ if(have<cap&&jetzt>=cap)s.life.maxed=Math.max(s.life.maxed,cappedCount(s));
+ note(s,id,have,neu,out);}
+const dustOffen=(s,u)=>(u.asc||0)<=s.asc&&s.life.dust>=u.ab;
+const dustKauf=(s,u)=>dustOffen(s,u)&&(s.dustUp[u.id]||0)<u.max&&s.dust>=lvCost(u,s.dustUp[u.id]||0);
+function buyDust(s,id){const u=DUP[id],l=s.dustUp[id]||0;if(!u||!dustKauf(s,u))return false;s.dust-=lvCost(u,l);s.dustUp[id]=l+1;E=compute(s);return true;}
+/* Rune Fusion */
+const fusKosten=(s,id)=>Math.ceil(runeDef(id)[4]*FUSION.start*Math.pow(FUSION.wachstum,s.fusion[id]||0));
+const fusUeber=(s,id)=>Math.max(0,(s.runes[id]||0)-runeCap(s,id));
+const fusGewinn=(s,id)=>((s.fusion[id]||0)+1)*Math.max(1,Math.log10(runeDef(id)[1]))*E.sing;
+const fusGeht=(s,id)=>s.asc>=FUSION.ab&&runeDef(id)[2]!=='all'&&(s.fusion[id]||0)<FUSION.max&&fusUeber(s,id)>=fusKosten(s,id);
+function fusioniere(s,id){if(!runeOk(id)||!fusGeht(s,id))return 0;const g=fusGewinn(s,id);s.runes[id]-=fusKosten(s,id);s.fusion[id]=(s.fusion[id]||0)+1;s.sing=plus(s.sing,g);E=compute(s);return g;}
+/* Fuse All: fusioniert jede Rune so oft es geht. Gibt Singularity und je Rune Stufe und Buff vorher/nachher zurück. */
+function fusAlle(s){const sing=s.sing,runen=[];
+ for(const id in s.runes){if(!fusGeht(s,id))continue;const x={id,von:s.fusion[id]||0,buffVor:runeBuff(s,id)};while(fusioniere(s,id));x.bis=s.fusion[id];x.buffNach=runeBuff(s,id);runen.push(x);}
+ return{runen,vor:sing,nach:s.sing};}
+function rollRunes(s,n,luck,out){
+ if(n<1)return;s.rolls=plus(s.rolls,n);
+ while(TEST.drop.length)gibRune(s,TEST.drop.shift(),1,out);
+ for(const p of s.pools){if(!U.pool(s,p))continue;POOLS[p].runes.forEach((r,i)=>{if(!(r[5]&&r[5].weg))gibRune(s,rid(p,i),sample(n,Math.min(1,luck/r[1])),out);});}
+ gibRune(s,'secret',sample(n,1/SECRET.chance),out); // Luck hilft hier nicht
+}
+/* Meldet Neues, noch nicht volle und seltene Runen. Der Deckel hält lange Offline-Zeiten klein. */
+const HEISS=150;
+function note(s,id,have,neu,out){const d=runeDef(id);if(!out||!neu&&(out.length>2000||have>=runeCap(s,id)&&d[1]/E.luck<=HEISS))return;out.push({k:'rune',id,first:neu});}
+function togglePool(s,p){if(!U.pool(s,p))return;const i=s.pools.indexOf(p);if(i>=0){if(s.pools.length>1)s.pools.splice(i,1);}else{s.pools.push(p);while(s.pools.length>U.hands(s))s.pools.shift();}}
+/* Stollen */
+const tileHP=d=>CFG.blockHP*Math.pow(1+(d-1)/CFG.blockBreite,CFG.blockExp);
+const quota=d=>Math.min(CFG.quotaMax,Math.floor(CFG.quota+(d-1)*CFG.quotaPlus+(d-1)*(d-1)*CFG.quotaQuad)),tiefeMax=s=>CFG.tiefeMax[Math.min(s.asc,CFG.tiefeMax.length-1)];
+/* Felder: Zahl = Erz, 's' Stein, 'g' Geode, 'x' Kristall */
+const TILEHP={g:CFG.geodeHP,x:CFG.kristallHP,s:CFG.steinHP};
+const mkFeld=(k,d)=>{const h=tileHP(d)*(TILEHP[k]||ORES[k]?.x?.hp||1);return{k,hp:h,mx:h};},mkGeode=d=>mkFeld('g',d);
+/* Gewicht eines Erzes: steigt von ab bis spitze, fällt danach mit der dritten Potenz */
+const erzGewicht=(s,o,d)=>d<o.ab||(o.asc||0)>s.asc?0:o.gew*Math.min(1,(d-o.ab+1)/(o.spitze-o.ab+1))*(d>o.spitze?Math.pow(o.spitze/d,3):1);
+/* Chancen je Feld als [[Art, Anteil], ...], Summe 1. Dieselbe Liste würfelt und steht in der Anzeige. */
+let chSchl='',chListe=null;
+function tileChancen(s,d){
+ const g=Math.min(CFG.geodeMax,CFG.geode*(E?E.geo:1)),L=E?E.oreluck:1,schl=d+':'+s.asc+':'+g+':'+L;if(schl===chSchl)return chListe;
+ const x=d>=CFG.kristallAb?CFG.kristall:0,st=d>=CFG.steinBis?0:CFG.stein*(1-(d-1)/(CFG.steinBis-1)),rest=1-g-x;
+ // Ore Luck: das häufigste Erz bleibt, je seltener, desto stärker steigt das Gewicht. Danach wird auf 1 normiert.
+ const w=ORES.map(o=>erzGewicht(s,o,d)),folge=w.map((g,i)=>[g,i]).filter(x=>x[0]>0).sort((a,b)=>b[0]-a[0]);folge.forEach(([,i],r)=>{w[i]*=Math.pow(L,r/Math.max(1,folge.length-1));});
+ const sum=w.reduce((a,b)=>a+b,0),l=[['g',g],['x',x],['s',rest*st],...w.map((v,i)=>[i,rest*(1-st)*v/sum])].filter(e=>e[1]>0);
+ chSchl=schl;chListe=l;return l;}
+const erzSchnitt=(s,d)=>{let a=0,b=0;for(const[k,p]of tileChancen(s,d))if(typeof k==='number'){a+=p*ORES[k].wert;b+=p;}return a/b;};
+function mkTile(s,d){let r=Math.random();const l=tileChancen(s,d);for(const[k,p]of l){r-=p;if(r<0)return mkFeld(k,d);}return mkFeld(l[l.length-1][0],d);}
+function fillGrid(s){s.mine.grid=Array.from({length:CFG.felder},()=>mkTile(s,s.mine.at));}
+/* Mining Credits samt Boni. Ab Ascension 2 fließt der eingestellte Teil in Transcendence. */
+function gibCredits(s,w){const g=w*E.credit,t=s.asc>=TRANS.ab?s.transAn:0;s.life.credits=plus(s.life.credits,g);
+ s.credits=plus(s.credits,g*(1-t));if(t)s.trans=plus(s.trans,g*t*TRANS.kurs*E.trans);return g*(1-t);}
+/* Erze und Stein fallen von Hand mit einem Schlag. Damage zählt für Geoden, Kristalle und den Auto Drill.
+   kette: Dieses Feld wurde von Multi Mine oder Mythril mitgenommen und löst selbst nichts davon aus. */
+function hit(s,i,dmg,hand,out,kette){const m=s.mine,t=m.grid[i];if(!t||t.hp<=0)return;
+ if(hand&&E.krit&&Math.random()<E.krit)dmg*=CFG.krit;
+ t.hp-=hand&&t.k!=='g'&&t.k!=='x'?t.hp:dmg;if(t.hp>0)return;
+ t.hp=0;t.re=E.respawn;m.broken++;let zaehlt=1,mit=!kette&&E.multi&&Math.random()<E.multi?1:0;
+ if(t.k==='s'){s.st[0]=plus(s.st[0],cashRate(s)*CFG.steinCash);s.index.s=plus(s.index.s||0,1);}
+ else if(t.k==='g'){m.geo++;s.life.geo++;const n=Math.ceil(E.rps*CFG.geodeRolls);rollRunes(s,n,E.luck*CFG.geodeLuck,out);if(out)out.push({k:'geo',n,hand});}
+ else if(t.k==='x'){const g=gibCredits(s,erzSchnitt(s,m.at)*CFG.kristallWert);if(out)out.push({k:'kri',g,hand});}
+ else{const x=ORES[t.k].x;m.ores[t.k]++;s.life.ores++;s.index[t.k]=plus(s.index[t.k]||0,E.dbl&&Math.random()<E.dbl?2:1);gibCredits(s,ORES[t.k].wert);
+  if(x){if(x.rollen)rollRunes(s,Math.ceil(E.rps*x.rollen),E.luck,out);if(x.cash)s.st[0]=plus(s.st[0],cashRate(s)*x.cash);
+   if(x.frisch)for(const f of m.grid)if(f.hp<=0)f.re=0;if(x.tiefe)zaehlt=x.tiefe;if(x.kette&&!kette)mit+=x.kette;}}
+ if(m.at===m.d){m.q=Math.min(quota(m.d),m.q+zaehlt);descend(s);}
+ while(mit-->0){const voll=[];m.grid.forEach((f,j)=>{if(f.hp>0)voll.push(j);});if(!voll.length)break;const j=voll[Math.floor(Math.random()*voll.length)];hit(s,j,m.grid[j].hp,false,out,true);}}
+/* Geht von selbst weiter, sobald genug abgebaut ist. Die Wand bleibt stehen, neue Felder kommen aus der neuen Tiefe. */
+function descend(s){const m=s.mine;if(m.at!==m.d||m.q<quota(m.d)||m.d>=tiefeMax(s))return false;m.d++;m.at=m.d;m.q=0;s.life.depth=Math.max(s.life.depth,m.d);return true;}
+/* Leere Felder behalten ihre Wartezeit, sonst wäre Tiefe wechseln schneller als Nachwachsen */
+function goDepth(s,d){const m=s.mine;d=Math.max(1,Math.min(m.d,d));if(d!==m.at){m.at=d;m.grid=m.grid.map(t=>t.hp>0?mkTile(s,d):t);}}
+const forgeOffen=(s,u)=>!!s.mine.up[u.id]||(u.asc||0)<=s.asc&&s.mine.d>=u.ab;
+const forgeKauf=(s,u)=>forgeOffen(s,u)&&(s.mine.up[u.id]||0)<u.max&&s.credits>=lvCost(u,s.mine.up[u.id]||0);
+function buyForge(s,id){const u=FORGE.find(u=>u.id===id),l=s.mine.up[id]||0;if(!u||!forgeKauf(s,u))return false;s.credits-=lvCost(u,l);s.mine.up[id]=l+1;E=compute(s);return true;}
+/* Auto Dust, Auto Mine und Auto Tree: höchstens ein Kauf je Schritt, immer der billigste */
+function autoKauf(s,liste,lv,geht,kauf){let b=null,c=Infinity;for(const u of liste)if(geht(s,u)){const x=lvCost(u,lv[u.id]||0);if(x<c){c=x;b=u;}}return!!b&&kauf(s,b.id);}
+/* "Alle kaufen": billigstes zuerst, bis nichts mehr geht. Gibt die Zahl der Käufe zurück. */
+function kaufAlle(s,...a){let n=0;while(n<5000&&autoKauf(s,...a))n++;return n;}
+const alleDust=s=>kaufAlle(s,DUSTUP,s.dustUp,dustKauf,buyDust),alleMine=s=>kaufAlle(s,FORGE,s.mine.up,forgeKauf,buyForge),alleTree=s=>kaufAlle(s,TREE,s.tree,treeKauf,buyTree);
+/* Zeit */
+function startEvent(s,id){s.wth={id,left:TEST.dauer||CFG.weatherDur,hit:false};s.wNext=CFG.weatherMin+Math.random()*(CFG.weatherMax-CFG.weatherMin);}
+function step(s,dt,out){
+ E=compute(s);s.t+=dt;s.runT+=dt;s.ascT+=dt;
+ // Entweder Runes oder Stats: im Runes-Menü stehen Cash und alle Autos still
+ const rollt=s.mode==='runes'&&U.runes(s);
+ if(!rollt)s.st[0]=plus(s.st[0],cashRate(s)*dt);
+ if(!rollt)for(let i=1;i<STATS.length;i++)if(U.stat(s,i)&&U.auto(s,i)){const k=tierMax(s,i);if(k>=0)s.st[i]=plus(s.st[i],CFG.autoRate*btnGain(s,i,k)*dt);}
+ for(let i=0;i<STATS.length;i++)if(s.st[i]>s.max[i])s.max[i]=s.st[i];
+ if(!rollt&&autoAn(s,'k1'))gibPP(s,frostGain(s)*CFG.autoPP*dt); // Passive Prestige
+ if(autoAn(s,'h2'))autoKauf(s,DUSTUP,s.dustUp,dustKauf,buyDust);
+ if(autoAn(s,'k2'))autoKauf(s,FORGE,s.mine.up,forgeKauf,buyForge);
+ if(autoAn(s,'h4'))autoKauf(s,TREE,s.tree,treeKauf,buyTree);
+ if(s.chal){const c=CHAL.find(c=>c.id===s.chal.id);if(s.st[0]>=chalZiel(s,c)){s.chalDone[c.id]=(s.chalDone[c.id]||0)+1;chalEnde(s);if(out)out.push({k:'chal',id:c.id});}}
+ if(rollt){s.acc+=E.rps*dt;const n=Math.floor(s.acc);s.acc-=n;rollRunes(s,n,E.luck,out);}
+ if(U.mine(s)){const m=s.mine;s.life.depth=Math.max(s.life.depth,m.d);if(m.grid.length!==CFG.felder)fillGrid(s);for(let i=0;i<CFG.felder;i++){const t=m.grid[i];if(t.hp<=0){t.re-=dt;if(t.re<=0)m.grid[i]=mkTile(s,m.at);}}
+  if(E.drill>0){let d=E.drill*dt,g=0;while(d>0&&g++<30){const i=m.tgt!=null&&m.grid[m.tgt].hp>0?m.tgt:m.grid.findIndex(t=>t.hp>0);if(i<0)break;m.tgt=i;const t=m.grid[i];if(!t.kr)t.kr=Math.random()<E.krit?CFG.krit:1; // Critical Mine gilt für das ganze Feld
+   const h=Math.min(d*t.kr,t.hp);hit(s,i,h+1e-9,false,out);d-=h/t.kr;}}}
+ if(U.dungeon(s))dgStep(s,dt,out);
+ if(s.wth){s.wth.left-=dt;if(s.wth.left<=0)s.wth=null;}
+ else{s.wNext-=dt;if(s.wNext<=0){const a=WEATHER.filter(w=>w.u(s)),w=a[Math.floor(Math.random()*a.length)];startEvent(s,w.id);if(out)out.push({k:'wth',id:w.id});}}
+}
+/* Lange Zeiträume (offline, vorspulen) in Schritten von höchstens 1 Sekunde: Gröber würde der Auto Drill nachwachsende
+   Felder verpassen, weil er je Schritt nur einmal über die Wand kommt. Bei schnellem Respawn halbe Sekunden. */
+function advance(s,sec,out){const n=Math.max(1,Math.ceil(sec/(compute(s).respawn<1?.5:1)));for(let i=0;i<n;i++)step(s,sec/n,out);}

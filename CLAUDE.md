@@ -1,0 +1,38 @@
+# Button Runes
+
+2D-Incremental im Browser, nur GUI, eine HTML-Datei. Mit dem Nutzer Deutsch und per Du. **In Antworten keine Inhalte spoilern**, die der Nutzer noch nicht kennt (spätere Runen, zweites Pack, tiefe Mine, geheime Rune). Claude und ChatGPT arbeiten beide an dem Spiel.
+
+## Immer
+1. **Vor der Arbeit synchronisieren:** `git pull --ff-only`. GitHub (`main`) ist die einzige gemeinsame Quelle.
+2. **`KONTEXT.md` zuerst lesen** (mit Spoilern), nach größeren Änderungen Stand und Protokoll dort aktualisieren.
+3. **`index.html` nie ändern.** Ein Freund des Nutzers spielt sie live. Neues kommt in `neu.html` mit eigenem Speicher, bis der Nutzer die Fassung ausdrücklich freigibt.
+4. Entscheidungen zu Spiel und GUI erhalten, Pixel-Art und Aussehen nicht ungefragt umbauen.
+5. **Fremde Arbeit nie überschreiben.** Vor dem Push `git fetch`; hat sich etwas geändert, zusammenführen und neu testen. Nie force-push. Geht kein direkter Push: Branch und Pull Request.
+6. Erhalten bleiben: eine einzige HTML-Datei, die offline läuft, gültige alte Spielstände, Testmodus (F8).
+7. Verständliche Commit-Nachrichten, keine doppelten Dateien, alle Doku auf Deutsch.
+8. Keine Tokens, Passwörter, E-Mail-Adressen oder echten Namen ins Repo: Es ist öffentlich.
+9. Nichts als hochgeladen oder getestet melden, was es nicht ist. Nach dem Push auf GitHub nachsehen.
+
+## Arbeiten
+Nur in `src/` ändern, `neu.html` wird gebaut.
+```
+python -X utf8 src/build.py          baut neu.html
+python -X utf8 test/run.py           Tests in Firefox und Edge
+python -X utf8 test/run.py bilder    Screenshots nach test/bilder/
+python -X utf8 src/sim.py std=17 halt=3 ms=45000                 Tempo bis Ascension 3
+python -X utf8 src/sim.py dungeon=1 std=250 ms=40000 arten=klug  Tempo im Dungeon
+```
+Node wird nicht gebraucht. Nach jeder Balancing-Änderung das Tempo messen. Neue Felder im Spielstand: `newState()` bzw. `dgNeuStand()` und Prüfung in `mergeState()` bzw. `dgMerge()`. Speicher-Schlüssel nie umbenennen.
+
+## Entscheidungen des Nutzers (nicht zurückdrehen)
+- Buttons: jeder gibt genau x2 vom Button davor. Werte nicht runden, bis zu 2 Kommastellen genau zeigen. Preise glatt (1, 5, 20, 100 ...), Softcaps ab einem Punkt.
+- Halten von Zahlentaste oder Linksklick: 5 pro Sekunde.
+- Entweder Runes oder Stats: Runen rollen nur im offenen Runes-Menü, solange stehen Cash und Autos.
+- Runen: linear je Kopie mit Cap, volle Buffs glatt (x2, x3, x5, x10), nicht zu schnell voll. Kein Opfern. Packs mit einem stimmigen Theme, keine Seltenheitsnamen.
+- Prestige richtet sich nach dem aktuellen Cash (ab 1M, 1000-mal Cash = 10-mal Points).
+- Wenig Text: keine Erklärsätze, keine Max-Anzeigen, Buffs erst zeigen, wenn man die Rune hat.
+- Standard-Begriffe (Cash, Multiplier, Rebirth, Prestige, Achievements), kein Pay-to-Win.
+- Tempo: etwa 3, 5 und 7 Stunden bis Ascension 1, 2 und 3. Wände höchstens 20 bis 30 Minuten, kein Zwang zu AFK.
+- Automation für fast alles, die letzte mit Ascension 3. Nie automatisch: Fusion, Challenges, Events, Achievements, Prestige auslösen, Runes und Stats zugleich.
+
+Nicht im sichtbaren Browser des Nutzers testen (Spoiler).

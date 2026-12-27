@@ -1,0 +1,58 @@
+/* Spielt wie ein aufmerksamer Mensch, der immer nur ein Menü offen hat, und misst Durststrecken.
+   o.runen / o.mine: Anteil der Zeit im Runes-Menü und von Hand in der Mine, der Rest sind Buttons.
+   Großer Fortschritt = Tree-Kauf, neue Rune, neues Erz, neue Upgrade-Art, Achievement, Challenge, Ascension.
+   Kleiner Fortschritt = zusätzlich Upgrade-Level, Tiefe, volle Rune, Cash-Rekord x10. */
+function runBot(o){
+ const s=o.start?mergeState(o.start):newState(),t0=s.t;E=compute(s);const ende=performance.now()+(o.ms||50000);
+ const ev=[],seen={},luecken=[],snaps=[],zeiten=[],kleinL=[];let gross=0,klein=0,grossN='Start',rekord=1,next=0,best=0,pressN=0,klicks=0,gekauft={};
+ const H=()=>(s.t/3600).toFixed(2),f=x=>x<1e4?x.toFixed(1):x.toExponential(1);
+ const G=k=>{const d=(s.t-gross)/60;if(d>=12)luecken.push([H(),'A'+s.asc,Math.round(d)+'min',grossN+' -> '+k]);gross=s.t;grossN=k;L(k);};
+ const L=k=>{const d=(s.t-klein)/60;if(d>=8)kleinL.push([H(),'A'+s.asc,Math.round(d)+'min -> '+k]);klein=s.t;};
+ const einmal=(k,g=true)=>{if(seen[k])return;seen[k]=1;if(g)G(k);else L(k);ev.push(H()+' '+k);};
+ let ascStart=0,wVor=0,cashAsc=0;
+ while(s.t-t0<o.std*3600&&performance.now()<ende){
+  const dt=s.asc||s.t>7200?1:.5,z=(s.t%600)/600;
+  let akt='B';if(U.runes(s)&&z<o.runen)akt='R';else if(U.mine(s)&&z<o.runen+o.mine&&s.mine.d<tiefeMax(s))akt='M';
+  s.mode=akt==='R'?'runes':'stats';step(s,dt,null);if(!s.chal)cashAsc=Math.max(cashAsc,s.st[0]);
+  if(akt==='B'){
+   const off=TREE.filter(n=>treeOffen(s,n)&&(s.tree[n.id]||0)<(n.max||1)).map(n=>lvCost(n,s.tree[n.id]||0));
+   const need=off.length?Math.min(...off):Infinity;
+   if(!s.chal){
+    const g=frostGain(s),schnitt=g/Math.max(1,s.runT);if(s.runT>20)best=Math.max(best,schnitt);
+    if(g>=1&&s.runT>45&&(s.frost+g>=need&&g>.2*need||s.runT>150&&schnitt<best*.85&&g>s.ascPP*.02||s.runT>900)){winter(s);best=0;klicks++;einmal('Prestige 1');}
+   }
+   // Challenge versuchen, höchstens 20 min
+   if(s.asc>=2&&s.tree.f12&&!s.chal&&o.chal!==false&&!(s.chalPause>s.t)){const c=CHAL.filter(c=>c.asc<=s.asc&&chalZiel(s,c)&&chalZiel(s,c)<cashAsc/1e2).sort((a,b)=>chalZiel(s,a)-chalZiel(s,b))[0];if(c){winter(s);chalStart(s,c.id);s.chalSeit=s.t;ev.push(H()+' Start '+c.id);}}
+   if(s.chal&&s.t-s.chalSeit>1200){ev.push(H()+' FEHLSCHLAG '+s.chal.id+(s.chalDone[s.chal.id]||0)+' '+f(s.st[0]));chalEnde(s);s.chalPause=s.t+3600;}
+   const c0=s.st[0];
+   let plan=false;if(!s.chal&&s.runT>45&&need<Infinity){s.st[0]+=cashRate(s)*45;const g=frostGain(s);plan=s.frost+g>=need&&g>.2*need;s.st[0]=c0;}
+   if(s.chal){const zi=chalZiel(s,CHAL.find(c=>c.id===s.chal.id));if(zi&&c0+cashRate(s)*60>=zi)plan=true;}
+   if(!plan)for(let i=STATS.length-1;i>=1;i--){if(!U.stat(s,i))continue;const k=tierMax(s,i);if(k<0)continue;const g=btnGain(s,i,k);
+    if(U.auto(s,i)&&g<s.st[i]*.5)continue;if(g>=s.st[i]*(i===1?.12:o.th||3)){press(s,i,k);pressN++;break;}}
+  }
+  if(akt==='M')for(let h=0;h<5*dt;h++){if(h+1>5*dt&&Math.random()>5*dt-h)break;const m=s.mine,i=m.grid.findIndex(t=>t.hp>0&&t.k!=='g'&&t.k!=='x'||t.hp>0&&t.hp<E.dmg*8);if(i>=0)hit(s,i,E.dmg,true,null);}
+  // Käufe: alles Bezahlbare, billigstes zuerst
+  for(const n of TREE)while(buyTree(s,n.id)){gekauft.tree=(gekauft.tree||0)+1;G(n.n+' '+s.tree[n.id]);if(s.tree[n.id]===1)ev.push(H()+' A'+s.asc+' '+n.n);}
+  if(U.mine(s))for(const u of FORGE){let v=s.mine.up[u.id]||0;while(buyForge(s,u.id)){klicks++;L(u.n);}if(!v&&s.mine.up[u.id])einmal('Mine '+u.n);}
+  for(const u of DUSTUP){let v=s.dustUp[u.id]||0;while(buyDust(s,u.id)){klicks++;L(u.n);}if(!v&&s.dustUp[u.id])einmal('Dust '+u.n);}
+  for(const a of ACH)while(achHol(s,a.id)){klicks++;G('Ach '+a.id+s.ach[a.id]);}
+  if(s.wth&&!s.wth.hit&&Math.random()<.05){s.wth.hit=true;s.wcaught++;}
+  if(s.asc>=TRANS.ab)s.transAn=.5;
+  if(s.asc>=FUSION.ab)for(const id in s.runes)while(fusioniere(s,id)){klicks++;einmal('Fusion '+runeDef(id)[0]+s.fusion[id],false);}
+  {const av=POOLS.map((_,p)=>p).filter(p=>U.pool(s,p)),off=av.filter(p=>POOLS[p].runes.some((r,i)=>(s.runes[rid(p,i)]||0)<runeCap(s,rid(p,i))));
+   const n=U.hands(s),l=(off.length?off:av).sort((a,b)=>b-a);const dreh=Math.floor(s.t/1200)%Math.max(1,l.length);s.pools=[...l.slice(dreh),...l.slice(0,dreh)].slice(0,n);if(!s.pools.length)s.pools=[0];}
+  for(const id in s.disc)if(!seen['r'+id]){seen['r'+id]=1;G('Rune '+runeDef(id)[0]);if(runeDef(id)[1]>1e4)ev.push(H()+' Rune '+runeDef(id)[0]);}
+  for(const id in s.runes){const k='c'+s.asc+id;if(!seen[k]&&s.runes[id]>=runeCap(s,id)){seen[k]=1;L('voll '+id);}}
+  if(U.mine(s)){if(s.mine.d!==wVor){wVor=s.mine.d;if(wVor%5===0)L('Tiefe '+wVor);}ORES.forEach(x=>{if((x.asc||0)<=s.asc&&s.mine.d>=x.ab&&s.mine.d>1)einmal('Erz '+x.n);});}
+  if(U.runes(s))einmal('Runes');for(const k in s.chalDone)einmal('Chal '+k+s.chalDone[k]);
+  while(s.max[0]>=rekord*10){rekord*=10;L('Cash');}
+  if(ascBereit(s)){zeiten.push([`A${s.asc+1}`,H(),'Dauer '+((s.t-ascStart)/3600).toFixed(2)]);ascend(s);ascStart=s.t;cashAsc=0;G('ASCENSION '+s.asc);ev.push(H()+' === ASC '+s.asc);best=0;rekord=1;wVor=0;}
+  if(s.t>=next){next+=(o.takt||1800);snaps.push([H(),'A'+s.asc,s.st.map(f).join(' '),'W'+s.winters,'PP'+f(s.ascPP),'L'+f(E.luck),'R'+f(E.rps),'D'+s.mine.d,'MC'+f(s.life.credits),'Dust'+f(s.life.dust),'T'+f(s.trans),'Boni c'+f(E.cash)+' m'+f(E.mult)+' r'+f(E.rebirth)+' s'+f(E.super)+' e'+f(E.evo)+' all'+f(E.all)+' pp'+f(E.frost)+' mc'+f(E.credit)+' d'+f(E.dust)+' dmg'+f(E.dmg)+' dr'+f(E.drill)+' re'+f(E.respawn)].join(' | '));}
+  if(o.halt!==undefined&&s.asc>=o.halt)break;
+ }
+ if(s.t-gross>720)luecken.push([H(),'A'+s.asc,Math.round((s.t-gross)/60)+'min',grossN+' -> (Ende der Messung)']);
+ if(o.dump){s.kampf=null;return JSON.stringify(s);}
+ return[`### runen ${o.runen} mine ${o.mine}: ${H()} h, A${s.asc}`,'ASC: '+zeiten.map(x=>x.join(' ')).join('; ')+(s.asc<(o.halt||3)?` | A${s.asc} seit ${((s.t-ascStart)/3600).toFixed(2)} h: ${s.asc<3?ascFordert(s).map(x=>f(x.hat)+'/'+f(x.soll)).join(', '):''}`:''),
+  `Prestiges ${s.winters}, Drücke ${pressN}, Kauf/Fuse/Claim-Klicks ${klicks}`,
+  'LÜCKEN groß >=12: '+(luecken.map(x=>x.join(' ')).join('; ')||'keine'),'LÜCKEN klein >=8: '+(kleinL.map(x=>x.join(' ')).join('; ')||'keine'),o.ev?'EREIGNISSE: '+ev.join('; '):'',o.snap?snaps.join('\n'):''].filter(Boolean).join('\n');
+}
