@@ -191,12 +191,28 @@ function pixelHero(eq){
  const arm=d=>`<path d="${d}" stroke-width="54" fill="none"/><path d="${d}" stroke="${color}" stroke-width="39" fill="none"/><path d="${d}" stroke="#10081777" stroke-width="31" fill="none" transform="translate(0 5)"/><path d="${d}" stroke="${color}" stroke-width="20" fill="none" transform="translate(0 -3)"/><path d="${d}" stroke="#ffffff55" stroke-width="6" fill="none" transform="translate(0 -10)"/>`;
  const hand=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M-21 -12L-11 -20H13L21 -11V13L12 20H-15L-21 11Z"/><path d="M-17 1H18V13H-14Z" fill="#21183177" stroke="none"/><path d="M-16 -9H11" stroke="#ffffff99" stroke-width="5"/><path d="M-10 0H19M-10 10H19" stroke-width="4"/></g>`;
  const cuff=(x,y,a)=>`<g transform="translate(${x} ${y}) rotate(${a})"><path d="M-23 -17L-8 -25L23 -21L28 17L-10 23L-24 13Z"/><path d="M-21 -12L-7 -20L20 -17L18 -8L-11 -5Z" fill="#ffffff6b" stroke="none"/><path d="M-20 1L4 6L23 0V15L-9 19L-20 12Z" fill="#140b2288" stroke="none"/><path d="M7 -20V19" stroke-width="5"/></g>`;
- const guards=two?cuff(174,301,26)+cuff(232,324,15)+cuff(335,302,-10):cuff(153,277,-42)+cuff(346,277,42);
+ const guards=cuff(153,277,-42)+cuff(346,277,42);
  const legs=plate(14,'stiefel',110,393,280,84)+plate(13,'hose',120,307,260,106);
- const arms=two?arm('M177 250L169 305L279 338')+arm('M323 250L344 304L299 300'):arm('M176 246L154 279L123 283')+arm('M324 246L345 282L378 293');
+ const arms=arm('M176 246L154 279L123 283')+arm('M324 246L345 282L378 293');
  const body=plate(12,'brust',140,185,220,140)+plate(11,'helm',144,24,212,190);
- const sword=two?part(10,eq.haupt.r,282,22,138,369,27):eq.haupt?part(9,eq.haupt.r,55,96,98,222,-12):layer('<path d="M120 310L112 230L94 173L106 166L125 229L134 308Z" fill="#985834"/>');
- return `<div class="paperHero" aria-hidden="true">${legs}${two?'':layer(arms)}${body}${two?layer(arms):''}${layer(guards)}${two?layer('<path d="M269 360L302 293" stroke-width="16"/><path d="M269 360L302 293" stroke="#996448" stroke-width="7"/><path d="M253 361L265 348L280 355L275 369L262 371Z"/>'):''}${sword}${layer(two?hand(299,300)+hand(279,338):hand(122,283)+hand(378,293))}${!two&&eq.neben?part(6,eq.neben.r,305,203,163,167):''}</div>`;
+ if(two){
+  // Oberarme hinter den Schulterplatten, beide Fäuste direkt auf der Griffachse.
+  const sleeves=layer('<path d="M167 219L148 272L159 295L188 288L201 233ZM303 230L317 290L345 293L355 273L334 217Z" fill="#453542"/><path d="M155 253L184 264M318 257L345 247" stroke-width="6"/>');
+  const vambrace=`<path d="M145 274L154 254L178 259L196 276L229 301L214 332L178 315L151 295Z"/>
+   <path d="M149 274L160 284L177 282L196 266L186 287L181 303L215 316V329L178 311L154 294Z" fill="#1e12279c" stroke="none"/>
+   <path d="M156 264L174 268L165 273H154ZM195 281L216 299L193 292Z" fill="#fffbd8" stroke="none"/>
+   <path d="M175 311L177 291L194 273M204 324L208 304L219 294" fill="none" stroke-width="6"/>`;
+  const fist=`<path d="M-23 -7L-14 -18H7L19 -10L21 6L10 18H-11L-22 9Z" stroke-width="6"/>
+   <path d="M-19 0L-6 7L16 3L8 15H-10L-19 8Z" fill="#24172b88" stroke="none"/>
+   <path d="M-16 -9L-10 -14H6L10 -9L-6 -6Z" fill="#fffbe0" stroke="none"/>
+   <path d="M-7 2L-10 14M2 3L0 15M11 1L9 12M-20 1L-14 -5L-6 0L-10 7L-19 8" stroke-width="4" fill="none"/>`;
+  const fore=layer('<g transform="translate(-19 0) scale(1.13 1)">'+vambrace+'</g>'+'<g transform="translate(459 19) scale(-.71 .89)">'+vambrace+'</g>');
+  const grip=layer(`<g transform="translate(14 6)"><path d="M234 353L279 269" stroke-width="16"/><path d="M234 353L279 269" stroke="#996448" stroke-width="7"/><path d="M221 354L232 343L245 350L242 362L229 365Z" stroke-width="6"/>
+   <g transform="translate(269 292) rotate(19)">${fist}</g><g transform="translate(247 328) rotate(21) scale(-1 1)">${fist}</g></g>`);
+  return `<div class="paperHero" aria-hidden="true">${legs}${sleeves}${body}${fore}${part(10,eq.haupt.r,264,16,138,369,27)}${grip}</div>`;
+ }
+ const sword=eq.haupt?part(9,eq.haupt.r,55,96,98,222,-12):layer('<path d="M120 310L112 230L94 173L106 166L125 229L134 308Z" fill="#985834"/>');
+ return `<div class="paperHero" aria-hidden="true">${legs}${layer(arms)}${body}${layer(guards)}${sword}${layer(hand(122,283)+hand(378,293))}${eq.neben?part(6,eq.neben.r,305,203,163,167):''}</div>`;
 }
 /* Meldungen aus dem Kampf */
 function dgEvent(e){if(e.k==='dgItem')toast(`${itemName(e.it)} gefunden!`);else if(e.k==='dgRune'){const r=DRALLE.find(x=>x.id===e.id);if(r.x>=50)toast(`Neue Dungeon Rune: ${r.n}`);}else if(e.k==='dgSkip');else if(e.k==='arena')toast(`Arena: ${kurz(e.p)}${e.rekord?', neuer Highscore!':''}`);else return false;return true;}
