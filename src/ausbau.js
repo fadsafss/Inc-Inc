@@ -25,7 +25,7 @@ function dgBreakdown(s,k){
  if(flach){z('Base','+',DCFG[k]);z('Upgrades','×',Math.pow(DUPI[k].f,g.up[k]||0));z('Equipment','+',i[flach]);z('Equipment %','×',1+i[proz]);z('Upgrades %','×',Math.pow(DUPI[k].alle,g.up[k]||0));z('Dungeon Runes','×',r[k]);}
  else if(k==='as'){z('Base','+',DCFG.as);z('Upgrades','+',u('as'));z('Equipment','+',i.as);z('Equipment %','×',1+i.am);z('Dungeon Runes','×',r.as);}
  else if(k==='cc'||k==='cd'){z('Base','+',DCFG[k]);z('Upgrades','+',u(k));z('Equipment','+',i[k]);z('Dungeon Runes','+',r[k]);}
- else{z('Base','+',1);z('Upgrades','+',u(k));if(k==='coin'){z('Equipment','+',i.co);z('Upgrades alle 10 Level','×',upZehn(g,k));}if(k!=='gear')z('Dungeon Runes','×',r[k]);z('Chests','×',1+permWert(g,k));}
+ else{z('Base','+',1);z('Upgrades','+',u(k));if(k==='coin'){z('Equipment','+',i.co);z('Upgrades alle 10 Level','×',upZehn(g,k));}z('Dungeon Runes','×',r[k]);z('Chests','×',1+permWert(g,k));}
  dgQuellen(s,(b,f,n)=>{if(b===k)z(n,'×',f);},g.eq);
  let v=0;for(const x of l)v=x.art==='+'?v+x.v:v*x.v;
  if((k==='as'||k==='cc')&&v>w[k]){z('Höchstwert','×',w[k]/v);v=w[k];}
@@ -35,7 +35,7 @@ function dgBreakdown(s,k){
 function dgQuellen(s,fn,eq){const g=s.dg;
  for(const k in g.best.f)fn(k,g.best.f[k],'Bestiary');
  if(g.rb){const r=rbBoni(g.rb);for(const k of['dmg','hp','coin'])if(r[k]!==1)fn(k,r[k],'Rebirth');}
- for(const k of['dmg','hp','coin','gear']){const f=relik(g,k);if(f!==1)fn(k,f,'Relic Runes');}
+ for(const k of['dmg','hp','def','coin','gear','chest']){const f=relik(g,k);if(f!==1)fn(k,f,'Relic Runes');}
  for(const sl in eq){const it=itemVon(s,eq[sl]);if(it&&it.e)fn(ENCH[it.t].k,ENCH[it.t].w[it.e-1],'Enchantments');}
  for(const b of COND.boni)if(b.key==='dgcoin'&&s.cond>=b.ab)fn('coin',condBonus(s.cond,b),'Condensed Dust');
 }
@@ -154,7 +154,7 @@ function ausbauMerge(n,g,roh){
 /* ---- Condensed Rune Dust (ab Ascension 3) ----
    Hängt nur an der Summe des je umgewandelten Dusts: cond = (Summe / start)^exp, abgerundet. Viele kleine Resets bringen also nie mehr als ein großer.
    Bonus = 1 + c × log10(1 + 9 × cond / ab): bei der Schwelle genau 1 + c, danach je Zehnerpotenz etwa noch einmal c. Neue Schwelle = neue Zeile. */
-const COND={ab:3,start:3e22,exp:.45,boni:[
+const COND={ab:3,start:1e27,exp:.45,boni:[
  {ab:1,key:'speed',c:.12},{ab:10,key:'luck',c:.15},{ab:100,key:'bulk',c:.12},{ab:1e3,key:'dust',c:.15},{ab:1e4,key:'runeeff',c:.02},{ab:1e5,key:'frost',c:.2},{ab:1e6,key:'credit',c:.2},{ab:1e7,key:'dgcoin',c:.2},{ab:1e8,key:'auto',c:.15}]};
 const condName=k=>k==='dgcoin'?'Dungeon Coins':KEYTXT[k];
 const condAus=dust=>Math.floor(Math.pow(Math.max(0,dust)/COND.start,COND.exp)*(1+1e-12));

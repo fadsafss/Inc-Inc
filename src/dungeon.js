@@ -82,28 +82,35 @@ const PERM=[
  {id:'gear',n:'Gear Drop Rate',d:'Gear Drop Rate +10 %',p:1/350,w:.1},{id:'chest',n:'Chest Drop Rate',d:'Chest Drop Rate +10 %',p:1/500,w:.1},
  {id:'hits',n:'Multi-Hit',d:'+1 Treffer je Angriff',p:1/1000,w:1},{id:'kills',n:'Multi-Kill',d:'+1 Belohnung je Sieg',p:1/2000,w:1},
  {id:'stage',n:'Multi-Stage',d:'Überspringt bis zu 2 Stages mehr',p:1/2500,w:2}];
-/* Dungeon Runes, gerollt mit Gems. x: Basis-Chance 1/x (die erste füllt den Rest), b: Bonus je Kopie, cap: so viele Kopien wirken */
+/* Dungeon Runes, gerollt mit Gems. x: Basis-Chance 1/x (die erste füllt den Rest).
+   b: Boni [Wert, Bonus je Kopie, Kopien bis voll], jeder linear mit eigenem Cap, der erste ist der Hauptbonus. Eine Rune ist voll (cap), wenn alle Boni voll sind. */
 const DRUNE=[
- {id:'soldier',n:'Soldier',x:1,b:{dmg:.01},cap:100},{id:'guardian',n:'Guardian',x:4,b:{hp:.01},cap:100},{id:'steel',n:'Steel',x:8,b:{def:.01},cap:100},
- {id:'swift',n:'Swift',x:20,b:{as:.002},cap:100},{id:'hunter',n:'Hunter',x:50,b:{coin:.02},cap:50},{id:'assassin',n:'Assassin',x:120,b:{cc:.002},cap:50},
- {id:'berserker',n:'Berserker',x:300,b:{cd:.02},cap:50},{id:'treasure',n:'Treasure',x:800,b:{chest:.02},cap:25},{id:'monarch',n:'Monarch',x:3000,b:{dmg:.05,hp:.05},cap:20},
- {id:'immortal',n:'Immortal',x:1e4,b:{def:.1,hp:.1},cap:10},{id:'executioner',n:'Executioner',x:4e4,b:{dmg:.1,cd:.1},cap:10},{id:'overlord',n:'Overlord',x:2e5,b:{dmg:.2,hp:.2,coin:.2},cap:10}];
-/* Relic Runes, zweites Pack ab dem ersten Dungeon Rebirth. Je Rune ein Wert k, b: Bonus je Kopie, linear bis cap. Volle Buffs: ×2, ×3 oder ×5, nur die Rückkopplungen
-   (Stones, Rune Effect) sind kleiner. Die erste füllt den Rest auf, wie im ersten Pack.
+ {id:'soldier',n:'Soldier',x:1,b:[['dmg',.01,100]]},{id:'guardian',n:'Guardian',x:4,b:[['hp',.01,100],['def',.005,50]]},{id:'steel',n:'Steel',x:8,b:[['def',.01,100],['hp',.005,50]]},
+ {id:'swift',n:'Swift',x:20,b:[['as',.002,100],['dmg',.005,50]]},{id:'hunter',n:'Hunter',x:50,b:[['coin',.02,50],['gear',.005,40],['dmg',.01,25]]},{id:'assassin',n:'Assassin',x:120,b:[['cc',.002,50],['cd',.01,50],['dmg',.01,25]]},
+ {id:'berserker',n:'Berserker',x:300,b:[['cd',.02,50],['dmg',.01,50],['hp',.01,25]]},{id:'treasure',n:'Treasure',x:800,b:[['chest',.02,25],['coin',.04,25],['gem',.02,25],['gear',.02,10]]},
+ {id:'monarch',n:'Monarch',x:3000,b:[['dmg',.05,20],['hp',.05,20],['def',.05,20],['coin',.1,10]]},{id:'immortal',n:'Immortal',x:1e4,b:[['def',.1,10],['hp',.1,10],['dmg',.1,5],['gear',.05,5]]},
+ {id:'executioner',n:'Executioner',x:4e4,b:[['dmg',.1,10],['cd',.1,10],['cc',.01,10],['as',.02,5],['coin',.2,5]]},{id:'overlord',n:'Overlord',x:2e5,b:[['dmg',.2,10],['hp',.2,10],['coin',.2,10],['def',.2,10],['gem',.1,5],['chest',.1,5]]}];
+/* Relic Runes, zweites Pack ab dem ersten Dungeon Rebirth. Boni wie oben, linear bis zum eigenen Cap. Volle Buffs sind glatt (×2, ×3, ×5),
+   nur die Rückkopplungen (Stones, Gems, Rune Effect) sind kleiner. Die erste füllt den Rest auf, wie im ersten Pack.
    Bei rund 3 Mio. Gems je Stunde und vollen Rune Upgrades: Ethereal nach Stunden, Celestial nach Tagen, Eternal nach Wochen voll, Forgotten und Origin sind Fernziele. */
 const DRELIK=[
- {id:'fragment',n:'Fragment',x:2,k:'dmg',b:.00005,cap:2e4},{id:'ancient',n:'Ancient',x:10,k:'hp',b:.00005,cap:2e4},{id:'sacred',n:'Sacred',x:100,k:'coin',b:.0001,cap:2e4},
- {id:'relic',n:'Relic',x:1e3,k:'gem',b:.0002,cap:5e3},{id:'ethereal',n:'Ethereal',x:1e4,k:'tok',b:.00025,cap:2e3},{id:'phantom',n:'Phantom',x:1e5,k:'gear',b:.002,cap:500},
- {id:'celestial',n:'Celestial',x:1e6,k:'dust',b:.02,cap:100},{id:'seraph',n:'Seraph',x:1e7,k:'luck',b:.02,cap:50},{id:'eternal',n:'Eternal',x:1e8,k:'sing',b:.1,cap:20},
- {id:'forgotten',n:'Forgotten',x:1e9,k:'ench',b:.1,cap:10},{id:'origin',n:'Origin',x:1e11,k:'runeeff',b:.05,cap:5}];
+ {id:'fragment',n:'Fragment',x:2,b:[['dmg',.00005,2e4]]},{id:'ancient',n:'Ancient',x:10,b:[['hp',.00005,2e4],['def',.0001,1e4]]},{id:'sacred',n:'Sacred',x:100,b:[['coin',.0001,2e4],['hp',.0001,1e4]]},
+ {id:'relic',n:'Relic',x:1e3,b:[['gem',.0002,5e3],['coin',.0004,5e3],['def',.0004,2500]]},{id:'ethereal',n:'Ethereal',x:1e4,b:[['tok',.00025,2e3],['dmg',.001,1e3],['gem',.00025,1e3]]},
+ {id:'phantom',n:'Phantom',x:1e5,b:[['gear',.002,500],['chest',.002,250],['dmg',.004,250],['coin',.004,500]]},{id:'celestial',n:'Celestial',x:1e6,b:[['dust',.02,100],['frost',.04,100],['hp',.04,50],['def',.04,50]]},
+ {id:'seraph',n:'Seraph',x:1e7,b:[['luck',.02,50],['credit',.08,50],['dmg',.08,25],['hp',.08,25],['tok',.01,25]]},{id:'eternal',n:'Eternal',x:1e8,b:[['sing',.1,20],['trans',.1,20],['coin',.2,20],['dmg',.2,10],['gem',.025,20]]},
+ {id:'forgotten',n:'Forgotten',x:1e9,b:[['ench',.1,10],['tok',.05,10],['def',.4,10],['hp',.4,10],['frost',.4,10]]},
+ {id:'origin',n:'Origin',x:1e11,b:[['runeeff',.05,5],['dmg',.8,5],['hp',.8,5],['coin',.8,5],['gem',.1,5],['trans',.8,5]]}];
+for(const r of[...DRUNE,...DRELIK])r.cap=Math.max(...r.b.map(b=>b[2]));
 /* Dungeon-Rune-Packs, s.dg.pack ist das gewählte, nur dieses rollt. rb: ab so vielen Dungeon Rebirths. wartet: ohne Gems hält es an und macht mit neuen weiter. */
 const DPACK=[{id:'dungeon',n:'Dungeon Rune',c:'#ffa03a',kosten:DCFG.rollKosten,runen:DRUNE},{id:'relic',n:'Relic Rune',c:'#b48bff',kosten:1000,runen:DRELIK,rb:1,wartet:1}];
 const packDa=(g,i)=>!!DPACK[i]&&g.rb>=(DPACK[i].rb||0);
 const DRALLE=DPACK.flatMap(p=>p.runen),dgPack=g=>packDa(g,g.pack)?DPACK[g.pack]:DPACK[0];
-/* Bonus der Relic Runes auf einen Wert */
-const RELK=Object.fromEntries(DRELIK.map(r=>[r.k,r])),relikWert=(r,n)=>1+r.b*Math.min(r.cap,n),relik=(g,k)=>{const r=RELK[k],n=r&&g.runen[r.id];return n?relikWert(r,n):1;};
+/* Alle Boni einer Dungeon oder Relic Rune mit n Kopien: [{k, w = Bonus jetzt, cap, voll}]. relik: Faktor aller Relic Runes auf einen Wert, drFaktor: dasselbe für Dungeon Runes */
+const drBoni=(r,n)=>r.b.map(([k,b,c])=>({k,w:b*Math.min(c,n),cap:c,voll:n>=c}));
+const jeWert=l=>{const o={};for(const r of l)for(const[k,b,c]of r.b)(o[k]=o[k]||[]).push([r.id,b,c]);return o;},RELK=jeWert(DRELIK),DRK=jeWert(DRUNE);
+const produkt=(g,l)=>{let f=1;if(l)for(const[id,b,c]of l){const n=g.runen[id];if(n)f*=1+b*Math.min(c,n);}return f;},relik=(g,k)=>produkt(g,RELK[k]),drFaktor=(g,k)=>produkt(g,DRK[k]);
 /* Alle Faktoren auf Gems und Enchant Stones aus Chests */
-const gemMal=g=>(1+permWert(g,'gem'))*relik(g,'gem'),tokMal=g=>rbBoni(g.rb).tok*relik(g,'tok');
+const gemMal=g=>(1+permWert(g,'gem'))*relik(g,'gem')*drFaktor(g,'gem'),tokMal=g=>rbBoni(g.rb).tok*relik(g,'tok');
 const DRUP=[
  {id:'speed',n:'Dungeon Rune Speed',d:'×1,15',c:20,g:1.6,max:30,f:1.15},{id:'luck',n:'Dungeon Rune Luck',d:'×1,1',c:30,g:1.5,max:50,f:1.1},{id:'bulk',n:'Dungeon Rune Bulk',d:'×1,1',c:50,g:1.7,max:30,f:1.1}];
 /* Arena: unsterblicher Gegner, höchstens dauer Sekunden. Die Schwierigkeit ist frei wählbar in Schritten von schritt und entspricht den Gegnern
@@ -220,18 +227,17 @@ function dgUpItem(s,id){const it=dgHat(s,id);if(!it||!dgItemUp(s,it))return fals
 /* ---- Werte der Figur ---- */
 const permZahl=(g,id)=>(g.perm[id]||[]).reduce((a,b)=>a+b,0),permWert=(g,id)=>PERM.find(p=>p.id===id).w*permZahl(g,id);
 const DUPI=Object.fromEntries([...DUPS].map(u=>[u.id,u])),DRUPI=Object.fromEntries(DRUP.map(u=>[u.id,u]));
-const runeWirkt=(g,r)=>Math.min(r.cap,g.runen[r.id]||0);
 /* Ab dieser Ascension wird Überschuss 1:1 zu Damage (10 Angriffe/s wie 5/s mit ×2, 130 % Crit Chance wie 100 % mit ×1,3)
    und Upgrades mit frei:1 gehen über ihr max hinaus. lv ist nur Schutz vor Überlauf. */
 const LIMIT={ab:6,lv:3000};
 const upZehn=(g,id)=>Math.pow(DUPI[id].zehn||1,Math.floor((g.up[id]||0)/10));
 function dgWerte(s,eq=s.dg.eq){const g=s.dg,i={},r={},u=k=>(DUPI[k].p||0)*(g.up[k]||0),f=k=>Math.pow(DUPI[k].f,g.up[k]||0),al=k=>Math.pow(DUPI[k].alle,g.up[k]||0);
- for(const k in DSTAT)i[k]=0;for(const k of['dmg','hp','def','as','coin','cc','cd','chest'])r[k]=k==='cc'||k==='cd'?0:1;
+ for(const k in DSTAT)i[k]=0;for(const k of['dmg','hp','def','as','coin','cc','cd','chest','gear'])r[k]=k==='cc'||k==='cd'?0:1;
  for(const sl in eq){const it=itemVon(s,eq[sl]);if(it)it.s.forEach((x,j)=>{i[x[0]]+=iWert(it,j);});}
- for(const d of DRUNE){const n=runeWirkt(g,d);if(n)for(const k in d.b)if(k==='cc'||k==='cd')r[k]+=d.b[k]*n;else r[k]*=1+d.b[k]*n;}
+ for(const d of DRUNE){const n=g.runen[d.id];if(n)for(const[k,b,c]of d.b)if(k==='cc'||k==='cd')r[k]+=b*Math.min(c,n);else if(k in r)r[k]*=1+b*Math.min(c,n);}
  const w={dmg:(DCFG.dmg*f('dmg')+i.fd)*(1+i.md)*al('dmg')*r.dmg,hp:(DCFG.hp*f('hp')+i.fh)*(1+i.mh)*al('hp')*r.hp,def:(DCFG.def*f('def')+i.ff)*(1+i.mf)*al('def')*r.def,
   asRoh:(DCFG.as+u('as')+i.as)*(1+i.am)*r.as,ccRoh:DCFG.cc+u('cc')+i.cc+r.cc,cd:DCFG.cd+u('cd')+i.cd+r.cd,rs:1+u('rs')+i.rs,
-  coin:(1+u('coin')+i.co)*upZehn(g,'coin')*r.coin*(1+permWert(g,'coin')),gear:(1+u('gear'))*(1+permWert(g,'gear')),chest:(1+u('chest'))*r.chest*(1+permWert(g,'chest')),hits:1+permWert(g,'hits'),kills:1+permWert(g,'kills'),skip:Math.min(DCFG.skipMax,permWert(g,'stage'))};
+  coin:(1+u('coin')+i.co)*upZehn(g,'coin')*r.coin*(1+permWert(g,'coin')),gear:(1+u('gear'))*r.gear*(1+permWert(g,'gear')),chest:(1+u('chest'))*r.chest*(1+permWert(g,'chest')),hits:1+permWert(g,'hits'),kills:1+permWert(g,'kills'),skip:Math.min(DCFG.skipMax,permWert(g,'stage'))};
  dgQuellen(s,(k,f)=>{if(k in w||k==='as')w[k==='as'?'asRoh':k]*=f;},eq);w.i=i;w.r=r;
  w.as=Math.min(DCFG.asMax,w.asRoh);w.cc=Math.min(DCFG.ccMax,w.ccRoh);w.limit=s.asc>=LIMIT.ab?Math.max(1,w.asRoh/DCFG.asMax)*(1+Math.max(0,w.ccRoh-DCFG.ccMax)):1;w.dmg*=w.limit;w.dps=w.dmg*w.as*w.hits*(1+w.cc*(w.cd-1));w.respawn=Math.max(DCFG.respawnMin,DCFG.respawn/w.rs);return w;}
 const dgW=s=>{if(!dW||dWs!==s.dg){dW=dgWerte(s);dWs=s.dg;}return dW;};
