@@ -15,7 +15,7 @@ Stand: 28.12.2026, Ascension 1 bis 6 mit Milestones, Condense, Bestiary, Dungeon
 - **Runes-Menü:** Runen rollen nur dort. Cash und alle freigeschalteten Autos laufen dabei weiter (früher standen sie, geändert auf Wunsch des Nutzers).
 - **Runen:** linear je Kopie mit Cap, volle Buffs glatt (x2, x3, x5, x10), nicht zu schnell voll. Kein Opfern, einzige Ausnahme ist Condense (Wunsch des Nutzers). Jedes Pack hat ein stimmiges Theme, keine Seltenheitsnamen wie Legendary.
 - **Prestige:** richtet sich nach dem aktuellen Cash.
-- **Wenig Text:** keine Erklärsätze, keine Max-Anzeigen, kein Bonus pro Kopie. Buffs erst zeigen, wenn man die Rune hat. Man soll Dinge selbst entdecken.
+- **Wenig Text:** keine Erklärsätze, keine Max-Anzeigen (Ausnahme seit dem Runen-Umbau, Wunsch des Nutzers: MAX je Bonus im Runen-Detail), kein Bonus pro Kopie. Buffs erst zeigen, wenn man die Rune hat. Man soll Dinge selbst entdecken.
 - **Namen:** Standard-Begriffe (Cash, Multiplier, Rebirth, Prestige, Achievements). Kein Pay-to-Win.
 - **Look:** dunkel und ruhig, Richtung Roblox-Simulator und Rune-GUI, nicht grell.
 - **Umfang:** nicht alle Features auf einmal, lieber wenige gute und später ausbauen.
@@ -26,12 +26,12 @@ Stand: 28.12.2026, Ascension 1 bis 6 mit Milestones, Condense, Bestiary, Dungeon
 ## 3. Spielmechanik
 Alle Zahlen stehen oben in `src/logic.js` und `src/dungeon.js` in Tabellen und werden hier nicht doppelt gepflegt.
 - **Werte:** Cash, Multiplier, Rebirth, Super Rebirth, ab Ascension 1 Evolution. Ein Button kostet den Wert davor und setzt alles darunter auf 0.
-- **Runen:** Forest, Abyss, Volcanic (Asc 1), Celestial (Asc 2), Void (Asc 3), dazu geheim `secret`. Kopien über dem Cap werden zu Rune Dust für die Rune Upgrades.
+- **Runen:** Forest, Abyss, Volcanic (Asc 1), Celestial (Asc 2), Void (Asc 3), dazu geheim `secret`. Mehrere Boni je Rune, jeder linear mit eigenem Cap (`POOLS`, geladen über `runeBau()`, abgefragt mit `runeBoni()`). Kopien über dem höchsten Cap werden zu Rune Dust für die Rune Upgrades. Öffnen kostet je Pack eine eigene Währung (`preis`, `kaufRunen()`), ohne Guthaben wartet nur dieses Pack. Alles dazu mit Messwerten: `RUNE-BALANCING.md`.
 - **Prestige** ab 1M Cash, tausendmal Cash = zehnmal Points. **Mine** mit Mining Credits.
-- **Ascension 1 bis 3** setzt fast alles zurück und braucht Prestige Points und Minentiefe: 200K / Tiefe 18, 500B / Tiefe 58, 10Qa / Tiefe 108.
+- **Ascension 1 bis 3** setzt fast alles zurück und braucht Prestige Points und Minentiefe: 6e7 / Tiefe 18, 2e29 / Tiefe 58, 2e37 / Tiefe 108.
 - **Ab Ascension 2:** Transcendence und Challenges. **Ab Ascension 3:** Rune Fusion (Singularity) und Rune Retention.
 
-- **Ascension 4 und 5** (`weich:true` in `ASC`) setzen nichts zurück, nur den Zähler `ascPP`/`ascT` für die nächste. Es gibt keine eigenen „Ascension Trees“, nur den Prestige Tree, und der bleibt. Voraussetzung: 100Qi PP / Tiefe 136 und 500Qi PP / Tiefe 170.
+- **Ascension 4 und 5** (`weich:true` in `ASC`) setzen nichts zurück, nur den Zähler `ascPP`/`ascT` für die nächste. Es gibt keine eigenen „Ascension Trees“, nur den Prestige Tree, und der bleibt. Voraussetzung: 4e50 PP / Tiefe 136 und 2,5e51 PP / Tiefe 170.
 
 ### Ore Index (ab Mine, nicht erst ab Ascension 4)
 - `s.index`: Zähler je Erz (`'s'` = Stein, sonst Index in `ORES`), gilt für immer. Tabelle `INDEX`: 7 Meilensteine ×1,02 bis ×1,8, seltene Erze brauchen weniger. Jedes Erz stärkt einen eigenen Wert, nie All Stats.
@@ -71,6 +71,7 @@ Alle Zahlen stehen oben in `src/logic.js` und `src/dungeon.js` in Tabellen und w
 - Chests geben nur Gems und sehr selten permanente Upgrades (je Chest-Art einmal, Tabelle `PERM`). Multi-Kill: jeder zählt als Sieg für die Stage und gibt Belohnung.
 - **Multi-Stage** (`dgSkip()`, Chance 1/2.500 je Chest): je Chest-Art einmal +2, also 0/2/4/6/8/10, **hart höchstens 10**. Greift nur, wenn die höchste Stage normal geschafft wurde und dort jeder Gegner in einem Angriff fiel (Multi-Hit zählt mit). Übersprungen wird nur, was der normale Angriff ohne Crit-Glück mit einem Schlag schafft. Nie Bosse, nie die erste Stage einer Umgebung, nicht in Farm, Arena oder durch Stage-Wechsel, nie rekursiv. Loot: genau eine Stage, gerechnet auf der letzten übersprungenen, abzüglich des schon Ausgezahlten (`paid`, `rolls`).
 - Dungeon Runes haben eigene Luck, Speed und Bulk. Kopien zählen unbegrenzt, der Bonus ist linear mit Cap wie bei den normalen Runen.
+- Boni der Dungeon und Relic Runes: `b:[[Wert, Bonus je Kopie, Kopien bis voll], …]`, `drBoni()`, `relik()`, `drFaktor()`.
 - Rune-Packs des Dungeons stehen in `DPACK`: Dungeon Rune und Relic Rune. Ein weiteres Pack braucht dort einen Eintrag und ein Icon `drpack_<id>`.
 - **Arena:** 30 s, feste Werte vom Start, der Dungeon pausiert. Schwierigkeit in Fünferschritten, entspricht den Gegnern dieser Stage, wählbar bis 50 über der höchsten eigenen.
   - Treffer (1 je Sekunde) = Gegnerschaden dieser Stage × 1,6 × Phase × (1 − Defense / (Defense + Stage Power × 1,5)), höchstens 25 % der Health. Phasen: ×0,2 / 0,5 / 1,2 / 3 / 7 / 16, alle 5 s eine neue.
@@ -117,7 +118,7 @@ Rebirths und hohe Stages, je ein Lauf, neuer Bonus und in Klammern der alte:
 - **Tempo:** Bis Stage 100, 500 und 1.000 kein sicher messbarer Unterschied (je 18 Läufe, Mittel alt / neu): 2,8 / 2,9 h, 15,7 / 14,8 h, 20,5 / 19,2 h, Unsicherheit 0,2 / 1,4 / 1,6 h. Mehr Coins bringen wenig, weil jedes Upgrade-Level ×1,22 kostet. Stage 1.000 bis 2.500 ohne Rebirth: 10,5 / 11,5 h (je 6 Läufe). Fünf Rebirths ab Stage 1.000: 11,6 / 12,2 h (je 3 Läufe), nicht unterscheidbar.
 
 ### Ascension 6: Limit Break (`LIMIT` in `src/dungeon.js`)
-- Voraussetzung: Stage 1.000 (`stage` in `ASC`) und 100No (1e32) Prestige Points seit Ascension 5 (`pp`). Der Bot hat sie rund 20 h nach Ascension 5, also etwa mit Stage 1.000. Setzt nichts zurück, gibt PP, Rune Dust und Mining Credits ×1,5. Wer schon in Ascension 6 ist, bleibt es.
+- Voraussetzung: Stage 1.000 (`stage` in `ASC`) und 1e65 Prestige Points seit Ascension 5 (`pp`, vor dem Runen-Umbau 1e32). Der Bot hat sie rund 20 h nach Ascension 5, also etwa mit Stage 1.000. Setzt nichts zurück, gibt PP, Rune Dust und Mining Credits ×1,5. Wer schon in Ascension 6 ist, bleibt es.
 - Überschuss wird 1:1 zu Damage: Damage × (Attack Speed / 5) × (1 + Crit Chance über 100 %). Attack Speed und Crit Chance bleiben dafür kaufbar.
 - Upgrades mit `frei:1` gehen über Level 500 hinaus. Ohne das endet der Dungeon um Stage 1.520, egal wie lange man spielt.
 - Rune Effect ×1,1 stärkt nur den Teil über ×1 und nicht All-Stats-Runen, wie Rune Power.
@@ -161,6 +162,8 @@ Von Hand: Runes-Menü öffnen, Condense, Dungeon Rebirth, Prestige, Ascension, C
 - **Meldungen:** Einstellungen `mItem`, `mRune`, `mChest`, `mEnch` in `OPT`, Gleiches sammelt `toastSammel()`.
 
 ### Tempo (Vorgabe des Nutzers: Ascension 3 nach 4 h, Ascension 5 nach 8 h, Stage 1.000 nach 30 h Gesamtzeit)
+**Aktuell gelten die Zahlen in `RUNE-BALANCING.md` (Zweig `rune-rework-balancing`).** Alles darunter wurde vor dem Runen-Umbau gemessen.
+
 **Stand 28.12.2026, Bot, vier Spielweisen: Ascension 3 nach 2,7 bis 3,3 h, Ascension 5 nach 4,0 bis 4,5 h, Stage 1.000 weitere 15,9 bis 31,5 h später (Mittel 21,4 h).**
 Die Tabelle darunter ist überholt: Der Bot rechnete in 1-s-Schritten, und der alte Auto Drill verlor dabei den Großteil seiner Leistung. Mit feinen Schritten brauchte auch die alte Fassung nur 4,9 bis 5,3 h bis Ascension 5.
 
@@ -203,9 +206,11 @@ Nur neue Ausrüstung erhält feste Hauptwerte und zufällige Nebenwerte aus dem 
 
 Balance, Dao 1–20, Empowerment und zwei eigene Packs ab Dao 5. Taste Y. Produktion ab Freischaltung im Hintergrund, ab Dao 10 wahlweise 50/50. Dao löscht beide Guthaben und lokale Upgrades, erhält Kopien und externe Fortschritte. Nur ein Yin/Yang-Pack gleichzeitig, unabhängig von normalen Runen. Preise je Roll in eigener Währung, Skill-Preise je Seite. Überschuss gibt normalen Dust. Globale Einstellung für ausgeblendete maximierte Upgrades.
 
-**Balancing noch offen:** In src/logic.js stehen die Tabellen in YIN (ziel pro Seite, rang, lokal, emp, empPreis, empAb, skills, odds, cap, dust, runen). Formeln in yyRate, yyDaten, yyChance, yyFaktor, yySpezial und yyTick. Condense verbucht gewichteten Dust beim Umwandeln in src/ausbau.js. GUI in src/ui.js und src/yin.css. Werte sind Platzhalter. Aktiver Test ohne optimierte Käufe erreichte alle 20 Ränge, keine Zeitgarantie. Spätere Balance gegen Main World, Dust und Offline-Ertrag prüfen. Keine Harmony. Bisherige Dungeon- und Ascension-Anforderungen und bisherige Packpreise in dieser Änderung unverändert.
+**Balancing (28.12.2026):** Runen mit mehreren Boni, Ziele ab Dao 6 angehoben, gemessen mit `runYin()` in `src/yybot.js`, Zeiten in `RUNE-BALANCING.md`. In src/logic.js stehen die Tabellen in YIN (ziel pro Seite, rang, lokal, emp, empPreis, empAb, skills, odds, cap, dust, runen). Formeln in yyRate, yyDaten, yyChance, yyFaktor, yySpezial und yyTick. Condense verbucht gewichteten Dust beim Umwandeln in src/ausbau.js. GUI in src/ui.js und src/yin.css. Aktiver Test ohne optimierte Käufe erreichte alle 20 Ränge, keine Zeitgarantie. Spätere Balance gegen Main World, Dust und Offline-Ertrag prüfen. Keine Harmony. Bisherige Dungeon- und Ascension-Anforderungen und bisherige Packpreise in dieser Änderung unverändert.
 
 ## 4. Offen
+- **Entscheidung des Nutzers:** Der Auftrag zum Runen-Umbau nennt Ascension 6 ab Stage 250 mit Neustart des Dungeons und Ascension 7 ab Stage 1.000. Im Code gilt weiter Stage 1.000 ohne Neustart.
+- Zweig `rune-rework-balancing` ist nicht freigegeben, `index.html` und `main` sind unverändert.
 - Verkauf von Equipment: Weit oben (ohne Rebirth ab etwa Stage 1.750) gibt es weniger Coins als vor dem Umbau, siehe Abschnitt 3.
 - **Entscheidung des Nutzers:** Ascension 5 kommt nach gut 4 h statt nach 8 h, Ascension 4 bis 5 dauert nur rund 0,2 h. Stellschrauben: Ziele in `ASC`, `quotaPlus`, `quotaQuad`. Nichts geändert.
 - Icons der Relic Runes sind Platzhalter.
@@ -232,7 +237,9 @@ Balance, Dao 1–20, Empowerment und zwei eigene Packs ab Dao 5. Taste Y. Produk
 | `src/mine-ui.js` | Mine: Ansicht, Felder, Eingabe mit Maus und Touch |
 | `src/ui.js`, `src/dev.js` | übrige Oberfläche, Spielschleife, Speichern; Testmodus (F8) |
 | `src/rahmen.html` | HTML, CSS, Bilder und Schrift, mit Platzhaltern für die JS-Dateien |
-| `src/build.py`, `src/bot.js`, `src/dgbot.js`, `src/sim.py` | bauen, Tempo messen |
+| `src/build.py`, `src/bot.js`, `src/dgbot.js`, `src/yybot.js`, `src/sim.py` | bauen, Tempo messen |
+| `src/tempo.py` | Tempo bis Ascension 5 mit festen Seeds und vier Spielweisen, mit Mittel, Median, Perzentilen |
+| `RUNE-BALANCING.md` | alle Runen-Boni, Kosten, geänderte Ziele, Zeiten vorher und nachher |
 | `test/run.py`, `test/tests.js` | Tests in Firefox und Edge, Screenshots |
 | `test/rundgang.py` | geht in vier Größen offline durch alle Ansichten und drückt jeden Knopf |
 | `src/browser.py` | findet Firefox und Edge oder Chrome, eigene Pfade über `FIREFOX` und `EDGE` |
@@ -263,7 +270,8 @@ python -X utf8 src/build.py                       neu.html zum Testen bauen, mit
 python -X utf8 test/run.py                        alle Tests an neu.html, nur=Regex für eine Auswahl, datei=index.html für die Spielfassung
 python -X utf8 test/rundgang.py                   alle Ansichten und Knöpfe in vier Größen
 python -X utf8 test/run.py bilder                 Screenshots nach test/bilder/
-python -X utf8 src/sim.py std=17 halt=3 ms=45000  Tempo bis Ascension 3, nach jeder Balancing-Änderung
+python -X utf8 src/tempo.py seeds=10               Tempo bis Ascension 5 mit festen Seeds, nach jeder Balancing-Änderung
+python -X utf8 src/sim.py std=17 halt=3 ms=45000  Tempo bis Ascension 3, ältere Messung
 python -X utf8 src/sim.py dungeon=1 std=250 ms=40000 bis=1000 arten=klug  Tempo im Dungeon, verkauf=1 misst den Anteil der Verkäufe, auto=1 spielt mit Auto Equip und Auto Sell (klug, off, def, bal, afk, boss; klug3 = mit 3 permanenten Funden je Art)
 python -X utf8 src/sim.py builds=1 arten=x        Builds in der Arena vergleichen
 ```
@@ -305,3 +313,4 @@ python -X utf8 src/sim.py builds=1 arten=x        Builds in der Arena vergleiche
 | 28.12.2026 | Claude | **Vom Nutzer bestimmt:** Die Fassung mit allem Neuen ist die einzige und jetzt `index.html`. `neu.html` und `overkill.html` aus dem Repo entfernt, alle Zweige außer `main` zusammengeführt und gelöscht. Alte Fassungen bleiben in der Historie, die vorige Live-Fassung in Commit 93798b3 | ja, `index.html` mit 251 Tests in Firefox und Edge, Neuladen, Rundgang in vier Größen, Stand aus der vorigen Live-Fassung geladen. Nicht auf echtem Gerät |
 | 28.12.2026 | Claude | Auf Wunsch des Nutzers: Stände aus den gelöschten `neu.html` und `overkill.html` in den Settings übernehmen, live in `index.html` | ja, 252 Tests in Firefox und Edge, Rundgang in vier Größen, Stände aus beiden alten Dateien geladen. Nicht auf echtem Gerät |
 | 28.12.2026 | Codex | Testzweig Yin & Yang für Ascension 6, vier Ansichten, erste Zahlen und globaler Max-Filter. Live-Fassung unberührt. | Chromium 255 OK-Einträge ohne Fehler, F8, 1600×900, 1280×720 und 390×844, Klicktests und Dao 20 per Simulation. Kein echtes Smartphone. |
+| 28.12.2026 | Claude | Zweig `rune-rework-balancing` auf `yin-yang-ascension-6`: alle Runen mit mehreren Boni und eigenen Caps, Öffnungskosten je Pack, neue Detailansicht, höhere Preise und Ziele, SV 5, Mess-Bot mit Seeds. `main` und `index.html` unverändert | ja, 269 Tests je in Firefox und Edge, Neuladen, Rundgang in vier Größen, Leistung, 240 Läufe im Hauptspiel, 60 im Dungeon (halb alt, halb neu), Yin & Yang mit 30 Seeds je Fassung und Gegenprobe. Nicht auf echtem Gerät, von keinem Menschen durchgespielt |

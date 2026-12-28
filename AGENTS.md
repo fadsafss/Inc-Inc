@@ -23,6 +23,7 @@ python -X utf8 test/run.py nur=Regex nur passende Tests
 python -X utf8 test/rundgang.py      alle Ansichten und Knöpfe in vier Größen
 python -X utf8 test/run.py bilder    Screenshots nach test/bilder/
 python -X utf8 test/perf.py          Eingabe und Bildzeiten mit echter Maus und Touch (Edge)
+python -X utf8 src/tempo.py seeds=10  Tempo bis Ascension 5 mit festen Seeds, Ergebnisse in RUNE-BALANCING.md
 python -X utf8 src/sim.py std=17 halt=3 ms=45000                 Tempo bis Ascension 3
 python -X utf8 src/sim.py dungeon=1 std=250 ms=40000 arten=klug  Tempo im Dungeon
 ```
