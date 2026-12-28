@@ -80,14 +80,14 @@ if(DEV_CFG.aktiv)DEV=(()=>{
   save();echt=JSON.stringify(s);echtObj=s;echtTab=tab;
   let n=null;if(wie==='weiter')try{n=JSON.parse(localStorage.getItem(DEV_CFG.key));}catch(e){}
   n=mergeState(wie==='kopie'?JSON.parse(echt):istStand(n)?n:newState());
-  key=DEV_CFG.key;ME.an=true;ladeSicherungen();setzeStand(n);save();
+  key=DEV_CFG.key;ME.an=true;ladeSicherungen();ladeBackups();setzeStand(n);save();
  }
  function verlassen(){
   save();leereTest();key=KEY;ME.an=false;ME.offen=false;
   // Unverändert: genau das alte Objekt. Hat ein anderer Tab inzwischen weitergespielt, gilt dessen Stand.
   let roh=null;try{roh=localStorage.getItem(KEY);}catch(e){}
   let n=echtObj;if(roh&&roh!==echt)try{const o=JSON.parse(roh);if(istStand(o))n=mergeState(o);}catch(e){}
-  tab=echtTab;ladeSicherungen();setzeStand(n);save();echt=echtObj=null;
+  tab=echtTab;ladeSicherungen();ladeBackups();setzeStand(n);save();echt=echtObj=null;
   toast('Zurück in deinem echten Spielstand');
  }
 

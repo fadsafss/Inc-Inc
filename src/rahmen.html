@@ -749,6 +749,16 @@ button.ditem:hover{filter:brightness(1.15)}
  .dgdetail{order:-1}.ditems{max-height:20rem}
 }
 @media(max-width:900px){.dgmatrix{overflow-x:auto}.dgmatrix th,.dgmatrix td{padding:.35rem .2rem;font-size:.85rem}}
+/* ---- Stat Breakdown, Backups, Performance Mode ---- */
+.bdw{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}.bdw button{padding:.45rem 1rem;border-radius:.7rem;background:#2d2d42;border:2px solid var(--rand);font-size:1.1rem}
+.bdw button[aria-pressed=true]{border-color:#c094ff;background:linear-gradient(#7247b3,#4a2d84)}
+.bd{display:grid;gap:.5rem;max-width:60rem}.bd>div,.bd summary{display:flex;justify-content:space-between;gap:1rem;font-size:1.2rem}
+.bd>div{padding:.55rem 1rem;border-radius:.75rem;background:#171725;border:2px solid var(--rand)}.bd>.bdend{border-color:#3e837e;color:var(--mint);font-size:1.4rem}
+#inhalt .bd details{margin:0;padding:.55rem 1rem;border-radius:.75rem;background:#171725;border:2px solid var(--rand)}.bd summary{color:var(--hell)}
+.bd details p{display:flex;justify-content:space-between;color:var(--matt);margin:.25rem 0 0;font-size:1.05rem}.bd b{color:var(--mint);white-space:nowrap}
+.sich.zwei{grid-template-columns:repeat(auto-fill,minmax(24rem,1fr))}
+.perf *{box-shadow:none!important;text-shadow:none!important;filter:none!important}.perf .zu .gem{opacity:.4}
+@media(max-width:900px){.sich.zwei{grid-template-columns:minmax(0,1fr)}}
 </style><style>.dg .room{position:relative;isolation:isolate;height:clamp(18rem,36vh,31rem);border-radius:1rem;overflow:hidden;background-size:cover;background-position:center 55%;border:2px solid #575574;image-rendering:pixelated;text-shadow:0 2px 3px #090718}
 .room .area,.room .tag,.room .resp{position:absolute;top:.7rem;left:.7rem;padding:.4rem .8rem;border-radius:.5rem;background:#111126e8;color:#ffe2a1;font-size:1.04rem}
 .room .tag{left:auto;right:.7rem;color:white}
@@ -888,6 +898,7 @@ button.ditem:hover{filter:brightness(1.15)}
 
 /*>>> src/logic.js */@@logic@@/*<<< src/logic.js */
 /*>>> src/dungeon.js */@@dungeon@@/*<<< src/dungeon.js */
+/*>>> src/ausbau.js */@@ausbau@@/*<<< src/ausbau.js */
 /*>>> src/dungeon-ui.js */@@dungeon-ui@@/*<<< src/dungeon-ui.js */
 /*>>> src/mine-ui.js */@@mine-ui@@/*<<< src/mine-ui.js */
 /*>>> src/ui.js */@@ui@@/*<<< src/ui.js */

@@ -12,10 +12,13 @@ let s,key=KEY,tab='steine',feed=[],lastT=Date.now(),lastGlyph='0_0',flash=0,dead
 let tempo=1; // Spielgeschwindigkeit, nur der Testmodus ändert sie
 
 /* Einstellungen gelten für das Gerät und liegen getrennt vom Spielstand */
-const OPT_KEY='findling-opt',OPT={zahl:'kurz',ruhig:false,groupDmg:false};
-function ladeOpt(){try{const o=JSON.parse(localStorage.getItem(OPT_KEY))||{};if(ZAHLFORMAT.some(z=>z[0]===o.zahl))OPT.zahl=o.zahl;OPT.groupDmg=o.groupDmg===true;OPT.ruhig=o.ruhig===true;}catch(e){}document.documentElement.classList.toggle('ruhig',OPT.ruhig);}
-function setzeOpt(k,v){OPT[k]=v;try{localStorage.setItem(OPT_KEY,JSON.stringify(OPT));}catch(e){}document.documentElement.classList.toggle('ruhig',OPT.ruhig);}
-const wenigBewegung=matchMedia('(prefers-reduced-motion:reduce)'),ruhig=()=>OPT.ruhig||wenigBewegung.matches;
+const OPT_KEY='findling-opt',OPT={zahl:'kurz',ruhig:false,groupDmg:false,perf:false};
+function ladeOpt(){try{const o=JSON.parse(localStorage.getItem(OPT_KEY))||{};if(ZAHLFORMAT.some(z=>z[0]===o.zahl))OPT.zahl=o.zahl;OPT.groupDmg=o.groupDmg===true;OPT.ruhig=o.ruhig===true;OPT.perf=o.perf===true;}catch(e){}optKlassen();}
+/* Performance Mode spart nur an der Anzeige: weniger Aufbauten, keine Schatten und Bewegungen, Schaden zusammengefasst. Gerechnet wird immer jedes Bild gleich genau. */
+function optKlassen(){const c=document.documentElement.classList;c.toggle('ruhig',ruhig());c.toggle('perf',OPT.perf);}
+const TAKT=()=>OPT.perf?300:120,buendeln=()=>OPT.groupDmg||OPT.perf;
+function setzeOpt(k,v){OPT[k]=v;try{localStorage.setItem(OPT_KEY,JSON.stringify(OPT));}catch(e){}optKlassen();}
+const wenigBewegung=matchMedia('(prefers-reduced-motion:reduce)'),ruhig=()=>OPT.ruhig||OPT.perf||wenigBewegung.matches;
 
 /* Zahlen. fmt: kurz und gerundet, kurz: ohne Nullen am Ende, mal: bis zu zwei Kommastellen genau */
 const ZAHLFORMAT=[['kurz','Kurz','150M'],['wiss','Wissenschaftlich','1,5e8'],['tech','Technisch','150e6']];
@@ -273,7 +276,7 @@ function vNav(){const h=hint();return TABS.filter(t=>t[2]()).map(t=>{const dot=!
 const num=(k,v)=>`<b data-num="${k}">${v}</b>`,bar=k=>`<span class="bar"><i data-bar="${k}"></i></span>`;
 const tip=ref=>`data-tip="${ref}" aria-describedby="tipp"`;
 const karte=(c,n,k,ref,extra='')=>`<div class="w ${c}" tabindex="0" ${tip(ref)}>${sym(({f:'krone',trans:'trans',sing:'sing',4:'evo'})[k]||STATBILD(+k))}<small>${n}</small>${num(k,'')}${extra}</div>`;
-function vTop(){let h=karte('c0','Cash','0','stat:0',`<em>${rollt()?'Pausiert':`+${mal(cashRate(s))}/s`}</em>`);for(let i=1;i<STATS.length;i++){if(!U.stat(s,i)||(i>1&&s.max[i]<=0&&s.max[i-1]<=0))continue;h+=karte('c'+i,STATS[i].n,i,'stat:'+i);}if(U.winter(s))h+=karte('cf','Prestige Points','f','pp');if(s.asc>=TRANS.ab)h+=karte('c5','Transcendence','trans','trans');if(s.asc>=FUSION.ab)h+=karte('c6','Singularity','sing','sing');return h+vWeather();}
+function vTop(){let h=karte('c0','Cash','0','stat:0',`<em>+${mal(cashRate(s))}/s</em>`);for(let i=1;i<STATS.length;i++){if(!U.stat(s,i)||(i>1&&s.max[i]<=0&&s.max[i-1]<=0))continue;h+=karte('c'+i,STATS[i].n,i,'stat:'+i);}if(U.winter(s))h+=karte('cf','Prestige Points','f','pp');if(s.asc>=TRANS.ab)h+=karte('c5','Transcendence','trans','trans');if(s.asc>=FUSION.ab)h+=karte('c6','Singularity','sing','sing');return h+vWeather();}
 function vWeather(){if(!s.wth)return'';const w=WEATHER.find(w=>w.id===s.wth.id);return`<button class="w event${s.wth.hit?' hit':''}" data-a="wetter"${s.wth.hit?' disabled':''}><small>${sym(({rain:'balken',stars:'klee',quake:'menu-Mine',cold:'krone'})[w.id])}${w.n}</small><b>×${Object.values(s.wth.hit?w.h:w.m)[0]}</b><em>${Math.ceil(s.wth.left)} s</em></button>`;}
 function vSteine(){let h='';
  for(let i=1;i<STATS.length;i++){if(!U.stat(s,i)||(i===2&&s.max[1]<20&&!s.winters))continue;const k=tierMax(s,i),st=Math.max(0,k-1),au=U.auto(s,i);
@@ -339,7 +342,7 @@ const fusBereit=()=>Object.keys(s.runes).some(id=>fusGeht(s,id));
 /* Rechter Teil der Fensterkopfzeile, je Menü */
 const KOPF={
  runen:()=>`<div class="reiter">${[['samm','Sammlung'],['up','Upgrades']].map(([v,n])=>`<button data-a="rsicht" data-v="${v}" aria-pressed="${rsicht===v}">${n}</button>`).join('')}</div>${s.asc>=FUSION.ab?`<button class="klein" data-a="fuseAll"${fusBereit()?'':' disabled'}>${sym('fuse','mini')}Fuse All</button>`:''}<span class="guthaben">${sym('dust')} ${fmt(s.dust,1)} Dust</span>`,
- opt:()=>`<div class="reiter">${[['allg','Allgemein'],['auto','Automation']].map(([v,n])=>`<button data-a="osicht" data-v="${v}" aria-pressed="${osicht===v}">${n}</button>`).join('')}</div>`,
+ opt:()=>`<div class="reiter">${[['allg','Allgemein'],['auto','Automation'],['boni','Stats']].map(([v,n])=>`<button data-a="osicht" data-v="${v}" aria-pressed="${osicht===v}">${n}</button>`).join('')}</div>`,
  winter(){const g=frostGain(s),need=CFG.winterAt*Math.pow((g+1)/E.frost,1/CFG.winterExp);return`${s.winters?`<button class="klein" data-a="alleTree"${canTree()?'':' disabled'}>Alle kaufen</button>`:'<p class="matt">Setzt deine Stats zurück.</p>'}<button class="gross pp" data-a="winter"${g<1?' disabled':''}>${g<1?`Prestige ab ${kurz(Math.max(CFG.winterAt,need))} Cash`:`Prestige +${kurz(g)} PP`}</button>`;},
  dungeon:kopfDungeon,
  grube:()=>`<div class="reiter">${[['mine','Mine'],['up','Upgrades'],['index','Ore Index']].map(([v,n])=>`<button data-a="msicht" data-v="${v}" aria-pressed="${msicht===v}">${n}</button>`).join('')}</div><span class="guthaben" tabindex="0" ${tip('credit')}>${sym('credit')}${fmt(s.credits,1)} MC</span>`,
@@ -432,11 +435,18 @@ function vAutos(){
  <div class="autoList">${ids.map(id=>`<button class="pane autoTile" data-a="autoU" data-v="${id}" aria-pressed="${autoAn(s,id)}">${sym(BAUMBILD[id])}<span>${TREE.find(n=>n.id===id).n}</span><small>${autoAn(s,id)?'An':'Aus'}</small><i></i></button>`).join('')}</div>${ids.length?'':'<p class="muted">Noch keine Automation gekauft.</p>'}</section>`;
 }
 
-function vOpt(){if(osicht==='auto')return vAutos();const tasten=TABS.filter(t=>t[2]()).map(t=>`${tabTaste(t)} ${t[1]}`).join(', ');
+/* Stat Breakdown: welche Gruppe wie viel zu einem Wert beiträgt */
+let bdWahl='0';
+function vBoni(){const l=BREAKDOWN.filter(k=>bdDa(s,k));if(!l.includes(bdWahl))bdWahl=l[0];const b=breakdown(s,bdWahl);
+ return`<div class="bdw">${l.map(k=>`<button data-a="bd" data-v="${k}" aria-pressed="${k===bdWahl}">${k in STATS?STATS[k].n:KEYTXT[k]}</button>`).join('')}</div>
+ <div class="bd"><div><span>Base</span><b>${mal(b.basis)}</b></div>${b.teile.map(x=>`<details><summary><span>${x.n}</span><b>${faktor(x.f)}</b></summary>${x.q.map(([n,f])=>`<p><span>${n}</span><span>${faktor(f)}</span></p>`).join('')}</details>`).join('')}
+ <div class="bdend"><span>${b.n}</span><b>${(b.ende?'+':bdWahl==='speed'?'':'×')+mal(b.wert)+(bdWahl==='speed'?'/s':b.ende)}</b></div></div>`;}
+function vOpt(){if(osicht==='auto')return vAutos();if(osicht==='boni')return vBoni();const tasten=TABS.filter(t=>t[2]()).map(t=>`${tabTaste(t)} ${t[1]}`).join(', ');
  return`<p>Spielzeit ${dur(s.t)}, ${fmt(s.rolls,1)} Runen gerollt, ${fmt(s.presses,1)} Buttons gedrückt.</p>
 <h3>${sym('display','mini')}Anzeige</h3><div class="wahl"><small>Zahlen</small>${ZAHLFORMAT.map(z=>wahl('zahl',z[0],`${z[1]} ${z[2]}`)).join('')}</div><div class="wahl"><small>Animationen</small>${wahl('ruhig',false,'An')}${wahl('ruhig',true,'Aus')}</div>
-<div class="wahl"><small>Schaden zusammenfassen</small>${wahl('groupDmg',true,'An')}${wahl('groupDmg',false,'Aus')}</div><h3>${sym('save','mini')}Spielstand</h3><textarea id="code" aria-label="Code des Spielstands" spellcheck="false"></textarea><p class="fehler" role="alert">${codeFehler}</p><div class="wahl"><button data-a="export">Code kopieren</button><button data-a="import">Code laden</button><button data-a="reset">Neu anfangen</button></div>
+<div class="wahl"><small>Schaden zusammenfassen</small>${wahl('groupDmg',true,'An')}${wahl('groupDmg',false,'Aus')}</div><div class="wahl"><small>Performance Mode</small>${wahl('perf',true,'An')}${wahl('perf',false,'Aus')}</div><h3>${sym('save','mini')}Spielstand</h3><textarea id="code" aria-label="Code des Spielstands" spellcheck="false"></textarea><p class="fehler" role="alert">${codeFehler}</p><div class="wahl"><button data-a="export">Code kopieren</button><button data-a="import">Code laden</button><button data-a="reset">Neu anfangen</button></div>
 ${sicherungen.length?`<h3>${sym('uhr','mini')}Sicherungen</h3><div class="sich">${sicherungen.map((x,i)=>`<div><span>${wann(x.zeit)} · ${x.grund}<small>${standText(x.stand)}</small></span><button data-a="zurueck" data-v="${i}">Laden</button></div>`).join('')}</div>`:''}
+${backups.length?`<h3>${sym('save','mini')}Automatische Backups</h3><div class="sich zwei">${backups.map(x=>`<div><span>${wann(x.zeit)}${x.grund?' · '+x.grund:''}<small>${standText(x.stand)}</small></span><button data-a="backup" data-v="${x.i}">Laden</button></div>`).join('')}</div>`:''}
 ${DEV?`<h3>${sym('uhr','mini')}Testmodus</h3><div class="wahl"><button data-a="dev">${DEV.an?'Testmenü öffnen':'Testmodus öffnen'}</button></div>`:''}
 <h3>${sym('keys','mini')}Tasten</h3><p class="hin">1 bis ${STATS.length-1} Buttons, ${tasten}, Pfeile und Enter wählen, Esc schließt</p>`;}
 const VIEW={steine:vSteine,runen:vRunen,winter:vWinter,grube:vGrube,asc:vAsc,dungeon:vDungeon,funde:vFunde,opt:vOpt};
@@ -498,6 +508,15 @@ function save(){if(dead)return;s.last=Date.now();schreibe(key,JSON.stringify(s))
 /* Die letzten 5 Spielstände vor Import, Neuanfang und Wiederherstellung, je Speicherschlüssel getrennt */
 function ladeSicherungen(){try{const l=JSON.parse(localStorage.getItem(key+'-sicherungen'));sicherungen=Array.isArray(l)?l.filter(x=>x&&istStand(x.stand)):[];}catch(e){sicherungen=[];}}
 function sichere(grund){sicherungen=[{zeit:Date.now(),grund,stand:JSON.parse(JSON.stringify(s))},...sicherungen].slice(0,5);return schreibe(key+'-sicherungen',JSON.stringify(sicherungen));}
+/* Automatische Backups: Platz i wird frühestens alle BACKUP[i] Sekunden überschrieben. So liegen immer ein frischer und mehrere ältere Stände bereit.
+   Der letzte Platz gehört dem Stand vor einem Update des Spiels. Geschrieben wird höchstens alle 10 Minuten ein Platz. */
+const BACKUP=[600,3600,6*3600,24*3600],backupKey=i=>key+'-auto'+i;let backups=[],backupZeit=0;
+function ladeBackups(){backups=[];for(let i=0;i<=BACKUP.length;i++)try{const x=JSON.parse(localStorage.getItem(backupKey(i)));if(x&&istStand(x.stand)&&x.zeit>0)backups.push({...x,i});}catch(e){}backups.sort((a,b)=>b.zeit-a.zeit);}
+function schreibeBackup(i,stand,grund=''){const ok=schreibe(backupKey(i),JSON.stringify({zeit:Date.now(),grund,stand}));ladeBackups();return ok;}
+function autoBackup(now=Date.now()){if(dead||s.t<60||now-backupZeit<30000)return;backupZeit=now;
+ for(let i=BACKUP.length-1;i>=0;i--){const x=backups.find(b=>b.i===i);if(x&&now-x.zeit<BACKUP[i]*1000&&now>=x.zeit)continue;
+  // Lange Plätze übernehmen den nächstkürzeren Stand, der kürzeste den jetzigen
+  const v=i&&backups.find(b=>b.i===i-1);if(i&&!v)continue;schreibe(backupKey(i),JSON.stringify(v?{zeit:v.zeit,grund:'',stand:v.stand}:{zeit:now,grund:'',stand:s}));ladeBackups();}}
 /* Einziger Weg, den laufenden Spielstand auszutauschen */
 function setzeStand(n){ascPage="overview";dgAuswahl=dgLetzteTruhe=drWahl=null;dgZuletzt={};s=n;dgNeu();E=compute(s);seenTab=s.seen&&typeof s.seen==='object'?{...s.seen}:{};feed=[];sicht=0;for(const k in gewaehlt)delete gewaehlt[k];
  lastGlyph=Object.keys(s.runes).sort((a,b)=>runeDef(b)[1]-runeDef(a)[1])[0]||'0_0';gehalten.clear();minenStopp();lastT=Date.now();
@@ -510,12 +529,12 @@ function entpacke(code){
  let text,o;
  try{text=decodeURIComponent(escape(atob(code)));}catch(e){throw Error('Das ist kein Spielstand-Code, oder es fehlt ein Teil. Kopier ihn noch einmal komplett.');}
  try{o=JSON.parse(text);}catch(e){throw Error('Der Code ist unvollständig. Kopier ihn noch einmal komplett.');}
- if(o&&o.v>1)throw Error('Der Code stammt aus einer neueren Version des Spiels.');
+ if(o&&(o.v>1||o.sv>SV))throw Error('Der Code stammt aus einer neueren Version des Spiels.');
  if(!istStand(o))throw Error('Der Code enthält keinen Button-Runes-Spielstand.');
  return o;
 }
 function offline(sec){const b={r:s.rolls,o:s.life.credits,d:s.life.dust,n:Object.keys(s.disc).length,k:s.dg.life.kills,c:s.dg.life.coins,st:s.dg.max};sec=Math.min(sec,CFG.offlineMax);const out=[];advance(s,sec,out);events(out.filter(e=>e.k==='rune'));$('#toast').innerHTML='';
- const L=rollt()?[]:[`${fmt(s.st[0])} Cash liegen bereit.`];if(s.rolls>b.r)L.push(`${fmt(s.rolls-b.r,1)} Runen gerollt${Object.keys(s.disc).length>b.n?`, ${Object.keys(s.disc).length-b.n} davon neu entdeckt`:''}.`);if(s.life.dust-b.d>=1)L.push(`${fmt(s.life.dust-b.d,1)} Rune Dust verdient.`);const o=s.life.credits-b.o;if(o>0)L.push(`Der Auto Drill hat ${fmt(o)} Mining Credits verdient.`);
+ const L=[`${fmt(s.st[0])} Cash liegen bereit.`];if(s.rolls>b.r)L.push(`${fmt(s.rolls-b.r,1)} Runen gerollt${Object.keys(s.disc).length>b.n?`, ${Object.keys(s.disc).length-b.n} davon neu entdeckt`:''}.`);if(s.life.dust-b.d>=1)L.push(`${fmt(s.life.dust-b.d,1)} Rune Dust verdient.`);const o=s.life.credits-b.o;if(o>0)L.push(`Der Auto Drill hat ${fmt(o)} Mining Credits verdient.`);
  if(s.dg.life.kills>b.k)L.push(`Dungeon: ${fmt(s.dg.life.kills-b.k,1)} Siege, +${kurz(s.dg.life.coins-b.c)} Coins${s.dg.max>b.st?`, Stage ${s.dg.max}`:''}.`);
  modal(`<h2>Du warst ${dur(sec)} weg</h2>${L.map(l=>`<p>${l}</p>`).join('')}<button class="gross" data-a="zu">Weiter</button>`);}
 function druck(i,k){if(!press(s,i,k)||ruhig())return;const e=$(`[data-num="${i}"]`);if(e)e.animate([{transform:'scale(1.16)'},{transform:'none'}],170);}
@@ -535,7 +554,7 @@ const ACT={
   buyTree(s,d.v);},
  rsicht(d){rsicht=d.v;$('#inhalt').scrollTop=0;},dustUp(d){buyDust(s,d.v);},autoU(d){if(s.autoAus[d.v])delete s.autoAus[d.v];else s.autoAus[d.v]=1;},
  autoAlle(d){for(const id of AUTOS)if(d.v)delete s.autoAus[id];else if(s.tree[id])s.autoAus[id]=1;},
- alleDust(){alleDust(s);},alleMine(){alleMine(s);},alleTree(){alleTree(s);},osicht(d){osicht=d.v;$('#inhalt').scrollTop=0;},
+ alleDust(){alleDust(s);},alleMine(){alleMine(s);},alleTree(){alleTree(s);},bd(d){bdWahl=d.v;},osicht(d){osicht=d.v;$('#inhalt').scrollTop=0;},
  alleHolen(){const f=ACH.filter(a=>achFertig(s,a));for(const a of f)while(achHol(s,a.id));if(f.length)toast(`${f.length} Achievements abgeholt`);},
  fuseAll(){const x=fusAlle(s);if(!x.runen.length)return;const sg=(v,k)=>mal(1+FUSION.wirkung[k]*Math.log10(1+v)),z=(n,a,b)=>`<div><dt>${n}</dt><dd>×${a} → ×${b}</dd></div>`;
   modal(`<h2>Fuse All</h2><p class="cf dgross">+${mal(x.nach-x.vor)} Singularity</p><dl class="fliste">${Object.keys(FUSION.wirkung).map(k=>z(KEYTXT[k],sg(x.vor,k),sg(x.nach,k))).join('')}${x.runen.map(r=>z(`${runeDef(r.id)[0]} +${r.bis-r.von}: ${KEYTXT[runeDef(r.id)[2]]}`,mal(r.buffVor),mal(r.buffNach))).join('')}</dl><button class="gross" data-a="zu" autofocus>Weiter</button>`);},
@@ -561,7 +580,8 @@ const ACT={
   const test=n.dev;delete n.dev;
   dialog({titel:'Spielstand laden?',ja:'Laden',gefahr:true,text:`<p>Neu: ${standText(n)}</p><p>Jetzt: ${standText(s)}</p>${test&&!(DEV&&DEV.an)?'<p class="fehler">Dieser Code stammt aus dem Testmodus.</p>':''}<p class="matt">Dein jetziger Stand kommt vorher in die Sicherungen.</p>`,
    tat(){sichere('vor Import');setzeStand(n);save();const f=$('#code');if(f)f.value='';toast('Spielstand geladen');}});},
- zurueck(d){const x=sicherungen[+d.v];if(!x)return;const n=mergeState(x.stand);
+ backup(d){ACT.zurueck(d,backups.find(b=>b.i===+d.v));},
+ zurueck(d,x=sicherungen[+d.v]){if(!x||!istStand(x.stand))return;const n=mergeState(x.stand);
   dialog({titel:'Sicherung laden?',ja:'Laden',gefahr:true,text:`<p>${wann(x.zeit)}: ${standText(n)}</p><p>Jetzt: ${standText(s)}</p><p class="matt">Dein jetziger Stand kommt vorher in die Sicherungen.</p>`,
    tat(){sichere('vor Wiederherstellung');setzeStand(n);save();toast('Sicherung geladen');}});},
  reset(){dialog({titel:'Neu anfangen?',ja:'Alles löschen',gefahr:true,text:`<p>Dein ganzer Fortschritt beginnt bei 0, auch Runen, Upgrades, Achievements und Ascensions.</p><p>${standText(s)}</p><p class="matt">Dein jetziger Stand kommt vorher in die Sicherungen.</p>`,
@@ -609,15 +629,16 @@ addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){gehalten.clear();save();}else render();});
 /* ---- Start und Spielschleife ---- */
 function start(){
- ladeOpt();ladeSicherungen();
+ ladeOpt();ladeSicherungen();ladeBackups();
  let roh=null,o=null,kaputt=false;
  try{roh=localStorage.getItem(KEY);o=JSON.parse(roh);}catch(e){kaputt=!!roh;}
  if(o&&!Array.isArray(o.st)){kaputt=true;o=null;}
  try{s=o?mergeState(o):newState();E=compute(s);}catch(e){kaputt=true;o=null;s=newState();E=compute(s);}
+ if(o&&!(o.sv>=SV))schreibeBackup(BACKUP.length,o,'vor Update');
  if(kaputt)try{localStorage.setItem(KEY+'-defekt',roh);}catch(e){} // nie stillschweigend überschreiben
  const last=s.last;if(s.mode==='runes')tab='runen';setzeStand(s);
  const away=(Date.now()-last)/1000;if(o&&away>0){if(away>300)offline(away);else advance(s,away,null);}
- if(kaputt)modal(`<h2>Spielstand beschädigt</h2><p>Der gespeicherte Stand ließ sich nicht lesen. Das Spiel beginnt neu, der alte Text bleibt im Browser unter „${KEY}-defekt“ erhalten.</p>${sicherungen.length?'<p>In den Settings liegen Sicherungen, die du laden kannst.</p>':''}<button class="gross" data-a="zu">Weiter</button>`);
+ if(kaputt)modal(`<h2>Spielstand beschädigt</h2><p>Der gespeicherte Stand ließ sich nicht lesen. Das Spiel beginnt neu, der alte Text bleibt im Browser unter „${KEY}-defekt“ erhalten.</p>${sicherungen.length||backups.length?'<p>In den Settings liegen Sicherungen, die du laden kannst.</p>':''}<button class="gross" data-a="zu">Weiter</button>`);
  save();render();
 }
 function tick(){
@@ -630,4 +651,4 @@ start();
 {let p=performance.now();
  // Das nächste Bild wird zuerst angemeldet: Ein einzelner Fehler hält das Spiel so nicht dauerhaft an
  const frame=t=>{requestAnimationFrame(frame);if(!dead){tick();haltTick(performance.now());if(renderNeu)render();minenBild();live(Math.min(.1,(t-p)/1000));if(DEV)DEV.bild(t-p);}p=t;};requestAnimationFrame(frame);
- setInterval(()=>{if(document.hidden)tick();},250);setInterval(()=>{if(!dead)render();},120);setInterval(save,10000);}
+ setInterval(()=>{if(document.hidden)tick();},250);{let r=0;setInterval(()=>{const n=performance.now();if(!dead&&n-r>=TAKT()-20){r=n;render();}},60);}setInterval(()=>{save();autoBackup();},10000);}

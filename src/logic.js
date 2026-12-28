@@ -269,7 +269,8 @@ const U={
 };
 /* sv: Fassung des Spielstands. Ohne sv stammt er aus der Zeit vor Mining Credits, Rune Dust und Ascension.
    max, presses, rolls, winters, frostTot, wcaught, life, index, dg, disc, ach und chalDone gelten für immer, alles andere setzt eine Ascension zurück. */
-function newState(){return{v:1,sv:2,mode:'stats',t:0,last:Date.now(),st:STATS.map(()=>0),max:STATS.map(()=>0),presses:0,runT:0,fastWinter:1e9,
+const SV=3;
+function newState(){return{v:1,sv:SV,mode:'stats',t:0,last:Date.now(),st:STATS.map(()=>0),max:STATS.map(()=>0),presses:0,runT:0,fastWinter:1e9,
  winters:0,frost:0,frostTot:0,tree:{},runes:{},pools:[0],rolls:0,acc:0,
  mine:{d:1,at:1,q:0,ores:ORES.map(()=>0),up:{},grid:[],geo:0,broken:0,tgt:null},credits:0,index:{},dg:dgNeuStand(),
  dust:0,dustUp:{},disc:{},ach:{},life:{copies:0,ores:0,geo:0,credits:0,dust:0,depth:0,maxed:0},
@@ -329,7 +330,7 @@ function mergeState(o){
   let kopien=0;for(const k in n.runes)kopien+=n.runes[k];
   Object.assign(n.life,{copies:kopien,ores:m.broken,geo:m.geo,credits:n.credits,depth:n.tree.f6?m.d:0,maxed:cappedCount(n)});
  }
- const w=n.wth;n.wth=w&&WEATHER.some(x=>x.id===w.id)&&zahl(w.left)>0?{id:w.id,left:Math.min(w.left,CFG.weatherDur),hit:!!w.hit}:null;
+ n.sv=SV;const w=n.wth;n.wth=w&&WEATHER.some(x=>x.id===w.id)&&zahl(w.left)>0?{id:w.id,left:Math.min(w.left,CFG.weatherDur),hit:!!w.hit}:null;
  return n;
 }
 const runeOk=k=>k==='secret'||/^\d+_\d+$/.test(k)&&!!POOLS[k.split('_')[0]]?.runes[k.split('_')[1]];
@@ -364,23 +365,23 @@ function achHol(s,id){const a=ACH.find(a=>a.id===id);if(!a||!achFertig(s,a))retu
 const GLATT=[1,1.5,2,2.5,3,4,5,6,8,10];
 function glatt(x){if(x<=1)return 1;const p=Math.pow(10,Math.floor(Math.log10(x)+1e-9)),m=x/p;let b=1;for(const g of GLATT){if(p===1&&g%1)continue;if(Math.abs(Math.log(m/g))<Math.abs(Math.log(m/b)))b=g;}return b*p;}
 function lvCost(u,l){return glatt(u.c*Math.pow(u.g||1,l));}
-/* Einzige Quelle aller Boni: ruft fn(schlüssel, faktor, herkunft) für jeden aktiven Bonus auf.
-   compute() multipliziert sie, die Tooltips und die Debug-Anzeige listen sie auf. */
-function jederBonus(s,fn){
- const R=regel(s);
- if(!R.runen)for(const id in s.runes){const d=runeDef(id);fn(d[2],runeBuff(s,id),d[0]);}
- if(!R.baum)for(const n of TREE){const l=s.tree[n.id];if(!l)continue;for(const k in n.m)fn(k,n.m[k],n.n);for(const k in n.lv)fn(k,Math.pow(n.lv[k],l),n.n);}
- if(!R.mine)for(const n of FORGE){const l=s.mine.up[n.id];if(l)for(const k in n.lv)fn(k,Math.pow(n.lv[k],l),'Mine: '+n.n);}
- for(const n of DUSTUP){const l=s.dustUp[n.id];if(l)for(const k in n.lv)fn(k,Math.pow(n.lv[k],l),'Dust: '+n.n);}
- for(let i=0;i<s.asc;i++)for(const k in ASC[i].boni)fn(k,ASC[i].boni[k],'Ascension '+(i+1));
- for(const a of ACH){const l=s.ach[a.id];if(l)fn(a.key,1+a.b*l,'Achievement: '+a.n);}
- for(const c of CHAL){const l=s.chalDone[c.id];if(l)for(const k in c.lohn)fn(k,Math.pow(c.lohn[k],l),'Challenge: '+c.n);}
- if(s.trans>0){const l=Math.log10(1+s.trans);for(const k in TRANS.wirkung)fn(k,1+TRANS.wirkung[k]*l,'Transcendence');
+/* Einzige Quelle aller Boni: ruft fn(schlüssel, faktor, herkunft, gruppe) für jeden aktiven Bonus auf.
+   compute() multipliziert sie, Tooltips, Stat Breakdown und Debug-Anzeige listen sie auf. */
+function jederBonus(s,ruf){
+ const R=regel(s);let gr='';const fn=(k,f,n)=>ruf(k,f,n,gr);
+ gr='Runes';if(!R.runen)for(const id in s.runes){const d=runeDef(id);fn(d[2],runeBuff(s,id),d[0]);}
+ gr='Prestige Tree';if(!R.baum)for(const n of TREE){const l=s.tree[n.id];if(!l)continue;for(const k in n.m)fn(k,n.m[k],n.n);for(const k in n.lv)fn(k,Math.pow(n.lv[k],l),n.n);}
+ gr='Mining';if(!R.mine)for(const n of FORGE){const l=s.mine.up[n.id];if(l)for(const k in n.lv)fn(k,Math.pow(n.lv[k],l),'Mine: '+n.n);}
+ gr='Rune Upgrades';for(const n of DUSTUP){const l=s.dustUp[n.id];if(l)for(const k in n.lv)fn(k,Math.pow(n.lv[k],l),'Dust: '+n.n);}
+ gr='Ascensions';for(let i=0;i<s.asc;i++)for(const k in ASC[i].boni)fn(k,ASC[i].boni[k],'Ascension '+(i+1));
+ gr='Achievements';for(const a of ACH){const l=s.ach[a.id];if(l)fn(a.key,1+a.b*l,'Achievement: '+a.n);}
+ gr='Challenges';for(const c of CHAL){const l=s.chalDone[c.id];if(l)for(const k in c.lohn)fn(k,Math.pow(c.lohn[k],l),'Challenge: '+c.n);}
+ gr='Transcendence';if(s.trans>0){const l=Math.log10(1+s.trans);for(const k in TRANS.wirkung)fn(k,1+TRANS.wirkung[k]*l,'Transcendence');
   for(const x of TRANS.stufen)if(s.trans>=x.bei)for(const k in x.m)fn(k,x.m[k],'Transcendence '+x.bei.toLocaleString('de-DE'));}
- if(s.sing>0){const l=Math.log10(1+s.sing);for(const k in FUSION.wirkung)fn(k,1+FUSION.wirkung[k]*l,'Singularity');}
- for(const k in s.index){const b=indexBonus(s,k);if(b>1)fn(INDEX.erz[k][0],b,'Ore Index: '+indexName(k));}
- dgBoni(s,fn);
- for(const k in R.m)fn(k,R.m[k],'Challenge-Regel');
+ gr='Singularity';if(s.sing>0){const l=Math.log10(1+s.sing);for(const k in FUSION.wirkung)fn(k,1+FUSION.wirkung[k]*l,'Singularity');}
+ gr='Mining';for(const k in s.index){const b=indexBonus(s,k);if(b>1)fn(INDEX.erz[k][0],b,'Ore Index: '+indexName(k));}
+ gr='Arena';dgBoni(s,fn);
+ gr='Sonstiges'; for(const k in R.m)fn(k,R.m[k],'Challenge-Regel');
  if(s.wth){const w=WEATHER.find(w=>w.id===s.wth.id),m=s.wth.hit?w.h:w.m;for(const k in m)fn(k,m[k],w.n);}
  for(const k in TEST.mul)fn(k,TEST.mul[k],'Testmodus');
 }
@@ -536,12 +537,12 @@ const alleDust=s=>kaufAlle(s,DUSTUP,s.dustUp,dustKauf,buyDust),alleMine=s=>kaufA
 function startEvent(s,id){s.wth={id,left:TEST.dauer||CFG.weatherDur,hit:false};s.wNext=CFG.weatherMin+Math.random()*(CFG.weatherMax-CFG.weatherMin);}
 function step(s,dt,out){
  E=compute(s);s.t+=dt;s.runT+=dt;s.ascT+=dt;
- // Entweder Runes oder Stats: im Runes-Menü stehen Cash und alle Autos still
+ // Cash und jede gekaufte Automation laufen in jedem Menü. Nur das Rollen selbst braucht das offene Runes-Menü (mode 'runes').
  const rollt=s.mode==='runes'&&U.runes(s);
- if(!rollt)s.st[0]=plus(s.st[0],cashRate(s)*dt);
- if(!rollt)for(let i=1;i<STATS.length;i++)if(U.stat(s,i)&&U.auto(s,i)){const k=tierMax(s,i);if(k>=0)s.st[i]=plus(s.st[i],CFG.autoRate*btnGain(s,i,k)*dt);}
+ s.st[0]=plus(s.st[0],cashRate(s)*dt);
+ for(let i=1;i<STATS.length;i++)if(U.stat(s,i)&&U.auto(s,i)){const k=tierMax(s,i);if(k>=0)s.st[i]=plus(s.st[i],CFG.autoRate*btnGain(s,i,k)*dt);}
  for(let i=0;i<STATS.length;i++)if(s.st[i]>s.max[i])s.max[i]=s.st[i];
- if(!rollt&&autoAn(s,'k1'))gibPP(s,frostGain(s)*CFG.autoPP*dt); // Passive Prestige
+ if(autoAn(s,'k1'))gibPP(s,frostGain(s)*CFG.autoPP*dt); // Passive Prestige
  if(autoAn(s,'h2'))autoKauf(s,DUSTUP,s.dustUp,dustKauf,buyDust);
  if(autoAn(s,'k2'))autoKauf(s,FORGE,s.mine.up,forgeKauf,buyForge);
  if(autoAn(s,'h4'))autoKauf(s,TREE,s.tree,treeKauf,buyTree);

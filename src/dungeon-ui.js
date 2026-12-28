@@ -164,7 +164,7 @@ function dgBewegt(){
  const prev=dgZuletzt,now=performance.now();
  if(prev.el!==el||prev.ar!==!!g.ar){dgZuletzt={el,ar:!!g.ar,a:k.a,sum:0,time:0};return}
  if(k.a!==prev.a){prev.a=k.a;prev.sum+=k.d||0}
- if(prev.sum&&(!OPT.groupDmg||now-prev.time>=650)){
+ if(prev.sum&&(!buendeln()||now-prev.time>=650)){
   prev.time=now;el.textContent='−'+kurz(prev.sum);prev.sum=0;
   el.style.color=k.c?'#ffcd54':'#fff4cf';
   el.getAnimations().forEach(x=>x.cancel());
