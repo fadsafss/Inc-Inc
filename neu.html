@@ -506,7 +506,19 @@ summary{cursor:pointer;color:#d9baff;font-size:1.2rem}
 .fund h3{font-size:1.44rem}.fund footer{grid-column:1/-1;display:flex;gap:.6rem;align-items:center}
 .fund footer .bar{flex:1}.fund .bar.breit em{color:white;text-shadow:0 1px 3px #000,0 0 4px #000}
 .fund>div.ready{--c:var(--gold);border-color:#ffd86a;box-shadow:0 0 .45rem #ffbb3845}
-.ready button,.ascview>.gross:not(:disabled){background:linear-gradient(#ffe37e,#ffb51f);color:#472705;border:2px solid #fff0a0;box-shadow:0 3px #965822}
+/* Verfügbare Belohnungen und Aufstiege */
+#inhalt :is(.ready button[data-a=claim],.ascview>.gross[data-a=ascend]):enabled{
+ background:linear-gradient(180deg,#493e49,#342c3c 60%,#302939);
+ color:#ffe29b;border:2px solid #dcb16b;text-shadow:0 1px 2px #1c1225;
+ box-shadow:inset 0 1px #ffedc238,inset 0 -3px #160f224f,0 2px 4px #0e0b1c66;
+ line-height:1.2;filter:none}
+#inhalt .ready button[data-a=claim]{min-height:2.55rem;padding:.38rem 1rem}
+#inhalt .ascview>.gross[data-a=ascend]{border-radius:.85rem;padding:.62rem 2rem;font-size:1.5rem}
+#inhalt :is(.ready button[data-a=claim],.ascview>.gross[data-a=ascend]):enabled:hover{
+ background:linear-gradient(#5c4950,#403349);border-color:#ffda8d;color:#fff2c7}
+#inhalt :is(.ready button[data-a=claim],.ascview>.gross[data-a=ascend]):enabled:active{
+ transform:translateY(1px);background:#302638;box-shadow:inset 0 2px 4px #140b214d}
+#inhalt :is([data-a=claim],[data-a=ascend]):focus-visible{outline:2px solid #fff3cc;outline-offset:3px}
 .wideAsc #drops{display:none}.wideAsc #kopf .guthaben{color:var(--gold)}
 .ascview{background:none;border:none;padding:.55rem .8rem;--c:var(--mint)}
 .requirements,.ascbody{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem;text-align:center}
@@ -992,7 +1004,7 @@ nav i{background:#ff7085;box-shadow:0 0 0 2px #261d33,inset 0 2px #ffc3bd80}
 #inhalt .kn.kauf:not(.ziel17){background:linear-gradient(145deg,#504071,#302946)}
 #inhalt .kn.hab:not(.ziel17){background:linear-gradient(145deg,#28494a,#1e333d)}
 #inhalt .rune[aria-pressed=true]{box-shadow:inset 0 0 0 2px #87ffe13d,inset 0 1px #acffdb62}
-#inhalt .klein:not(:disabled,.los,[aria-pressed=true]){background:var(--ac-key);box-shadow:var(--ac-edge)}
+#inhalt .klein:not(:disabled,.los,[aria-pressed=true],[data-a=claim]){background:var(--ac-key);box-shadow:var(--ac-edge)}
 #inhalt .violett:not(:disabled){background:var(--ac-violet);box-shadow:inset 0 2px #ffffff30,inset 0 -3px #2c144e55,0 3px 4px #0e0c2470}
 #inhalt .dgtruhen .pane:not(.leer){border-top-color:#777ba0}
 #inhalt :is(.erzt,.dgmatrix) th{color:#d8daf0}
