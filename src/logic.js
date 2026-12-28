@@ -257,6 +257,9 @@ const ACH=[
  {id:'chal',n:'Challenges Completed',t:'Schaffe {z} Challenge-Stufen',wert:s=>chalZahl(s),ziele:[1,3,6,10,14,18],key:'evo',b:.05,u:s=>s.asc>=2}
 ];
 const autoAn=(s,id)=>!!s.tree[id]&&!s.autoAus[id];
+/* Challenges mit regel.autos halten jede Automation an: Buttons, Prestige, Dust, Mine, Tree, Auto Drill, Mine-Ziele, Auto Equip, Auto Sell, Auto Enchant, Auto Open.
+   Die Schalter selbst bleiben unberührt, danach läuft also alles wie vorher. */
+const autosFrei=s=>!TEST.autosAus&&!regel(s).autos,autoLaeuft=(s,id)=>autoAn(s,id)&&autosFrei(s);
 /* Was ist frei? */
 const U={
  runes:s=>s.max[2]>=CFG.runeAt||s.winters>0||s.asc>0, winter:s=>s.max[0]>=CFG.winterAt||s.winters>0||s.asc>0,
@@ -264,7 +267,7 @@ const U={
  asc:s=>s.asc>0||!!s.ascFrei||!!s.tree.f10,dungeon:s=>s.asc>=DCFG.ab,
  stat:(s,i)=>(STATS[i].asc||0)<=s.asc&&(!STATS[i].braucht||!!s.tree[STATS[i].braucht]),
  pool:(s,p)=>TEST.pools||(POOLS[p].asc||0)<=s.asc&&(!POOLS[p].braucht||!!s.tree[POOLS[p].braucht]),
- auto:(s,i)=>!!STATS[i].auto&&autoAn(s,STATS[i].auto)&&!TEST.autosAus&&!regel(s).autos,
+ auto:(s,i)=>!!STATS[i].auto&&autoLaeuft(s,STATS[i].auto),
  hands:s=>s.tree.h3?3:s.tree.f15?2:1
 };
 /* sv: Fassung des Spielstands. Ohne sv stammt er aus der Zeit vor Mining Credits, Rune Dust und Ascension.
@@ -410,7 +413,7 @@ const INDEXKEYS=['s',...ORES.map((_,i)=>String(i))];
 function compute(s){
  const E={};for(const k in KEYTXT)E[k]=CFG.basis[k]||1;
  jederBonus(s,(k,f)=>{E[k]*=f;});
- const drill=regel(s).mine?0:s.mine.up.drill;E.drill=drill?CFG.drill*Math.pow(CFG.drillWachstum,drill-1)*Math.sqrt(E.dmg)*E.auto:0;
+ const drill=regel(s).mine||regel(s).autos?0:s.mine.up.drill;E.drill=drill?CFG.drill*Math.pow(CFG.drillWachstum,drill-1)*Math.sqrt(E.dmg)*E.auto:0;
  E.respawn=Math.max(CFG.neuMin,CFG.neu*Math.pow(CFG.neuFaktor,regel(s).mine?0:s.mine.up.resp||0))/E.resp;
  E.multi=minePlus(s,'multi');E.dbl=minePlus(s,'dbl');E.krit=minePlus(s,'krit');
  E.speed*=CFG.runeBase;E.rps=E.speed*E.bulk;
@@ -620,10 +623,10 @@ function step(s,dt,out){
  s.st[0]=plus(s.st[0],cashRate(s)*dt);
  for(let i=1;i<STATS.length;i++)if(U.stat(s,i)&&U.auto(s,i)){const k=tierMax(s,i);if(k>=0)s.st[i]=plus(s.st[i],CFG.autoRate*btnGain(s,i,k)*dt);}
  for(let i=0;i<STATS.length;i++)if(s.st[i]>s.max[i])s.max[i]=s.st[i];
- if(autoAn(s,'k1'))gibPP(s,frostGain(s)*CFG.autoPP*dt); // Passive Prestige
- if(autoAn(s,'h2'))autoKaeufe(dt,s,DUSTUP,s.dustUp,dustKauf,buyDust);
- if(autoAn(s,'k2'))autoKaeufe(dt,s,FORGE,s.mine.up,forgeKauf,buyForge);
- if(autoAn(s,'h4'))autoKaeufe(dt,s,TREE,s.tree,treeKauf,buyTree);
+ if(autoLaeuft(s,'k1'))gibPP(s,frostGain(s)*CFG.autoPP*dt); // Passive Prestige
+ if(autoLaeuft(s,'h2'))autoKaeufe(dt,s,DUSTUP,s.dustUp,dustKauf,buyDust);
+ if(autoLaeuft(s,'k2'))autoKaeufe(dt,s,FORGE,s.mine.up,forgeKauf,buyForge);
+ if(autoLaeuft(s,'h4'))autoKaeufe(dt,s,TREE,s.tree,treeKauf,buyTree);
  if(s.chal){const c=CHAL.find(c=>c.id===s.chal.id);if(s.st[0]>=chalZiel(s,c)){s.chalDone[c.id]=(s.chalDone[c.id]||0)+1;chalEnde(s);if(out)out.push({k:'chal',id:c.id});}}
  if(rollt){s.acc+=E.rps*dt;const n=Math.floor(s.acc);s.acc-=n;rollRunes(s,n,E.luck,out);}
  if(U.mine(s)){s.life.depth=Math.max(s.life.depth,s.mine.d);mineStep(s,dt,out);}

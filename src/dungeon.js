@@ -102,13 +102,14 @@ const ARENA={dauer:30,takt:1,schritt:5,vor:50,hoch:2000,malE:.8,maxTreffer:.25,v
    stufe: aktuelle, max: höchste freie, sieg: Siege auf der höchsten, farm: 1 = auf der Stufe bleiben, zurueck: Siege bis zum nächsten Versuch.
    ein: 1 = auf der höchsten Stufe fiel bisher jeder Gegner in einem Angriff, paid/rolls: dort schon ausgezahlte Coins und Loot-Rolls (beides für Multi-Stage).
    inv: alle Items, eq: Slot -> Item-ID. kampf und ar (laufender Arena-Versuch) entstehen nach dem Laden neu. */
-function dgNeuStand(){return{stufe:1,max:1,sieg:0,farm:0,zurueck:0,coins:0,gems:0,up:{},inv:[],eq:{},nid:1,platz:100,verk:DRAR.map(()=>0),prio:'bal',voll:0,ein:1,paid:0,rolls:0,pack:0,
+function dgNeuStand(){return{stufe:1,max:1,sieg:0,farm:0,zurueck:0,ziel:0,fehl:0,rueck:1,halt:null,coins:0,gems:0,up:{},inv:[],eq:{},nid:1,platz:100,verk:DRAR.map(()=>0),prio:'bal',voll:0,ein:1,paid:0,rolls:0,pack:0,
  chests:CHEST.map(()=>0),perm:{},runen:{},rup:{},rollt:0,racc:0,arena:{best:0,versuche:0,wahl:0},letzte:null,...ausbauNeu(),life:{kills:0,boss:0,coins:0,gems:0,items:0,chests:0,rolls:0,tode:0},kampf:null,ar:null};}
 function dgMerge(g,roh=g){ // roh: Stand vor dem Auffüllen mit Standardwerten
  const n=dgNeuStand(),z=(v,d=0)=>typeof v==='number'&&v>=0?Math.min(v,ZMAX):d,ganz=(v,a,b)=>Math.min(b,Math.max(a,Math.floor(z(v,a)))),lv=(m,l)=>{const r={};for(const u of l){const v=ganz(m&&m[u.id],0,u.frei?LIMIT.lv:u.max||ZMAX);if(v)r[u.id]=v;}return r;};
  if(!g||typeof g!=='object')return n;
- n.max=ganz(g.max,1,DCFG.stMax);n.stufe=ganz(g.stufe,1,n.max);n.sieg=ganz(g.sieg,0,dgSiege(n.max)-1);n.farm=g.farm?1:0;n.zurueck=ganz(g.zurueck,0,DCFG.erneut);n.coins=z(g.coins);n.gems=z(g.gems);
- n.ein=!roh||roh.ein===undefined?(n.sieg?0:1):g.ein?1:0;n.paid=z(g.paid);n.rolls=z(g.rolls);n.pack=ganz(g.pack,0,DPACK.length-1);if(g.spawn)n.spawn={mob:ganz(g.spawn.mob,0,4),v:ganz(g.spawn.v,0,5)};n.up=lv(g.up,DUPS);n.rup=lv(g.rup,DRUP);n.runen=lv(g.runen,DRALLE);n.rollt=g.rollt?1:0;n.racc=z(g.racc)%1;
+ n.max=ganz(g.max,1,DCFG.stMax);n.stufe=ganz(g.stufe,1,n.max);n.sieg=ganz(g.sieg,0,dgSiege(n.max)-1);n.farm=g.farm?1:0;n.zurueck=ganz(g.zurueck,0,DCFG.erneut*FEHLMAX);n.coins=z(g.coins);n.gems=z(g.gems);
+ n.ein=!roh||roh.ein===undefined?(n.sieg?0:1):g.ein?1:0;n.paid=z(g.paid);n.rolls=z(g.rolls);n.pack=ganz(g.pack,0,DPACK.length-1);if(g.spawn)n.spawn={mob:ganz(g.spawn.mob,0,4),v:ganz(g.spawn.v,0,5)};n.halt=g.halt&&g.halt.st>=1?{st:ganz(g.halt.st,1,n.max),mob:ganz(g.halt.mob,0,4),v:ganz(g.halt.v,0,5)}:null;
+ n.ziel=ganz(g.ziel,0,n.max);n.fehl=ganz(g.fehl,0,99);n.rueck=roh&&roh.rueck===0?0:1;n.up=lv(g.up,DUPS);n.rup=lv(g.rup,DRUP);n.runen=lv(g.runen,DRALLE);n.rollt=g.rollt?1:0;n.racc=z(g.racc)%1;
  n.platz=DCFG.platz.includes(g.platz)?g.platz:n.platz;n.verk=n.verk.map((_,i)=>g.verk&&g.verk[i]?1:0);n.prio=DPRIO[g.prio]?g.prio:'bal';
  n.chests=n.chests.map((_,i)=>ganz(g.chests&&g.chests[i],0,1e15));for(const p of PERM){const l=g.perm&&g.perm[p.id];if(Array.isArray(l))n.perm[p.id]=CHEST.map((_,i)=>l[i]?1:0);}
  const ids=new Set();for(const it of Array.isArray(g.inv)?g.inv:[]){const x=itemPruef(it);if(!x){pruefNotiz.push('Ein beschädigtes Item');continue;}while(!x.id||ids.has(x.id))x.id=Math.max(z(g.nid,1),...ids,0)+1;ids.add(x.id);n.inv.push(x);}
@@ -236,7 +237,17 @@ function belohne(s,st,out){
 /* a, t, n zählen Angriffe, eingesteckte Treffer und Siege. Nur die Anzeige liest sie, um Bewegungen auszulösen. */
 function neuKampf(s){const f=feind(s.dg.stufe);return{hp:dgW(s).hp,f:f.hp*(spawnData(s.dg).v===4?2:1),fx:f.hp*(spawnData(s.dg).v===4?2:1),re:0,z:0,h:0,tS:1/dgW(s).as,tF:DCFG.feindTakt,a:0,t:0,n:0,tod:0};}
 function schlag(w){let d=0,c=0;for(let i=0;i<w.hits;i++){const k=Math.random()<w.cc;if(k)c=1;d+=w.dmg*(k?w.cd:1);}return[d,c];}
-function dgStufe(s,st){const g=s.dg;st=Math.max(1,Math.min(g.max,Math.floor(st)));if(st===g.stufe)return;g.stufe=st;if(g.ar)g.kampf=null;else{const a=g.kampf;g.kampf=neuKampf(s);if(a)for(const k of['a','t','n','tod'])g.kampf[k]=a[k];}}
+/* Stufe von Hand wählen: Das ist dann auch das Ziel beim Farmen */
+function dgStufe(s,st){const g=s.dg;st=Math.max(1,Math.min(g.max,Math.floor(st)||1));g.ziel=st;g.zurueck=g.fehl=0;dgWechsel(s,st);}
+/* Leben, Respawn und Angriffszeiten laufen beim Wechsel weiter, sonst wäre Hin und Her schneller als Kämpfen. voll: nach einem Sieg weiter, dann heilt es.
+   Eine Variante gehört zu ihrer Stufe: Wer geht, trifft woanders zuerst einen gewöhnlichen Gegner und findet die Variante bei der Rückkehr wieder (halt). */
+function dgWechsel(s,st,voll){const g=s.dg,a=g.kampf,alt=g.stufe;if(st===alt)return;
+ const sp=spawnData(g),da=g.halt&&g.halt.st===st&&g.halt;if(da)g.halt=null;
+ if(!voll&&(sp.v||!g.halt||!g.halt.v))g.halt={st:alt,mob:sp.mob,v:sp.v};
+ g.spawn=voll?(da&&da.v?{mob:da.mob,v:da.v}:sp):da?{mob:da.mob,v:da.v}:{mob:sp.mob,v:0};
+ g.stufe=st;if(g.ar){g.kampf=null;return;}
+ g.kampf=neuKampf(s);if(!a)return;const k=g.kampf;for(const x of['a','t','n','tod'])k[x]=a[x];k.tS=Math.min(k.tS,a.tS);if(voll)return;
+ k.hp=Math.min(k.hp,Math.max(1e-9,a.hp));k.tF=a.tF;if(a.re>0){k.re=a.re;k.f=0;k.d=a.d;k.c=a.c;}}
 /* Multi-Stage: nur wenn die höchste Stufe normal geschafft wurde und jeder Gegner in einem Angriff fiel. Übersprungen wird nur,
    was der normale Angriff ohne Glück ebenso schafft, nie ein Boss und nie der Anfang einer neuen Umgebung. Gibt die Zahl der übersprungenen Stufen. */
 const festerTreffer=w=>w.dmg*w.hits*(w.cc>=1?w.cd:1);
@@ -248,10 +259,14 @@ function skipLohn(s,st,out){const g=s.dg,w=dgW(s),n=siegeSoll(g,st),tw=mischung(
 function dgKill(s,out){const g=s.dg,k=g.kampf,st=g.stufe;k.n++;g.life.kills++;if(st===g.max&&k.h>1)g.ein=0;if(istBoss(st))g.life.boss++;bestZaehl(s,st);belohne(s,st,out);
  k.re=dgW(s).respawn*(istBoss(st)?DCFG.boss.respawn:1);k.f=0;k.hp=Math.min(dgW(s).hp,k.hp+dgW(s).hp*DCFG.heil);
  if(st===g.max&&(g.sieg+=istBoss(st)?1:dgW(s).kills)>=siegeSoll(g,st)){const n=dgSkip(s,st);if(n){skipLohn(s,st+n,out);g.skip={n,z:performance.now()};if(out)out.push({k:'dgSkip',n});}g.sieg=g.paid=g.rolls=0;g.ein=1;g.max=Math.min(DCFG.stMax,g.max+1+n);}
- if(!g.farm&&g.stufe<g.max){if(g.zurueck>0)g.zurueck--;if(g.zurueck<=0){const re=k.re;dgStufe(s,g.max);g.kampf.re=re;g.kampf.f=0;g.kampf.d=k.d;g.kampf.c=k.c;}}}
-/* Niederlage: nichts geht verloren, weiter eine Stufe darunter */
-function dgTod(s){const g=s.dg;g.life.tode++;if(g.stufe===g.max){g.sieg=0;g.ein=1;}g.zurueck=DCFG.erneut;const st=g.stufe-1;if(st>0)dgStufe(s,istBoss(st)?st-1:st); // nicht auf einem Boss landen
- else g.kampf={...neuKampf(s),a:g.kampf.a,t:g.kampf.t,n:g.kampf.n,tod:g.kampf.tod};g.kampf.tod++;g.kampf.re=DCFG.respawn*2;g.kampf.f=0;}
+ const ziel=g.farm?g.rueck?Math.min(g.ziel||g.stufe,g.max):g.stufe:g.max;if(st===ziel)g.fehl=0;
+ if(g.stufe<ziel){if(g.zurueck>0)g.zurueck--;if(g.zurueck<=0){const re=k.re;dgWechsel(s,ziel,true);g.kampf.re=re;g.kampf.f=0;g.kampf.d=k.d;g.kampf.c=k.c;}}}
+/* Niederlage: nichts geht verloren, weiter eine Stufe darunter. Nach DCFG.erneut Siegen geht es zurück zum Ziel, nach mehreren Niederlagen
+   hintereinander entsprechend später. Beim Farmen lässt sich die Rückkehr abschalten (rueck). */
+const FEHLMAX=5;
+function dgTod(s){const g=s.dg;g.life.tode++;if(g.stufe===g.max){g.sieg=0;g.ein=1;}if(g.farm&&!(g.ziel>=g.stufe))g.ziel=g.stufe;
+ if(g.stufe===(g.farm?g.ziel:g.max)&&g.fehl<99)g.fehl++;g.zurueck=DCFG.erneut*(g.farm?Math.max(1,Math.min(FEHLMAX,g.fehl)):1);const st=g.stufe-1;if(st>0)dgWechsel(s,istBoss(st)?st-1:st); // nicht auf einem Boss landen
+ g.kampf={...neuKampf(s),a:g.kampf.a,t:g.kampf.t,n:g.kampf.n,tod:g.kampf.tod};g.kampf.tod++;g.kampf.re=DCFG.respawn*2;g.kampf.f=0;}
 /* Farm-Statistik: Beute der letzten 60 Sekunden Spielzeit. Nach Offline-Zeit oder Vorspulen bleibt so nur das Ende stehen. */
 let farm={g:null,z:0,l:[]};
 function farmUhr(g,dt){if(farm.g!==g)farm={g,z:0,l:[]};farm.z+=dt;const l=farm.l;let n=0;while(n<l.length&&l[n][0]<farm.z-60)n++;if(n)l.splice(0,n);}

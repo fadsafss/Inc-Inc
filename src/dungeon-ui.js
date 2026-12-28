@@ -84,7 +84,7 @@ function dgBattle(){const g=s.dg,w=dgW(s),k=g.kampf||{hp:w.hp,f:1,fx:1,re:0},f=f
  ${pixelRoom(g,w)}
  <div class="dgloot gruen">HP ${breit('dg:p',kurz(Math.max(0,k.hp))+' / '+kurz(w.hp))}
  <div class="dglohn"><span>${sym('dcoin','mini')}+${kurz(q.coins)}</span><span>${sym('brust_2','mini')}${prozent(q.gear)}</span><span>${sym('chest0','mini')}${prozent(q.chest)}</span><span>×${kommaZ(q.n)} Loot</span></div></div>
- ${g.ar?'<p>Pausiert während der Arena</p>':g.zurueck?'<p>Nächster Versuch nach '+g.zurueck+' Siegen</p>':''}</section>
+ ${g.ar?'<p>Pausiert während der Arena</p>':dgZiel(g)}</section>
  <section class="pane"><div class="wahl dgstats"><button data-a="dgStats" data-v="stats" aria-pressed="${!farmView}">Stats</button><button data-a="dgStats" data-v="farm" aria-pressed="${farmView}">Farm · 60 s</button></div>${farmView?farmStats(g):`<dl class="fliste dgwerte">${dgZeile('DPS',kurz(w.dps))+dgZeile('Damage',kurz(w.dmg))+dgZeile('Attack Speed',kommaZ(w.as)+'/s')+dgZeile('Crit Chance',prozent(w.cc))+dgZeile('Crit Damage','×'+kommaZ(w.cd))+dgZeile('Health',kurz(w.hp))+dgZeile('Defense',kurz(w.def))+dgZeile('Weniger Schaden',prozent(red))+dgZeile('Gegner greift an mit',kurz(f.sd*(1-red)))+dgZeile('Enemy Respawn',kommaZ(w.respawn)+' s')+dgZeile('Dungeon Coins','×'+kommaZ(w.coin))+dgZeile('Gear Drop Rate','×'+kommaZ(w.gear))+dgZeile('Chest Drop Rate','×'+kommaZ(w.chest))+dgZeile('Treffer je Angriff',w.hits)+dgZeile('Loot-Rolls je Sieg',kommaZ(q.n))+dgZeile('Multi-Stage','+'+w.skip)+dgZeile('Gear Score',kurz(gearScore(s)))}</dl>`}</section></div>`;}
 
 /* ---- Equipment ---- */
@@ -218,6 +218,9 @@ function pixelHero(eq){
  const sword=eq.haupt?part(9,eq.haupt.r,55,96,98,222,-12):layer('<path d="M120 310L112 230L94 173L106 166L125 229L134 308Z" fill="#985834"/>');
  return `<div class="paperHero" aria-hidden="true">${legs}${layer(arms)}${body}${layer(guards)}${sword}${layer(hand(122,283)+hand(378,293))}${eq.neben?part(6,eq.neben.r,305,203,163,167):''}</div>`;
 }
+/* Was gerade gespielt wird und warum es vom gewählten Ziel abweicht */
+function dgZiel(g){const ziel=g.farm?g.ziel||g.stufe:g.max,weg=g.stufe<ziel,n=g.zurueck;
+ return`${g.farm||weg?`<p class="dgziel">${g.farm?'Farm-Ziel':'Ziel'}: Stage ${ziel}${weg?`<br><b>Gerade Stage ${g.stufe} nach einer Niederlage</b>${g.farm&&!g.rueck?'':`<br>Zurück nach ${Math.max(1,n)} ${n>1?'Siegen':'Sieg'}`}`:''}</p>`:''}${g.farm?`<button class="klein" data-a="dgRueck" aria-pressed="${!!g.rueck}">Von selbst zurück: ${g.rueck?'an':'aus'}</button>`:''}`;}
 /* Meldungen aus dem Kampf */
 function dgEvent(e){if(e.k==='dgItem')toast(`${itemName(e.it)} gefunden!`);else if(e.k==='dgRune'){const r=DRALLE.find(x=>x.id===e.id);if(r.x>=50)toast(`Neue Dungeon Rune: ${r.n}`);}else if(e.k==='dgSkip');else if(e.k==='dgEnch')toast(e.it&&(e.it.e||0)>=s.dg.ea.ziel?`${DRAR[e.it.e-1].n} ${ENCH[e.it.t].n} nach ${kurz(e.n)} Rolls`:`Auto Enchant beendet, ${kurz(e.n)} Rolls`);else if(e.k==='arena')toast(`Arena: ${kurz(e.p)}${e.rekord?', neuer Highscore!':''}`);else return false;return true;}
 
@@ -225,7 +228,7 @@ function dgEvent(e){if(e.k==='dgItem')toast(`${itemName(e.it)} gefunden!`);else 
 const DGACT={
  dgStats(d){farmView=d.v==="farm"},dgPage(d){dgSeite=d.v;$('#inhalt').scrollTop=0;},
  dgStufe(d){const g=s.dg;if(g.ar)return;dgStufe(s,+d.v);g.farm=g.stufe<g.max?1:g.farm;},
- dgFarm(d){const g=s.dg;g.farm=d.v?1:0;g.zurueck=0;if(!g.farm&&!g.ar)dgStufe(s,g.max);},
+ dgFarm(d){const g=s.dg;if(g.ar)return;g.farm=d.v?1:0;if(g.farm&&g.ziel>g.stufe&&g.zurueck)return;dgStufe(s,g.farm?g.stufe:g.max);},dgRueck(){s.dg.rueck=s.dg.rueck?0:1;},
  dgItem(d){dgAuswahl=dgAuswahl===+d.v?null:+d.v;if(dgAuswahl&&innerWidth<=900)setTimeout(()=>$('.dgdetail')?.scrollIntoView({block:'nearest'}));},dgAn(d){dgEquip(s,+d.v);},dgAb(d){dgAb(s,d.v);},dgItemUp(d){dgUpItem(s,+d.v);},dgLock(d){dgLock(s,+d.v);},
  dgSell(d){const it=dgHat(s,+d.v);if(!it)return;const tat=()=>{const c=dgSell(s,it.id);if(c)toast(`+${kurz(c)} Dungeon Coins`);};
   if(it.r<DCFG.wertvoll)return tat();dialog({titel:'Verkaufen?',ja:'Verkaufen',gefahr:true,text:`<p>${itemName(it)}, Level ${iLevel(it)}, Score ${kurz(iScore(it))}</p><p>+${kurz(iVerkauf(it))} Dungeon Coins</p>`,tat});},

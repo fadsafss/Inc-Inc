@@ -1169,6 +1169,9 @@ const ACH=[
  {id:'chal',n:'Challenges Completed',t:'Schaffe {z} Challenge-Stufen',wert:s=>chalZahl(s),ziele:[1,3,6,10,14,18],key:'evo',b:.05,u:s=>s.asc>=2}
 ];
 const autoAn=(s,id)=>!!s.tree[id]&&!s.autoAus[id];
+/* Challenges mit regel.autos halten jede Automation an: Buttons, Prestige, Dust, Mine, Tree, Auto Drill, Mine-Ziele, Auto Equip, Auto Sell, Auto Enchant, Auto Open.
+   Die Schalter selbst bleiben unberührt, danach läuft also alles wie vorher. */
+const autosFrei=s=>!TEST.autosAus&&!regel(s).autos,autoLaeuft=(s,id)=>autoAn(s,id)&&autosFrei(s);
 /* Was ist frei? */
 const U={
  runes:s=>s.max[2]>=CFG.runeAt||s.winters>0||s.asc>0, winter:s=>s.max[0]>=CFG.winterAt||s.winters>0||s.asc>0,
@@ -1176,7 +1179,7 @@ const U={
  asc:s=>s.asc>0||!!s.ascFrei||!!s.tree.f10,dungeon:s=>s.asc>=DCFG.ab,
  stat:(s,i)=>(STATS[i].asc||0)<=s.asc&&(!STATS[i].braucht||!!s.tree[STATS[i].braucht]),
  pool:(s,p)=>TEST.pools||(POOLS[p].asc||0)<=s.asc&&(!POOLS[p].braucht||!!s.tree[POOLS[p].braucht]),
- auto:(s,i)=>!!STATS[i].auto&&autoAn(s,STATS[i].auto)&&!TEST.autosAus&&!regel(s).autos,
+ auto:(s,i)=>!!STATS[i].auto&&autoLaeuft(s,STATS[i].auto),
  hands:s=>s.tree.h3?3:s.tree.f15?2:1
 };
 /* sv: Fassung des Spielstands. Ohne sv stammt er aus der Zeit vor Mining Credits, Rune Dust und Ascension.
@@ -1322,7 +1325,7 @@ const INDEXKEYS=['s',...ORES.map((_,i)=>String(i))];
 function compute(s){
  const E={};for(const k in KEYTXT)E[k]=CFG.basis[k]||1;
  jederBonus(s,(k,f)=>{E[k]*=f;});
- const drill=regel(s).mine?0:s.mine.up.drill;E.drill=drill?CFG.drill*Math.pow(CFG.drillWachstum,drill-1)*Math.sqrt(E.dmg)*E.auto:0;
+ const drill=regel(s).mine||regel(s).autos?0:s.mine.up.drill;E.drill=drill?CFG.drill*Math.pow(CFG.drillWachstum,drill-1)*Math.sqrt(E.dmg)*E.auto:0;
  E.respawn=Math.max(CFG.neuMin,CFG.neu*Math.pow(CFG.neuFaktor,regel(s).mine?0:s.mine.up.resp||0))/E.resp;
  E.multi=minePlus(s,'multi');E.dbl=minePlus(s,'dbl');E.krit=minePlus(s,'krit');
  E.speed*=CFG.runeBase;E.rps=E.speed*E.bulk;
@@ -1532,10 +1535,10 @@ function step(s,dt,out){
  s.st[0]=plus(s.st[0],cashRate(s)*dt);
  for(let i=1;i<STATS.length;i++)if(U.stat(s,i)&&U.auto(s,i)){const k=tierMax(s,i);if(k>=0)s.st[i]=plus(s.st[i],CFG.autoRate*btnGain(s,i,k)*dt);}
  for(let i=0;i<STATS.length;i++)if(s.st[i]>s.max[i])s.max[i]=s.st[i];
- if(autoAn(s,'k1'))gibPP(s,frostGain(s)*CFG.autoPP*dt); // Passive Prestige
- if(autoAn(s,'h2'))autoKaeufe(dt,s,DUSTUP,s.dustUp,dustKauf,buyDust);
- if(autoAn(s,'k2'))autoKaeufe(dt,s,FORGE,s.mine.up,forgeKauf,buyForge);
- if(autoAn(s,'h4'))autoKaeufe(dt,s,TREE,s.tree,treeKauf,buyTree);
+ if(autoLaeuft(s,'k1'))gibPP(s,frostGain(s)*CFG.autoPP*dt); // Passive Prestige
+ if(autoLaeuft(s,'h2'))autoKaeufe(dt,s,DUSTUP,s.dustUp,dustKauf,buyDust);
+ if(autoLaeuft(s,'k2'))autoKaeufe(dt,s,FORGE,s.mine.up,forgeKauf,buyForge);
+ if(autoLaeuft(s,'h4'))autoKaeufe(dt,s,TREE,s.tree,treeKauf,buyTree);
  if(s.chal){const c=CHAL.find(c=>c.id===s.chal.id);if(s.st[0]>=chalZiel(s,c)){s.chalDone[c.id]=(s.chalDone[c.id]||0)+1;chalEnde(s);if(out)out.push({k:'chal',id:c.id});}}
  if(rollt){s.acc+=E.rps*dt;const n=Math.floor(s.acc);s.acc-=n;rollRunes(s,n,E.luck,out);}
  if(U.mine(s)){s.life.depth=Math.max(s.life.depth,s.mine.d);mineStep(s,dt,out);}
@@ -1650,13 +1653,14 @@ const ARENA={dauer:30,takt:1,schritt:5,vor:50,hoch:2000,malE:.8,maxTreffer:.25,v
    stufe: aktuelle, max: höchste freie, sieg: Siege auf der höchsten, farm: 1 = auf der Stufe bleiben, zurueck: Siege bis zum nächsten Versuch.
    ein: 1 = auf der höchsten Stufe fiel bisher jeder Gegner in einem Angriff, paid/rolls: dort schon ausgezahlte Coins und Loot-Rolls (beides für Multi-Stage).
    inv: alle Items, eq: Slot -> Item-ID. kampf und ar (laufender Arena-Versuch) entstehen nach dem Laden neu. */
-function dgNeuStand(){return{stufe:1,max:1,sieg:0,farm:0,zurueck:0,coins:0,gems:0,up:{},inv:[],eq:{},nid:1,platz:100,verk:DRAR.map(()=>0),prio:'bal',voll:0,ein:1,paid:0,rolls:0,pack:0,
+function dgNeuStand(){return{stufe:1,max:1,sieg:0,farm:0,zurueck:0,ziel:0,fehl:0,rueck:1,halt:null,coins:0,gems:0,up:{},inv:[],eq:{},nid:1,platz:100,verk:DRAR.map(()=>0),prio:'bal',voll:0,ein:1,paid:0,rolls:0,pack:0,
  chests:CHEST.map(()=>0),perm:{},runen:{},rup:{},rollt:0,racc:0,arena:{best:0,versuche:0,wahl:0},letzte:null,...ausbauNeu(),life:{kills:0,boss:0,coins:0,gems:0,items:0,chests:0,rolls:0,tode:0},kampf:null,ar:null};}
 function dgMerge(g,roh=g){ // roh: Stand vor dem Auffüllen mit Standardwerten
  const n=dgNeuStand(),z=(v,d=0)=>typeof v==='number'&&v>=0?Math.min(v,ZMAX):d,ganz=(v,a,b)=>Math.min(b,Math.max(a,Math.floor(z(v,a)))),lv=(m,l)=>{const r={};for(const u of l){const v=ganz(m&&m[u.id],0,u.frei?LIMIT.lv:u.max||ZMAX);if(v)r[u.id]=v;}return r;};
  if(!g||typeof g!=='object')return n;
- n.max=ganz(g.max,1,DCFG.stMax);n.stufe=ganz(g.stufe,1,n.max);n.sieg=ganz(g.sieg,0,dgSiege(n.max)-1);n.farm=g.farm?1:0;n.zurueck=ganz(g.zurueck,0,DCFG.erneut);n.coins=z(g.coins);n.gems=z(g.gems);
- n.ein=!roh||roh.ein===undefined?(n.sieg?0:1):g.ein?1:0;n.paid=z(g.paid);n.rolls=z(g.rolls);n.pack=ganz(g.pack,0,DPACK.length-1);if(g.spawn)n.spawn={mob:ganz(g.spawn.mob,0,4),v:ganz(g.spawn.v,0,5)};n.up=lv(g.up,DUPS);n.rup=lv(g.rup,DRUP);n.runen=lv(g.runen,DRALLE);n.rollt=g.rollt?1:0;n.racc=z(g.racc)%1;
+ n.max=ganz(g.max,1,DCFG.stMax);n.stufe=ganz(g.stufe,1,n.max);n.sieg=ganz(g.sieg,0,dgSiege(n.max)-1);n.farm=g.farm?1:0;n.zurueck=ganz(g.zurueck,0,DCFG.erneut*FEHLMAX);n.coins=z(g.coins);n.gems=z(g.gems);
+ n.ein=!roh||roh.ein===undefined?(n.sieg?0:1):g.ein?1:0;n.paid=z(g.paid);n.rolls=z(g.rolls);n.pack=ganz(g.pack,0,DPACK.length-1);if(g.spawn)n.spawn={mob:ganz(g.spawn.mob,0,4),v:ganz(g.spawn.v,0,5)};n.halt=g.halt&&g.halt.st>=1?{st:ganz(g.halt.st,1,n.max),mob:ganz(g.halt.mob,0,4),v:ganz(g.halt.v,0,5)}:null;
+ n.ziel=ganz(g.ziel,0,n.max);n.fehl=ganz(g.fehl,0,99);n.rueck=roh&&roh.rueck===0?0:1;n.up=lv(g.up,DUPS);n.rup=lv(g.rup,DRUP);n.runen=lv(g.runen,DRALLE);n.rollt=g.rollt?1:0;n.racc=z(g.racc)%1;
  n.platz=DCFG.platz.includes(g.platz)?g.platz:n.platz;n.verk=n.verk.map((_,i)=>g.verk&&g.verk[i]?1:0);n.prio=DPRIO[g.prio]?g.prio:'bal';
  n.chests=n.chests.map((_,i)=>ganz(g.chests&&g.chests[i],0,1e15));for(const p of PERM){const l=g.perm&&g.perm[p.id];if(Array.isArray(l))n.perm[p.id]=CHEST.map((_,i)=>l[i]?1:0);}
  const ids=new Set();for(const it of Array.isArray(g.inv)?g.inv:[]){const x=itemPruef(it);if(!x){pruefNotiz.push('Ein beschädigtes Item');continue;}while(!x.id||ids.has(x.id))x.id=Math.max(z(g.nid,1),...ids,0)+1;ids.add(x.id);n.inv.push(x);}
@@ -1784,7 +1788,17 @@ function belohne(s,st,out){
 /* a, t, n zählen Angriffe, eingesteckte Treffer und Siege. Nur die Anzeige liest sie, um Bewegungen auszulösen. */
 function neuKampf(s){const f=feind(s.dg.stufe);return{hp:dgW(s).hp,f:f.hp*(spawnData(s.dg).v===4?2:1),fx:f.hp*(spawnData(s.dg).v===4?2:1),re:0,z:0,h:0,tS:1/dgW(s).as,tF:DCFG.feindTakt,a:0,t:0,n:0,tod:0};}
 function schlag(w){let d=0,c=0;for(let i=0;i<w.hits;i++){const k=Math.random()<w.cc;if(k)c=1;d+=w.dmg*(k?w.cd:1);}return[d,c];}
-function dgStufe(s,st){const g=s.dg;st=Math.max(1,Math.min(g.max,Math.floor(st)));if(st===g.stufe)return;g.stufe=st;if(g.ar)g.kampf=null;else{const a=g.kampf;g.kampf=neuKampf(s);if(a)for(const k of['a','t','n','tod'])g.kampf[k]=a[k];}}
+/* Stufe von Hand wählen: Das ist dann auch das Ziel beim Farmen */
+function dgStufe(s,st){const g=s.dg;st=Math.max(1,Math.min(g.max,Math.floor(st)||1));g.ziel=st;g.zurueck=g.fehl=0;dgWechsel(s,st);}
+/* Leben, Respawn und Angriffszeiten laufen beim Wechsel weiter, sonst wäre Hin und Her schneller als Kämpfen. voll: nach einem Sieg weiter, dann heilt es.
+   Eine Variante gehört zu ihrer Stufe: Wer geht, trifft woanders zuerst einen gewöhnlichen Gegner und findet die Variante bei der Rückkehr wieder (halt). */
+function dgWechsel(s,st,voll){const g=s.dg,a=g.kampf,alt=g.stufe;if(st===alt)return;
+ const sp=spawnData(g),da=g.halt&&g.halt.st===st&&g.halt;if(da)g.halt=null;
+ if(!voll&&(sp.v||!g.halt||!g.halt.v))g.halt={st:alt,mob:sp.mob,v:sp.v};
+ g.spawn=voll?(da&&da.v?{mob:da.mob,v:da.v}:sp):da?{mob:da.mob,v:da.v}:{mob:sp.mob,v:0};
+ g.stufe=st;if(g.ar){g.kampf=null;return;}
+ g.kampf=neuKampf(s);if(!a)return;const k=g.kampf;for(const x of['a','t','n','tod'])k[x]=a[x];k.tS=Math.min(k.tS,a.tS);if(voll)return;
+ k.hp=Math.min(k.hp,Math.max(1e-9,a.hp));k.tF=a.tF;if(a.re>0){k.re=a.re;k.f=0;k.d=a.d;k.c=a.c;}}
 /* Multi-Stage: nur wenn die höchste Stufe normal geschafft wurde und jeder Gegner in einem Angriff fiel. Übersprungen wird nur,
    was der normale Angriff ohne Glück ebenso schafft, nie ein Boss und nie der Anfang einer neuen Umgebung. Gibt die Zahl der übersprungenen Stufen. */
 const festerTreffer=w=>w.dmg*w.hits*(w.cc>=1?w.cd:1);
@@ -1796,10 +1810,14 @@ function skipLohn(s,st,out){const g=s.dg,w=dgW(s),n=siegeSoll(g,st),tw=mischung(
 function dgKill(s,out){const g=s.dg,k=g.kampf,st=g.stufe;k.n++;g.life.kills++;if(st===g.max&&k.h>1)g.ein=0;if(istBoss(st))g.life.boss++;bestZaehl(s,st);belohne(s,st,out);
  k.re=dgW(s).respawn*(istBoss(st)?DCFG.boss.respawn:1);k.f=0;k.hp=Math.min(dgW(s).hp,k.hp+dgW(s).hp*DCFG.heil);
  if(st===g.max&&(g.sieg+=istBoss(st)?1:dgW(s).kills)>=siegeSoll(g,st)){const n=dgSkip(s,st);if(n){skipLohn(s,st+n,out);g.skip={n,z:performance.now()};if(out)out.push({k:'dgSkip',n});}g.sieg=g.paid=g.rolls=0;g.ein=1;g.max=Math.min(DCFG.stMax,g.max+1+n);}
- if(!g.farm&&g.stufe<g.max){if(g.zurueck>0)g.zurueck--;if(g.zurueck<=0){const re=k.re;dgStufe(s,g.max);g.kampf.re=re;g.kampf.f=0;g.kampf.d=k.d;g.kampf.c=k.c;}}}
-/* Niederlage: nichts geht verloren, weiter eine Stufe darunter */
-function dgTod(s){const g=s.dg;g.life.tode++;if(g.stufe===g.max){g.sieg=0;g.ein=1;}g.zurueck=DCFG.erneut;const st=g.stufe-1;if(st>0)dgStufe(s,istBoss(st)?st-1:st); // nicht auf einem Boss landen
- else g.kampf={...neuKampf(s),a:g.kampf.a,t:g.kampf.t,n:g.kampf.n,tod:g.kampf.tod};g.kampf.tod++;g.kampf.re=DCFG.respawn*2;g.kampf.f=0;}
+ const ziel=g.farm?g.rueck?Math.min(g.ziel||g.stufe,g.max):g.stufe:g.max;if(st===ziel)g.fehl=0;
+ if(g.stufe<ziel){if(g.zurueck>0)g.zurueck--;if(g.zurueck<=0){const re=k.re;dgWechsel(s,ziel,true);g.kampf.re=re;g.kampf.f=0;g.kampf.d=k.d;g.kampf.c=k.c;}}}
+/* Niederlage: nichts geht verloren, weiter eine Stufe darunter. Nach DCFG.erneut Siegen geht es zurück zum Ziel, nach mehreren Niederlagen
+   hintereinander entsprechend später. Beim Farmen lässt sich die Rückkehr abschalten (rueck). */
+const FEHLMAX=5;
+function dgTod(s){const g=s.dg;g.life.tode++;if(g.stufe===g.max){g.sieg=0;g.ein=1;}if(g.farm&&!(g.ziel>=g.stufe))g.ziel=g.stufe;
+ if(g.stufe===(g.farm?g.ziel:g.max)&&g.fehl<99)g.fehl++;g.zurueck=DCFG.erneut*(g.farm?Math.max(1,Math.min(FEHLMAX,g.fehl)):1);const st=g.stufe-1;if(st>0)dgWechsel(s,istBoss(st)?st-1:st); // nicht auf einem Boss landen
+ g.kampf={...neuKampf(s),a:g.kampf.a,t:g.kampf.t,n:g.kampf.n,tod:g.kampf.tod};g.kampf.tod++;g.kampf.re=DCFG.respawn*2;g.kampf.f=0;}
 /* Farm-Statistik: Beute der letzten 60 Sekunden Spielzeit. Nach Offline-Zeit oder Vorspulen bleibt so nur das Ende stehen. */
 let farm={g:null,z:0,l:[]};
 function farmUhr(g,dt){if(farm.g!==g)farm={g,z:0,l:[]};farm.z+=dt;const l=farm.l;let n=0;while(n<l.length&&l[n][0]<farm.z-60)n++;if(n)l.splice(0,n);}
@@ -1921,9 +1939,9 @@ function besteTiefen(s){
 function naechsterIndex(s){const v=besteTiefen(s);let b=null,t=Infinity;for(const k in v){const z=indexZiele(k)[indexStufe(s,k)];if(!z||!s.index[k])continue;const x=(z-s.index[k])/v[k].rate;if(x<t){t=x;b=k;}}return b;}
 /* s.mineAuto: ziel = Erz zum Farmen ('' = keins), idx = 1: immer das Erz mit dem nächsten Meilenstein */
 let mineAutoZ=0;
-const mineAutoZiel=s=>s.mineAuto.idx&&mi(s,'midx')?naechsterIndex(s):s.mineAuto.ziel!==''&&mi(s,'mfarm')?s.mineAuto.ziel:null;
+const mineAutoZiel=s=>!autosFrei(s)?null:s.mineAuto.idx&&mi(s,'midx')?naechsterIndex(s):s.mineAuto.ziel!==''&&mi(s,'mfarm')?s.mineAuto.ziel:null;
 function mineAutoStep(s,dt){mineAutoZ+=dt;if(mineAutoZ<1)return;mineAutoZ=0;const a=s.mineAuto;if(!a.idx&&a.ziel==='')return;const k=mineAutoZiel(s),v=k!==null&&besteTiefen(s)[k];
- if(v)goDepth(s,v.d);else if(a.idx&&mi(s,'midx'))goDepth(s,s.mine.d);}
+ if(v)goDepth(s,v.d);else if(a.idx&&mi(s,'midx')&&autosFrei(s))goDepth(s,s.mine.d);}
 
 /* ---- Auto Equip ----
    Bewertet jeden Fund einmal, mit den echten Werten der ganzen Ausrüstung danach. Grenzen für Attack Speed und Crit, Upgrades und Enchantments stecken in dgWerte(). */
@@ -1944,7 +1962,7 @@ function aeProbe(s,it){
   for(const x of g.inv.filter(x=>x.t===t).sort((a,b)=>iScore(b)-iScore(a)).slice(0,3))kand.push(mitItem(s,mitItem(s,g.eq,it),x));}
  let v=aeWert(s,g.eq),b=null;for(const e of kand){const x=aeWert(s,e);if(x>v+1e-9){v=x;b=e;}}return b;}
 function aeAnlegen(s,eq){const g=s.dg,l=g.lo[g.loAkt];g.eq={};for(const k in eq)g.eq[k]=typeof eq[k]==='object'?eq[k].id:eq[k];eq=g.eq;if(l)l.eq={...eq};dgNeu();}
-const aeAn=s=>!!s.dg.ae.an&&mi(s,'ae')&&!s.dg.ar;
+const aeAn=s=>!!s.dg.ae.an&&mi(s,'ae')&&!s.dg.ar&&autosFrei(s);
 /* Einmal das ganze Inventar, nur nach dem Einschalten oder einer neuen Priorität */
 function aeAlles(s){if(!aeAn(s))return;const b=dgBest(s,eq=>aeWert(s,eq));if(aeWert(s,b)>aeWert(s,s.dg.eq)+1e-9)aeAnlegen(s,b);}
 
@@ -1969,7 +1987,7 @@ const darfWeg=(s,it)=>!it.lock&&!dgTraegt(s,it.id)&&!imLoadout(s.dg,it.id);
 const behaeltE=it=>(it.e||0)>ENCH_WEG;
 /* Beide Seiten voll ausgebaut; ein übertragbares Enchantment des Getragenen zieht im Vergleich mit um */
 function nuetzlich(s,it){const g=s.dg,voll=x=>({...x,u:iMax(x)}),e={},da=dgHat(s,g.eq[DTYP[it.t].slot]);if(da&&da.t===it.t&&behaeltE(da))it={...it,e:Math.max(it.e||0,da.e)};for(const k in g.eq){const x=dgHat(s,g.eq[k]);if(x)e[k]=voll(x);}const n=mitItem(s,e,voll(it));return aeWert(s,n,'bal')>aeWert(s,e,'bal')+1e-9;}
-function autoWeg(s,it){const g=s.dg,v=g.vf;if(!mi(s,'verk')||!g.verk[it.r]||v.typ[it.t]||behaeltE(it)||it.lock)return false;
+function autoWeg(s,it){const g=s.dg,v=g.vf;if(!mi(s,'verk')||!autosFrei(s)||!g.verk[it.r]||v.typ[it.t]||behaeltE(it)||it.lock)return false;
  if(mi(s,'vq')){if(v.q&&iQual(it)>=v.q)return false;const alt=v.sc&&dgHat(s,g.eq[DTYP[it.t].slot]);if(alt&&iScore(it)>=iScore(alt)*v.sc/100)return false;}
  if(mi(s,'vplus')&&it.s.some(x=>v.st[x[0]]))return false;
  return!(v.besser&&nuetzlich(s,it));}
@@ -2033,7 +2051,7 @@ const dgRek=g=>Math.max(g.rek,g.max),rbStage=g=>RB.ab+RB.plus*g.rb,rbGeht=s=>s.a
 const siegeSoll=(g,st)=>istBoss(st)?1:Math.max(1,Math.ceil(dgSiege(st)*(g.rb&&st<=g.rek?rbBoni(g.rb).sieg:1)));
 /* Setzt den Lauf zurück. Übertragbare Enchantments kommen vorher ins Storage, auch von abgelegten Items. */
 function dgRebirth(s){if(!rbGeht(s))return false;const g=s.dg,n=dgNeuStand();for(const it of g.inv)eRaus(s,it);
- g.rek=dgRek(g);g.rb++;for(const k of['sieg','farm','zurueck','coins','up','inv','eq','voll','ein','paid','rolls','kampf','spawn','skip'])g[k]=n[k];g.ea.an=0;g.ea.id=0;g.vorAr=null;for(const l of g.lo)l.eq={};g.loAkt=-1;
+ g.rek=dgRek(g);g.rb++;for(const k of['sieg','farm','zurueck','coins','up','inv','eq','voll','ein','paid','rolls','kampf','spawn','skip','ziel','fehl','halt'])g[k]=n[k];g.ea.an=0;g.ea.id=0;g.vorAr=null;for(const l of g.lo)l.eq={};g.loAkt=-1;
  const st=rbBoni(g.rb).start;g.max=g.stufe=st;dgNeu();const c=dgW(s).coin;let x=0;for(let i=1;i<st;i++)x+=siegeSoll(g,i)*feind(i).coins*c;gibCoins(s,x);E=compute(s);return true;}
 function rbHaupt(s,fn){const r=rbBoni(s.dg.rb);for(const k of['dust','credit'])if(r[k]!==1)fn(k,r[k],'Rebirth');}
 
@@ -2060,7 +2078,7 @@ function eWurf(s,it){const g=s.dg;if(s.asc<6||g.ar||!it||g.tok<1)return 0;g.tok-
 /* Auto Enchant: höchstens EAUTO Würfe je Sekunde, endet am Ziel, am Limit oder ohne Tokens */
 const EAUTO=100;let eZ=0;
 function eAutoStart(s,id){const g=s.dg,it=dgHat(s,id);if(!it||s.asc<6||g.ar||g.tok<1||(it.e||0)>=g.ea.ziel)return false;Object.assign(g.ea,{an:1,id,n:0});eZ=0;return true;}
-function eAutoStep(s,dt,out){const g=s.dg,a=g.ea;if(!a.an||g.ar)return;const it=dgHat(s,a.id);eZ+=dt*EAUTO;let n=Math.min(5000,Math.floor(eZ));eZ%=1;
+function eAutoStep(s,dt,out){const g=s.dg,a=g.ea;if(!a.an||g.ar||!autosFrei(s))return;const it=dgHat(s,a.id);eZ+=dt*EAUTO;let n=Math.min(5000,Math.floor(eZ));eZ%=1;
  while(n-->0){if(!it||(it.e||0)>=a.ziel||g.tok<1||a.lim&&a.n>=a.lim){a.an=0;if(out)out.push({k:'dgEnch',it,n:a.n});return;}eWurf(s,it);a.n++;}}
 /* Preis fürs Anbringen: so viele Minuten normales Farmen auf der höchsten Stufe dieses Laufs, ohne Ausrüstung gerechnet.
    Gewählte Stufe, Loadout und Damage ändern ihn also nicht. */
@@ -2154,7 +2172,7 @@ function dgBattle(){const g=s.dg,w=dgW(s),k=g.kampf||{hp:w.hp,f:1,fx:1,re:0},f=f
  ${pixelRoom(g,w)}
  <div class="dgloot gruen">HP ${breit('dg:p',kurz(Math.max(0,k.hp))+' / '+kurz(w.hp))}
  <div class="dglohn"><span>${sym('dcoin','mini')}+${kurz(q.coins)}</span><span>${sym('brust_2','mini')}${prozent(q.gear)}</span><span>${sym('chest0','mini')}${prozent(q.chest)}</span><span>×${kommaZ(q.n)} Loot</span></div></div>
- ${g.ar?'<p>Pausiert während der Arena</p>':g.zurueck?'<p>Nächster Versuch nach '+g.zurueck+' Siegen</p>':''}</section>
+ ${g.ar?'<p>Pausiert während der Arena</p>':dgZiel(g)}</section>
  <section class="pane"><div class="wahl dgstats"><button data-a="dgStats" data-v="stats" aria-pressed="${!farmView}">Stats</button><button data-a="dgStats" data-v="farm" aria-pressed="${farmView}">Farm · 60 s</button></div>${farmView?farmStats(g):`<dl class="fliste dgwerte">${dgZeile('DPS',kurz(w.dps))+dgZeile('Damage',kurz(w.dmg))+dgZeile('Attack Speed',kommaZ(w.as)+'/s')+dgZeile('Crit Chance',prozent(w.cc))+dgZeile('Crit Damage','×'+kommaZ(w.cd))+dgZeile('Health',kurz(w.hp))+dgZeile('Defense',kurz(w.def))+dgZeile('Weniger Schaden',prozent(red))+dgZeile('Gegner greift an mit',kurz(f.sd*(1-red)))+dgZeile('Enemy Respawn',kommaZ(w.respawn)+' s')+dgZeile('Dungeon Coins','×'+kommaZ(w.coin))+dgZeile('Gear Drop Rate','×'+kommaZ(w.gear))+dgZeile('Chest Drop Rate','×'+kommaZ(w.chest))+dgZeile('Treffer je Angriff',w.hits)+dgZeile('Loot-Rolls je Sieg',kommaZ(q.n))+dgZeile('Multi-Stage','+'+w.skip)+dgZeile('Gear Score',kurz(gearScore(s)))}</dl>`}</section></div>`;}
 
 /* ---- Equipment ---- */
@@ -2288,6 +2306,9 @@ function pixelHero(eq){
  const sword=eq.haupt?part(9,eq.haupt.r,55,96,98,222,-12):layer('<path d="M120 310L112 230L94 173L106 166L125 229L134 308Z" fill="#985834"/>');
  return `<div class="paperHero" aria-hidden="true">${legs}${layer(arms)}${body}${layer(guards)}${sword}${layer(hand(122,283)+hand(378,293))}${eq.neben?part(6,eq.neben.r,305,203,163,167):''}</div>`;
 }
+/* Was gerade gespielt wird und warum es vom gewählten Ziel abweicht */
+function dgZiel(g){const ziel=g.farm?g.ziel||g.stufe:g.max,weg=g.stufe<ziel,n=g.zurueck;
+ return`${g.farm||weg?`<p class="dgziel">${g.farm?'Farm-Ziel':'Ziel'}: Stage ${ziel}${weg?`<br><b>Gerade Stage ${g.stufe} nach einer Niederlage</b>${g.farm&&!g.rueck?'':`<br>Zurück nach ${Math.max(1,n)} ${n>1?'Siegen':'Sieg'}`}`:''}</p>`:''}${g.farm?`<button class="klein" data-a="dgRueck" aria-pressed="${!!g.rueck}">Von selbst zurück: ${g.rueck?'an':'aus'}</button>`:''}`;}
 /* Meldungen aus dem Kampf */
 function dgEvent(e){if(e.k==='dgItem')toast(`${itemName(e.it)} gefunden!`);else if(e.k==='dgRune'){const r=DRALLE.find(x=>x.id===e.id);if(r.x>=50)toast(`Neue Dungeon Rune: ${r.n}`);}else if(e.k==='dgSkip');else if(e.k==='dgEnch')toast(e.it&&(e.it.e||0)>=s.dg.ea.ziel?`${DRAR[e.it.e-1].n} ${ENCH[e.it.t].n} nach ${kurz(e.n)} Rolls`:`Auto Enchant beendet, ${kurz(e.n)} Rolls`);else if(e.k==='arena')toast(`Arena: ${kurz(e.p)}${e.rekord?', neuer Highscore!':''}`);else return false;return true;}
 
@@ -2295,7 +2316,7 @@ function dgEvent(e){if(e.k==='dgItem')toast(`${itemName(e.it)} gefunden!`);else 
 const DGACT={
  dgStats(d){farmView=d.v==="farm"},dgPage(d){dgSeite=d.v;$('#inhalt').scrollTop=0;},
  dgStufe(d){const g=s.dg;if(g.ar)return;dgStufe(s,+d.v);g.farm=g.stufe<g.max?1:g.farm;},
- dgFarm(d){const g=s.dg;g.farm=d.v?1:0;g.zurueck=0;if(!g.farm&&!g.ar)dgStufe(s,g.max);},
+ dgFarm(d){const g=s.dg;if(g.ar)return;g.farm=d.v?1:0;if(g.farm&&g.ziel>g.stufe&&g.zurueck)return;dgStufe(s,g.farm?g.stufe:g.max);},dgRueck(){s.dg.rueck=s.dg.rueck?0:1;},
  dgItem(d){dgAuswahl=dgAuswahl===+d.v?null:+d.v;if(dgAuswahl&&innerWidth<=900)setTimeout(()=>$('.dgdetail')?.scrollIntoView({block:'nearest'}));},dgAn(d){dgEquip(s,+d.v);},dgAb(d){dgAb(s,d.v);},dgItemUp(d){dgUpItem(s,+d.v);},dgLock(d){dgLock(s,+d.v);},
  dgSell(d){const it=dgHat(s,+d.v);if(!it)return;const tat=()=>{const c=dgSell(s,it.id);if(c)toast(`+${kurz(c)} Dungeon Coins`);};
   if(it.r<DCFG.wertvoll)return tat();dialog({titel:'Verkaufen?',ja:'Verkaufen',gefahr:true,text:`<p>${itemName(it)}, Level ${iLevel(it)}, Score ${kurz(iScore(it))}</p><p>+${kurz(iVerkauf(it))} Dungeon Coins</p>`,tat});},
@@ -2438,7 +2459,7 @@ const FORGEBILD={pick:'menu-Mine',drill:'bohrer',wire:'cash',can:'balken',thread
 let msicht='mine';
 const handTiefe=d=>{if(tiefeHand(s,d))toast('Automatisches Ziel ist aus');};
 /* Was die Mine gerade tut */
-const mineModus=()=>{const k=mineAutoZiel(s),m=s.mine;return k!==null?`${s.mineAuto.idx?'Index-Ziel':'Farmt'}: ${indexName(k)}`:s.mineAuto.idx?'Index-Ziel: keins offen':m.at<m.d?`Bleibt in Tiefe ${m.at}`:m.d>=tiefeMax(s)?'Tiefste Ebene':'Gräbt tiefer';};
+const mineModus=()=>{const k=mineAutoZiel(s),m=s.mine;return m.up.drill&&regel(s).autos?'Challenge: Auto Drill pausiert':k!==null?`${s.mineAuto.idx?'Index-Ziel':'Farmt'}: ${indexName(k)}`:s.mineAuto.idx?'Index-Ziel: keins offen':m.at<m.d?`Bleibt in Tiefe ${m.at}`:m.d>=tiefeMax(s)?'Tiefste Ebene':'Gräbt tiefer';};
 function vGrube(){if(msicht==='up')return vMineUps();if(msicht==='index')return vIndex();const m=s.mine,front=m.at===m.d,qz=quota(m.d),ende=m.d>=tiefeMax(s);let h=`<div class="grube"><div><div class="kopf"><h3>Tiefe ${m.at}</h3><button class="klein" data-a="tiefe" data-v="${m.at-10}"${m.at<=1?' disabled':''} aria-label="10 Ebenen hoch">−10</button><button class="klein" data-a="tiefe" data-v="${m.at-1}"${m.at<=1?' disabled':''}>Hoch</button><button class="klein" data-a="tiefe" data-v="${m.at+1}"${front?' disabled':''}>Runter</button><button class="klein" data-a="tiefe" data-v="${m.at+10}"${front?' disabled':''} aria-label="10 Ebenen runter">+10</button>${front?'':`<button class="klein" data-a="tiefe" data-v="${m.d}">Ganz runter (${m.d})</button>`}${mi(s,'mtief')?`<input type="number" min="1" max="${m.d}" value="${m.at}" data-c="mTief" aria-label="Tiefe wählen">`:''}<small class="modus">${mineModus()}</small></div><div class="wand" id="wand" data-eigen="wand"></div>`;
  if(front)h+=ende&&m.q>=qz?`<p class="hin">Tiefste Ebene${ASC[s.asc]?' bis zur nächsten Ascension':''}</p>`:`<p style="margin-bottom:6px">${m.q} / ${qz} bis Tiefe ${m.d+1}</p>${bar('q')}`;
  h+=`<p class="hin" style="margin-top:12px"><span tabindex="0" ${tip('dmg')}>Damage ${mal(E.dmg)}</span>${E.drill?`, Auto ${mal(E.drill)}/s`:''}, Respawn ${komma(E.respawn.toFixed(2))} s</p></div>
