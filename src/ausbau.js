@@ -193,7 +193,7 @@ function rbHaupt(s,fn){const r=rbBoni(s.dg.rb);for(const k of['dust','credit'])i
    Item-Feld e: 0 keins, 1 bis 7 = Common bis Divine. k: Wert im Dungeon, w: Faktor je Rarity.
    haupt: Boni im Hauptspiel ab Legendary (m, für starke Werte s), nur solange das Item getragen wird. Der Zweihänder ersetzt auch den Schild und trägt dessen Bonus mit. */
 /* Grundchancen je Wurf als 1 zu x, Common bekommt den Rest. Bei rund 2.000 bis 5.000 Stones je Stunde im späten Farmen ergibt das ein Divine alle 10 bis 20 Stunden. */
-const ERARX=[0,25,150,750,2500,1e4,42e3];
+const ERARX=[0,25,150,750,2500,1e4,7e4];
 /* Echte Chancen, Summe genau 1. L hebt alles über Common an, zusammen höchstens auf die Hälfte. */
 function eChancen(L=1){const p=ERARX.map(x=>x?L/x:0),sum=p.reduce((a,b)=>a+b,0),k=Math.min(1,.5/sum);for(let i=1;i<p.length;i++)p[i]*=k;p[0]=1-p.slice(1).reduce((a,b)=>a+b,0);return p;}
 const eLuck=s=>relik(s.dg,'ench'); // Relic Rune

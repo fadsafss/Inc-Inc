@@ -2,7 +2,7 @@
    DUNGEON (ab Ascension 5) ohne Oberfläche. Läuft in step() mit und hält nichts außerhalb von s.dg fest.
    Balancing: DCFG, WEG, DSTAT, DTYP, DRAR, LOOT, DUPS, CHEST, CHESTW, PERM, DRUNE, DPACK, DRUP, ARENA.
    s.dg gilt für immer, keine Ascension setzt es zurück, nur der Dungeon Rebirth einen Teil davon. Alle Zahlen sind erste Schätzungen.
-   Der Dungeon wirkt nur über die Arena (dgBoni) auf den Rest des Spiels, der Rest wirkt gar nicht auf den Dungeon.
+   Der Dungeon wirkt auf den Rest des Spiels über Arena (dgBoni), Bestiary, Rebirth, Enchantments und Relic Runes, der Rest auf den Dungeon nur über Condensed Dust.
    ========================================================================== */
 const DCFG={ab:5,
  kills:5,bossAlle:10,                      // Gegner je Stufe, jede zehnte Stufe hat nur einen Boss
@@ -106,8 +106,8 @@ const DRUP=[
    Schaden je Treffer = Schaden dieser Stufe × sd × Phase × (1 − Defense / (Defense + Stage Power × kraft)), höchstens maxTreffer der Health.
    mal = (Schaden dieser Stufe / Schaden auf Stufe schritt)^malE. Punkte = Schaden × (Zeit / dauer) × mal^((Zeit / dauer)²), bei voller Zeit × voll.
    Höhere malE belohnt Überleben gegenüber reinem Schaden. Früh sterben lohnt sich nie.
-   lohn: ab Highscore bei ein Faktor 1+w, danach je Zehnerpotenz noch einmal. fest: einmaliger Faktor. Nie All Stats. */
-const ARENA={dauer:30,takt:1,schritt:5,vor:50,hoch:2000,malE:.8,maxTreffer:.25,voll:1.25,sd:1.6,kraft:1.5,phasen:[[0,.2],[5,.5],[10,1.2],[15,3],[20,7],[25,16]],
+   lohn: ab Highscore bei ein Faktor 1+w, danach je Zehnerpotenz noch einmal, ab 10^knick flacher werdend (weich). fest: einmaliger Faktor. Nie All Stats. */
+const ARENA={dauer:30,takt:1,schritt:5,vor:50,hoch:2000,malE:.8,maxTreffer:.25,voll:1.25,sd:1.6,kraft:1.5,knick:60,weich:25,phasen:[[0,.2],[5,.5],[10,1.2],[15,3],[20,7],[25,16]],
  lohn:[{bei:100,key:'cash',w:.25},{bei:1e3,key:'mult',w:.15},{bei:1e4,key:'dmg',w:.15},{bei:1e5,key:'frost',w:.12},{bei:1e6,key:'luck',w:.1},{bei:1e7,key:'dust',w:.12},{bei:1e8,key:'evo',w:.08},{bei:1e9,key:'bulk',w:.06},{bei:1e10,key:'trans',w:.08},{bei:1e11,key:'sing',w:.08},
   {bei:1e12,key:'credit',w:.1},{bei:1e13,key:'speed',w:.05},{bei:1e15,key:'cash',fest:5},{bei:1e18,key:'dmg',fest:3},{bei:1e21,key:'luck',fest:2},{bei:1e25,key:'mult',fest:5},{bei:1e30,key:'dust',fest:3},{bei:1e35,key:'evo',fest:3},{bei:1e41,key:'trans',fest:3},{bei:1e48,key:'sing',fest:3},{bei:1e55,key:'cash',fest:100}]};
 
@@ -355,5 +355,8 @@ function arenaStep(s,dt,out){const a=s.dg.ar;let rest=dt,z=0;while(rest>1e-9&&z+
   if(a.t>=ARENA.dauer-1e-6){arenaEnde(s,out);return;}
   if(a.tF<=1e-9){a.tF=ARENA.takt;a.n++;a.hp-=arenaTreffer(a);if(a.hp<=0){a.hp=0;arenaEnde(s,out);return;}}}}
 function arenaEnde(s,out){const g=s.dg,a=g.ar;if(!a)return;const p=arenaPunkte(a),rekord=p>g.arena.best;g.arena.versuche++;g.letzte={p,dmg:a.dmg,t:a.t,i:a.i,rekord};if(rekord)g.arena.best=p;g.ar=null;loZurueck(s);if(out)out.push({k:'arena',p,rekord});}
-const arenaBonus=(best,l)=>best<l.bei?1:l.fest||Math.pow(1+l.w,1+Math.log10(best/l.bei));
+/* Zehnerpotenzen des Highscores, die zählen: bis knick alle, danach immer langsamer. Bis Stage 1.000 bleibt damit alles wie es war,
+   ohne den Knick wüchse zum Beispiel Cash bis zum letzten Rebirth auf ×1e24. */
+const arenaZehner=best=>{const d=Math.log10(best)-ARENA.knick;return d<=0?d+ARENA.knick:ARENA.knick+ARENA.weich*Math.log1p(d/ARENA.weich);};
+const arenaBonus=(best,l)=>best<l.bei?1:l.fest||Math.pow(1+l.w,1+arenaZehner(best)-Math.log10(l.bei));
 function dgBoni(s,fn){if(s.asc<DCFG.ab||!s.dg.arena.best)return;for(const l of ARENA.lohn)if(s.dg.arena.best>=l.bei)fn(l.key,arenaBonus(s.dg.arena.best,l),'Arena');}

@@ -17,6 +17,7 @@ def lauf(x):
     if 'bis' in a:o['bis']=int(a['bis'])
     if 'th' in a:o['th']=float(a['th'])
     if 'rb' in a:o['rb']=int(a['rb'])
+    if 'rbab' in a:o['rbab']=int(a['rbab'])
     if 'cond' in a:o['cond']=float(a['cond'])
     if 'start' in a:o['start']=json.load(open(a['start'],encoding='utf8'))
     if 'dump' in a:o['dump']=True
