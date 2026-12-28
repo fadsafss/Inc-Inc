@@ -22,18 +22,19 @@ python -X utf8 test/run.py bilder    Screenshots nach test/bilder/
 python -X utf8 test/perf.py          Eingabe und Bildzeiten mit echter Maus und Touch (Edge)
 python -X utf8 src/sim.py std=17 halt=3 ms=45000                 Tempo bis Ascension 3
 python -X utf8 src/sim.py dungeon=1 std=250 ms=40000 arten=klug  Tempo im Dungeon
+python -X utf8 src/sim.py dungeon=1 start=stand.json rb=5 std=60 bis=9999 arten=klug  Tempo der Dungeon Rebirths
 ```
-Node wird nicht gebraucht. Nach jeder Balancing-Änderung das Tempo messen. Neue Felder im Spielstand: `newState()` bzw. `dgNeuStand()` und Prüfung in `mergeState()` bzw. `dgMerge()`. Speicher-Schlüssel nie umbenennen.
+Node wird nicht gebraucht. Nach jeder Balancing-Änderung das Tempo messen. Neue Felder im Spielstand: `newState()` bzw. `dgNeuStand()` und Prüfung in `mergeState()` bzw. `dgMerge()`. Speicher-Schlüssel nie umbenennen. Milestones, Condense, Bestiary, Rebirth und Enchantments stehen in `src/ausbau.js` und `src/ausbau-ui.js`, Geplantes in `ROADMAP.md`.
 
 ## Entscheidungen des Nutzers (nicht zurückdrehen)
 - Buttons: jeder gibt genau x2 vom Button davor. Werte nicht runden, bis zu 2 Kommastellen genau zeigen. Preise glatt (1, 5, 20, 100 ...), Softcaps ab einem Punkt.
 - Halten von Zahlentaste oder Linksklick: 5 pro Sekunde.
-- Entweder Runes oder Stats: Runen rollen nur im offenen Runes-Menü, solange stehen Cash und Autos.
-- Runen: linear je Kopie mit Cap, volle Buffs glatt (x2, x3, x5, x10), nicht zu schnell voll. Kein Opfern. Packs mit einem stimmigen Theme, keine Seltenheitsnamen.
+- Runen rollen nur im offenen Runes-Menü. Cash und alle freigeschalteten Autos laufen dabei weiter (seit 28.12.2026).
+- Runen: linear je Kopie mit Cap, volle Buffs glatt (x2, x3, x5, x10), nicht zu schnell voll. Kein Opfern, einzige Ausnahme ist Condense (Wunsch des Nutzers). Packs mit einem stimmigen Theme, keine Seltenheitsnamen.
 - Prestige richtet sich nach dem aktuellen Cash (ab 1M, 1000-mal Cash = 10-mal Points).
 - Wenig Text: keine Erklärsätze, keine Max-Anzeigen, Buffs erst zeigen, wenn man die Rune hat.
 - Standard-Begriffe (Cash, Multiplier, Rebirth, Prestige, Achievements), kein Pay-to-Win.
-- Tempo: Gesamtzeit etwa 4 h bis Ascension 3, 8 h bis Ascension 5, 30 h bis Stage 1.000. Ascension 6 ab Stage 1.000. Wände höchstens 20 bis 30 Minuten, kein Zwang zu AFK.
-- Automation für fast alles, die letzte mit Ascension 3. Nie automatisch: Fusion, Challenges, Events, Achievements, Prestige auslösen, Runes und Stats zugleich.
+- Tempo: Gesamtzeit etwa 4 h bis Ascension 3, 8 h bis Ascension 5, 30 h bis Stage 1.000. Ascension 6 ab Stage 1.000 und genug Prestige Points. Wände höchstens 20 bis 30 Minuten, kein Zwang zu AFK.
+- Automation für fast alles, immer erst freizuschalten: im Hauptspiel bis Ascension 3, dazu über Milestones für Mine und Equipment. Nie automatisch: Fusion, Condense, Dungeon Rebirth, Challenges, Events, Achievements, Prestige auslösen.
 
 Nicht im sichtbaren Browser des Nutzers testen (Spoiler).

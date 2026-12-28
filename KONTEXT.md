@@ -1,8 +1,8 @@
 # Button Runes: gemeinsamer Kontext für Claude und ChatGPT
 
-Stand: 28.12.2026, Ascension 1 bis 6. **Enthält Spoiler.** Bei Widersprüchen gilt der Code in `src/`.
+Stand: 28.12.2026, Ascension 1 bis 6 mit Milestones, Condense, Bestiary, Dungeon Rebirth und Enchantments. Was fertig ist und was fehlt: `ROADMAP.md`. **Enthält Spoiler.** Bei Widersprüchen gilt der Code in `src/`.
 
-**GitHub (`main`) ist die einzige gemeinsame Quelle.** Live spielt der Freund des Nutzers `index.html`, zuletzt freigegeben am 28.12.2026 (gleicher Stand wie `neu.html`). Neues kommt wieder zuerst in `neu.html`, bis der Nutzer es ausdrücklich freigibt. Regeln: Abschnitt 6 und 7.
+**GitHub (`main`) ist die einzige gemeinsame Quelle.** Live spielt der Freund des Nutzers `index.html`, zuletzt freigegeben am 28.12.2026. `neu.html` ist weiter: Alles ab „Ausbau vom 28.12.2026“ (Abschnitt 3) ist noch nicht freigegeben. Neues kommt wieder zuerst in `neu.html`, bis der Nutzer es ausdrücklich freigibt. Regeln: Abschnitt 6 und 7.
 
 ## 1. Was es ist
 2D-Incremental im Browser, nur GUI, zum Nebenbei-Spielen, für den Nutzer selbst und vielleicht Freunde. Eine einzige HTML-Datei, die offline läuft: reines JavaScript ohne Abhängigkeiten, Bilder und Schrift eingebettet. Gespielt wird in Firefox und auf einem iPad. Mit dem Nutzer Deutsch und per Du.
@@ -10,15 +10,15 @@ Stand: 28.12.2026, Ascension 1 bis 6. **Enthält Spoiler.** Bei Widersprüchen g
 ## 2. Entscheidungen des Nutzers (nicht zurückdrehen)
 - **Buttons:** Jeder gibt genau x2 vom Button davor. Werte nicht runden, bis zu 2 Kommastellen genau zeigen. Preise glatt (1, 5, 20, 100 ...), Softcaps ab einem Punkt.
 - **Halten:** Zahlentaste oder Linksklick halten drückt 5-mal pro Sekunde.
-- **Entweder Runes oder Stats:** Runen rollen nur im offenen Runes-Menü, solange stehen Cash und Autos.
-- **Runen:** linear je Kopie mit Cap, volle Buffs glatt (x2, x3, x5, x10), nicht zu schnell voll. Kein Opfern. Jedes Pack hat ein stimmiges Theme, keine Seltenheitsnamen wie Legendary.
+- **Runes-Menü:** Runen rollen nur dort. Cash und alle freigeschalteten Autos laufen dabei weiter (früher standen sie, geändert auf Wunsch des Nutzers).
+- **Runen:** linear je Kopie mit Cap, volle Buffs glatt (x2, x3, x5, x10), nicht zu schnell voll. Kein Opfern, einzige Ausnahme ist Condense (Wunsch des Nutzers). Jedes Pack hat ein stimmiges Theme, keine Seltenheitsnamen wie Legendary.
 - **Prestige:** richtet sich nach dem aktuellen Cash.
 - **Wenig Text:** keine Erklärsätze, keine Max-Anzeigen, kein Bonus pro Kopie. Buffs erst zeigen, wenn man die Rune hat. Man soll Dinge selbst entdecken.
 - **Namen:** Standard-Begriffe (Cash, Multiplier, Rebirth, Prestige, Achievements). Kein Pay-to-Win.
 - **Look:** dunkel und ruhig, Richtung Roblox-Simulator und Rune-GUI, nicht grell.
 - **Umfang:** nicht alle Features auf einmal, lieber wenige gute und später ausbauen.
 - **Tempo:** Gesamtzeit etwa 4 h bis Ascension 3, 8 h bis Ascension 5, 30 h bis Stage 1.000, dort Ascension 6. Wände von 20 bis 30 Minuten sind okay, länger nicht. Immer ein bisschen Fortschritt, kein Zwang zu AFK.
-- **Automation:** fast alles, die letzte kommt mit Ascension 3. Was Ascension 3 selbst freischaltet (Fusion, neue Challenges), wird nie automatisch. Auch nicht automatisch: Runes und Stats gleichzeitig, Events anklicken, Achievements abholen, Prestige auslösen.
+- **Automation:** fast alles, immer erst freizuschalten: im Hauptspiel bis Ascension 3, dazu über Milestones für Mine und Equipment. Nie automatisch: Fusion, Condense, Dungeon Rebirth, Challenges, Events, Achievements, Prestige auslösen.
 - **Im Chat mit dem Nutzer nicht ungefragt spoilern** (spätere Runen, zweites Pack, tiefe Mine, geheime Rune). In dieser Datei sind Spoiler erlaubt.
 
 ## 3. Spielmechanik
@@ -60,11 +60,24 @@ Alle Zahlen stehen oben in `src/logic.js` und `src/dungeon.js` in Tabellen und w
 - Nur der Arena-Highscore wirkt auf das restliche Spiel (`dgBoni`), umgekehrt wirkt nichts auf den Dungeon.
 
 ### Ascension 6: Limit Break (`LIMIT` in `src/dungeon.js`)
-- Voraussetzung ist nur Stage 1.000 (`stage` in `ASC`), setzt nichts zurück, keine direkten Boni.
+- Voraussetzung: Stage 1.000 (`stage` in `ASC`) und 100No (1e32) Prestige Points seit Ascension 5 (`pp`). Der Bot hat sie rund 20 h nach Ascension 5, also etwa mit Stage 1.000. Setzt nichts zurück, gibt PP, Rune Dust und Mining Credits ×1,5. Wer schon in Ascension 6 ist, bleibt es.
 - Überschuss wird 1:1 zu Damage: Damage × (Attack Speed / 5) × (1 + Crit Chance über 100 %). Attack Speed und Crit Chance bleiben dafür kaufbar.
 - Upgrades mit `frei:1` gehen über Level 500 hinaus. Ohne das endet der Dungeon um Stage 1.520, egal wie lange man spielt.
 - Rune Effect ×1,1 stärkt nur den Teil über ×1 und nicht All-Stats-Runen, wie Rune Power.
-- Bewusst nicht drin: Enchantments, Sets, Pets, Crafting, Item-Fusion, Dungeon Rune Dust, Gear Luck, weitere Währungen.
+- Bewusst nicht drin: Sets, Pets, Crafting, Item-Fusion, Dungeon Rune Dust, Gear Luck, weitere Währungen.
+
+### Ausbau vom 28.12.2026 (`src/ausbau.js`, Oberfläche `src/ausbau-ui.js`)
+- **Milestones** (`MILES`, Reiter in Achievements): folgen nur aus `s.dg.life.kills` und `s.life.ores`, ohne eigenen Speicher, also rückwirkend. `mi(s,id)` fragt sie ab. Alte Stände mit Auto Sell behalten es über `s.dg.frei`.
+- **Mine:** `besteTiefen()` rechnet Erze je Sekunde aus Drill, Leben der Felder, Respawn und Drop-Chance. `s.mineAuto` farmt ein Erz oder das nächste Ore-Index-Ziel.
+- **Auto Equip** bewertet nur neue Funde (`aeProbe` in `gibItem`, vor Auto Sell) über `dgWerte()`, also mit allen Grenzen. Einhänder und Schild gegen Zweihänder als Paar.
+- **Loadouts** `g.lo` (3), Items darin sind geschützt. Für die Arena merkt sich `g.vorAr` die Ausrüstung davor.
+- **Auto Sell** `g.vf`: Art, Qualität, Score, Werte, „Mögliche Upgrades behalten“. Nie verkauft werden getragene, gesperrte, Loadout-Items und übertragbare Enchantments.
+- **Condense** (`COND`, ab Ascension 3): `cond` hängt nur an der Summe des umgewandelten Dusts, viele kleine Resets bringen nichts extra. Boni logarithmisch ab Schwelle. Setzt Dust und Runen-Kopien zurück, Fusionen bleiben.
+- **Bestiary** (`BEST`): Zähler je Gegner und Variante, kleine additive Boni. Alte Stände: Siege nach Stufen verteilt, Varianten ab 0.
+- **Dungeon Rebirth** (`RB`, Ascension 6): ab Stage 1.000, danach je Rebirth 100 mehr. Belohnungen je Rebirth fest in `RB.lohn`, danach `weiter`. Nötige Siege: `siegeSoll()`, nicht mehr `dgSiege()`.
+- **Enchantments** (`ERAR`, `ENCH`, `TOK`, `EMIN`): Item-Feld `e` (1 bis 7), Storage `g.sto`, Tokens `g.tok`. Ab Legendary Bonus im Hauptspiel, nur getragen. Das bessere bleibt immer, übertragbare gehen nie verloren. Preis fürs Anbringen aus der höchsten Stage dieses Laufs, ohne Ausrüstung.
+- **Dungeon-Faktoren von außen** kommen alle über `dgQuellen()`. So stehen sie automatisch auch im Stat Breakdown. Im Hauptspiel ist das `jederBonus()` mit der Gruppe `gr`.
+- Dazu: automatische Backups (`BACKUP`, vier Zeiten und eines vor einem Update), Performance Mode, Stat Breakdown in den Settings.
 
 ### Automation (Schalter: Settings, Reiter Automation; Liste `AUTOS`, ausgeschaltete in `s.autoAus`)
 | Ascension | automatisch |
@@ -75,7 +88,7 @@ Alle Zahlen stehen oben in `src/logic.js` und `src/dungeon.js` in Tabellen und w
 | 3 | Passive Prestige, die letzte |
 
 Ein Klick statt vieler: „Alle kaufen“ (Mine, Rune Upgrades, Prestige), „Alle abholen“ (Achievements), „Fuse All“ mit Popup (Asc 3).
-Von Hand: Runes oder Stats wählen, Prestige, Ascension, Challenges, Events, Achievements, Fusion, Transcendence-Anteil.
+Von Hand: Runes-Menü öffnen, Condense, Dungeon Rebirth, Prestige, Ascension, Challenges, Events, Achievements, Fusion, Transcendence-Anteil.
 
 ### Tempo (Bot, 27.12.2026, Vorgabe des Nutzers: Ascension 3 nach 4 h, Ascension 5 nach 8 h, Stage 1.000 nach 30 h Gesamtzeit)
 | | Gesamtzeit, vier Spielweisen |
@@ -95,7 +108,9 @@ Von Hand: Runes oder Stats wählen, Prestige, Ascension, Challenges, Events, Ach
 | Bosse farmen | 2 | 13,2 und 19,9 h |
 | nur defensiv (vor der letzten Senkung des Boss-Loots) | 2 | 35,5 und 40,4 h |
 
-- Von Stage 1.000 bis 2.000 mit Ascension 6: 6 Läufe, 6,4 bis 9,3 h, Mittel 7,5 h.
+- Nach dem Ausbau vom 28.12. (vier Spielweisen mit Condense, zwei davon mit dem ganzen Ausbau): Ascension 3 nach 3,2 bis 3,8 h, Ascension 5 nach 7,6 bis 8,25 h. Stage 1.000: 4 Läufe, 14,6 bis 28,2 h, Mittel 20,8 h (alte Fassung zur selben Zeit: 21,4 bis 27,8 h, Mittel 24,4 h). Das liegt in der Streuung, der Ausbau macht es eher etwas schneller.
+- Dungeon Rebirth: je Lauf 1,4 bis 2,4 h, weil Multi-Stage, Dungeon Runes und Chest-Funde bleiben. Rund 2.000 bis 5.000 Tokens je Stunde, ein Legendary oder besser etwa alle 1.000 Tokens, ein Divine alle 10.000.
+- Von Stage 1.000 bis 2.000 mit Ascension 6 (ohne Rebirth, vor dem Ausbau): 6 Läufe, 6,4 bis 9,3 h, Mittel 7,5 h.
 - Nachmessung vom 28.12. mit dem langsameren Wachstum ab Stage 500: 11 Läufe bis Stage 1.000, 14,2 bis 38,2 h, Mittel 22,7 h. Es macht bis 1.000 keinen messbaren Unterschied, weil dort Siege und Funde bremsen.
 - Bis Stage 100 rund 3 h, 250 rund 11 h, 500 rund 18 h. Glück bei den Funden macht viele Stunden aus, einzelne Läufe sagen wenig: immer mehrere messen. AFK ist mit den neuen Werten nicht gemessen.
 - Der Bot kauft und tauscht ohne Pausen perfekt. Menschen brauchen spürbar länger. Kein Mensch hat die Fassung bisher ganz durchgespielt.
@@ -107,9 +122,9 @@ Von Hand: Runes oder Stats wählen, Prestige, Ascension, Challenges, Events, Ach
 - In 3 von 8 normalen Dungeon-Läufen gab es eine Wand über 1 h (meist gut 1 h, einmal 2,9 h, um Stage 170 bis 190). Stellschraube: `WEG.hp` ab Stage 100.
 - Für Ascension 6 waren auch höhere Rune-Caps und spätere Softcaps bei den Buttons im Gespräch. Nicht gebaut: Doppelte Rune-Caps machten den Dungeon in der Simulation viel zu schnell.
 - In der Arena liegen offensiv, ausgewogen und defensiv im Score eng beieinander (offensiv leicht vorn, defensiv schafft höhere Schwierigkeiten).
-- Sehr hohe Highscores (ab etwa 1e40) geben große Boni. Wirkung auf das Spiel nach Ascension 5 ist nicht gemessen.
+- Sehr hohe Highscores (ab etwa 1e40) geben große Boni: Im Bot wachsen Prestige Points dort um rund eine Zehnerpotenz je Stunde. Nach Ascension 6 ist das Hauptspiel nur grob gemessen.
 - GUI für Dungeon, Ore Index und Mine-Reiter ist funktional, das Design macht der Nutzer. Figuren: `FIG`, `figurSvg()`, `feindSvg()`, Icons: `dungeonArt()` in `src/dungeon-ui.js`, CSS am Ende von `rahmen.html`.
-- Handy-Ansicht nur per Screenshot bei 500 px geprüft, nicht auf einem echten Gerät.
+- Handy-Ansicht nur per Screenshot geprüft (390 und 500 px), nicht auf einem echten Gerät.
 
 - Schnelles Klicken und Ziehen in der Mine bringt seit dem Leistungsumbau mehr Credits, weil jeder Treffer zählt (Zahlen in `OPTIMIERUNG.md`). Mit echtem Spielen prüfen, ob die frühe Mine dadurch zu schnell geht.
 
@@ -120,12 +135,14 @@ Von Hand: Runes oder Stats wählen, Prestige, Ascension, Challenges, Events, Ach
 | `neu.html` | neue Fassung zum Testen, **wird gebaut, nie direkt ändern** |
 | `src/logic.js` | Regeln und Balancing-Tabellen, ohne Oberfläche |
 | `src/dungeon.js`, `src/dungeon-ui.js` | Dungeon: Regeln und Tabellen, Oberfläche |
+| `src/ausbau.js`, `src/ausbau-ui.js` | Milestones, Auto Equip, Loadouts, Auto Sell, Condense, Bestiary, Rebirth, Enchantments: Regeln, Oberfläche |
 | `src/mine-ui.js` | Mine: Ansicht, Felder, Eingabe mit Maus und Touch |
 | `src/ui.js`, `src/dev.js` | übrige Oberfläche, Spielschleife, Speichern; Testmodus (F8) |
 | `src/rahmen.html` | HTML, CSS, Bilder und Schrift, mit Platzhaltern für die JS-Dateien |
 | `src/build.py`, `src/bot.js`, `src/dgbot.js`, `src/sim.py` | bauen, Tempo messen |
 | `test/run.py`, `test/tests.js` | Tests in Firefox und Edge, Screenshots |
 | `test/perf.py` | misst Trefferquote, Bildzeiten und Last mit echten Eingaben, auch zwei Fassungen im Vergleich |
+| `ROADMAP.md` | was fertig ist, was offen ist, Entscheidungen zum Balancing |
 | `OPTIMIERUNG.md` | Auftrag, Umsetzung und Messwerte des Leistungsumbaus |
 | `KONTEXT.md`, `CLAUDE.md`, `AGENTS.md` | dieser Kontext, Regeln für Claude, Regeln für ChatGPT/Codex und andere |
 
@@ -137,7 +154,7 @@ Von Hand: Runes oder Stats wählen, Prestige, Ascension, Challenges, Events, Ach
 - **Freigabe** (nur auf ausdrücklichen Wunsch des Nutzers): `python -X utf8 src/build.py freigabe` schreibt `index.html` mit den alten Schlüsseln, bestehende Stände laufen weiter.
 - Testmodus: F8 oder Settings, Knopf „Testmodus öffnen“ (auch für Geräte ohne Tastatur).
 - Nach jeder Änderung an `s.dg` außerhalb von `dungeon.js` `dgNeu()` rufen, sonst gelten alte Werte.
-- `dungeon-ui.js` und `mine-ui.js` stehen vor `ui.js` und dürfen beim Laden nichts daraus benutzen.
+- `dungeon-ui.js`, `ausbau-ui.js` und `mine-ui.js` stehen vor `ui.js` und dürfen beim Laden nichts daraus benutzen.
 - Ein Bild läuft so: `tick()` rechnet, `haltTick()` wiederholt gehaltene Buttons, `renderBald()`-Wünsche werden einmal gebaut, `minenBild()` zeigt geschlagene Felder, `live()` bewegt Leisten und Zahlen. Eingaben rechnen sofort, zeigen aber erst im Bild; darin nie direkt `render()` aufrufen.
 - Wer `data-num` oder `data-bar` am DOM vorbei an `put()` einfügt, ruft danach `domNeu()` auf. Laufende Zahlen nur mit `schreibText()` setzen: `textContent` lässt den Browser alle `:has()`-Regeln neu rechnen.
 - Mit `data-eigen="name"` lässt `put()` den Inhalt eines Elements in Ruhe. So gehören die Felder der Mine allein `wandBild()`.
@@ -178,3 +195,4 @@ python -X utf8 src/sim.py builds=1 arten=x        Builds in der Arena vergleiche
 | 28.12.2026 | ChatGPT | Pixel-Art für alle 63 Ausrüstungsicons und austauschbare Rüstungsteile, Zweihänder mit kürzerer Klinge und beiden Händen am Griff. Atlas in src/rahmen.html, Darstellung in src/dungeon-ui.js. Spielregeln und index.html unverändert. | Chromium, 108 Tests zweimal bestanden, Ansichten bei 1600×900, 1280×720, 1180×820 und 390×844 geprüft. Kein echtes Mobilgerät. |
 | 28.12.2026 | ChatGPT | Zweihandpose mit angewinkelten Armen und versetzten Panzerhandschuhen am Griff. Nur Darstellung. | 108 Tests bestanden, sieben Seltenheiten in Chromium geprüft. |
 | 28.12.2026 | Claude | Gegner wachsen ab Stage 500 langsamer, Ascension 6 (Limit Break) ab Stage 1.000. **Vom Nutzer freigegeben:** `index.html` ist jetzt dieselbe Fassung wie `neu.html`. Die alte Live-Fassung liegt in Commit 1995023 | ja, 112 Tests je in Firefox und Edge, Neuladen, Tempo per Bot, Spielstände der alten `index.html` aus Ascension 0, 1, 3, 4 und 5 in der neuen geladen. Nicht auf echtem iPad |
+| 28.12.2026 | Claude | Ausbau in `neu.html`: Automation läuft im Runes-Menü weiter, Backups, Performance Mode, Stat Breakdown, Milestones, Auto Equip, Loadouts, Auto Sell-Filter, Mining-Automation, Condense, Bestiary, neue Voraussetzung für Ascension 6, Dungeon Rebirth, Enchantments mit Storage. `index.html` unverändert | ja, 162 Tests je in Firefox und Edge, Neuladen, Tempo per Bot, Screenshots 1600x900, 1280x720 und 390x844. Nicht auf echtem Gerät, von keinem Menschen durchgespielt |

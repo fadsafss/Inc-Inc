@@ -2302,7 +2302,7 @@ const bonusTilesDg=f=>Object.keys(f).length?`<dl class="fliste dgwerte">${Object
 const RBTXT={start:v=>`Start ab Stage ${v}`,dmg:v=>`Dungeon Damage ${faktor(v)}`,hp:v=>`Dungeon Health ${faktor(v)}`,coin:v=>`Dungeon Coins ${faktor(v)}`,tok:v=>`Enchant Tokens ${faktor(v)}`,sieg:v=>`${prozent(1-v)} weniger Kills bis zur höchsten Stage`,qual:v=>`Roll Quality +${prozent(v)}`,dust:v=>`Rune Dust ${faktor(v)}`,credit:v=>`Mining Credits ${faktor(v)}`};
 const rbText=l=>Object.entries(RBTXT).filter(([k])=>k in l&&!(l[k]===1&&k!=='qual')&&l[k]).map(([k,f])=>f(l[k]));
 function vRebirth(){const g=s.dg,n=g.rb,ziel=rbStage(g),zeig=[...RB.lohn.keys()].map(i=>i+1).concat(n>=RB.lohn.length?[n+1]:[]);
- return`<div class="dgkampf gleich"><section class="pane"><div class="hero">${sym('rebirth')}<span>Rebirths<strong>${n}</strong></span></div><div class="fuseTitle"><small>Stage</small><small>${mal(g.max)} / ${mal(ziel)}</small></div>${bar('rb')}
+ return`<div class="dgkampf gleich"><section class="pane"><div class="hero">${sym('rebirth')}<span>Rebirths<strong>${n}</strong></span></div><div class="fuseTitle"><small>Stage</small><small>${g.max} / ${ziel}</small></div>${bar('rb')}
  <button class="gross pp" data-a="dgRebirth"${rbGeht(s)?'':' disabled'}>Dungeon Rebirth</button><dl class="fliste dgwerte">${dgZeile('Höchste Stage',dgRek(g))}</dl>${n?`<h3>Boni</h3>${rbText(rbBoni(n)).map(t=>`<p class="mint">${t}</p>`).join('')}`:''}</section>
  <section class="pane">${zeig.map(i=>`<div class="milestone ${i<=n?'hit':i===n+1?'next':''}">${sym(i<=n?'ok':'schloss')}<span>${rbText(rbLohn(i)).join('<br>')}<small>Rebirth ${i}</small></span></div>`).join('')}</section></div>`;}
 

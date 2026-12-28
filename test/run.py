@@ -47,6 +47,9 @@ def bild(name, zustand, tab, groesse='1600,900'):
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as p:
         f = os.path.join(p, 's.html')
         open(f, 'w', encoding='utf8').write(rumpf + zustand + f"s.last=Date.now();E=compute(s);tab={tab};modus();$('#decke').hidden=true;render();{'ACT.fuseAll();' if name=='fuse' else ''}dead=true;" + ende)
+        b, h = groesse.split(',')
+        if int(b) < 500: # schmaler öffnet Edge kein Fenster, deshalb im Rahmen
+            r = os.path.join(p, 'r.html'); open(r, 'w', encoding='utf8').write(f'<body style="margin:0;background:#000"><iframe src="s.html" style="border:0;width:{b}px;height:{h}px"></iframe>'); f = r; groesse = f'500,{h}'
         subprocess.run([EDGE, '--headless', '--disable-gpu', '--hide-scrollbars', '--user-data-dir=' + os.path.join(p, 'x'), '--window-size=' + groesse + '', '--screenshot=' + os.path.join(ziel, name + '.png'), 'file:///' + f.replace('\\', '/')], capture_output=True, timeout=50)
 
 if sys.argv[1:2] == ['bilder']:
@@ -58,7 +61,7 @@ if sys.argv[1:2] == ['bilder']:
     neu += [(f'handy-{n}', z, t, '500,1500') for n, z, t in (('battle', DG1, "'dungeon'"), ('runes', DG1 + "dgSeite='runes';", "'dungeon'"), ('arena', DG1 + "dgSeite='arena';", "'dungeon'"), ('gear', DG1 + "dgSeite='gear';", "'dungeon'"), ('chests', DG1 + "dgSeite='chests';", "'dungeon'"), ('index', VIER + "msicht='index';", "'grube'"))] + [(f'dg-{x}-1280', DG1 + f"dgSeite='{x}';", "'dungeon'", '1280,720') for x in ('gear', 'runes', 'arena')]
     neu += [('dg-nackt', DG1 + "dgSeite='gear';s.dg.eq={};dgNeu();", "'dungeon'"), ('dg-runes-up', DG1 + "dgSeite='runes';drSicht='up';", "'dungeon'"), ('dg-skip', DG1 + "s.dg.skip={n:4,z:performance.now()+1e6};", "'dungeon'")]
     neu += [(f'ipad-{n}', z, t, g) for n, z, t, g in (('buttons', VOLL, "'steine'", '1180,820'), ('gear', DG1 + "dgSeite='gear';", "'dungeon'", '1180,820'), ('runes', DG1 + "dgSeite='runes';", "'dungeon'", '1180,820'), ('hoch', VIER, "'grube'", '820,1180'), ('opt', VOLL + "DEV.offen=true;", "'opt'", '1180,820'))]
-    G = (('', '1600,900'), ('-1280', '1280,720'), ('-handy', '500,1100'))
+    G = (('', '1600,900'), ('-1280', '1280,720'), ('-handy', '390,844'))
     neu += [(f'rm-{n}{x}', z, t, g) for x, g in G for n, z, t in (('stats', DG1 + "osicht='boni';", "'opt'"), ('opt', DG1 + "for(let i=0;i<4;i++)schreibeBackup(i,s);", "'opt'"),
         ('miles', DG1 + "s.dg.life.kills=3000;s.life.ores=2e4;fSicht='miles';", "'funde'"), ('lo', DG1 + "s.dg.life.kills=6e4;loSpeichern(s,0);dgAb(s,'helm');loSpeichern(s,1);dgSeite='gear';gSicht='lo';", "'dungeon'"),
         ('best', DG1 + "s.dg.life.kills=9000;s.dg.life.boss=60;bestSchaetzen(s.dg);s.dg.best.v=[0,120,40,11,2,0];bestRechne(s.dg.best);dgNeu();bSicht='best';", "'dungeon'"),
