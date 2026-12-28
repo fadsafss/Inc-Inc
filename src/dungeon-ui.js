@@ -86,19 +86,19 @@ function dgBattle(){const g=s.dg,w=dgW(s),k=g.kampf||{hp:w.hp,f:1,fx:1,re:0},f=f
  <section class="pane"><div class="wahl dgstats"><button data-a="dgStats" data-v="stats" aria-pressed="${!farmView}">Stats</button><button data-a="dgStats" data-v="farm" aria-pressed="${farmView}">Farm · 60 s</button></div>${farmView?farmStats(g):`<dl class="fliste dgwerte">${dgZeile('DPS',kurz(w.dps))+dgZeile('Damage',kurz(w.dmg))+dgZeile('Attack Speed',kommaZ(w.as)+'/s')+dgZeile('Crit Chance',prozent(w.cc))+dgZeile('Crit Damage','×'+kommaZ(w.cd))+dgZeile('Health',kurz(w.hp))+dgZeile('Defense',kurz(w.def))+dgZeile('Weniger Schaden',prozent(red))+dgZeile('Gegner greift an mit',kurz(f.sd*(1-red)))+dgZeile('Enemy Respawn',kommaZ(w.respawn)+' s')+dgZeile('Dungeon Coins','×'+kommaZ(w.coin))+dgZeile('Gear Drop Rate','×'+kommaZ(w.gear))+dgZeile('Chest Drop Rate','×'+kommaZ(w.chest))+dgZeile('Treffer je Angriff',w.hits)+dgZeile('Loot-Rolls je Sieg',kommaZ(q.n))+dgZeile('Multi-Stage','+'+w.skip)+dgZeile('Gear Score',kurz(gearScore(s)))}</dl>`}</section></div>`;}
 
 /* ---- Equipment ---- */
-const itemKachel=(it,an,mark='')=>`<button class="ditem" style="--r:${DRAR[it.r].c}" data-a="dgItem" data-v="${it.id}" aria-pressed="${an}" aria-label="${itemName(it)}, Score ${kurz(iScore(it))}">${sym(it.t+'_'+it.r)}<b>${kurz(iScore(it))}</b><small>Lv. ${iLevel(it)}</small>${it.lock?sym('schloss','dlock'):''}${mark}</button>`;
+const itemKachel=(it,an,mark='')=>`<button class="ditem" style="--r:${DRAR[it.r].c}" data-a="dgItem" data-v="${it.id}" aria-pressed="${an}" aria-label="${itemName(it)}, Score ${kurz(iScore(it))}">${gearIcon(it)}<b>${kurz(iScore(it))}</b><small>Lv. ${iLevel(it)}</small>${it.lock?sym('schloss','dlock'):''}${mark}</button>`;
 function dgListe(){const g=s.dg,sort={score:(a,b)=>iScore(b)-iScore(a),rar:(a,b)=>b.r-a.r||iScore(b)-iScore(a),lv:(a,b)=>iLevel(b)-iLevel(a)||iScore(b)-iScore(a)}[dgSort];
  return g.inv.filter(i=>!dgTraegt(s,i.id)&&(dgFilter==='alle'||i.t===dgFilter)).sort(sort);}
 function dgDetail(){const it=dgAuswahl&&dgHat(s,dgAuswahl);if(!it)return'<p class="muted">Tippe ein Item an.</p>';
  const g=s.dg,an=dgTraegt(s,it.id),sl=DTYP[it.t].slot,alt=!an&&g.eq[sl]&&dgHat(s,g.eq[sl]),w=dgW(s),neuEq=an?null:mitItem(s,g.eq,it),n=neuEq&&dgWerte(s,neuEq),sc=iScore(it),raus=neuEq?SLOTS.filter(([k])=>g.eq[k]&&!neuEq[k]).map(([k])=>dgHat(s,g.eq[k])):[],altSc=[alt,...raus].filter(Boolean).reduce((a,x)=>a+iScore(x),0),voll=it.u>=iMax(it);
  const diff=(name,a,b,f)=>Math.abs(a-b)<=1e-9*Math.max(a,b)?'':dgZeile(name,`${f(a)} → ${f(b)} `,`<i class="${b>a?'mint':'dgrot'}">${b>a?'+':'−'}${f(Math.abs(b-a))}</i>`);
- return`<div class="ditemkopf" style="--r:${DRAR[it.r].c}">${sym(it.t+'_'+it.r)}<div><h3>${itemName(it)}</h3><p>Level ${iLevel(it)}${it.u?` (Drop ${it.l0})`:''}, Upgrades ${it.u} / ${iMax(it)}</p><p>Score <b>${kurz(sc)}</b>${an?'':` <i class="${sc>=altSc?'mint':'dgrot'}">${sc>=altSc?'+':'−'}${kurz(Math.abs(sc-altSc))}</i>`}, Qualität ${prozent(iQual(it))}</p></div></div>
+ return`<div class="ditemkopf" style="--r:${DRAR[it.r].c}">${gearIcon(it)}<div><h3>${itemName(it)}</h3><p>Level ${iLevel(it)}${it.u?` (Drop ${it.l0})`:''}, Upgrades ${it.u} / ${iMax(it)}</p><p>Score <b>${kurz(sc)}</b>${an?'':` <i class="${sc>=altSc?'mint':'dgrot'}">${sc>=altSc?'+':'−'}${kurz(Math.abs(sc-altSc))}</i>`}, Qualität ${prozent(iQual(it))}</p></div></div>
  <table class="erzt"><tbody>${it.s.map(([k,q],i)=>{const[a,b]=iSpanne(it,k);return`<tr><td>${DSTAT[k].n}${DSTAT[k].p&&['md','mf','mh','am'].includes(k)?' %':''}</td><td><b>${statText(k,iWert(it,i))}</b></td><td class="matt">${statText(k,a).slice(1)} bis ${statText(k,b).slice(1)}</td><td>${prozent(q)}</td></tr>`;}).join('')}</tbody></table>
  ${n?`<h3>Wenn ausgerüstet</h3><dl class="fliste dgwerte">${diff('DPS',w.dps,n.dps,kurz)+diff('Damage',w.dmg,n.dmg,kurz)+diff('Attack Speed',w.as,n.as,kommaZ)+diff('Crit Chance',w.cc,n.cc,prozent)+diff('Crit Damage',w.cd,n.cd,prozent)+diff('Health',w.hp,n.hp,kurz)+diff('Defense',w.def,n.def,kurz)+diff('Respawn Speed',w.rs,n.rs,prozent)+diff('Dungeon Coins',w.coin,n.coin,prozent)||'<div>Kein Unterschied</div>'}</dl>${raus.length?`<p class="muted">Legt ab: ${raus.map(itemName).join(', ')}</p>`:''}`:''}
  <div class="wahl"><button data-a="${an?'dgAb':'dgAn'}" data-v="${an?sl:it.id}"${g.ar?' disabled':''}>${an?'Ablegen':'Ausrüsten'}</button><button data-a="dgItemUp" data-v="${it.id}"${dgItemUp(s,it)?'':' disabled'}>${voll?'Upgrade MAX':`Upgrade ${kurz(iPreis(it))} Coins`}</button><button data-a="dgLock" data-v="${it.id}" aria-pressed="${!!it.lock}">${it.lock?'Entsperren':'Sperren'}</button>${an?'':`<button data-a="dgSell" data-v="${it.id}"${it.lock?' disabled':''}>Verkaufen +${kurz(iVerkauf(it))}</button>`}</div>${g.ar?'<p class="muted">Während der Arena gesperrt</p>':''}`;}
 function dgGear(){const g=s.dg,eq=dgEqItems();
  const knopf=(a,v,n,an)=>`<button data-a="${a}" data-v="${v}" aria-pressed="${an}">${n}</button>`;
- return`<div class="dggear"><section class="pane"><div class="dgpuppe">${SLOTS.map(([k,n])=>`<div class="dgslot s-${k}">${eq[k]?itemKachel(eq[k],dgAuswahl===eq[k].id):`<div class="ditem leer">${sym({haupt:'sw1',neben:'schild'}[k]||k)}</div>`}<small>${n}</small></div>`).join('')}<div class="dgfig">${pixelHero(eq)}</div></div>
+ return`<div class="dggear"><section class="pane"><div class="dgpuppe">${SLOTS.map(([k,n])=>`<div class="dgslot s-${k}">${eq[k]?itemKachel(eq[k],dgAuswahl===eq[k].id):`<div class="ditem leer">${gearIcon({t:({haupt:'sw1',neben:'schild'}[k]||k),r:0})}</div>`}<small>${n}</small></div>`).join('')}<div class="dgfig">${pixelHero(eq)}</div></div>
  <div class="fuseTitle"><h3>Gear Score ${kurz(gearScore(s))}</h3><button class="klein" data-a="dgBest"${g.ar||!g.inv.length?' disabled':''}>Equip Best</button></div><div class="wahl">${Object.entries(DPRIO).map(([k,v])=>knopf('dgPrio',k,v[0],g.prio===k)).join('')}</div></section>
  <section class="pane"><div class="fuseTitle"><h3>Inventar ${dgPlatz(g)} / ${g.platz}</h3><button class="klein" data-a="dgSellAll"${dgFreie(s).length?'':' disabled'}>Alle verkaufen</button></div>${g.voll?'<p class="fehler">Inventar voll: Es fällt kein Equipment mehr. Verkauf oder entsperr etwas.</p>':''}
  <div class="dgtools"><label>Sortieren<select data-c="dgSort">${[['score','Score'],['rar','Rarity'],['lv','Level']].map(([v,n])=>`<option value="${v}"${dgSort===v?' selected':''}>${n}</option>`).join('')}</select></label><label>Typ<select data-c="dgFilter"><option value="alle">Alle</option>${Object.keys(DTYP).map(t=>`<option value="${t}"${dgFilter===t?' selected':''}>${DTYP[t].n}</option>`).join('')}</select></label></div>
@@ -176,19 +176,27 @@ function farmStats(g){
  const da=farm.g===g,t=Math.max(1,Math.min(60,da?farm.z:0)),sum=i=>da?farm.l.reduce((a,x)=>a+x[i],0):0,n=sum(1);
  return '<dl class="fliste dgwerte">'+dgZeile('Messzeit',Math.floor(t)+' / 60 s')+dgZeile('Kills / s',kommaZ(n/t))+dgZeile('Coins / s',kurz(sum(2)/t))+dgZeile('Gear / min',kommaZ(sum(3)*60/t))+dgZeile('Chests / min',kommaZ(sum(4)*60/t))+dgZeile('Zeit je Gegner',n?kommaZ(t/n)+' s':'–')+'</dl><p class="muted">Letzte 60 Sekunden · Besiegte Gegner ohne virtuelle Kills. Coins ohne Verkäufe.</p>'
 }
+/* Atlas: sieben Seltenheiten und Basisfigur in Zeilen. Spalten 0–8 für Inventar,
+   9–10 aufgerichtete Klingen, 11–14 einzeln wechselbare Rüstungsebenen. */
+const gearColumn={helm:0,brust:1,hose:2,stiefel:3,sw1:4,sw2:5,schild:6,ring:7,amulett:8};
+function gearSprite(col,row,style='',cls=''){
+ return `<span aria-hidden="true" class="gearPixel ${cls}" style="background-position:${col*100/14}% ${row*100/7}%;${style}"></span>`;
+}
+const gearIcon=it=>gearSprite(gearColumn[it.t],it.r,'','ic');
 function pixelHero(eq){
- const col=t=>eq[t]&&DRAR[eq[t].r].c,blade=col('haupt'),two=eq.haupt?.t==='sw2';
- const layer=(type,d,inner='',extra='')=>col(type)?`<g stroke="#160e25" stroke-width="1.5" stroke-linejoin="round"><path fill="${col(type)}" d="${d}"/><path fill="#fff8" stroke="none" d="${inner}"/>${extra}</g>`:'';
- return `<div class="paperHero"><div class="sprite48"></div><svg viewBox="-12 0 84 100" shape-rendering="crispEdges">
- ${layer('stiefel','M6 85H21L19 99H0V95L6 92Z M39 85H54V92L59 95V99H40Z','M7 86H19V89H7Z M40 86H52V89H40Z')}
- ${layer('hose','M17 60H43L47 65L52 70L55 77V87H42V80L44 77L37 73L31 70H29L23 73L16 77L18 80V87H4V79L6 72L11 67Z','M16 65H26V67L18 70L10 74L9 78H7V74L11 69Z','<path fill="#0003" stroke="none" d="M34 66H43L48 69L53 74V86H43V81L46 77L39 72Z"/><path fill="#ffd46a" d="M17 60H43L44 64H16Z"/><path fill="#ffffff59" d="M5 79H17V83H5ZM43 79H55V83H43Z"/>')}
- ${layer('brust','M14 38L23 36L30 41L37 36L46 39L49 46L41 49L40 61L30 64L19 61L18 49L11 46Z','M14 43L16 39L22 38L19 42Z M20 45L30 49L40 45L30 52Z','<path fill="#ffd46a" d="M30 46L34 51L30 56L26 51Z"/>')}
- ${layer('helm','M10 31V18L15 10L30 6L45 10L50 18V32L44 36L40 33V24L30 22L20 24V33L16 36Z','M13 18L17 12L27 9L25 13Z M14 20H45V22H14Z','<path fill="#ffca58" d="M27 8L30 1L33 8V21L30 26L27 21Z"/>')}
- <g transform="translate(6 58) rotate(${two?31:-19})" stroke="#170e21" stroke-width="1.5">
- <path fill="#ae6b38" d="M-1 7V-7H2V7Z"/>
- ${blade?`<g transform="scale(${two?1.55:1})"><path fill="${blade}" d="M-3 -5V-29L0 -37L3 -29V-5Z"/><path stroke="none" fill="#ffffffe0" d="M-2 -6V-28L0 -33V-6Z"/><path fill="#ffc650" d="M-7 -7H7V-4H-7Z"/></g>`:'<path fill="#a96b35" d="M-1 -3L-2 -21L-4 -25L-1 -27L0 -25L3 -29L5 -28L2 -21L2 -3Z"/>'}</g>
- ${layer('neben','M39 49L51 44L63 49V61L51 72L39 61Z','M41 51L50 47V68L41 60Z','<path fill="#ffcf63" d="M51 51L56 57L51 63L46 57Z"/>')}
- </svg></div>`
+ const rank=k=>eq[k]?.r??7, two=eq.haupt?.t==='sw2', color=['#876042','#656540','#7388a8','#775590','#bc894b','#634052','#cdd6dc','#bc825b'][rank('brust')];
+ const part=(j,r,x,y,w,h,ang=0)=>gearSprite(j,r,`left:${x/5}%;top:${y/5}%;width:${w/5}%;height:${h/5}%;transform:rotate(${ang}deg)`);
+ const plate=(j,k,...args)=>part(j,rank(k),...args);
+ const layer=d=>`<svg viewBox="0 0 500 500" aria-hidden="true" fill="${color}" stroke="#100f1b" stroke-width="8" stroke-linejoin="round">${d}</svg>`;
+ const arm=d=>`<path d="${d}" stroke-width="54" fill="none"/><path d="${d}" stroke="${color}" stroke-width="39" fill="none"/><path d="${d}" stroke="#10081777" stroke-width="31" fill="none" transform="translate(0 5)"/><path d="${d}" stroke="${color}" stroke-width="20" fill="none" transform="translate(0 -3)"/><path d="${d}" stroke="#ffffff55" stroke-width="6" fill="none" transform="translate(0 -10)"/>`;
+ const hand=(x,y)=>`<g transform="translate(${x} ${y})"><path d="M-21 -12L-11 -20H13L21 -11V13L12 20H-15L-21 11Z"/><path d="M-17 1H18V13H-14Z" fill="#21183177" stroke="none"/><path d="M-16 -9H11" stroke="#ffffff99" stroke-width="5"/><path d="M-10 0H19M-10 10H19" stroke-width="4"/></g>`;
+ const cuff=(x,y,a)=>`<g transform="translate(${x} ${y}) rotate(${a})"><path d="M-23 -17L-8 -25L23 -21L28 17L-10 23L-24 13Z"/><path d="M-21 -12L-7 -20L20 -17L18 -8L-11 -5Z" fill="#ffffff6b" stroke="none"/><path d="M-20 1L4 6L23 0V15L-9 19L-20 12Z" fill="#140b2288" stroke="none"/><path d="M7 -20V19" stroke-width="5"/></g>`;
+ const guards=two?cuff(174,301,26)+cuff(232,324,15)+cuff(335,302,-10):cuff(153,277,-42)+cuff(346,277,42);
+ const legs=plate(14,'stiefel',110,393,280,84)+plate(13,'hose',120,307,260,106);
+ const arms=two?arm('M177 250L169 305L279 338')+arm('M323 250L344 304L299 300'):arm('M176 246L154 279L123 283')+arm('M324 246L345 282L378 293');
+ const body=plate(12,'brust',140,185,220,140)+plate(11,'helm',144,24,212,190);
+ const sword=two?part(10,eq.haupt.r,282,22,138,369,27):eq.haupt?part(9,eq.haupt.r,55,96,98,222,-12):layer('<path d="M120 310L112 230L94 173L106 166L125 229L134 308Z" fill="#985834"/>');
+ return `<div class="paperHero" aria-hidden="true">${legs}${two?'':layer(arms)}${body}${two?layer(arms):''}${layer(guards)}${two?layer('<path d="M269 360L302 293" stroke-width="16"/><path d="M269 360L302 293" stroke="#996448" stroke-width="7"/><path d="M253 361L265 348L280 355L275 369L262 371Z"/>'):''}${sword}${layer(two?hand(299,300)+hand(279,338):hand(122,283)+hand(378,293))}${!two&&eq.neben?part(6,eq.neben.r,305,203,163,167):''}</div>`;
 }
 /* Meldungen aus dem Kampf */
 function dgEvent(e){if(e.k==='dgItem')toast(`${itemName(e.it)} gefunden!`);else if(e.k==='dgRune'){const r=DRALLE.find(x=>x.id===e.id);if(r.x>=50)toast(`Neue Dungeon Rune: ${r.n}`);}else if(e.k==='dgSkip');else if(e.k==='arena')toast(`Arena: ${kurz(e.p)}${e.rekord?', neuer Highscore!':''}`);else return false;return true;}
