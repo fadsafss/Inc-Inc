@@ -16,6 +16,7 @@ def lauf(x):
     if len(x)>2:o['art']=x[2].rstrip('0123456789');o['perm']=int(x[2][len(o['art']):] or 0)
     if 'bis' in a:o['bis']=int(a['bis'])
     if 'th' in a:o['th']=float(a['th'])
+    if 'cond' in a:o['cond']=float(a['cond'])
     if 'start' in a:o['start']=json.load(open(a['start'],encoding='utf8'))
     if 'dump' in a:o['dump']=True
     if 'halt' in a:o['halt']=int(a['halt'])

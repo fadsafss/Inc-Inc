@@ -274,7 +274,7 @@ function newState(){return{v:1,sv:SV,mode:'stats',t:0,last:Date.now(),st:STATS.m
  winters:0,frost:0,frostTot:0,tree:{},runes:{},pools:[0],rolls:0,acc:0,
  mine:{d:1,at:1,q:0,ores:ORES.map(()=>0),up:{},grid:[],geo:0,broken:0,tgt:null},credits:0,index:{},dg:dgNeuStand(),
  dust:0,dustUp:{},disc:{},ach:{},life:{copies:0,ores:0,geo:0,credits:0,dust:0,depth:0,maxed:0},
- asc:0,ascFrei:0,ascPP:0,ascT:0,trans:0,transAn:0,sing:0,fusion:{},chal:null,chalDone:{},autoAus:{},mineAuto:{ziel:'',idx:0},
+ asc:0,ascFrei:0,ascPP:0,ascT:0,trans:0,transAn:0,sing:0,fusion:{},chal:null,chalDone:{},autoAus:{},mineAuto:{ziel:'',idx:0},cond:0,condDust:0,condN:0,
  wth:null,wNext:CFG.weatherFirst,wcaught:0};}
 
 /* Sieht das nach einem Spielstand aus? (Import und Start) */
@@ -299,7 +299,7 @@ function mergeState(o){
  const zahl=(v,d=0)=>typeof v==='number'&&v>=0?Math.min(v,ZMAX):d;
  const ganz=(v,min,max)=>Math.min(max,Math.max(min,Math.floor(zahl(v,min))));
  const stufen=(m,def)=>{const r={};for(const k in m){const max=def(k),v=Math.floor(m[k]);if(max&&v>0)r[k]=Math.min(max,v);}return r;};
- for(const k of['t','presses','runT','fastWinter','winters','frost','frostTot','rolls','wNext','wcaught','credits','dust','ascPP','ascT','trans','sing'])n[k]=zahl(n[k],neu[k]);
+ for(const k of['t','presses','runT','fastWinter','winters','frost','frostTot','rolls','wNext','wcaught','credits','dust','ascPP','ascT','trans','sing','cond','condDust','condN'])n[k]=zahl(n[k],neu[k]);
  for(const k in neu.life)n.life[k]=zahl(n.life[k]);
  n.asc=ganz(n.asc,0,ASC.length);
  n.st=n.st.map(v=>zahl(v));n.max=n.max.map(v=>zahl(v));n.acc=zahl(n.acc)%1;n.wNext=Math.min(n.wNext,CFG.weatherMax);
@@ -343,7 +343,7 @@ const dustZuschlag=(s,id)=>1+DUP[id].p*(s.dustUp[id]||0);
 /* Cap und Buff einer Rune samt Rune Capacity, Rune Power, Fusion und Rune Effect. All-Stats-Runen bleiben davon unberührt. */
 function runeCap(s,id){const d=runeDef(id);return d[2]==='all'?d[4]:Math.floor(d[4]*dustZuschlag(s,'cap')+1e-9);}
 const RUNENEFFEKT=[1];ASC.forEach((a,i)=>RUNENEFFEKT.push(RUNENEFFEKT[i]*(a.boni.runeeff||1)));
-const runenEffekt=s=>RUNENEFFEKT[s.asc];
+const runenEffekt=s=>RUNENEFFEKT[s.asc]*condEffekt(s);
 function runeBuff(s,id){const d=runeDef(id);return 1+d[3]*Math.min(runeCap(s,id),s.runes[id]||0)*(d[2]==='all'?1:dustZuschlag(s,'power')*(1+FUSION.per*(s.fusion[id]||0))*runenEffekt(s));}
 function cappedCount(s){let n=0;for(const k in s.runes)if(s.runes[k]>=runeCap(s,k))n++;return n;}
 /* Bleibt diese Rune bei der nächsten Ascension? */
@@ -380,6 +380,7 @@ function jederBonus(s,ruf){
   for(const x of TRANS.stufen)if(s.trans>=x.bei)for(const k in x.m)fn(k,x.m[k],'Transcendence '+x.bei.toLocaleString('de-DE'));}
  gr='Singularity';if(s.sing>0){const l=Math.log10(1+s.sing);for(const k in FUSION.wirkung)fn(k,1+FUSION.wirkung[k]*l,'Singularity');}
  gr='Mining';for(const k in s.index){const b=indexBonus(s,k);if(b>1)fn(INDEX.erz[k][0],b,'Ore Index: '+indexName(k));}
+ gr='Condensed Dust';if(s.cond)for(const b of COND.boni)if(b.key!=='dgcoin')fn(b.key,condBonus(s.cond,b),'Condensed Dust');
  gr='Arena';dgBoni(s,fn);
  gr='Sonstiges'; for(const k in R.m)fn(k,R.m[k],'Challenge-Regel');
  if(s.wth){const w=WEATHER.find(w=>w.id===s.wth.id),m=s.wth.hit?w.h:w.m;for(const k in m)fn(k,m[k],w.n);}

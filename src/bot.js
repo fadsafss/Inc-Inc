@@ -37,6 +37,7 @@ function runBot(o){
   for(const u of DUSTUP){let v=s.dustUp[u.id]||0;while(buyDust(s,u.id)){klicks++;L(u.n);}if(!v&&s.dustUp[u.id])einmal('Dust '+u.n);}
   for(const a of ACH)while(achHol(s,a.id)){klicks++;G('Ach '+a.id+s.ach[a.id]);}
   if(s.wth&&!s.wth.hit&&Math.random()<.05){s.wth.hit=true;s.wcaught++;}
+  if(s.asc>=COND.ab&&o.cond!==0&&condPlus(s)>=Math.max(1,s.cond*(o.cond||1))){condense(s);ev.push(H()+' Condense '+f(s.cond));einmal('Condense');}
   if(s.asc>=TRANS.ab)s.transAn=.5;
   if(s.asc>=FUSION.ab)for(const id in s.runes)while(fusioniere(s,id)){klicks++;einmal('Fusion '+runeDef(id)[0]+s.fusion[id],false);}
   {const av=POOLS.map((_,p)=>p).filter(p=>U.pool(s,p)),off=av.filter(p=>POOLS[p].runes.some((r,i)=>(s.runes[rid(p,i)]||0)<runeCap(s,rid(p,i))));
@@ -47,7 +48,7 @@ function runBot(o){
   if(U.runes(s))einmal('Runes');for(const k in s.chalDone)einmal('Chal '+k+s.chalDone[k]);
   while(s.max[0]>=rekord*10){rekord*=10;L('Cash');}
   if(ascBereit(s)){zeiten.push([`A${s.asc+1}`,H(),'Dauer '+((s.t-ascStart)/3600).toFixed(2)]);ascend(s);ascStart=s.t;cashAsc=0;G('ASCENSION '+s.asc);ev.push(H()+' === ASC '+s.asc);best=0;rekord=1;wVor=0;}
-  if(s.t>=next){next+=(o.takt||1800);snaps.push([H(),'A'+s.asc,s.st.map(f).join(' '),'W'+s.winters,'PP'+f(s.ascPP),'L'+f(E.luck),'R'+f(E.rps),'D'+s.mine.d,'MC'+f(s.life.credits),'Dust'+f(s.life.dust),'T'+f(s.trans),'Boni c'+f(E.cash)+' m'+f(E.mult)+' r'+f(E.rebirth)+' s'+f(E.super)+' e'+f(E.evo)+' all'+f(E.all)+' pp'+f(E.frost)+' mc'+f(E.credit)+' d'+f(E.dust)+' dmg'+f(E.dmg)+' dr'+f(E.drill)+' re'+f(E.respawn)].join(' | '));}
+  if(s.t>=next){next+=(o.takt||1800);snaps.push([H(),'A'+s.asc,s.st.map(f).join(' '),'W'+s.winters,'PP'+f(s.ascPP),'L'+f(E.luck),'R'+f(E.rps),'D'+s.mine.d,'MC'+f(s.life.credits),'Dust'+f(s.life.dust),'T'+f(s.trans),'Cond'+f(s.cond)+' n'+s.condN,'Ores'+f(s.life.ores),'Boni c'+f(E.cash)+' m'+f(E.mult)+' r'+f(E.rebirth)+' s'+f(E.super)+' e'+f(E.evo)+' all'+f(E.all)+' pp'+f(E.frost)+' mc'+f(E.credit)+' d'+f(E.dust)+' dmg'+f(E.dmg)+' dr'+f(E.drill)+' re'+f(E.respawn)].join(' | '));}
   if(o.halt!==undefined&&s.asc>=o.halt)break;
  }
  if(s.t-gross>720)luecken.push([H(),'A'+s.asc,Math.round((s.t-gross)/60)+'min',grossN+' -> (Ende der Messung)']);

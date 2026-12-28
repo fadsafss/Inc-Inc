@@ -34,7 +34,19 @@ function dgAutomation(){const g=s.dg,v=g.vf,plus=mi(s,'aeplus');
 /* Stat Breakdown für einen Dungeon-Wert, Reiter Stats in den Settings */
 function bdDungeon(k){const b=dgBreakdown(s,k),z=x=>k==='cc'?prozent(x):mal(x);return`<div class="bd">${b.teile.map((x,i)=>`<div><span>${x.n}</span><b>${x.art==='+'?(i?'+':'')+z(x.v):faktor(x.v)}</b></div>`).join('')}<div class="bdend"><span>${b.n}</span><b>${z(b.wert)}</b></div></div>`;}
 
+/* ---- Condense (Reiter im Runen-Menü) ---- */
+const condZeile=(n,a,b)=>`<div><dt>${n}</dt><dd>${a}${b&&b!==a?` <i class="${b==='0'?'dgrot':'mint'}">→ ${b}</i>`:''}</dd></div>`;
+function vCond(){const g=condPlus(s),neu=s.cond+g,next=COND.boni.find(b=>s.cond<b.ab),da=COND.boni.filter(b=>neu>=b.ab||b===next),kopien=Object.values(s.runes).reduce((a,x)=>a+x,0);
+ return`<div class="dgkampf gleich cond"><section class="pane"><div class="condZahl">${sym('dust')}<div><b>${fmt(s.cond,0)}</b><span>Condensed Dust</span></div></div>
+ ${next?`<div class="fuseTitle"><small>${condName(next.key)}</small><small>${fmt(s.cond,0)} / ${kurz(next.ab)}</small></div>${bar('cond')}`:''}
+ <dl class="fliste dgwerte">${condZeile('Rune Dust',fmt(s.dust,1),'0')}${condZeile('Runen-Kopien',fmt(kopien,0),'0')}${condZeile('Condensed Dust',fmt(s.cond,0),fmt(neu,0))}</dl>
+ <button class="gross pp" data-a="condense"${condGeht(s)?'':' disabled'}>Condense <b>+${fmt(g,0)}</b></button>${g?'':`<p class="muted">Ab ${fmt(condFehlt(s),1)} Dust</p>`}</section>
+ <section class="pane"><h3>Boni</h3><dl class="fliste dgwerte">${da.map(b=>condZeile(condName(b.key),neu>=b.ab?faktor(condBonus(s.cond,b)):`<span class="muted">Ab ${kurz(b.ab)}</span>`,neu>=b.ab?faktor(condBonus(neu,b)):'')).join('')}</dl></section></div>`;}
+
 const AUSBAUACT={
+ condense(){const g=condPlus(s);if(!condGeht(s))return;const l=COND.boni.filter(b=>s.cond+g>=b.ab);dialog({titel:'Condense?',ja:'Condense',
+  text:`<dl class="fliste">${condZeile('Condensed Dust',fmt(s.cond,0),fmt(s.cond+g,0))}${l.map(b=>condZeile(condName(b.key),faktor(condBonus(s.cond,b)),faktor(condBonus(s.cond+g,b)))).join('')}</dl><p><b>Zurückgesetzt:</b> Rune Dust und alle Runen-Kopien.</p><p><b>Bleibt:</b> Fusionen, Rune Upgrades, Entdeckungen, Dungeon Runes und Statistiken.</p>`,
+  tat(){sichere('vor Condense');const n=condense(s);save();if(n)toast(`+${fmt(n,0)} Condensed Dust`);}});},
  fSicht(d){fSicht=d.v;$('#inhalt').scrollTop=0;},gSicht(d){gSicht=d.v;$('#inhalt').scrollTop=0;},
  loLaden(d){loLaden(s,+d.v);},loSave(d){const i=+d.v,tat=()=>{if(loSpeichern(s,i))toast(`${s.dg.lo[i].n} gespeichert`);};if(!loVoll(s,i)||s.dg.loAkt===i)return tat();dialog({titel:'Loadout überschreiben?',ja:'Überschreiben',text:'<p>Deine jetzige Ausrüstung ersetzt das gespeicherte Loadout.</p>',tat});},
  loLeer(d){loLeeren(s,+d.v);},loAr(d){s.dg.loAr=d.v?1:0;},loArI(d){s.dg.loArI=+d.v;},

@@ -757,6 +757,8 @@ button.ditem:hover{filter:brightness(1.15)}
 .milestone+.bar{margin:-.1rem .7rem .5rem}.dgwerte button{font:inherit;color:inherit}
 .oindex .wahl{grid-column:1/-1;margin:0;gap:.4rem}.oindex .wahl button{padding:.3rem .8rem;font-size:1rem}
 @media(max-width:900px){.dgkampf.gleich{grid-template-columns:minmax(0,1fr)}}
+.condZahl{display:flex;align-items:center;gap:1rem;margin-bottom:.8rem}.condZahl .ic{width:4rem;height:4rem}.condZahl b{display:block;font-size:2.2rem;line-height:1.1;color:var(--lila,#c9a8ff)}.condZahl span{color:var(--matt)}.cond .gross{width:100%;margin-top:1rem}
+.fliste i{font-style:normal}
 /* ---- Stat Breakdown, Backups, Performance Mode ---- */
 .bdw{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}.bdw button{padding:.45rem 1rem;border-radius:.7rem;background:#2d2d42;border:2px solid var(--rand);font-size:1.1rem}
 .bdw button[aria-pressed=true]{border-color:#c094ff;background:linear-gradient(#7247b3,#4a2d84)}
@@ -1180,7 +1182,7 @@ function newState(){return{v:1,sv:SV,mode:'stats',t:0,last:Date.now(),st:STATS.m
  winters:0,frost:0,frostTot:0,tree:{},runes:{},pools:[0],rolls:0,acc:0,
  mine:{d:1,at:1,q:0,ores:ORES.map(()=>0),up:{},grid:[],geo:0,broken:0,tgt:null},credits:0,index:{},dg:dgNeuStand(),
  dust:0,dustUp:{},disc:{},ach:{},life:{copies:0,ores:0,geo:0,credits:0,dust:0,depth:0,maxed:0},
- asc:0,ascFrei:0,ascPP:0,ascT:0,trans:0,transAn:0,sing:0,fusion:{},chal:null,chalDone:{},autoAus:{},mineAuto:{ziel:'',idx:0},
+ asc:0,ascFrei:0,ascPP:0,ascT:0,trans:0,transAn:0,sing:0,fusion:{},chal:null,chalDone:{},autoAus:{},mineAuto:{ziel:'',idx:0},cond:0,condDust:0,condN:0,
  wth:null,wNext:CFG.weatherFirst,wcaught:0};}
 
 /* Sieht das nach einem Spielstand aus? (Import und Start) */
@@ -1205,7 +1207,7 @@ function mergeState(o){
  const zahl=(v,d=0)=>typeof v==='number'&&v>=0?Math.min(v,ZMAX):d;
  const ganz=(v,min,max)=>Math.min(max,Math.max(min,Math.floor(zahl(v,min))));
  const stufen=(m,def)=>{const r={};for(const k in m){const max=def(k),v=Math.floor(m[k]);if(max&&v>0)r[k]=Math.min(max,v);}return r;};
- for(const k of['t','presses','runT','fastWinter','winters','frost','frostTot','rolls','wNext','wcaught','credits','dust','ascPP','ascT','trans','sing'])n[k]=zahl(n[k],neu[k]);
+ for(const k of['t','presses','runT','fastWinter','winters','frost','frostTot','rolls','wNext','wcaught','credits','dust','ascPP','ascT','trans','sing','cond','condDust','condN'])n[k]=zahl(n[k],neu[k]);
  for(const k in neu.life)n.life[k]=zahl(n.life[k]);
  n.asc=ganz(n.asc,0,ASC.length);
  n.st=n.st.map(v=>zahl(v));n.max=n.max.map(v=>zahl(v));n.acc=zahl(n.acc)%1;n.wNext=Math.min(n.wNext,CFG.weatherMax);
@@ -1249,7 +1251,7 @@ const dustZuschlag=(s,id)=>1+DUP[id].p*(s.dustUp[id]||0);
 /* Cap und Buff einer Rune samt Rune Capacity, Rune Power, Fusion und Rune Effect. All-Stats-Runen bleiben davon unberührt. */
 function runeCap(s,id){const d=runeDef(id);return d[2]==='all'?d[4]:Math.floor(d[4]*dustZuschlag(s,'cap')+1e-9);}
 const RUNENEFFEKT=[1];ASC.forEach((a,i)=>RUNENEFFEKT.push(RUNENEFFEKT[i]*(a.boni.runeeff||1)));
-const runenEffekt=s=>RUNENEFFEKT[s.asc];
+const runenEffekt=s=>RUNENEFFEKT[s.asc]*condEffekt(s);
 function runeBuff(s,id){const d=runeDef(id);return 1+d[3]*Math.min(runeCap(s,id),s.runes[id]||0)*(d[2]==='all'?1:dustZuschlag(s,'power')*(1+FUSION.per*(s.fusion[id]||0))*runenEffekt(s));}
 function cappedCount(s){let n=0;for(const k in s.runes)if(s.runes[k]>=runeCap(s,k))n++;return n;}
 /* Bleibt diese Rune bei der nächsten Ascension? */
@@ -1286,6 +1288,7 @@ function jederBonus(s,ruf){
   for(const x of TRANS.stufen)if(s.trans>=x.bei)for(const k in x.m)fn(k,x.m[k],'Transcendence '+x.bei.toLocaleString('de-DE'));}
  gr='Singularity';if(s.sing>0){const l=Math.log10(1+s.sing);for(const k in FUSION.wirkung)fn(k,1+FUSION.wirkung[k]*l,'Singularity');}
  gr='Mining';for(const k in s.index){const b=indexBonus(s,k);if(b>1)fn(INDEX.erz[k][0],b,'Ore Index: '+indexName(k));}
+ gr='Condensed Dust';if(s.cond)for(const b of COND.boni)if(b.key!=='dgcoin')fn(b.key,condBonus(s.cond,b),'Condensed Dust');
  gr='Arena';dgBoni(s,fn);
  gr='Sonstiges'; for(const k in R.m)fn(k,R.m[k],'Challenge-Regel');
  if(s.wth){const w=WEATHER.find(w=>w.id===s.wth.id),m=s.wth.hit?w.h:w.m;for(const k in m)fn(k,m[k],w.n);}
@@ -1808,7 +1811,9 @@ function dgBreakdown(s,k){
  if(k==='dmg'&&w.limit!==1){z('Limit Break','×',w.limit);v*=w.limit;}
  return{n:BD_DGN[k],teile:l,wert:v,ist:w[k]};}
 /* Dauerhafte Dungeon-Boni von außerhalb der Ausrüstung: fn(Wert, Faktor, Herkunft). dgWerte() multipliziert sie. */
-function dgQuellen(s,fn){}
+function dgQuellen(s,fn){
+ for(const b of COND.boni)if(b.key==='dgcoin'&&s.cond>=b.ab)fn('coin',condBonus(s.cond,b),'Condensed Dust');
+}
 
 /* ---- Milestones ----
    Folgen allein aus den Lebenszeit-Zählern, brauchen also keinen eigenen Speicher und gelten auch für alte Stände. l: [Ziel, ID, Name] */
@@ -1897,6 +1902,23 @@ function ausbauMerge(n,g,roh){
  n.lo=n.lo.map((l,i)=>{const x=g.lo&&g.lo[i];return x&&typeof x==='object'?{n:typeof x.n==='string'&&x.n.trim()?x.n.trim().slice(0,16):l.n,eq:eq(x.eq),ae:x.ae?ae(x.ae):null}:l;});
  n.loAkt=[0,1,2].includes(g.loAkt)?g.loAkt:-1;n.loAr=g.loAr?1:0;n.loArI=[0,1,2].includes(g.loArI)?g.loArI:2;
  const v=roh&&roh.vf;if(v)n.vf={typ:an(v.typ,DTYP),q:VFQ.includes(v.q)?v.q:0,sc:VFS.includes(v.sc)?v.sc:0,besser:v.besser?1:0,st:an(v.st,DSTAT)};else if(n.frei.verk)n.vf.besser=0;}
+
+/* ---- Condensed Rune Dust (ab Ascension 3) ----
+   Hängt nur an der Summe des je umgewandelten Dusts: cond = (Summe / start)^exp, abgerundet. Viele kleine Resets bringen also nie mehr als ein großer.
+   Bonus = 1 + c × log10(1 + 9 × cond / ab): bei der Schwelle genau 1 + c, danach je Zehnerpotenz etwa noch einmal c. Neue Schwelle = neue Zeile. */
+const COND={ab:3,start:3e22,exp:.45,boni:[
+ {ab:1,key:'speed',c:.12},{ab:10,key:'luck',c:.15},{ab:100,key:'bulk',c:.12},{ab:1e3,key:'dust',c:.15},{ab:1e4,key:'runeeff',c:.02},{ab:1e5,key:'frost',c:.2},{ab:1e6,key:'credit',c:.2},{ab:1e7,key:'dgcoin',c:.2}]};
+const condName=k=>k==='dgcoin'?'Dungeon Coins':KEYTXT[k];
+const condAus=dust=>Math.floor(Math.pow(Math.max(0,dust)/COND.start,COND.exp)*(1+1e-12));
+const condBonus=(cond,b)=>cond>=b.ab?1+b.c*Math.log10(1+9*cond/b.ab):1;
+const condPlus=s=>Math.max(0,condAus(s.condDust+s.dust)-s.cond);
+/* Dust, der für den nächsten Punkt noch nötig ist (insgesamt in der Hand) */
+const condFehlt=s=>COND.start*Math.pow(s.cond+1,1/COND.exp)-s.condDust;
+const condGeht=s=>s.asc>=COND.ab&&condPlus(s)>=1;
+/* Setzt Runen-Kopien und den jetzigen Dust auf 0. Fusionen, Rune Upgrades, Entdeckungen und Statistiken bleiben. */
+function condense(s){if(!condGeht(s))return 0;const g=condPlus(s);s.condDust=plus(s.condDust,s.dust);s.cond=plus(s.cond,g);s.condN++;s.dust=0;s.runes={};E=compute(s);return g;}
+let condEffM=[0,1];
+const condEffekt=s=>{if(condEffM[0]!==s.cond)condEffM=[s.cond,condBonus(s.cond,COND.boni.find(b=>b.key==='runeeff'))];return condEffM[1];};
 /*<<< src/ausbau.js */
 /*>>> src/dungeon-ui.js *//* ==========================================================================
    DUNGEON-OBERFLÄCHE. Liest nur s.dg und ruft die Funktionen aus dungeon.js auf, rechnet selbst nichts Spielrelevantes.
@@ -2173,7 +2195,19 @@ function dgAutomation(){const g=s.dg,v=g.vf,plus=mi(s,'aeplus');
 /* Stat Breakdown für einen Dungeon-Wert, Reiter Stats in den Settings */
 function bdDungeon(k){const b=dgBreakdown(s,k),z=x=>k==='cc'?prozent(x):mal(x);return`<div class="bd">${b.teile.map((x,i)=>`<div><span>${x.n}</span><b>${x.art==='+'?(i?'+':'')+z(x.v):faktor(x.v)}</b></div>`).join('')}<div class="bdend"><span>${b.n}</span><b>${z(b.wert)}</b></div></div>`;}
 
+/* ---- Condense (Reiter im Runen-Menü) ---- */
+const condZeile=(n,a,b)=>`<div><dt>${n}</dt><dd>${a}${b&&b!==a?` <i class="${b==='0'?'dgrot':'mint'}">→ ${b}</i>`:''}</dd></div>`;
+function vCond(){const g=condPlus(s),neu=s.cond+g,next=COND.boni.find(b=>s.cond<b.ab),da=COND.boni.filter(b=>neu>=b.ab||b===next),kopien=Object.values(s.runes).reduce((a,x)=>a+x,0);
+ return`<div class="dgkampf gleich cond"><section class="pane"><div class="condZahl">${sym('dust')}<div><b>${fmt(s.cond,0)}</b><span>Condensed Dust</span></div></div>
+ ${next?`<div class="fuseTitle"><small>${condName(next.key)}</small><small>${fmt(s.cond,0)} / ${kurz(next.ab)}</small></div>${bar('cond')}`:''}
+ <dl class="fliste dgwerte">${condZeile('Rune Dust',fmt(s.dust,1),'0')}${condZeile('Runen-Kopien',fmt(kopien,0),'0')}${condZeile('Condensed Dust',fmt(s.cond,0),fmt(neu,0))}</dl>
+ <button class="gross pp" data-a="condense"${condGeht(s)?'':' disabled'}>Condense <b>+${fmt(g,0)}</b></button>${g?'':`<p class="muted">Ab ${fmt(condFehlt(s),1)} Dust</p>`}</section>
+ <section class="pane"><h3>Boni</h3><dl class="fliste dgwerte">${da.map(b=>condZeile(condName(b.key),neu>=b.ab?faktor(condBonus(s.cond,b)):`<span class="muted">Ab ${kurz(b.ab)}</span>`,neu>=b.ab?faktor(condBonus(neu,b)):'')).join('')}</dl></section></div>`;}
+
 const AUSBAUACT={
+ condense(){const g=condPlus(s);if(!condGeht(s))return;const l=COND.boni.filter(b=>s.cond+g>=b.ab);dialog({titel:'Condense?',ja:'Condense',
+  text:`<dl class="fliste">${condZeile('Condensed Dust',fmt(s.cond,0),fmt(s.cond+g,0))}${l.map(b=>condZeile(condName(b.key),faktor(condBonus(s.cond,b)),faktor(condBonus(s.cond+g,b)))).join('')}</dl><p><b>Zurückgesetzt:</b> Rune Dust und alle Runen-Kopien.</p><p><b>Bleibt:</b> Fusionen, Rune Upgrades, Entdeckungen, Dungeon Runes und Statistiken.</p>`,
+  tat(){sichere('vor Condense');const n=condense(s);save();if(n)toast(`+${fmt(n,0)} Condensed Dust`);}});},
  fSicht(d){fSicht=d.v;$('#inhalt').scrollTop=0;},gSicht(d){gSicht=d.v;$('#inhalt').scrollTop=0;},
  loLaden(d){loLaden(s,+d.v);},loSave(d){const i=+d.v,tat=()=>{if(loSpeichern(s,i))toast(`${s.dg.lo[i].n} gespeichert`);};if(!loVoll(s,i)||s.dg.loAkt===i)return tat();dialog({titel:'Loadout überschreiben?',ja:'Überschreiben',text:'<p>Deine jetzige Ausrüstung ersetzt das gespeicherte Loadout.</p>',tat});},
  loLeer(d){loLeeren(s,+d.v);},loAr(d){s.dg.loAr=d.v?1:0;},loArI(d){s.dg.loArI=+d.v;},
@@ -2569,7 +2603,7 @@ function vFusion(id){const l=s.fusion[id]||0,voll=l>=FUSION.max;
 function vRunen(){if(!s.pools.includes(sicht))sicht=s.pools[0];const p=POOLS[sicht];
  const ids=p.runes.map((r,j)=>rid(sicht,j));ids.push('secret');
  const da=ids.filter(id=>s.disc[id]);if(!ids.includes(gewaehlt[sicht]))gewaehlt[sicht]=da.filter(id=>id!=='secret').pop()||ids[0];
- if(rsicht==='up')return vDustUps();
+ if(rsicht==='up')return vDustUps();if(rsicht==='cond'&&s.asc>=COND.ab)return vCond();
  let h='<div class="rsicht"><div class="packs"><h3>Rune-Packs</h3>'+POOLS.map((q,i)=>U.pool(s,i)?`<button class="pack p${i}${sicht===i?' offen':''}" data-a="pool" data-v="${i}" aria-pressed="${s.pools.includes(i)}">${packBild(i)}<span>${q.name}</span>${s.pools.includes(i)?'<small>Aktiv</small>':''}</button>`:'').join('')+`</div><div class="rrechts"><div class="werte"><span tabindex="0" ${tip('luck')}>Luck<b class="c0">×${mal(E.luck)}</b></span><span tabindex="0" ${tip('speed')}>Speed<b class="c1">${mal(E.speed)}/s</b></span><span tabindex="0" ${tip('bulk')}>Bulk<b class="c0">×${mal(E.bulk)}</b></span></div><div class="rgitter">`;
  for(const id of ids){const n=s.disc[id]||0;h+=`<button class="rune r${rar(id)}${n?'':' zu'}" data-a="rune" data-v="${id}" aria-pressed="${gewaehlt[sicht]===id}">${n?gem(id):sym('frage','gem')}<b>${n?runeDef(id)[0].replace(/ Rune$/,''):'???'}</b></button>`;}
 
@@ -2591,7 +2625,7 @@ function vWinter(){const nodes=TREE.filter(n=>treeDa(s,n)),height=Math.max(...no
 const fusBereit=()=>Object.keys(s.runes).some(id=>fusGeht(s,id));
 /* Rechter Teil der Fensterkopfzeile, je Menü */
 const KOPF={
- runen:()=>`<div class="reiter">${[['samm','Sammlung'],['up','Upgrades']].map(([v,n])=>`<button data-a="rsicht" data-v="${v}" aria-pressed="${rsicht===v}">${n}</button>`).join('')}</div>${s.asc>=FUSION.ab?`<button class="klein" data-a="fuseAll"${fusBereit()?'':' disabled'}>${sym('fuse','mini')}Fuse All</button>`:''}<span class="guthaben">${sym('dust')} ${fmt(s.dust,1)} Dust</span>`,
+ runen:()=>`<div class="reiter">${[['samm','Sammlung'],['up','Upgrades'],...(s.asc>=COND.ab?[['cond','Condense']]:[])].map(([v,n])=>`<button data-a="rsicht" data-v="${v}" aria-pressed="${rsicht===v}">${n}</button>`).join('')}</div>${s.asc>=FUSION.ab?`<button class="klein" data-a="fuseAll"${fusBereit()?'':' disabled'}>${sym('fuse','mini')}Fuse All</button>`:''}<span class="guthaben">${sym('dust')} ${fmt(s.dust,1)} Dust</span>`,
  opt:()=>`<div class="reiter">${[['allg','Allgemein'],['auto','Automation'],['boni','Stats']].map(([v,n])=>`<button data-a="osicht" data-v="${v}" aria-pressed="${osicht===v}">${n}</button>`).join('')}</div>`,
  winter(){const g=frostGain(s),need=CFG.winterAt*Math.pow((g+1)/E.frost,1/CFG.winterExp);return`${s.winters?`<button class="klein" data-a="alleTree"${canTree()?'':' disabled'}>Alle kaufen</button>`:'<p class="matt">Setzt deine Stats zurück.</p>'}<button class="gross pp" data-a="winter"${g<1?' disabled':''}>${g<1?`Prestige ab ${kurz(Math.max(CFG.winterAt,need))} Cash`:`Prestige +${kurz(g)} PP`}</button>`;},
  dungeon:kopfDungeon,
@@ -2714,7 +2748,7 @@ function vDrops(){if(!U.runes(s))return vZiel();return vZiel()+vRolle()+`<div cl
    put() und wandBild() tun das selbst, wer sonst data-num oder data-bar einfügt, muss es auch. */
 const shown=new WeakMap();let liveZiele=null;
 const domNeu=()=>{liveZiele=null;};
-function barVal(k,a=k.split(':')){if(a[0]==='dg')return dgBar(a);if(a[0]==='mile'){const m=MILES.find(m=>m.id===a[1]),n=m.l.find(x=>!mi(s,x[1]));return n?m.wert(s)/n[0]:1;}if(a[0]==='ix'){const z=indexZiele(a[1])[indexStufe(s,a[1])];return z?(s.index[a[1]]||0)/z:1;}if(a[0]==='p')return s.st[a[1]-1]/btnCost(+a[1],+a[2]);if(a[0]==='r')return(s.runes[a[1]]||0)/runeCap(s,a[1]);if(a[0]==='a'){const f=ascFordert(s)[a[1]];return f?f.hat/f.soll:1;}if(a[0]==='c'){const z=chalZiel(s,CHAL.find(c=>c.id===a[1]));return z?s.st[0]/z:1;}if(a[0]==='t'){const t=s.mine.grid[a[1]];return t?t.hp/t.mx:0;}if(a[0]==='q')return s.mine.q/quota(s.mine.d);if(k==='ziel'){const z=ziel();return z?z[1]/z[2]:0;}if(a[0]==='f'){const x=ACH.find(x=>x.id===a[1]),z=achZiel(s,x);return z?achWert(s,x)/z:1;}if(k==='roll')return!rollt()?0:E.rps>6?1:s.acc%1;return 0;}
+function barVal(k,a=k.split(':')){if(a[0]==='dg')return dgBar(a);if(a[0]==='cond'){const b=COND.boni.find(b=>s.cond<b.ab);return b?s.cond/b.ab:1;}if(a[0]==='mile'){const m=MILES.find(m=>m.id===a[1]),n=m.l.find(x=>!mi(s,x[1]));return n?m.wert(s)/n[0]:1;}if(a[0]==='ix'){const z=indexZiele(a[1])[indexStufe(s,a[1])];return z?(s.index[a[1]]||0)/z:1;}if(a[0]==='p')return s.st[a[1]-1]/btnCost(+a[1],+a[2]);if(a[0]==='r')return(s.runes[a[1]]||0)/runeCap(s,a[1]);if(a[0]==='a'){const f=ascFordert(s)[a[1]];return f?f.hat/f.soll:1;}if(a[0]==='c'){const z=chalZiel(s,CHAL.find(c=>c.id===a[1]));return z?s.st[0]/z:1;}if(a[0]==='t'){const t=s.mine.grid[a[1]];return t?t.hp/t.mx:0;}if(a[0]==='q')return s.mine.q/quota(s.mine.d);if(k==='ziel'){const z=ziel();return z?z[1]/z[2]:0;}if(a[0]==='f'){const x=ACH.find(x=>x.id===a[1]),z=achZiel(s,x);return z?achWert(s,x)/z:1;}if(k==='roll')return!rollt()?0:E.rps>6?1:s.acc%1;return 0;}
 /* Ändert den vorhandenen Textknoten. textContent würde ihn austauschen, und jede :has()-Regel im CSS müsste neu gerechnet werden. */
 function schreibText(e,t){const f=e.firstChild;if(f&&f.nodeType===3&&!f.nextSibling)f.data=t;else e.textContent=t;}
 const zahlText=k=>k==='f'?fmt(s.frost,1):k==='0'?fmt(s.st[0],1):k==='trans'||k==='sing'?mal(s[k]):mal(s.st[k]);

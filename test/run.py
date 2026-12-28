@@ -61,6 +61,7 @@ if sys.argv[1:2] == ['bilder']:
     G = (('', '1600,900'), ('-1280', '1280,720'), ('-handy', '500,1100'))
     neu += [(f'rm-{n}{x}', z, t, g) for x, g in G for n, z, t in (('stats', DG1 + "osicht='boni';", "'opt'"), ('opt', DG1 + "for(let i=0;i<4;i++)schreibeBackup(i,s);", "'opt'"),
         ('miles', DG1 + "s.dg.life.kills=3000;s.life.ores=2e4;fSicht='miles';", "'funde'"), ('lo', DG1 + "s.dg.life.kills=6e4;loSpeichern(s,0);dgAb(s,'helm');loSpeichern(s,1);dgSeite='gear';gSicht='lo';", "'dungeon'"),
+        ('cond', DG1 + "s.dust=3e28;s.cond=40;s.condDust=2e26;s.condN=3;rsicht='cond';", "'runen'"),
         ('auto', DG1 + "s.dg.life.kills=1.2e4;s.dg.ae={an:1,art:'eigen',w:{dps:2,hp:1}};s.dg.verk=[1,1,0,0,0,0,0];dgSeite='gear';gSicht='auto';", "'dungeon'"), ('idx', VIER + "s.life.ores=1e5;msicht='index';", "'grube'"))]
     if len(sys.argv) > 2: jobs = [j for j in jobs + neu if any(j[0].startswith(a) for a in sys.argv[2:])]
     else: jobs += neu
