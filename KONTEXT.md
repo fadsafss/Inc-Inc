@@ -191,6 +191,15 @@ Alte Messung vom 27.12.2026:
 - Bis Stage 100 rund 3 h, 250 rund 11 h, 500 rund 18 h. Glück bei den Funden macht viele Stunden aus, einzelne Läufe sagen wenig: immer mehrere messen. AFK ist mit den neuen Werten nicht gemessen.
 - Der Bot kauft und tauscht ohne Pausen perfekt. Menschen brauchen spürbar länger. Kein Mensch hat die Fassung bisher ganz durchgespielt.
 
+### Dungeon-Balance im Zweig `dungeon-balance-ohne-weapon-pity` (28.12.2026)
+
+Auf Basis von `equipment-economy`. Nur neue Ausrüstung erhält feste Hauptwerte und zufällige Nebenwerte aus dem verbleibenden Typ-Pool. Common 1+0, Uncommon 1+1, Rare/Epic 2+1, Legendary/Mythic/Divine 3+1. Bei vier möglichen Werten steht bei vier Slots die Auswahl fest, die Stärke bleibt zufällig. Alte Items, Verkaufsformel und Typgewichte bleiben erhalten. Keine Schwertgarantie und kein Smart Loot.
+
+- Gegner-HP wachsen bis Stage 100 mit Faktor 1,116, danach bis 250 mit 1,113. Ab dort gelten die bisherigen Wachstumsraten auf der höheren Basis.
+- Beim Erreichen von Stage 50 bzw. 100 gibt es den ersten Multi-Hit bzw. Multi-Kill im Wooden-Slot, falls der jeweilige Bonus noch ganz fehlt. Keine zusätzlichen Slots.
+- Pro Kistenart spätestens nach 1.000 Öffnungen Multi-Hit und nach 2.000 Multi-Kill. Normale Chancen bis dahin. Bestehende Zähler und bisherige Höchststufe werden beim Laden berücksichtigt.
+- Bot mit kluger Ausrüstungswahl bis Stage 1000, 36 simulierte Läufe der Variante mit Chest Pity allein: im Mittel 10,11 h, Spanne 8,52 bis 12,78 h. Vier Kontrollläufe mit den eingebauten Regeln reproduzierten die jeweiligen Zeiten.
+
 ## 4. Offen
 - **Entscheidung des Nutzers:** Zweig `equipment-economy` übernehmen? Weit oben (ohne Rebirth ab etwa Stage 1.750) gibt es weniger Coins als vorher, siehe Abschnitt 3.
 - **Entscheidung des Nutzers:** Ascension 5 kommt nach gut 4 h statt nach 8 h, Ascension 4 bis 5 dauert nur rund 0,2 h. Stellschrauben: Ziele in `ASC`, `quotaPlus`, `quotaQuad`. Nichts geändert.
@@ -287,3 +296,4 @@ python -X utf8 src/sim.py builds=1 arten=x        Builds in der Arena vergleiche
 | 28.12.2026 | ChatGPT | Claim und Ascension prüfen mit heller Goldschrift auf dunklem Grund. Allgemeine Kleinbutton-Regel nimmt Claim aus. | Chromium, 215 Tests, beide Aktionen bei 1600×900 und 390×844 geprüft. |
 | 28.12.2026 | ChatGPT | GUI-Branch mit Overkill zusammengeführt. Beide Entwicklungsfassungen mit einheitlichen Aktionsfarben und Hover-Rahmen. | Chromium einzeln ohne Fehler, Kontraststichprobe je 40 Ansichten bei 1600×900 und 390×844. Keine echten Mobilgeräte. |
 | 28.12.2026 | Claude | Zweig `equipment-economy`: Verkaufswert aus den Coins der Gegner, fester Wert je Item, Übernahme alter Items, Sell Value im Detail, Vorschau bei Alle verkaufen, Farm-Statistik mit Verkäufen. `main`, `gui-refined-classic`, `index.html` und GitHub Pages unverändert | ja, 242 Tests je in Firefox und Edge für `overkill.html`, dieselbe Reihe ohne Overkill-Tests für `neu.html`, Neuladen, Rundgang in vier Größen, Leistung gegen den GUI-Zweig, Wirtschaft und Tempo per Bot. Nicht auf echtem Gerät, von keinem Menschen durchgespielt |
+| 28.12.2026 | Codex | Dungeon-Balance auf `equipment-economy` mit gestaffelten Stats, Stage- und Kistengarantien, ohne Weapon Pity. Verkaufsvergleich über fünf Startwerte mit unveränderter Toleranz. | Chromium, beide Builds ohne Fehler, Kistenansicht bei 1600×900 und 390×844, vier Bot-Läufe bis 1000. Kein echtes Smartphone. |

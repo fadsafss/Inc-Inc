@@ -23,7 +23,7 @@ const DCFG={ab:5,
  skipMax:10};                              // Multi-Stage überspringt nie mehr als so viele Stufen auf einmal
 /* Wachstum je Stufe als Faktor, gültig ab der genannten Stufe. Items wachsen mit itemW (6,5 %) je Level:
    Gegner müssen auf Dauer nah daran bleiben, sonst entsteht eine Wand. Hinter der letzten Zeile geht es endlos so weiter. */
-const WEG={hp:[[1,1.115],[100,1.112],[250,1.087],[350,1.0768],[500,1.0758]],sd:[[1,1.085],[100,1.101],[250,1.088],[350,1.0768],[500,1.0758]],kraft:[[1,1.075],[100,1.099],[250,1.084],[350,1.0768],[500,1.0758]],coins:[[1,1.08],[350,1.0765]]};
+const WEG={hp:[[1,1.116],[100,1.113],[250,1.087],[350,1.0768],[500,1.0758]],sd:[[1,1.085],[100,1.101],[250,1.088],[350,1.0768],[500,1.0758]],kraft:[[1,1.075],[100,1.099],[250,1.084],[350,1.0768],[500,1.0758]],coins:[[1,1.08],[350,1.0765]]};
 function wuchs(k,st){const t=WEG[k];let x=0;for(let i=0;i<t.length&&st>t[i][0];i++)x+=(Math.min(st,t[i+1]?t[i+1][0]:Infinity)-t[i][0])*Math.log(t[i][1]);return Math.exp(Math.min(x,600));}
 /* Werte auf Items. g: Wert auf Level 1 bei Faktor 1, w: 'flach' wächst mit itemW, sonst Zuschlag je Level bis max,
    s: Gewicht im Equipment Score, p: Anzeige in Prozent */
@@ -35,23 +35,23 @@ const DSTAT={
  fh:{n:'Health',g:30,w:'flach',s:.8},mh:{n:'Health',g:.12,w:.01,max:4,s:.8,p:1},
  rs:{n:'Enemy Respawn Speed',g:.08,w:.004,max:2,s:.4,p:1},co:{n:'Dungeon Coins',g:.12,w:.006,max:3,s:.4,p:1}};
 const SLOTS=[['helm','Helmet'],['brust','Chestplate'],['hose','Leggings'],['stiefel','Boots'],['amulett','Amulet'],['haupt','Main Hand'],['neben','Off Hand'],['ring','Ring']];
-/* Item-Arten. w: Gewicht beim Drop, st: erlaubte Werte mit Stärke, fest: dieser Wert ist immer dabei */
+/* Item-Arten. w: Gewicht beim Drop, st: erlaubte Werte mit Stärke, fest: Hauptwerte nach Priorität */
 const DTYP={
- sw1:{n:'One-Handed Sword',slot:'haupt',w:14,fest:'fd',st:{fd:1,md:1,as:1,cc:1,cd:1}},
- sw2:{n:'Two-Handed Sword',slot:'haupt',w:12,fest:'fd',st:{fd:1.9,md:1.8,cd:1.7,cc:1.4}},
- schild:{n:'Shield',slot:'neben',w:14,st:{ff:1.3,mf:1,fh:.8,mh:.8}},
- helm:{n:'Helmet',slot:'helm',w:15,st:{fh:1,mh:1,ff:.8,cc:.8}},
- brust:{n:'Chestplate',slot:'brust',w:15,st:{ff:1,mf:1,fh:1.3,mh:1.2}},
- hose:{n:'Leggings',slot:'hose',w:15,st:{fh:1.1,mh:1,ff:1.1,mf:1}},
- stiefel:{n:'Boots',slot:'stiefel',w:15,st:{as:1,am:1,fh:.7,rs:1}},
- ring:{n:'Ring',slot:'ring',w:15,st:{cc:1,cd:1,fd:.5,md:1}},
- amulett:{n:'Amulet',slot:'amulett',w:15,st:{md:1,mh:1,mf:1,co:1}}};
-/* Seltenheit: st = Zahl der Werte von/bis, up = Upgrades, f = Spanne der Würfe (überlappt absichtlich), c = Farbe */
+ sw1:{n:'One-Handed Sword',slot:'haupt',w:14,fest:["fd","md","as"],st:{fd:1,md:1,as:1,cc:1,cd:1}},
+ sw2:{n:'Two-Handed Sword',slot:'haupt',w:12,fest:["fd","md","cd"],st:{fd:1.9,md:1.8,cd:1.7,cc:1.4}},
+ schild:{n:'Shield',slot:'neben',w:14,fest:["ff","mf","fh"],st:{ff:1.3,mf:1,fh:.8,mh:.8}},
+ helm:{n:'Helmet',slot:'helm',w:15,fest:["fh","mh","ff"],st:{fh:1,mh:1,ff:.8,cc:.8}},
+ brust:{n:'Chestplate',slot:'brust',w:15,fest:["ff","fh","mf"],st:{ff:1,mf:1,fh:1.3,mh:1.2}},
+ hose:{n:'Leggings',slot:'hose',w:15,fest:["fh","ff","mh"],st:{fh:1.1,mh:1,ff:1.1,mf:1}},
+ stiefel:{n:'Boots',slot:'stiefel',w:15,fest:["as","am","rs"],st:{as:1,am:1,fh:.7,rs:1}},
+ ring:{n:'Ring',slot:'ring',w:15,fest:["cc","cd","fd"],st:{cc:1,cd:1,fd:.5,md:1}},
+ amulett:{n:'Amulet',slot:'amulett',w:15,fest:["md","mh","mf"],st:{md:1,mh:1,mf:1,co:1}}};
+/* Seltenheit: st = Zahl der Werte von/bis, fix = davon garantiert, up = Upgrades, f = Spanne der Würfe (überlappt absichtlich), c = Farbe */
 const DRAR=[
- {n:'Common',st:[1,2],up:3,f:[.7,1],c:'#b4bccb'},{n:'Uncommon',st:[2,2],up:5,f:[.9,1.25],c:'#5fd98a'},
- {n:'Rare',st:[2,3],up:8,f:[1.15,1.6],c:'#58b4ff'},{n:'Epic',st:[3,3],up:12,f:[1.45,2],c:'#b67bff'},
- {n:'Legendary',st:[3,4],up:16,f:[1.85,2.5],c:'#ffb63d'},{n:'Mythic',st:[4,4],up:20,f:[2.3,3.1],c:'#ff5d78'},
- {n:'Divine',st:[4,4],up:25,f:[2.8,3.8],c:'#7ffbe6'}];
+ {n:'Common',st:[1,1],fix:1,up:3,f:[.7,1],c:'#b4bccb'},{n:'Uncommon',st:[2,2],fix:1,up:5,f:[.9,1.25],c:'#5fd98a'},
+ {n:'Rare',st:[3,3],fix:2,up:8,f:[1.15,1.6],c:'#58b4ff'},{n:'Epic',st:[3,3],fix:2,up:12,f:[1.45,2],c:'#b67bff'},
+ {n:'Legendary',st:[4,4],fix:3,up:16,f:[1.85,2.5],c:'#ffb63d'},{n:'Mythic',st:[4,4],fix:3,up:20,f:[2.3,3.1],c:'#ff5d78'},
+ {n:'Divine',st:[4,4],fix:3,up:25,f:[2.8,3.8],c:'#7ffbe6'}];
 /* Chance je Variante, Reihenfolge wie rareNames */
 const VARP=[0,.01,.004,.002,.001,.0001];
 /* Verkauf: Alle Funde zusammen bringen im Schnitt diesen Anteil der Coins, die Gegner geben: min ohne Gear Drop Rate, mit ihr bis nahe max.
@@ -136,7 +136,7 @@ function dgMerge(g,roh=g){ // roh: Stand vor dem Auffüllen mit Standardwerten
  if(n.eq.neben&&n.inv.find(i=>i.id===n.eq.haupt)?.t==='sw2')delete n.eq.neben;
  if(g.arena)n.arena={best:z(g.arena.best),versuche:z(g.arena.versuche),wahl:ganz(g.arena.wahl,0,ARENA.hoch)};
  for(const k in n.life)n.life[k]=z(g.life&&g.life[k]);n.auf=n.auf.map((_,i)=>g.auf&&g.auf[i]?1:0);n.chN=n.chN.map((_,i)=>Math.floor(z(g.chN&&g.chN[i])));
- ausbauMerge(n,g,roh);if(!packDa(n,n.pack))n.pack=0;
+ ausbauMerge(n,g,roh);dgGarantie(n,true);if(!packDa(n,n.pack))n.pack=0;
  if(g.vorAr&&typeof g.vorAr==='object'){n.eq={};for(const[sl]of SLOTS){const it=n.inv.find(i=>i.id===g.vorAr[sl]);if(it&&DTYP[it.t].slot===sl)n.eq[sl]=it.id;}} // mitten in der Arena geschlossen
  return n;}
 function itemPruef(it){const T=it&&DTYP[it.t];if(!T||!Object.hasOwn(DTYP,it.t)||!Number.isInteger(it.r)||!DRAR[it.r]||!(it.l0>=1)||!Array.isArray(it.s))return null;const k=new Set(),st=it.s.filter(x=>Array.isArray(x)&&T.st[x[0]]&&!k.has(x[0])&&k.add(x[0])&&x[1]>=0&&x[1]<=1).slice(0,4).map(x=>[x[0],x[1]]);
@@ -155,8 +155,7 @@ const iScore=(it,l=iLevel(it))=>100*Math.pow(DCFG.scoreW,l-1)*it.s.reduce((a,x,i
 function dgItem(s,stufe,t,r){
  if(!DTYP[t]){const k=Object.keys(DTYP),sum=k.reduce((a,x)=>a+DTYP[x].w,0);t=k[ziehe(k.map(x=>DTYP[x].w/sum))];}
  if(!DRAR[r])r=ziehe(mischung(LOOT,stufe));
- const T=DTYP[t],[a,b]=DRAR[r].st,n=a+Math.floor(Math.random()*(b-a+1)),pool=Object.keys(T.st),st=[];
- if(T.fest){st.push(T.fest);pool.splice(pool.indexOf(T.fest),1);}
+ const T=DTYP[t],R=DRAR[r],n=R.st[0],st=T.fest.slice(0,R.fix),pool=Object.keys(T.st).filter(k=>!st.includes(k));
  while(st.length<n&&pool.length)st.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
  const l0=Math.max(1,Math.floor(stufe));return{id:s.dg.nid++,t,r,l0,u:0,s:st.map(k=>[k,1-(1-Math.random())*(1-rbBoni(s.dg.rb).qual)]),lock:0,v:sellWert(s,r,l0)};}
 const dgHat=(s,id)=>s.dg.inv.find(i=>i.id===id),dgTraegt=(s,id)=>{for(const k in s.dg.eq)if(s.dg.eq[k]===id)return true;return false;};
@@ -304,7 +303,7 @@ function skipLohn(s,st,out){const g=s.dg,w=dgW(s),n=siegeSoll(g,st),tw=mischung(
  for(let i=Math.max(0,n-g.rolls);i>0;i--){if(Math.random()<gearChance(s,st)){drops++;fund(s,st,out);}if(Math.random()<chestChance(s,st)){boxes++;g.chests[ziehe(tw)]++;}}farmLog(g,0,c,drops,boxes);}
 function dgKill(s,out){const g=s.dg,k=g.kampf,st=g.stufe;k.n++;g.life.kills++;if(st===g.max&&k.h>1)g.ein=0;if(istBoss(st))g.life.boss++;bestZaehl(s,st);belohne(s,st,out);
  k.re=dgW(s).respawn*(istBoss(st)?DCFG.boss.respawn:1);k.f=0;k.hp=Math.min(dgW(s).hp,k.hp+dgW(s).hp*DCFG.heil);
- if(st===g.max&&(g.sieg+=istBoss(st)?1:dgW(s).kills)>=siegeSoll(g,st)){const n=dgSkip(s,st);if(n){skipLohn(s,st+n,out);g.skip={n,z:performance.now()};if(out)out.push({k:'dgSkip',n});}g.sieg=g.paid=g.rolls=0;g.ein=1;g.max=Math.min(DCFG.stMax,g.max+1+n);}
+ if(st===g.max&&(g.sieg+=istBoss(st)?1:dgW(s).kills)>=siegeSoll(g,st)){const n=dgSkip(s,st);if(n){skipLohn(s,st+n,out);g.skip={n,z:performance.now()};if(out)out.push({k:'dgSkip',n});}g.sieg=g.paid=g.rolls=0;g.ein=1;g.max=Math.min(DCFG.stMax,g.max+1+n);if(g.max>=garantStage.hits&&st<garantStage.kills)dgGarantie(g);}
  const ziel=g.farm?g.rueck?Math.min(g.ziel||g.stufe,g.max):g.stufe:g.max;if(st===ziel)g.fehl=0;
  if(g.stufe<ziel){if(g.zurueck>0)g.zurueck--;if(g.zurueck<=0){const re=k.re;dgWechsel(s,ziel,true);g.kampf.re=re;g.kampf.f=0;g.kampf.d=k.d;g.kampf.c=k.c;}}}
 /* Niederlage: nichts geht verloren, weiter eine Stufe darunter. Nach DCFG.erneut Siegen geht es zurück zum Ziel, nach mehreren Niederlagen
@@ -341,8 +340,20 @@ function summeGleich(n,a,b){if(!(n>0))return 0;if(a===b)return n*a;if(n<=200){le
 const rundZufall=x=>{const f=Math.floor(x);return f+(Math.random()<x-f?1:0);}; // im Schnitt genau x, egal ob einzeln oder gebündelt
 /* Öffnet n Chests einer Art, gleichwertig zu n einzelnen: Für jeden offenen Fund wird gezogen, in welcher Chest er steckt, ein Gem Boost gilt also
    ab der nächsten. Schon Gefundenes fällt aus dieser Art nicht mehr, die anderen Chancen bleiben gleich. */
+const garantStage={hits:50,kills:100};
+const kistenLimit=p=>garantStage[p.id]?Math.ceil(1/p.p):0;
+// Der erste fehlende Fund belegt den Wooden-Slot. Bereits gefundene Boni zählen mit.
+function dgGarantie(g,laden=false){
+ for(const p of PERM){
+  const limit=kistenLimit(p);if(!limit)continue;
+  if(dgRek(g)<garantStage[p.id]&&!(laden&&g.chN.some(n=>n>=limit)))continue;
+  const l=g.perm[p.id]||(g.perm[p.id]=CHEST.map(()=>0));
+  if(laden)g.chN.forEach((zahl,i)=>{if(zahl>=limit)l[i]=1;});
+  if(dgRek(g)>=garantStage[p.id]&&!l.some(Boolean)){l[0]=1;if(!laden)dgNeu();}
+ }
+}
 function dgOpen(s,i,n){const g=s.dg;n=Math.min(Math.floor(n),g.chests[i]||0);if(!(n>=1))return null;const[a,b]=CHEST[i].gems,neu=[],m0=gemMal(g);let gems=0,ab=n;
- for(const p of PERM){const l=g.perm[p.id]||(g.perm[p.id]=CHEST.map(()=>0));if(l[i])continue;const pos=1+Math.floor(Math.log(1-Math.random())/Math.log1p(-p.p));if(pos<=n){l[i]=1;neu.push(p.id);if(p.id==='gem')ab=pos;}}
+ for(const p of PERM){const l=g.perm[p.id]||(g.perm[p.id]=CHEST.map(()=>0));if(l[i])continue;const pos=1+Math.floor(Math.log(1-Math.random())/Math.log1p(-p.p));if(pos<=n||(kistenLimit(p)&&g.chN[i]+n>=kistenLimit(p))){l[i]=1;neu.push(p.id);if(p.id==='gem')ab=pos;}}
  gems=rundZufall(summeGleich(ab,a,b)*m0+(n>ab?summeGleich(n-ab,a,b)*gemMal(g):0));
  g.chests[i]-=n;g.gems=plus(g.gems,gems);g.life.gems=plus(g.life.gems,gems);g.life.chests=plus(g.life.chests,n);g.chN[i]=plus(g.chN[i],n);if(neu.length)dgNeu();return{n,gems,neu,i,tok:gibTok(s,i,n)};}
 /* Mehrere Arten auf einmal, von der kleinsten zur größten. an: welche, sonst alle. Ergebnis zusammengefasst */
