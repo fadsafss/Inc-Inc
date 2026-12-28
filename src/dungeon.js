@@ -83,9 +83,22 @@ const DRUNE=[
  {id:'swift',n:'Swift',x:20,b:{as:.002},cap:100},{id:'hunter',n:'Hunter',x:50,b:{coin:.02},cap:50},{id:'assassin',n:'Assassin',x:120,b:{cc:.002},cap:50},
  {id:'berserker',n:'Berserker',x:300,b:{cd:.02},cap:50},{id:'treasure',n:'Treasure',x:800,b:{chest:.02},cap:25},{id:'monarch',n:'Monarch',x:3000,b:{dmg:.05,hp:.05},cap:20},
  {id:'immortal',n:'Immortal',x:1e4,b:{def:.1,hp:.1},cap:10},{id:'executioner',n:'Executioner',x:4e4,b:{dmg:.1,cd:.1},cap:10},{id:'overlord',n:'Overlord',x:2e5,b:{dmg:.2,hp:.2,coin:.2},cap:10}];
-/* Dungeon-Rune-Packs. Ein weiteres Pack braucht hier nur einen Eintrag mit eigenen Runen, s.dg.pack ist das gewählte. */
-const DPACK=[{id:'dungeon',n:'Dungeon Rune',c:'#ffa03a',kosten:DCFG.rollKosten,runen:DRUNE}];
-const DRALLE=DPACK.flatMap(p=>p.runen),dgPack=g=>DPACK[g.pack]||DPACK[0];
+/* Relic Runes, zweites Pack ab dem ersten Dungeon Rebirth. Je Rune ein Wert k, b: Bonus je Kopie, linear bis cap. Volle Buffs: ×2, ×3 oder ×5, nur die Rückkopplungen
+   (Stones, Rune Effect) sind kleiner. Die erste füllt den Rest auf, wie im ersten Pack.
+   Bei rund 3 Mio. Gems je Stunde und vollen Rune Upgrades: Ethereal nach Stunden, Celestial nach Tagen, Eternal nach Wochen voll, Forgotten und Origin sind Fernziele. */
+const DRELIK=[
+ {id:'fragment',n:'Fragment',x:2,k:'dmg',b:.00005,cap:2e4},{id:'ancient',n:'Ancient',x:10,k:'hp',b:.00005,cap:2e4},{id:'sacred',n:'Sacred',x:100,k:'coin',b:.0001,cap:2e4},
+ {id:'relic',n:'Relic',x:1e3,k:'gem',b:.0002,cap:5e3},{id:'ethereal',n:'Ethereal',x:1e4,k:'tok',b:.00025,cap:2e3},{id:'phantom',n:'Phantom',x:1e5,k:'gear',b:.002,cap:500},
+ {id:'celestial',n:'Celestial',x:1e6,k:'dust',b:.02,cap:100},{id:'seraph',n:'Seraph',x:1e7,k:'luck',b:.02,cap:50},{id:'eternal',n:'Eternal',x:1e8,k:'sing',b:.1,cap:20},
+ {id:'forgotten',n:'Forgotten',x:1e9,k:'ench',b:.1,cap:10},{id:'origin',n:'Origin',x:1e11,k:'runeeff',b:.05,cap:5}];
+/* Dungeon-Rune-Packs, s.dg.pack ist das gewählte, nur dieses rollt. rb: ab so vielen Dungeon Rebirths. wartet: ohne Gems hält es an und macht mit neuen weiter. */
+const DPACK=[{id:'dungeon',n:'Dungeon Rune',c:'#ffa03a',kosten:DCFG.rollKosten,runen:DRUNE},{id:'relic',n:'Relic Rune',c:'#b48bff',kosten:1000,runen:DRELIK,rb:1,wartet:1}];
+const packDa=(g,i)=>!!DPACK[i]&&g.rb>=(DPACK[i].rb||0);
+const DRALLE=DPACK.flatMap(p=>p.runen),dgPack=g=>packDa(g,g.pack)?DPACK[g.pack]:DPACK[0];
+/* Bonus der Relic Runes auf einen Wert */
+const RELK=Object.fromEntries(DRELIK.map(r=>[r.k,r])),relikWert=(r,n)=>1+r.b*Math.min(r.cap,n),relik=(g,k)=>{const r=RELK[k],n=r&&g.runen[r.id];return n?relikWert(r,n):1;};
+/* Alle Faktoren auf Gems und Enchant Stones aus Chests */
+const gemMal=g=>(1+permWert(g,'gem'))*relik(g,'gem'),tokMal=g=>rbBoni(g.rb).tok*relik(g,'tok');
 const DRUP=[
  {id:'speed',n:'Dungeon Rune Speed',d:'×1,15',c:20,g:1.6,max:30,f:1.15},{id:'luck',n:'Dungeon Rune Luck',d:'×1,1',c:30,g:1.5,max:50,f:1.1},{id:'bulk',n:'Dungeon Rune Bulk',d:'×1,1',c:50,g:1.7,max:30,f:1.1}];
 /* Arena: unsterblicher Gegner, höchstens dauer Sekunden. Die Schwierigkeit ist frei wählbar in Schritten von schritt und entspricht den Gegnern
@@ -103,7 +116,7 @@ const ARENA={dauer:30,takt:1,schritt:5,vor:50,hoch:2000,malE:.8,maxTreffer:.25,v
    ein: 1 = auf der höchsten Stufe fiel bisher jeder Gegner in einem Angriff, paid/rolls: dort schon ausgezahlte Coins und Loot-Rolls (beides für Multi-Stage).
    inv: alle Items, eq: Slot -> Item-ID. kampf und ar (laufender Arena-Versuch) entstehen nach dem Laden neu. */
 function dgNeuStand(){return{stufe:1,max:1,sieg:0,farm:0,zurueck:0,ziel:0,fehl:0,rueck:1,halt:null,coins:0,gems:0,up:{},inv:[],eq:{},nid:1,platz:100,verk:DRAR.map(()=>0),prio:'bal',voll:0,ein:1,paid:0,rolls:0,pack:0,
- chests:CHEST.map(()=>0),perm:{},runen:{},rup:{},rollt:0,racc:0,arena:{best:0,versuche:0,wahl:0},letzte:null,...ausbauNeu(),life:{kills:0,boss:0,coins:0,gems:0,items:0,chests:0,rolls:0,tode:0},kampf:null,ar:null};}
+ chests:CHEST.map(()=>0),perm:{},runen:{},rup:{},rollt:0,racc:0,auf:CHEST.map(()=>0),chN:CHEST.map(()=>0),arena:{best:0,versuche:0,wahl:0},letzte:null,...ausbauNeu(),life:{kills:0,boss:0,coins:0,gems:0,items:0,chests:0,rolls:0,tode:0},kampf:null,ar:null};}
 function dgMerge(g,roh=g){ // roh: Stand vor dem Auffüllen mit Standardwerten
  const n=dgNeuStand(),z=(v,d=0)=>typeof v==='number'&&v>=0?Math.min(v,ZMAX):d,ganz=(v,a,b)=>Math.min(b,Math.max(a,Math.floor(z(v,a)))),lv=(m,l)=>{const r={};for(const u of l){const v=ganz(m&&m[u.id],0,u.frei?LIMIT.lv:u.max||ZMAX);if(v)r[u.id]=v;}return r;};
  if(!g||typeof g!=='object')return n;
@@ -117,8 +130,8 @@ function dgMerge(g,roh=g){ // roh: Stand vor dem Auffüllen mit Standardwerten
  for(const[sl]of SLOTS){const it=n.inv.find(i=>i.id===(g.eq&&g.eq[sl]));if(it&&DTYP[it.t].slot===sl)n.eq[sl]=it.id;}
  if(n.eq.neben&&n.inv.find(i=>i.id===n.eq.haupt)?.t==='sw2')delete n.eq.neben;
  if(g.arena)n.arena={best:z(g.arena.best),versuche:z(g.arena.versuche),wahl:ganz(g.arena.wahl,0,ARENA.hoch)};
- for(const k in n.life)n.life[k]=z(g.life&&g.life[k]);
- ausbauMerge(n,g,roh);
+ for(const k in n.life)n.life[k]=z(g.life&&g.life[k]);n.auf=n.auf.map((_,i)=>g.auf&&g.auf[i]?1:0);n.chN=n.chN.map((_,i)=>Math.floor(z(g.chN&&g.chN[i])));
+ ausbauMerge(n,g,roh);if(!packDa(n,n.pack))n.pack=0;
  if(g.vorAr&&typeof g.vorAr==='object'){n.eq={};for(const[sl]of SLOTS){const it=n.inv.find(i=>i.id===g.vorAr[sl]);if(it&&DTYP[it.t].slot===sl)n.eq[sl]=it.id;}} // mitten in der Arena geschlossen
  return n;}
 function itemPruef(it){const T=it&&DTYP[it.t];if(!T||!Object.hasOwn(DTYP,it.t)||!Number.isInteger(it.r)||!DRAR[it.r]||!(it.l0>=1)||!Array.isArray(it.s))return null;const k=new Set(),st=it.s.filter(x=>Array.isArray(x)&&T.st[x[0]]&&!k.has(x[0])&&k.add(x[0])&&x[1]>=0&&x[1]<=1).slice(0,4).map(x=>[x[0],x[1]]);
@@ -193,7 +206,7 @@ const LIMIT={ab:6,lv:3000};
 function dgWerte(s,eq=s.dg.eq){const g=s.dg,i={},r={},u=k=>(DUPI[k].p||0)*(g.up[k]||0),f=k=>Math.pow(DUPI[k].f,g.up[k]||0),al=k=>Math.pow(DUPI[k].alle,g.up[k]||0);
  for(const k in DSTAT)i[k]=0;for(const k of['dmg','hp','def','as','coin','cc','cd','chest'])r[k]=k==='cc'||k==='cd'?0:1;
  for(const sl in eq){const it=itemVon(s,eq[sl]);if(it)it.s.forEach((x,j)=>{i[x[0]]+=iWert(it,j);});}
- for(const d of DRALLE){const n=runeWirkt(g,d);if(n)for(const k in d.b)if(k==='cc'||k==='cd')r[k]+=d.b[k]*n;else r[k]*=1+d.b[k]*n;}
+ for(const d of DRUNE){const n=runeWirkt(g,d);if(n)for(const k in d.b)if(k==='cc'||k==='cd')r[k]+=d.b[k]*n;else r[k]*=1+d.b[k]*n;}
  const w={dmg:(DCFG.dmg*f('dmg')+i.fd)*(1+i.md)*al('dmg')*r.dmg,hp:(DCFG.hp*f('hp')+i.fh)*(1+i.mh)*al('hp')*r.hp,def:(DCFG.def*f('def')+i.ff)*(1+i.mf)*al('def')*r.def,
   asRoh:(DCFG.as+u('as')+i.as)*(1+i.am)*r.as,ccRoh:DCFG.cc+u('cc')+i.cc+r.cc,cd:DCFG.cd+u('cd')+i.cd+r.cd,rs:1+u('rs')+i.rs,
   coin:(1+u('coin')+i.co)*r.coin*(1+permWert(g,'coin')),gear:(1+u('gear'))*(1+permWert(g,'gear')),chest:(1+u('chest'))*r.chest*(1+permWert(g,'chest')),hits:1+permWert(g,'hits'),kills:1+permWert(g,'kills'),skip:Math.min(DCFG.skipMax,permWert(g,'stage'))};
@@ -284,7 +297,7 @@ function farmUhr(g,dt){if(farm.g!==g)farm={g,z:0,l:[]};farm.z+=dt;const l=farm.l
 function farmLog(g,kills,coins,gear,chests){if(farm.g===g)farm.l.push([farm.z,kills,coins,gear,chests]);}
 function dgStep(s,dt,out){
  farmUhr(s.dg,dt);
- dgRollen(s,dt,out);eAutoStep(s,dt,out);if(s.dg.ar){arenaStep(s,dt,out);return;}
+ dgRollen(s,dt,out);eAutoStep(s,dt,out);aufStep(s,dt,out);if(s.dg.ar){arenaStep(s,dt,out);return;}
  const g=s.dg;if(!g.kampf)g.kampf=neuKampf(s);let rest=dt,schutzZ=0;
  while(rest>1e-9&&schutzZ++<500){const k=g.kampf,w=dgW(s);k.hp=Math.min(k.hp,w.hp);k.tS=Math.min(k.tS,1/w.as);
   if(k.re>0){const t=Math.min(k.re,rest);k.re-=t;rest-=t;k.hp=Math.min(w.hp,k.hp+w.hp*DCFG.regen*t);if(k.re<=1e-9){const f=feind(g.stufe);k.re=k.z=k.h=0;k.f=k.fx=f.hp*(spawnData(g).v===4?2:1);k.tS=Math.min(k.tS,1/w.as);k.tF=DCFG.feindTakt;}continue;}
@@ -293,12 +306,25 @@ function dgStep(s,dt,out){
   if(k.tF<=1e-9){k.tF=DCFG.feindTakt;k.t++;const f=feind(g.stufe);k.hp-=f.sd*(1-schutz(w.def,f.kraft));if(k.hp<=0||k.z>=DCFG.kampfMax)dgTod(s);}}}
 
 /* ---- Chests ---- */
-const chestGems=(s,i)=>CHEST[i].gems.map(x=>x*(1+permWert(s.dg,'gem')));
-/* Öffnet n Chests einer Art. Schon Gefundenes fällt aus dieser Art nicht mehr, die anderen Chancen bleiben gleich. */
-function dgOpen(s,i,n){const g=s.dg;n=Math.min(Math.floor(n),g.chests[i]||0);if(n<1)return null;const[a,b]=CHEST[i].gems,neu=[];let roh=0;const mult=1+permWert(g,'gem');
- if(n<=2000)for(let j=0;j<n;j++)roh+=a+Math.floor(Math.random()*(b-a+1));else roh=Math.round(n*(a+b)/2);
- for(const p of PERM){const l=g.perm[p.id]||(g.perm[p.id]=CHEST.map(()=>0));if(!l[i]&&sample(n,p.p)>0){l[i]=1;neu.push(p.id);}}
- const gems=Math.round(roh*mult);g.chests[i]-=n;g.gems=plus(g.gems,gems);g.life.gems=plus(g.life.gems,gems);g.life.chests=plus(g.life.chests,n);if(neu.length)dgNeu();return{n,gems,neu,i,tok:gibTok(s,i,n)};}
+const chestGems=(s,i)=>CHEST[i].gems.map(x=>x*gemMal(s.dg));
+/* Summe von n gleichverteilten ganzen Zahlen a bis b: einzeln gezogen, große Mengen über die Normalverteilung mit derselben Streuung */
+function summeGleich(n,a,b){if(!(n>0))return 0;if(a===b)return n*a;if(n<=200){let x=0;for(let j=0;j<n;j++)x+=a+Math.floor(Math.random()*(b-a+1));return x;}
+ const w=b-a+1,z=Math.sqrt(-2*Math.log(1-Math.random()))*Math.cos(2*Math.PI*Math.random());return Math.max(n*a,Math.min(n*b,Math.round(n*(a+b)/2+z*Math.sqrt(n*(w*w-1)/12))));}
+const rundZufall=x=>{const f=Math.floor(x);return f+(Math.random()<x-f?1:0);}; // im Schnitt genau x, egal ob einzeln oder gebündelt
+/* Öffnet n Chests einer Art, gleichwertig zu n einzelnen: Für jeden offenen Fund wird gezogen, in welcher Chest er steckt, ein Gem Boost gilt also
+   ab der nächsten. Schon Gefundenes fällt aus dieser Art nicht mehr, die anderen Chancen bleiben gleich. */
+function dgOpen(s,i,n){const g=s.dg;n=Math.min(Math.floor(n),g.chests[i]||0);if(!(n>=1))return null;const[a,b]=CHEST[i].gems,neu=[],m0=gemMal(g);let gems=0,ab=n;
+ for(const p of PERM){const l=g.perm[p.id]||(g.perm[p.id]=CHEST.map(()=>0));if(l[i])continue;const pos=1+Math.floor(Math.log(1-Math.random())/Math.log1p(-p.p));if(pos<=n){l[i]=1;neu.push(p.id);if(p.id==='gem')ab=pos;}}
+ gems=rundZufall(summeGleich(ab,a,b)*m0+(n>ab?summeGleich(n-ab,a,b)*gemMal(g):0));
+ g.chests[i]-=n;g.gems=plus(g.gems,gems);g.life.gems=plus(g.life.gems,gems);g.life.chests=plus(g.life.chests,n);g.chN[i]=plus(g.chN[i],n);if(neu.length)dgNeu();return{n,gems,neu,i,tok:gibTok(s,i,n)};}
+/* Mehrere Arten auf einmal, von der kleinsten zur größten. an: welche, sonst alle. Ergebnis zusammengefasst */
+function dgOpenAlle(s,an){const x={n:0,gems:0,tok:0,neu:[],arten:CHEST.map(()=>0)};CHEST.forEach((_,i)=>{if(an&&!an[i])return;const r=dgOpen(s,i,s.dg.chests[i]);if(!r)return;x.n+=r.n;x.gems+=r.gems;x.tok+=r.tok;x.arten[i]=r.n;for(const id of r.neu)x.neu.push([id,i]);});return x.n?x:null;}
+/* Auto Open: einmal je Sekunde, überall und auch offline. Schalter je Art in g.auf */
+let aufZ=0;
+const aufAn=s=>mi(s,'auf')&&autosFrei(s)&&s.dg.auf.some(x=>x);
+function aufStep(s,dt,out){aufZ+=dt;if(aufZ<1)return;aufZ=0;if(!aufAn(s))return;const x=dgOpenAlle(s,s.dg.auf);if(x&&out)for(const[id,i]of x.neu)out.push({k:'dgPerm',id,i});}
+/* Enchant Stones je Chest: Chance und Schnitt mit allen Boni */
+const tokWirklich=(s,i)=>tokSchnitt(i)*tokMal(s.dg);
 
 /* ---- Dungeon Runes ---- */
 const drWert=(g,id)=>Math.pow(DRUPI[id].f,g.rup[id]||0),drSpeed=g=>DCFG.rollSpeed*drWert(g,'speed');
@@ -310,7 +336,7 @@ function drRoll(s,n){const g=s.dg,R=dgPack(g).runen,b=n*drWert(g,'bulk');let k=M
 /* Letzte Drops, nur für die Anzeige und nicht im Spielstand */
 let drDrops=[],drOwner=null;
 function drMerk(g,id,n){if(drOwner!==g){drOwner=g;drDrops=[];}const v=drDrops.findIndex(x=>x.id===id);if(v>=0)drDrops.splice(v,1);drDrops.unshift({id,n});if(drDrops.length>8)drDrops.pop();}
-function dgRollen(s,dt,out){const g=s.dg;if(!g.rollt)return;const kann=Math.floor(g.gems/dgPack(g).kosten);if(kann<1){g.rollt=0;g.racc=0;return;}
+function dgRollen(s,dt,out){const g=s.dg;if(!g.rollt)return;const kann=Math.floor(g.gems/dgPack(g).kosten);if(kann<1&&dgPack(g).wartet){g.racc=Math.min(1,g.racc+drSpeed(g)*dt);return;}if(kann<1){g.rollt=0;g.racc=0;return;}
  g.racc+=drSpeed(g)*dt;const n=Math.min(kann,Math.floor(g.racc));if(n<1)return;g.racc%=1;g.gems-=n*dgPack(g).kosten;const neu=drRoll(s,n);if(out)for(const id of neu)out.push({k:'dgRune',id});}
 
 /* ---- Arena ----
