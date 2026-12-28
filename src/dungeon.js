@@ -1,6 +1,6 @@
 /* ==========================================================================
    DUNGEON (ab Ascension 5) ohne Oberfläche. Läuft in step() mit und hält nichts außerhalb von s.dg fest.
-   Balancing: DCFG, WEG, DSTAT, DTYP, DRAR, LOOT, DUPS, CHEST, CHESTW, PERM, DRUNE, DPACK, DRUP, ARENA.
+   Balancing: DCFG, WEG, DSTAT, DTYP, DRAR, LOOT, SELL, DUPS, CHEST, CHESTW, PERM, DRUNE, DPACK, DRUP, ARENA.
    s.dg gilt für immer, keine Ascension setzt es zurück, nur der Dungeon Rebirth einen Teil davon. Alle Zahlen sind erste Schätzungen.
    Der Dungeon wirkt auf den Rest des Spiels über Arena (dgBoni), Bestiary, Rebirth, Enchantments und Relic Runes, der Rest auf den Dungeon nur über Condensed Dust.
    ========================================================================== */
@@ -17,7 +17,7 @@ const DCFG={ab:5,
  erneut:15,                                // nach einer Niederlage so viele Siege, bis Auto Progress es wieder versucht
  itemW:1.065,scoreW:1.05,
  platz:[50,100,200],wertvoll:4,reserve:50, // Inventar; ab dieser Rarity nie von selbst verkaufen, dafür Plätze über dem Limit
- upC:4,upLW:1.08,upUW:1.1,verkauf:2,       // Item-Upgrade: Preis, Wachstum je Level und je Upgrade; Verkaufswert
+ upC:4,upLW:1.08,upUW:1.1,                 // Item-Upgrade: Preis, Wachstum je Level und je Upgrade
  rollKosten:1,rollSpeed:1,
  stMax:5000,                               // nur Schutz vor Überlauf, kein Ziel
  skipMax:10};                              // Multi-Stage überspringt nie mehr als so viele Stufen auf einmal
@@ -52,6 +52,11 @@ const DRAR=[
  {n:'Rare',st:[2,3],up:8,f:[1.15,1.6],c:'#58b4ff'},{n:'Epic',st:[3,3],up:12,f:[1.45,2],c:'#b67bff'},
  {n:'Legendary',st:[3,4],up:16,f:[1.85,2.5],c:'#ffb63d'},{n:'Mythic',st:[4,4],up:20,f:[2.3,3.1],c:'#ff5d78'},
  {n:'Divine',st:[4,4],up:25,f:[2.8,3.8],c:'#7ffbe6'}];
+/* Chance je Variante, Reihenfolge wie rareNames */
+const VARP=[0,.01,.004,.002,.001,.0001];
+/* Verkauf: Alle Funde zusammen bringen im Schnitt diesen Anteil der Coins, die Gegner geben: min ohne Gear Drop Rate, mit ihr bis nahe max.
+   halb: so viel Gear Drop Rate über ×1 schließt 63 % der Lücke. rar: Gewicht je Rarity, im Schnitt über den Loot der Stage zählt es genau 1. */
+const SELL={min:.25,max:.5,halb:.8,rar:[.5,.75,1,1.25,1.5,2,3]};
 /* Stützpunkte [Stufe, Gewichte], dazwischen linear. mischung() bringt sie auf Summe 1. */
 const LOOT=[[1,[80,17,2.8,.2,0,0,0]],[25,[50,30,15,4,.9,.1,0]],[100,[20,30,28,15,6,.9,.1]],[500,[2,8,20,30,25,12,3]],[1000,[0,2,9,24,33,23,9]]];
 const CHESTW=[[1,[97,3,0,0,0]],[25,[80,17,3,0,0]],[100,[45,35,16,3.8,.2]],[500,[10,25,35,24,6]],[1000,[3,14,33,35,15]]];
@@ -135,10 +140,10 @@ function dgMerge(g,roh=g){ // roh: Stand vor dem Auffüllen mit Standardwerten
  if(g.vorAr&&typeof g.vorAr==='object'){n.eq={};for(const[sl]of SLOTS){const it=n.inv.find(i=>i.id===g.vorAr[sl]);if(it&&DTYP[it.t].slot===sl)n.eq[sl]=it.id;}} // mitten in der Arena geschlossen
  return n;}
 function itemPruef(it){const T=it&&DTYP[it.t];if(!T||!Object.hasOwn(DTYP,it.t)||!Number.isInteger(it.r)||!DRAR[it.r]||!(it.l0>=1)||!Array.isArray(it.s))return null;const k=new Set(),st=it.s.filter(x=>Array.isArray(x)&&T.st[x[0]]&&!k.has(x[0])&&k.add(x[0])&&x[1]>=0&&x[1]<=1).slice(0,4).map(x=>[x[0],x[1]]);
- return st.length?{id:Math.floor(it.id)||0,t:it.t,r:it.r,l0:Math.min(1e5,Math.floor(it.l0)),u:Math.min(DRAR[it.r].up,Math.max(0,Math.floor(it.u)||0)),s:st,lock:it.lock?1:0,...(it.e>=1&&it.e<=7?{e:Math.floor(it.e)}:{})}:null;}
+ return st.length?{id:Math.floor(it.id)||0,t:it.t,r:it.r,l0:Math.min(1e5,Math.floor(it.l0)),u:Math.min(DRAR[it.r].up,Math.max(0,Math.floor(it.u)||0)),s:st,lock:it.lock?1:0,...(typeof it.v==='number'&&it.v>0?{v:Math.min(it.v,ZMAX)}:{}),...(it.e>=1&&it.e<=7?{e:Math.floor(it.e)}:{})}:null;}
 
 /* ---- Items ----
-   {id, t Art, r Rarity, l0 Level beim Drop, u Upgrades, s [[Wert, Wurf 0..1], ...], lock}. Gespeichert wird nur der Wurf, der Wert folgt daraus. */
+   {id, t Art, r Rarity, l0 Level beim Drop, u Upgrades, s [[Wert, Wurf 0..1], ...], lock, v Verkaufswert}. Gespeichert wird nur der Wurf, der Wert folgt daraus. */
 const iLevel=it=>it.l0+it.u,iMax=it=>DRAR[it.r].up;
 const statBasis=(k,l)=>{const d=DSTAT[k];return d.g*(d.w==='flach'?Math.pow(DCFG.itemW,l-1):Math.min(d.max,1+d.w*(l-1)));};
 const iSpanne=(it,k,l=iLevel(it))=>DRAR[it.r].f.map(f=>statBasis(k,l)*DTYP[it.t].st[k]*f);
@@ -153,10 +158,27 @@ function dgItem(s,stufe,t,r){
  const T=DTYP[t],[a,b]=DRAR[r].st,n=a+Math.floor(Math.random()*(b-a+1)),pool=Object.keys(T.st),st=[];
  if(T.fest){st.push(T.fest);pool.splice(pool.indexOf(T.fest),1);}
  while(st.length<n&&pool.length)st.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
- return{id:s.dg.nid++,t,r,l0:Math.max(1,Math.floor(stufe)),u:0,s:st.map(k=>[k,1-(1-Math.random())*(1-rbBoni(s.dg.rb).qual)]),lock:0};}
+ const l0=Math.max(1,Math.floor(stufe));return{id:s.dg.nid++,t,r,l0,u:0,s:st.map(k=>[k,1-(1-Math.random())*(1-rbBoni(s.dg.rb).qual)]),lock:0,v:sellWert(s,r,l0)};}
 const dgHat=(s,id)=>s.dg.inv.find(i=>i.id===id),dgTraegt=(s,id)=>{for(const k in s.dg.eq)if(s.dg.eq[k]===id)return true;return false;};
 const iPreis=it=>glatt(DCFG.upC*Math.pow(DCFG.upLW,iLevel(it))*Math.pow(DCFG.upUW,it.u)*(1+it.r*.6));
-const iVerkauf=it=>glatt(DCFG.verkauf*Math.pow(DCFG.upLW,iLevel(it))*(1+it.r));
+/* ---- Verkaufswert ----
+   Coins je Loot-Roll × Zielanteil / Items je Loot-Roll, mal Rarity-Gewicht / Durchschnitt des Gewichts. Coins und Funde hängen beide an den Loot-Rolls,
+   Bosse, Multi-Kill, Corrupted und Rainbow heben sich also heraus. Golden und Empowered heben nur eines davon und stehen als Schnitt drin.
+   Der Wert entsteht beim Drop und steht im Item: Stage, Loadout, Upgrades und Drop Rate ändern ihn später nicht mehr. */
+const sellAnteil=gear=>SELL.min+(SELL.max-SELL.min)*(1-Math.exp(-Math.max(0,gear-1)/SELL.halb));
+const sellGewicht=st=>mischung(LOOT,st).reduce((a,p,i)=>a+p*SELL.rar[i],0);
+const ROLLV=1+4*VARP[4]+24*VARP[5]; // Loot-Rolls je Sieg durch Corrupted und Rainbow
+let sellM={};
+function sellBasis(s,st,w=dgW(s)){if(sellM.w!==w||sellM.st!==st){const p=Math.min(1,DCFG.gear*(istBoss(st)?DCFG.boss.gear:1)*w.gear);
+ sellM={w,st,v:feind(st).coins*w.coin*(ROLLV+4*VARP[1])*sellAnteil(w.gear)/(p*ROLLV+VARP[2]*(Math.min(1,3*p)-p))/sellGewicht(st)};}return sellM.v;}
+const sellWert=(s,r,st,w)=>Math.min(ZMAX,Math.max(1,+(sellBasis(s,st,w)*SELL.rar[r]).toPrecision(3)));
+/* Formel vor dem 28.12.2026, nur noch als Untergrenze für Items ohne Wert */
+const altVerkauf=it=>glatt(2*Math.pow(DCFG.upLW,iLevel(it))*(1+it.r));
+const iVerkauf=it=>it.v||altVerkauf(it);
+/* Items aus alten Ständen: Wert ihrer Drop-Stage mit den dauerhaften Boni, ohne Ausrüstung, nie weniger als früher */
+function sellNachtrag(s){const l=s.dg.inv.filter(i=>!i.v);if(!l.length)return;const w=dgWerte(s,{});for(const it of l)it.v=Math.max(altVerkauf(it),sellWert(s,it.r,it.l0,w));}
+/* Verkauft ein Item, jeder Weg läuft hier durch. nurNeu: in der Farm-Statistik nur mitzählen, wenn es aus deren Zeitfenster stammt */
+function verkaufe(s,it,nurNeu){const c=iVerkauf(it);gibCoins(s,c);if(!nurNeu||farm.g===s.dg&&farm.z-farm.da.get(it)<=60)farmPlus(s.dg,5,c);return c;}
 const dgPlatz=g=>g.inv.length-Object.keys(g.eq).length;
 let dgVer=0; // steigt bei jeder Änderung am Inventar, damit die Anzeige es nicht ständig neu baut
 let dW=null,dWs=null;
@@ -168,11 +190,11 @@ const scM=new WeakMap(),scoreVon=it=>{const m=scM.get(it);if(m&&m.u===it.u)retur
 /* Freie Items unterhalb von wertvoll. Geschütztes (darfWeg, übertragbare Enchantments) ist nie dabei. */
 const verkaeuflich=(s,i)=>i.r<DCFG.wertvoll&&!i.lock&&!behaeltE(i)&&darfWeg(s,i);
 /* Verkauft die zu schwächsten Items aus l */
-function platzMachen(s,l,zu){if(zu<=0)return;if(zu===1&&l.length){let b=l[0];for(const i of l)if(scoreVon(i)<scoreVon(b))b=i;l=[b];}else l.sort((a,b)=>scoreVon(a)-scoreVon(b));for(const i of l.slice(0,zu)){gibCoins(s,iVerkauf(i));raus(s,i);}}
+function platzMachen(s,l,zu){if(zu<=0)return;if(zu===1&&l.length){let b=l[0];for(const i of l)if(scoreVon(i)<scoreVon(b))b=i;l=[b];}else l.sort((a,b)=>scoreVon(a)-scoreVon(b));for(const i of l.slice(0,zu)){verkaufe(s,i);raus(s,i);}}
 /* Nimmt ein gefundenes Item auf: erst Auto Equip, dann Auto Sell, dann das Limit. Ist das Inventar voll, geht das schwächste freie Item
    unterhalb von wertvoll. Wertvolles darf in die Reserve; ist auch die voll, bleibt alles, wie es war, und es fällt nichts mehr. */
 function gibItem(s,it,out){const g=s.dg,e=aeAn(s)&&aeProbe(s,it);
- if(!e&&autoWeg(s,it)){g.life.items++;gibCoins(s,iVerkauf(it));return;}
+ if(!e&&autoWeg(s,it)){g.life.items++;verkaufe(s,it);return;}
  const alt=g.eq;g.inv.push(it);if(e)g.eq=eqIds(e);
  const viel=dgPlatz(g)-g.platz,l=viel>0?g.inv.filter(i=>verkaeuflich(s,i)):[],zu=Math.max(0,viel-l.length); // zu: so viele blieben auch nach dem Verkauf über dem Limit
  if(zu&&!e&&it.r<DCFG.wertvoll||zu>DCFG.reserve){g.inv.splice(g.inv.indexOf(it),1);g.eq=alt;if(!g.voll&&out)out.push({k:'dgVoll'});g.voll=1;return;}
@@ -189,8 +211,10 @@ const itemVon=(s,x)=>typeof x==='object'?x:dgHat(s,x);
 function dgEquip(s,id){const it=dgHat(s,id);return!!it&&tausche(s,mitItem(s,s.dg.eq,it));}
 function dgAb(s,slot){if(!s.dg.eq[slot])return false;const e={...s.dg.eq};delete e[slot];return tausche(s,e);}
 function dgLock(s,id){const it=dgHat(s,id);if(it){it.lock=it.lock?0:1;s.dg.voll=0;dgVer++;}}
-function dgSell(s,id){const it=dgHat(s,id);if(!it||!darfWeg(s,it))return 0;eRaus(s,it);const c=iVerkauf(it);raus(s,it);gibCoins(s,c);s.dg.voll=0;return c;}
-const dgFreie=s=>s.dg.inv.filter(i=>darfWeg(s,i));
+/* In der Arena ist das Storage zu, dort bleibt ein übertragbares Enchantment samt Item liegen */
+const vonHand=(s,it)=>darfWeg(s,it)&&!(s.dg.ar&&behaeltE(it));
+function dgSell(s,id){const it=dgHat(s,id);if(!it||!vonHand(s,it))return 0;eRaus(s,it);raus(s,it);s.dg.voll=0;return verkaufe(s,it,1);}
+const dgFreie=s=>s.dg.inv.filter(i=>vonHand(s,i)),dgErloes=l=>l.reduce((a,i)=>plus(a,iVerkauf(i)),0);
 const dgItemUp=(s,it)=>!s.dg.ar&&it.u<iMax(it)&&s.dg.coins>=iPreis(it);
 function dgUpItem(s,id){const it=dgHat(s,id);if(!it||!dgItemUp(s,it))return false;s.dg.coins-=iPreis(it);it.u++;dgNeu();return true;}
 
@@ -243,7 +267,7 @@ const zone=st=>[50,100,200,350,500,750,1000,Infinity].findIndex(x=>st<=x);
 const SIEGE=[[10,3,3],[50,5,4],[100,10,5],[200,18,6],[350,32,8],[500,55,11],[750,95,16],[950,150,22],[1000,210,28],[Infinity,240,30]];
 const siegeZeile=st=>SIEGE.find(x=>st<=x[0]),dgSiege=st=>istBoss(st)?1:siegeZeile(st)[1],bossLoot=st=>siegeZeile(st-1)[2];
 const rareNames=['','Golden','Empowered','Treasure','Corrupted','Rainbow'];
-function foeRoll(){const x=Math.random();return {mob:Math.floor(Math.random()*5),v:x<.0001?5:x<.0011?4:x<.0031?3:x<.0071?2:x<.0171?1:0}}
+function foeRoll(){const x=Math.random();let v=5,p=VARP[5];while(v&&x>=p)p+=VARP[--v]||0;return{mob:Math.floor(Math.random()*5),v}}
 function spawnData(g){return g.spawn||(g.spawn=foeRoll())}
 function yieldsFor(s,st){
  const w=dgW(s),v=spawnData(s.dg).v,b=istBoss(st),n=(b?bossLoot(st)*(1+(w.kills-1)*.2):w.kills)*(v===4?5:v===5?25:1);
@@ -252,7 +276,7 @@ function yieldsFor(s,st){
 function belohne(s,st,out){
  const q=yieldsFor(s,st),tw=mischung(CHESTW,st),n=Math.floor(q.n)+(Math.random()<q.n%1?1:0);if(st===s.dg.max){s.dg.paid=plus(s.dg.paid,q.coins*n);s.dg.rolls+=n;}
  let drops=0,boxes=0;gibCoins(s,q.coins*n);
- for(let i=0;i<n;i++){if(Math.random()<q.gear){drops++;gibItem(s,dgItem(s,st),out)}if(Math.random()<q.chest){boxes++;s.dg.chests[ziehe(tw)]++}}farmLog(s.dg,1,q.coins*n,drops,boxes);
+ for(let i=0;i<n;i++){if(Math.random()<q.gear){drops++;fund(s,st,out)}if(Math.random()<q.chest){boxes++;s.dg.chests[ziehe(tw)]++}}farmLog(s.dg,1,q.coins*n,drops,boxes);
  s.dg.spawn=foeRoll()
 }
 
@@ -276,8 +300,8 @@ const festerTreffer=w=>w.dmg*w.hits*(w.cc>=1?w.cd:1);
 function dgSkip(s,st){const g=s.dg,w=dgW(s);if(!w.skip||!g.ein||g.farm||g.ar||istBoss(st)||st!==g.max)return 0;const d=festerTreffer(w);let n=0;
  while(n<Math.min(w.skip,DCFG.skipMax)){const x=st+1+n;if(istBoss(x)||zone(x)!==zone(x-1)||feind(x).hp>d)break;n++;}return n;}
 /* Loot genau einer Stufe, gerechnet auf der letzten übersprungenen. Was im Kampf schon ausgezahlt wurde, geht davon ab. */
-function skipLohn(s,st,out){const g=s.dg,w=dgW(s),n=siegeSoll(g,st),tw=mischung(CHESTW,st),c=Math.max(0,feind(st).coins*w.coin*n-g.paid);if(c)gibCoins(s,c);
- for(let i=Math.max(0,n-g.rolls);i>0;i--){if(Math.random()<gearChance(s,st))gibItem(s,dgItem(s,st),out);if(Math.random()<chestChance(s,st))g.chests[ziehe(tw)]++;}}
+function skipLohn(s,st,out){const g=s.dg,w=dgW(s),n=siegeSoll(g,st),tw=mischung(CHESTW,st),c=Math.max(0,feind(st).coins*w.coin*n-g.paid);let drops=0,boxes=0;if(c)gibCoins(s,c);
+ for(let i=Math.max(0,n-g.rolls);i>0;i--){if(Math.random()<gearChance(s,st)){drops++;fund(s,st,out);}if(Math.random()<chestChance(s,st)){boxes++;g.chests[ziehe(tw)]++;}}farmLog(g,0,c,drops,boxes);}
 function dgKill(s,out){const g=s.dg,k=g.kampf,st=g.stufe;k.n++;g.life.kills++;if(st===g.max&&k.h>1)g.ein=0;if(istBoss(st))g.life.boss++;bestZaehl(s,st);belohne(s,st,out);
  k.re=dgW(s).respawn*(istBoss(st)?DCFG.boss.respawn:1);k.f=0;k.hp=Math.min(dgW(s).hp,k.hp+dgW(s).hp*DCFG.heil);
  if(st===g.max&&(g.sieg+=istBoss(st)?1:dgW(s).kills)>=siegeSoll(g,st)){const n=dgSkip(s,st);if(n){skipLohn(s,st+n,out);g.skip={n,z:performance.now()};if(out)out.push({k:'dgSkip',n});}g.sieg=g.paid=g.rolls=0;g.ein=1;g.max=Math.min(DCFG.stMax,g.max+1+n);}
@@ -289,10 +313,16 @@ const FEHLMAX=5;
 function dgTod(s){const g=s.dg;g.life.tode++;if(g.stufe===g.max){g.sieg=0;g.ein=1;}if(g.farm&&!(g.ziel>=g.stufe))g.ziel=g.stufe;
  if(g.stufe===(g.farm?g.ziel:g.max)&&g.fehl<99)g.fehl++;g.zurueck=DCFG.erneut*(g.farm?Math.max(1,Math.min(FEHLMAX,g.fehl)):1);const st=g.stufe-1;if(st>0)dgWechsel(s,istBoss(st)?st-1:st); // nicht auf einem Boss landen
  g.kampf={...neuKampf(s),a:g.kampf.a,t:g.kampf.t,n:g.kampf.n,tod:g.kampf.tod};g.kampf.tod++;g.kampf.re=DCFG.respawn*2;g.kampf.f=0;}
-/* Farm-Statistik: Beute der letzten 60 Sekunden Spielzeit. Nach Offline-Zeit oder Vorspulen bleibt so nur das Ende stehen. */
-let farm={g:null,z:0,l:[]};
-function farmUhr(g,dt){if(farm.g!==g)farm={g,z:0,l:[]};farm.z+=dt;const l=farm.l;let n=0;while(n<l.length&&l[n][0]<farm.z-60)n++;if(n)l.splice(0,n);}
-function farmLog(g,kills,coins,gear,chests){if(farm.g===g)farm.l.push([farm.z,kills,coins,gear,chests]);}
+/* Farm-Statistik: Beute der letzten 60 Sekunden Spielzeit. Nach Offline-Zeit oder Vorspulen bleibt so nur das Ende stehen.
+   l: [Zeit, Kills, Coins von Gegnern, Equipment, Chests, Coins aus Verkäufen, Wert aller Funde], da: Item -> Zeit des Funds.
+   Wer ein altes Lager von Hand leert, ändert die Statistik nicht. */
+let farm={g:null,z:0,l:[],da:new WeakMap()};
+function farmUhr(g,dt){if(farm.g!==g)farm={g,z:0,l:[],da:new WeakMap()};farm.z+=dt;const l=farm.l;let n=0;while(n<l.length&&l[n][0]<farm.z-60)n++;if(n)l.splice(0,n);}
+function farmLog(g,kills,coins,gear,chests){if(farm.g===g)farm.l.push([farm.z,kills,coins,gear,chests,0,0]);}
+function farmPlus(g,i,x){if(farm.g!==g)return;const l=farm.l;let a=l[l.length-1];if(!a||a[0]!==farm.z)l.push(a=[farm.z,0,0,0,0,0,0]);a[i]+=x;}
+function fund(s,st,out){const it=dgItem(s,st);if(farm.g===s.dg)farm.da.set(it,farm.z);farmPlus(s.dg,6,it.v);gibItem(s,it,out);}
+function farmSumme(g){const da=farm.g===g,t=Math.max(1,Math.min(60,da?farm.z:0)),sum=i=>da?farm.l.reduce((a,x)=>plus(a,x[i]),0):0,m=60/t,gegner=sum(2)*m,verkauf=sum(5)*m,wert=sum(6)*m;
+ return{t,kills:sum(1)/t,gegner,verkauf,wert,gesamt:plus(gegner,verkauf),bonus:gegner>0?verkauf/gegner:0,wertBonus:gegner>0?wert/gegner:0,gear:sum(3)*m,chests:sum(4)*m};}
 function dgStep(s,dt,out){
  farmUhr(s.dg,dt);
  dgRollen(s,dt,out);eAutoStep(s,dt,out);aufStep(s,dt,out);if(s.dg.ar){arenaStep(s,dt,out);return;}

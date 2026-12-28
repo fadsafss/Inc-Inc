@@ -77,6 +77,7 @@ if sys.argv[1:2] == ['bilder']:
         ('gear6', DG1 + "s.asc=6;Object.values(s.dg.eq).forEach((id,i)=>dgHat(s,id).e=i%7+1);{const x=dgItem(s,60,'helm',5);x.e=6;s.dg.inv.push(x);dgAuswahl=x.id;}dgNeu();dgSeite='gear';", "'dungeon'"),
         ('ch6', DG1 + "s.asc=6;s.dg.rb=3;s.dg.life.kills=2e4;s.dg.auf=[1,1,0,0,0];s.dg.chN=[5210,2800,900,120,14];s.dg.perm.gem=[1,1,0,0,0];dgNeu();dgLetzteTruhe=dgOpenAlle(s);s.dg.chests=[152,40,8,2,1];dgSeite='chests';", "'dungeon'"),
         ('relic', DG1 + "s.asc=6;s.dg.rb=3;s.dg.gems=4e6;s.dg.pack=1;s.dg.rollt=1;Object.assign(s.dg.runen,{fragment:21400,ancient:15200,sacred:3100,relic:240,ethereal:22,phantom:1});dgNeu();drWahl='relic';dgSeite='runes';", "'dungeon'"),
+        ('farm', DG1 + "s.dg.life.kills=6e4;s.dg.stufe=47;s.dg.farm=1;s.dg.verk=[1,1,1,0,0,0,0];s.dg.up.dmg=60;s.dg.up.gear=30;dgNeu();for(let i=0;i<1200;i++)dgStep(s,.1,null);farmView=true;", "'dungeon'"), ('verkauf', DG1 + "dgSeite='gear';render();ACT.dgSellAll();zeigeDialog=()=>{};", "'dungeon'"),
         ('kampf6', DG1 + "s.asc=6;s.dg.stufe=48;s.dg.farm=1;s.dg.ziel=48;dgTod(s);dgSeite='battle';", "'dungeon'"),
         ('asc6', DG1 + "s.dg.max=700;s.ascPP=4e29;", "'asc'"),
         ('cond', DG1 + "s.dust=3e28;s.cond=40;s.condDust=2e26;s.condN=3;rsicht='cond';", "'runen'"),
@@ -89,11 +90,11 @@ else:
     nur = next((a[4:] for a in sys.argv[1:] if a.startswith('nur=')), '')
     tests = 'const NUR=' + (f'/{nur}/' if nur else 'null') + ',ALT=' + open(os.path.join(ROOT, 'test', 'staende.json'), encoding='utf8').read() + ';\n' + open(os.path.join(ROOT, 'test', 'tests.js'), encoding='utf8').read()
     aus = {}
-    # Jeder Browser bekommt die Tests in Blöcken zu 10 auf mehrere Fenster verteilt
-    n = 1 if nur else 3; teil = lambda i: f'const TEIL=i=>Math.floor(i/10)%{n}==={i};\n' + tests
+    # Jeder Browser bekommt die Tests reihum auf mehrere Fenster verteilt, damit lange Tests nicht im selben landen
+    n = 1 if nur else 5; teil = lambda i: f'const TEIL=i=>i%{n}==={i};\n' + tests
     jobs = {f'{b} {i + 1}': (b, teil(i)) for b in ('Firefox', 'Edge') for i in range(n)}; jobs['Neuladen'] = ('Firefox', NEULADEN)
     from concurrent.futures import ThreadPoolExecutor
-    with ThreadPoolExecutor(min(4, os.cpu_count() or 4)) as e: aus = dict(zip(jobs, e.map(lambda k: browser(*jobs[k]), jobs)))
+    with ThreadPoolExecutor(min(3, os.cpu_count() or 3)) as e: aus = dict(zip(jobs, e.map(lambda k: browser(*jobs[k]), jobs)))
     schlecht = 0
     for b in ('Firefox', 'Edge', 'Neuladen'):
         z = [x for k in jobs if k.startswith(b) for x in aus[k].splitlines()]; zeit = [x[3:] for x in z if x.startswith('OK Zeit')]

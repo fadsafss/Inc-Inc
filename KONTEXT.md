@@ -6,6 +6,8 @@ Stand: 28.12.2026, Ascension 1 bis 6 mit Milestones, Condense, Bestiary, Dungeon
 
 **`overkill.html`** ist eine Kopie zum Ausprobieren mit Overkill Mining (Abschnitt 3). `neu.html` bleibt auf Wunsch des Nutzers der Hauptstand und wurde dafür nicht neu gebaut.
 
+**Zweig `equipment-economy`** (von `gui-refined-classic`, mit Overkill Mining): Verkaufswert von Equipment hängt an den Coins der Gegner (Abschnitt 3). Nicht in `main`, nicht in `gui-refined-classic`, nicht auf GitHub Pages. Zusammenführen erst, wenn der Nutzer es freigibt.
+
 ## 1. Was es ist
 2D-Incremental im Browser, nur GUI, zum Nebenbei-Spielen, für den Nutzer selbst und vielleicht Freunde. Eine einzige HTML-Datei, die offline läuft: reines JavaScript ohne Abhängigkeiten, Bilder und Schrift eingebettet. Gespielt wird in Firefox und auf einem iPad. Mit dem Nutzer Deutsch und per Du.
 
@@ -77,6 +79,44 @@ Alle Zahlen stehen oben in `src/logic.js` und `src/dungeon.js` in Tabellen und w
   - Score = Schaden × (Zeit / 30) × Score-Faktor^((Zeit / 30)²), bei vollen 30 s × 1,25. Score-Faktor = (Gegnerschaden dieser Stage / der auf Stage 5)^0,8. Früh sterben lohnt nie, die beste Wahl ist die höchste Schwierigkeit, die man ganz übersteht.
   - Belohnungen (`ARENA.lohn`): zwölf wachsen mit jeder Zehnerpotenz, neun einmalige Meilensteine bis 1e55. Nie All Stats, nie weniger als in der alten Fassung.
 - Nur der Arena-Highscore wirkt auf das restliche Spiel (`dgBoni`), umgekehrt wirkt nichts auf den Dungeon.
+
+### Verkauf von Equipment (nur Zweig `equipment-economy`)
+- Tabelle `SELL`, Rechnung `sellWert()` in `src/dungeon.js`. **Alle Funde zusammen** bringen im Schnitt 25 bis 50 % der Coins, die Gegner geben:
+  Basis = Coins je Loot-Roll × Anteil / Items je Loot-Roll. Wert = Basis × Rarity-Gewicht / mittleres Gewicht im Loot der Stage.
+  Anteil = 25 % + 25 % × (1 − e^(−(Gear Drop Rate − 1) / 0,8)), also ×1: 25 %, ×1,5: 37 %, ×2: 43 %, ×3: 48 %, nie über 50 %.
+  Gewichte: 0,5 / 0,75 / 1 / 1,25 / 1,5 / 2 / 3. Kein Roll-Quality-Faktor: Damit wäre ein guter Common mehr wert als ein schlechter Uncommon.
+- Coins und Funde hängen beide an den Loot-Rolls. Bosse, Multi-Kill, Corrupted und Rainbow heben sich dadurch heraus, Golden und Empowered stehen als Durchschnitt drin (`VARP`).
+- Der Wert entsteht beim Drop und steht im Item (`v`). Stage-Wechsel, Loadout, Item-Upgrades und spätere Drop Rate ändern ihn nicht. Kein Deckel je Minute.
+- Alte Items ohne `v` bekommen ihn beim Laden (`sellNachtrag()`): Drop-Stage, dauerhafte Boni, ohne Ausrüstung, nie weniger als nach der alten Formel.
+- Jeder Verkauf läuft durch `verkaufe()`: von Hand, Alle verkaufen, Auto Sell, volles Inventar, offline. In der Arena lässt sich kein Item mit übertragbarem Enchantment verkaufen, vorher ging das Enchantment dabei verloren.
+- Farm-Statistik (`farmSumme()`): Coins von Gegnern und aus Verkäufen getrennt, 60 s Fenster. Von Hand Verkauftes zählt nur, wenn es aus dem Fenster stammt. Die Beute von Multi-Stage zählt jetzt mit.
+
+Gemessen mit dem Bot (`sim.py dungeon=1 verkauf=1 auto=1`), Median aus 18 Läufen, je 200 gewürfelte Minuten, alles verkauft:
+
+| Stage | Coins von Gegnern / min | Items / min | Ø je Item | Verkauf / min | Bonus | alt | Einkommen gegen vorher |
+|---|---|---|---|---|---|---|---|
+| 1 | 25 | 0,7 | 9,5 | 6,3 | +25 % | +7 % | ×1,17 |
+| 9 | 30 | 0,4 | 17 | 7,2 | +25 % | +8 % | ×1,16 |
+| 25 | 119 | 0,5 | 62 | 30 | +25 % | +10 % | ×1,13 |
+| 49 | 705 | 0,4 | 492 | 199 | +27 % | +10 % | ×1,15 |
+| 99 | 72K | 0,6 | 49K | 25K | +34 % | +7 % | ×1,26 |
+| 249 | 1,1e11 | 2,2 | 2,4e10 | 4,7e10 | +44 % | +2,5 % | ×1,40 |
+| 499 | 4,1e20 | 17 | 1,1e19 | 2,0e20 | +47 % | +1,8 % | ×1,45 |
+| 749 | 1,6e29 | 45 | 1,7e27 | 7,4e28 | +48 % | +2,8 % | ×1,44 |
+| 999 | 2,5e37 | 75 | 1,7e35 | 1,2e37 | +48 % | +7 % | ×1,39 |
+
+Rebirths und hohe Stages, je ein Lauf, neuer Bonus und in Klammern der alte:
+
+| Stage | Rebirth 0 | 1 | 5 | 10 | 20 | 41 |
+|---|---|---|---|---|---|---|
+| 249 | siehe oben | 49 % (0,7 %) | 48 % (0,2 %) | 49 % (0,05 %) | 47 % (0,01 %) | 48 % (0 %) |
+| 999 | 48 % (7 %) | 48 % (4 %) | 49 % (1 %) | 49 % (0,3 %) | 49 % (0,05 %) | 48 % (0 %) |
+| 2.499 | 48 % (**727 %**) | 50 % (**237 %**) | 49 % (**67 %**) | 49 % (18 %) | 48 % (3 %) | 49 % (0,1 %) |
+| 4.999 | – | – | – | 49 % (**41.905 %**) | 49 % (**7.575 %**) | 49 % (**159 %**) |
+
+- **Die alte Formel wuchs schneller als die Coins der Gegner.** Weit oben war Verkaufen fast das ganze Einkommen. Ohne Rebirth senkt die neue Formel es ab etwa Stage 1.750, mit mehr Rebirths später.
+- Tatsächlich verkauft (Auto Equip und Auto Sell behalten Nützliches): bis Stage 25 rund 7 %, Stage 50 bis 100 17 %, Stage 150 bis 200 28 %, Stage 250 bis 750 36 bis 40 %, Stage 1.000 30 % der Gegner-Coins. Früh weniger, weil Funde gebraucht werden und Auto Sell erst ab 100 Kills da ist.
+- **Tempo:** Bis Stage 100, 500 und 1.000 kein sicher messbarer Unterschied (je 18 Läufe, Mittel alt / neu): 2,8 / 2,9 h, 15,7 / 14,8 h, 20,5 / 19,2 h, Unsicherheit 0,2 / 1,4 / 1,6 h. Mehr Coins bringen wenig, weil jedes Upgrade-Level ×1,22 kostet. Stage 1.000 bis 2.500 ohne Rebirth: 10,5 / 11,5 h (je 6 Läufe). Fünf Rebirths ab Stage 1.000: 11,6 / 12,2 h (je 3 Läufe), nicht unterscheidbar.
 
 ### Ascension 6: Limit Break (`LIMIT` in `src/dungeon.js`)
 - Voraussetzung: Stage 1.000 (`stage` in `ASC`) und 100No (1e32) Prestige Points seit Ascension 5 (`pp`). Der Bot hat sie rund 20 h nach Ascension 5, also etwa mit Stage 1.000. Setzt nichts zurück, gibt PP, Rune Dust und Mining Credits ×1,5. Wer schon in Ascension 6 ist, bleibt es.
@@ -152,6 +192,7 @@ Alte Messung vom 27.12.2026:
 - Der Bot kauft und tauscht ohne Pausen perfekt. Menschen brauchen spürbar länger. Kein Mensch hat die Fassung bisher ganz durchgespielt.
 
 ## 4. Offen
+- **Entscheidung des Nutzers:** Zweig `equipment-economy` übernehmen? Weit oben (ohne Rebirth ab etwa Stage 1.750) gibt es weniger Coins als vorher, siehe Abschnitt 3.
 - **Entscheidung des Nutzers:** Ascension 5 kommt nach gut 4 h statt nach 8 h, Ascension 4 bis 5 dauert nur rund 0,2 h. Stellschrauben: Ziele in `ASC`, `quotaPlus`, `quotaQuad`. Nichts geändert.
 - Icons der Relic Runes sind Platzhalter.
 - Kopfzeile bei Ascension 3 auf Desktop angepasst. Mobil horizontal scrollbar. Auf echten Geräten noch prüfen.
@@ -210,7 +251,7 @@ python -X utf8 test/run.py                        alle Tests an overkill.html, n
 python -X utf8 test/rundgang.py                   alle Ansichten und Knöpfe in vier Größen
 python -X utf8 test/run.py bilder                 Screenshots nach test/bilder/
 python -X utf8 src/sim.py std=17 halt=3 ms=45000  Tempo bis Ascension 3, nach jeder Balancing-Änderung
-python -X utf8 src/sim.py dungeon=1 std=250 ms=40000 bis=1000 arten=klug  Tempo im Dungeon (klug, off, def, bal, afk, boss; klug3 = mit 3 permanenten Funden je Art)
+python -X utf8 src/sim.py dungeon=1 std=250 ms=40000 bis=1000 arten=klug  Tempo im Dungeon, verkauf=1 misst den Anteil der Verkäufe, auto=1 spielt mit Auto Equip und Auto Sell (klug, off, def, bal, afk, boss; klug3 = mit 3 permanenten Funden je Art)
 python -X utf8 src/sim.py builds=1 arten=x        Builds in der Arena vergleichen
 ```
 `overkill=1` rechnet mit Overkill Mining (Zahl = Faktor), die Zeile ENGPASS zeigt je Ascension, welche Voraussetzung zuletzt fertig war. `patch=datei.js` probiert Werte aus, ohne `logic.js` zu ändern; `snap` und `ev` zeigen Verlauf und Ereignisse.
@@ -245,3 +286,4 @@ python -X utf8 src/sim.py builds=1 arten=x        Builds in der Arena vergleiche
 | 28.12.2026 | ChatGPT | Separate GUI-Kopie auf gui-refined-classic. Dunkle Kaufbuttons, Währung einmal je Reihe, einheitliche Karten und Navigation. Spielregeln und Speicherformat unverändert. | Chromium, 215 Tests erfolgreich. Ansichten in vier Größen geprüft, F8 geöffnet. |
 | 28.12.2026 | ChatGPT | Claim und Ascension prüfen mit heller Goldschrift auf dunklem Grund. Allgemeine Kleinbutton-Regel nimmt Claim aus. | Chromium, 215 Tests, beide Aktionen bei 1600×900 und 390×844 geprüft. |
 | 28.12.2026 | ChatGPT | GUI-Branch mit Overkill zusammengeführt. Beide Entwicklungsfassungen mit einheitlichen Aktionsfarben und Hover-Rahmen. | Chromium einzeln ohne Fehler, Kontraststichprobe je 40 Ansichten bei 1600×900 und 390×844. Keine echten Mobilgeräte. |
+| 28.12.2026 | Claude | Zweig `equipment-economy`: Verkaufswert aus den Coins der Gegner, fester Wert je Item, Übernahme alter Items, Sell Value im Detail, Vorschau bei Alle verkaufen, Farm-Statistik mit Verkäufen. `main`, `gui-refined-classic`, `index.html` und GitHub Pages unverändert | ja, 242 Tests je in Firefox und Edge für `overkill.html`, dieselbe Reihe ohne Overkill-Tests für `neu.html`, Neuladen, Rundgang in vier Größen, Leistung gegen den GUI-Zweig, Wirtschaft und Tempo per Bot. Nicht auf echtem Gerät, von keinem Menschen durchgespielt |

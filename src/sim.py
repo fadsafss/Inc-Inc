@@ -1,7 +1,7 @@
 """python -X utf8 src/sim.py [std=40 ev snap logic=pfad patch=js halt=3 runs=n th=1]  misst das Tempo mit dem Bot, parallel in unsichtbarem Edge.
 overkill=1 rechnet mit Overkill Mining (Zahl = OVERKILL.je), dt=.1 rechnet ab Ascension 1 feiner, tiefen=500,2500 meldet diese Tiefen in den Ereignissen.
 Standard: vier Spielweisen (wenig bis viel Runes und Mine).
-builds=1 vergleicht Builds in der Arena, dungeon=1 misst nur den Dungeon (src/dgbot.js), arten=klug,off,def,bal,afk,boss,klug3 (Zahl = permanente Funde je Art am Anfang), start=stand.json beginnt den Bot mit diesem Spielstand."""
+builds=1 vergleicht Builds in der Arena, dungeon=1 misst nur den Dungeon (src/dgbot.js), arten=klug,off,def,bal,afk,boss,klug3 (Zahl = permanente Funde je Art am Anfang), verkauf=1 misst dabei Coins aus Verkäufen gegen Coins von Gegnern, auto=1 spielt mit Auto Equip und Auto Sell, start=stand.json beginnt den Bot mit diesem Spielstand."""
 import subprocess, sys, tempfile, os, json, html, re
 from concurrent.futures import ThreadPoolExecutor
 from browser import EDGE
@@ -19,6 +19,8 @@ def lauf(x):
     if len(x)>2:o['art']=x[2].rstrip('0123456789');o['perm']=int(x[2][len(o['art']):] or 0)
     if 'bis' in a:o['bis']=int(a['bis'])
     if 'th' in a:o['th']=float(a['th'])
+    if 'verkauf' in a:o['verkauf']=True
+    if 'auto' in a:o['auto']=True
     if 'rb' in a:o['rb']=int(a['rb'])
     if 'rbab' in a:o['rbab']=int(a['rbab'])
     if 'dt' in a:o['dt']=float(a['dt'])

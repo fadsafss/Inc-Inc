@@ -20,6 +20,8 @@ Alles hier Genannte liegt in `neu.html`. `index.html` folgt erst, wenn der Nutze
 ## Zum Ausprobieren
 - **Overkill Mining** in `overkill.html`: Überschüssiger Mining Damage bringt mehr Tiefe. Formel und Messwerte in `KONTEXT.md`, Abschnitt 3. Entscheidet der Nutzer, ob es in `neu.html` kommt (`OVERKILL.an` in `logic.js`)
 
+- **Verkauf von Equipment** im Zweig `equipment-economy`: Alle Funde zusammen bringen 25 bis 50 % der Gegner-Coins dazu. Formel und Messwerte in `KONTEXT.md`, Abschnitt 3. Der Nutzer entscheidet, ob es übernommen wird. Stellschrauben: `SELL` in `dungeon.js`
+
 ## Abweichungen vom Auftrag
 | Punkt | Auftrag | jetzt | Grund |
 |---|---|---|---|
