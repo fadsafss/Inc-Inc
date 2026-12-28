@@ -61,6 +61,12 @@ if sys.argv[1:2] == ['bilder']:
     G = (('', '1600,900'), ('-1280', '1280,720'), ('-handy', '500,1100'))
     neu += [(f'rm-{n}{x}', z, t, g) for x, g in G for n, z, t in (('stats', DG1 + "osicht='boni';", "'opt'"), ('opt', DG1 + "for(let i=0;i<4;i++)schreibeBackup(i,s);", "'opt'"),
         ('miles', DG1 + "s.dg.life.kills=3000;s.life.ores=2e4;fSicht='miles';", "'funde'"), ('lo', DG1 + "s.dg.life.kills=6e4;loSpeichern(s,0);dgAb(s,'helm');loSpeichern(s,1);dgSeite='gear';gSicht='lo';", "'dungeon'"),
+        ('best', DG1 + "s.dg.life.kills=9000;s.dg.life.boss=60;bestSchaetzen(s.dg);s.dg.best.v=[0,120,40,11,2,0];bestRechne(s.dg.best);dgNeu();bSicht='best';", "'dungeon'"),
+        ('rb', DG1 + "s.asc=6;s.dg.rb=2;s.dg.max=1100;s.dg.rek=1050;dgNeu();bSicht='rb';", "'dungeon'"),
+        ('ench', DG1 + "s.asc=6;s.dg.tok=840;s.dg.eN=6200;s.dg.eStat=[5890,251,41,12,4,1,1];Object.values(s.dg.eq).forEach((id,i)=>dgHat(s,id).e=i%7+1);dgNeu();dgSeite='ench';", "'dungeon'"),
+        ('lager', DG1 + "s.asc=6;s.dg.max=400;s.dg.coins=1e30;s.dg.sto={'sw1:5':3,'sw1:7':1,'helm:6':2,'ring:5':4};dgHat(s,s.dg.eq.haupt).e=6;dgNeu();dgSeite='ench';eSicht='lager';", "'dungeon'"),
+        ('gear6', DG1 + "s.asc=6;Object.values(s.dg.eq).forEach((id,i)=>dgHat(s,id).e=i%7+1);{const x=dgItem(s,60,'helm',5);x.e=6;s.dg.inv.push(x);dgAuswahl=x.id;}dgNeu();dgSeite='gear';", "'dungeon'"),
+        ('asc6', DG1 + "s.dg.max=700;s.ascPP=4e29;", "'asc'"),
         ('cond', DG1 + "s.dust=3e28;s.cond=40;s.condDust=2e26;s.condN=3;rsicht='cond';", "'runen'"),
         ('auto', DG1 + "s.dg.life.kills=1.2e4;s.dg.ae={an:1,art:'eigen',w:{dps:2,hp:1}};s.dg.verk=[1,1,0,0,0,0,0];dgSeite='gear';gSicht='auto';", "'dungeon'"), ('idx', VIER + "s.life.ores=1e5;msicht='index';", "'grube'"))]
     if len(sys.argv) > 2: jobs = [j for j in jobs + neu if any(j[0].startswith(a) for a in sys.argv[2:])]

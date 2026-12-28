@@ -38,7 +38,7 @@ if(DEV_CFG.aktiv)DEV=(()=>{
 
  /* ---- Eingriffe in den Teststand ---- */
  /* Werte außerhalb von STATS: [Schlüssel, Name] */
- const EXTRA=[['f','Prestige Points'],['ascPP','PP in dieser Ascension'],['dust','Rune Dust'],['credits','Mining Credits'],['trans','Transcendence'],['sing','Singularity']];
+ const EXTRA=[['f','Prestige Points'],['ascPP','PP in dieser Ascension'],['dust','Rune Dust'],['credits','Mining Credits'],['trans','Transcendence'],['sing','Singularity'],['cond','Condensed Dust']];
  const lies=k=>k==='f'?s.frost:k in s.st?s.st[k]:s[k];
  function setze(k,v){v=Math.min(ZMAX,Math.max(0,v));if(k==='f'){s.frost=v;s.frostTot=Math.max(s.frostTot,v);}
   else if(!(k in s.st)){if(v>s[k]&&k in s.life)s.life[k]=plus(s.life[k],v-s[k]);s[k]=v;}else{s.st[k]=v;s.max[k]=Math.max(s.max[k],v);}}
@@ -145,6 +145,7 @@ if(DEV_CFG.aktiv)DEV=(()=>{
    +teil(`Dungeon Coins ${kurz(g.coins)}, Gems ${kurz(g.gems)}`,feld('dgmenge','Menge','1M'),reihe(knopf('Coins','dgCoins'),knopf('Gems','dgGems')))
    +teil('Equipment',opt('dgtyp','Typ',[['','Zufall'],...Object.keys(DTYP).map(t=>[t,DTYP[t].n])]),opt('dgrar','Rarity',[['','Zufall'],...DRAR.map((x,i)=>[i,x.n])]),feld('dglv','Level','50'),feld('dganz','Anzahl','1'),reihe(knopf('Erzeugen','dgItems'),knopf('Inventar leeren','dgLeer')))
    +teil(`Milestones, ${kurz(g.life.kills)} Kills, ${kurz(s.life.ores)} Ores`,feld('mkills','Anzahl','100K'),reihe(knopf('Kills setzen','dgKills'),knopf('Ores setzen','mOres')))
+   +teil(`Rebirth ${g.rb}, Tokens ${kurz(g.tok)}`,feld('rbn','Anzahl','1000'),reihe(knopf('Tokens dazu','dgTok'),knopf('Rebirths setzen','dgRb'),knopf('Rebirth möglich','dgRbReif'),knopf('Bestiary füllen','dgBesti'),knopf('Storage füllen','dgSto')))
    +teil('Chests',feld('dgch','Anzahl','10'),reihe(...CHEST.map((c,i)=>knopf(`${c.n.split(' ')[0]} (${kurz(g.chests[i])})`,'dgChest',i))))
    +teil('Permanente Upgrades',PERM.map(p=>zeile(p.n,`${permZahl(g,p.id)}/5`,knopf('−','dgPermMinus',p.id),knopf('+','dgPermPlus',p.id))).join(''))
    +teil('Dungeon Runes',opt('dgrune','Rune',DRUNE.map(x=>[x.id,x.n])),feld('dgrn','Anzahl','10'),reihe(knopf('Hinzufügen','dgRuneGib'),knopf('Alle voll','dgRunenVoll'),knopf('Alle weg','dgRunenWeg')),feld('dgrolls','Rolls ohne Gems','10K'),reihe(knopf('Rollen','dgRolls')),vertDR||'')
@@ -184,7 +185,7 @@ if(DEV_CFG.aktiv)DEV=(()=>{
   stat(v){stat=v;},plus(v){setze(stat,plus(lies(stat),+v));},setzen(){setze(stat,wert('wert'));},addieren(){setze(stat,plus(lies(stat),wert('wert')));},malnehmen(){setze(stat,lies(stat)*wert('wert'));},null(){setze(stat,0);},alleNull(){for(const k of[...STATS.keys(),...EXTRA.map(x=>x[0])])setze(k,0);},
   alleMenues(){for(const f of FREI.slice(0,2))f[3](true);gibTree('f6');gibTree('f10');s.presses=Math.max(s.presses,10);},
   pools(){TEST.pools=!TEST.pools;s.pools=s.pools.filter(p=>U.pool(s,p));if(!s.pools.length)s.pools=[0];},
-  ascLevel(v){setzeAsc(+v);},ascFrei(){const a=ASC[s.asc];if(!a)throw Error('Höchste Ascension erreicht.');gibTree('f6');if(a.stage){s.dg.max=Math.max(s.dg.max,a.stage);return;}s.ascPP=Math.max(s.ascPP,a.pp);s.mine.d=Math.max(s.mine.d,a.tiefe);},
+  ascLevel(v){setzeAsc(+v);},ascFrei(){const a=ASC[s.asc];if(!a)throw Error('Höchste Ascension erreicht.');gibTree('f6');if(a.stage){s.dg.max=Math.max(s.dg.max,a.stage);s.ascPP=Math.max(s.ascPP,a.pp);return;}s.ascPP=Math.max(s.ascPP,a.pp);s.mine.d=Math.max(s.mine.d,a.tiefe);},
   ascGeht(){if(!ascend(s))throw Error('Die Voraussetzungen fehlen noch.');setzeStand(s);toast(`Ascension ${s.asc}`);},ascReset(){ascReset(s);setzeStand(s);},
   retTest(){s.asc=Math.max(s.asc,RETENTION.ab);const probe=['0_0','0_6','2_6','4_6'],vor=s.dust;for(const id of probe)s.runes[id]=runeCap(s,id)+5;const soll=probe.filter(id=>bleibt(s,id));ascReset(s);setzeStand(s);
    const ok=probe.every(id=>!!s.runes[id]===soll.includes(id))&&s.dust===0;toast(`${ok?'OK':'FEHLER'}: behalten ${soll.map(id=>runeDef(id)[0]).join(', ')}; Dust ${kurz(vor)} zu ${kurz(s.dust)}`);},
@@ -214,6 +215,8 @@ if(DEV_CFG.aktiv)DEV=(()=>{
   dgPermPlus(id){const l=s.dg.perm[id]||(s.dg.perm[id]=CHEST.map(()=>0)),i=l.indexOf(0);if(i>=0)l[i]=1;},dgPermMinus(id){const l=s.dg.perm[id],i=l?l.lastIndexOf(1):-1;if(i>=0)l[i]=0;},
   dgRuneGib(){const id=$('#dv-dgrune').value;s.dg.runen[id]=plus(s.dg.runen[id]||0,Math.floor(wert('dgrn')));},dgRunenVoll(){for(const x of DRUNE)s.dg.runen[x.id]=Math.max(x.cap,s.dg.runen[x.id]||0);},dgRunenWeg(){s.dg.runen={};},
   dgRolls(){const v={...s.dg.runen},n=Math.floor(wert('dgrolls')),p=drChancen(s.dg),vor=s.dg.life.rolls;drRoll(s,n);const g=s.dg.life.rolls-vor;vertDR='<p>Gewürfelt / angezeigt</p>'+DRUNE.map((x,i)=>zeile(x.n,`${pz(((s.dg.runen[x.id]||0)-(v[x.id]||0))/g)} / ${pz(p[i])}`)).join('');},
+  dgTok(){s.dg.tok=plus(s.dg.tok,wert('rbn'));},dgRb(){const g=s.dg;g.rb=Math.min(1000,Math.floor(wert('rbn')));g.rek=Math.max(g.rek,g.max);dgNeu();},dgRbReif(){if(s.asc<6)setzeAsc(6);s.dg.max=Math.max(s.dg.max,rbStage(s.dg));dgNeu();},
+  dgBesti(){const b=s.dg.best;b.c=b.c.map((n,i)=>Math.max(n,i%6===5?250:1e4));b.v=b.v.map((n,i)=>i?Math.max(n,1e3):0);bestRechne(b);dgNeu();},dgSto(){for(const t in ENCH)for(const r of[5,6,7])eLager(s.dg,t,r);},
   dgKills(){s.dg.life.kills=wert('mkills');},mOres(){s.life.ores=wert('mkills');},
   dgScore(){s.dg.arena.best=wert('dgscore');},dgArenaNun(){const out=[];if(s.dg.ar)arenaEnde(s,out);arenaStart(s,wert('dgdiff'));arenaStep(s,31,out);melde(out);},dgVoll,
   geoden(){const m=s.mine;if(m.grid.length!==CFG.felder)fillGrid(s);for(let i=0;i<3;i++)m.grid[Math.floor(Math.random()*CFG.felder)]=mkGeode(m.at);},

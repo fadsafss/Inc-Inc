@@ -26,13 +26,16 @@ function dgBreakdown(s,k){
  else if(k==='as'){z('Base','+',DCFG.as);z('Upgrades','+',u('as'));z('Equipment','+',i.as);z('Equipment %','×',1+i.am);z('Dungeon Runes','×',r.as);}
  else if(k==='cc'||k==='cd'){z('Base','+',DCFG[k]);z('Upgrades','+',u(k));z('Equipment','+',i[k]);z('Dungeon Runes','+',r[k]);}
  else{z('Base','+',1);z('Upgrades','+',u(k));if(k==='coin')z('Equipment','+',i.co);if(k!=='gear')z('Dungeon Runes','×',r[k]);z('Chests','×',1+permWert(g,k));}
- dgQuellen(s,(b,f,n)=>{if(b===k)z(n,'×',f);});
+ dgQuellen(s,(b,f,n)=>{if(b===k)z(n,'×',f);},g.eq);
  let v=0;for(const x of l)v=x.art==='+'?v+x.v:v*x.v;
  if((k==='as'||k==='cc')&&v>w[k]){z('Höchstwert','×',w[k]/v);v=w[k];}
  if(k==='dmg'&&w.limit!==1){z('Limit Break','×',w.limit);v*=w.limit;}
  return{n:BD_DGN[k],teile:l,wert:v,ist:w[k]};}
 /* Dauerhafte Dungeon-Boni von außerhalb der Ausrüstung: fn(Wert, Faktor, Herkunft). dgWerte() multipliziert sie. */
-function dgQuellen(s,fn){
+function dgQuellen(s,fn,eq){const g=s.dg;
+ for(const k in g.best.f)fn(k,g.best.f[k],'Bestiary');
+ if(g.rb){const r=rbBoni(g.rb);for(const k of['dmg','hp','coin'])if(r[k]!==1)fn(k,r[k],'Rebirth');}
+ for(const sl in eq){const it=itemVon(s,eq[sl]);if(it&&it.e)fn(ENCH[it.t].k,ENCH[it.t].w[it.e-1],'Enchantments');}
  for(const b of COND.boni)if(b.key==='dgcoin'&&s.cond>=b.ab)fn('coin',condBonus(s.cond,b),'Condensed Dust');
 }
 
@@ -72,7 +75,7 @@ const AEQ={score:['Score'],dmg:['Damage',1],dps:['DPS',1],surv:['Survivability',
 const AEW={dps:'DPS',dmg:'Damage',hp:'Health',def:'Defense',coin:'Dungeon Coins',rs:'Respawn Speed'}; // Gewichte 0 bis 3 für 'eigen'
 const aeArt=s=>AEQ[s.dg.ae.art][1]&&!mi(s,'aeplus')?'score':s.dg.ae.art;
 function aeWert(s,eq,art=aeArt(s)){
- if(art==='score')return Object.values(eq).reduce((a,x)=>a+(x?iScore(itemVon(s,x)):0),0);
+ if(art==='score')return Object.values(eq).reduce((a,x)=>{const it=x&&itemVon(s,x);return a+(it?iScore(it)*eFaktor(it):0);},0);
  const w=dgWerte(s,eq),p=stufeKraft(s.dg.stufe),l=Math.log;
  if(art==='dmg')return l(w.dmg);if(art==='dps')return l(w.dps);if(art==='surv')return l(ehp(w,p));
  if(art==='farm'){const f=feind(s.dg.stufe),z=w.respawn+Math.max(1/w.as,f.hp/w.dps);return l(w.coin/z)+.25*l(w.gear*w.chest);}
@@ -108,13 +111,14 @@ const VFQ=[0,.5,.7,.85,.95],VFS=[0,60,80,100,120];
 const ENCH_WEG=4; // ab dieser Rarity ist ein Enchantment übertragbar
 const darfWeg=(s,it)=>!it.lock&&!dgTraegt(s,it.id)&&!imLoadout(s.dg,it.id);
 const behaeltE=it=>(it.e||0)>ENCH_WEG;
-function nuetzlich(s,it){const g=s.dg,voll=x=>({...x,u:iMax(x)}),e={};for(const k in g.eq){const x=dgHat(s,g.eq[k]);if(x)e[k]=voll(x);}const n=mitItem(s,e,voll(it));return aeWert(s,n,'bal')>aeWert(s,e,'bal')+1e-9;}
+/* Beide Seiten voll ausgebaut; ein übertragbares Enchantment des Getragenen zieht im Vergleich mit um */
+function nuetzlich(s,it){const g=s.dg,voll=x=>({...x,u:iMax(x)}),e={},da=dgHat(s,g.eq[DTYP[it.t].slot]);if(da&&da.t===it.t&&behaeltE(da))it={...it,e:Math.max(it.e||0,da.e)};for(const k in g.eq){const x=dgHat(s,g.eq[k]);if(x)e[k]=voll(x);}const n=mitItem(s,e,voll(it));return aeWert(s,n,'bal')>aeWert(s,e,'bal')+1e-9;}
 function autoWeg(s,it){const g=s.dg,v=g.vf;if(!mi(s,'verk')||!g.verk[it.r]||v.typ[it.t]||behaeltE(it)||it.lock)return false;
  if(mi(s,'vq')){if(v.q&&iQual(it)>=v.q)return false;const alt=v.sc&&dgHat(s,g.eq[DTYP[it.t].slot]);if(alt&&iScore(it)>=iScore(alt)*v.sc/100)return false;}
  if(mi(s,'vplus')&&it.s.some(x=>v.st[x[0]]))return false;
  return!(v.besser&&nuetzlich(s,it));}
 /* Felder in s.dg und ihre Prüfung beim Laden */
-const ausbauNeu=()=>({frei:{},ae:{an:0,art:'score',w:{dps:2,hp:1,def:1}},lo:LONAME.map(n=>({n,eq:{},ae:null})),loAkt:-1,loAr:0,loArI:2,vorAr:null,vf:{typ:{},q:0,sc:0,besser:1,st:{}}});
+const ausbauNeu=()=>({frei:{},ae:{an:0,art:'score',w:{dps:2,hp:1,def:1}},lo:LONAME.map(n=>({n,eq:{},ae:null})),loAkt:-1,loAr:0,loArI:2,vorAr:null,vf:{typ:{},q:0,sc:0,besser:1,st:{}},best:bestNeu(),rb:0,rek:0,tok:0,tokG:0,eN:0,eStat:ERAR.map(()=>0),sto:{},ea:{an:0,id:0,ziel:5,lim:100,n:0}});
 function ausbauMerge(n,g,roh){
  const ae=x=>{const w={};for(const k in AEW){const v=Math.floor(x&&x.w&&x.w[k]);if(v>0)w[k]=Math.min(3,v);}return{an:x&&x.an?1:0,art:x&&AEQ[x.art]&&Object.hasOwn(AEQ,x.art)?x.art:'score',w};},an=(m,d)=>{const r={};for(const k in m||{})if(Object.hasOwn(d,k)&&m[k])r[k]=1;return r;};
  const eq=e=>{const r={};for(const[k]of SLOTS){const id=e&&e[k];if(Number.isInteger(id)&&id>0)r[k]=id;}return r;};
@@ -122,7 +126,12 @@ function ausbauMerge(n,g,roh){
  if(roh&&roh.ae)n.ae=ae(g.ae);
  n.lo=n.lo.map((l,i)=>{const x=g.lo&&g.lo[i];return x&&typeof x==='object'?{n:typeof x.n==='string'&&x.n.trim()?x.n.trim().slice(0,16):l.n,eq:eq(x.eq),ae:x.ae?ae(x.ae):null}:l;});
  n.loAkt=[0,1,2].includes(g.loAkt)?g.loAkt:-1;n.loAr=g.loAr?1:0;n.loArI=[0,1,2].includes(g.loArI)?g.loArI:2;
- const v=roh&&roh.vf;if(v)n.vf={typ:an(v.typ,DTYP),q:VFQ.includes(v.q)?v.q:0,sc:VFS.includes(v.sc)?v.sc:0,besser:v.besser?1:0,st:an(v.st,DSTAT)};else if(n.frei.verk)n.vf.besser=0;}
+ const v=roh&&roh.vf;if(v)n.vf={typ:an(v.typ,DTYP),q:VFQ.includes(v.q)?v.q:0,sc:VFS.includes(v.sc)?v.sc:0,besser:v.besser?1:0,st:an(v.st,DSTAT)};else if(n.frei.verk)n.vf.besser=0;
+ const z=(v,d=0)=>typeof v==='number'&&v>=0?Math.min(Math.floor(v),1e15):d;
+ if(roh&&roh.best){for(const k of['c','v'])n.best[k]=n.best[k].map((_,i)=>z(g.best&&g.best[k]&&g.best[k][i]));}else bestSchaetzen(n);bestRechne(n.best);
+ n.rb=z(g.rb);n.rek=Math.min(DCFG.stMax,z(g.rek));n.tok=z(g.tok);n.tokG=z(g.tokG);n.eN=z(g.eN);n.eStat=n.eStat.map((_,i)=>z(g.eStat&&g.eStat[i]));
+ for(const t in ENCH)for(let r=ENCH_WEG+1;r<=ERAR.length;r++){const x=z(g.sto&&g.sto[t+':'+r]);if(x)n.sto[t+':'+r]=x;}
+ if(g.ea)n.ea={an:0,id:0,ziel:Math.min(7,Math.max(2,z(g.ea.ziel,5))),lim:z(g.ea.lim,100),n:0};}
 
 /* ---- Condensed Rune Dust (ab Ascension 3) ----
    Hängt nur an der Summe des je umgewandelten Dusts: cond = (Summe / start)^exp, abgerundet. Viele kleine Resets bringen also nie mehr als ein großer.
@@ -140,3 +149,65 @@ const condGeht=s=>s.asc>=COND.ab&&condPlus(s)>=1;
 function condense(s){if(!condGeht(s))return 0;const g=condPlus(s);s.condDust=plus(s.condDust,s.dust);s.cond=plus(s.cond,g);s.condN++;s.dust=0;s.runes={};E=compute(s);return g;}
 let condEffM=[0,1];
 const condEffekt=s=>{if(condEffM[0]!==s.cond)condEffM=[s.cond,condBonus(s.cond,COND.boni.find(b=>b.key==='runeeff'))];return condEffM[1];};
+
+/* ---- Bestiary ----
+   best: c = Siege je Gegner (Zone × 6 + Gegner, 5 = Boss), v = Siege je Variante. f: daraus gerechnete Faktoren, nicht gespeichert.
+   Je Meilenstein addiert sich w auf den Bonus der Kategorie. Kategorien: eine je Gegner einer Zone, Bosse im Wechsel. */
+const BEST={mob:{z:[10,100,1e3,1e4,1e5],w:[.005,.005,.01,.015,.02],k:['coin','dmg','hp','chest','gear']},boss:{z:[10,50,250],w:[.02,.03,.05],k:['dust','credit']},
+ v:{z:[10,100,1e3],w:[.02,.03,.05],k:['','coin','gear','chest','dmg','dust']},regenbogen:{z:[1,5,25],w:[.02,.03,.05]}};
+const bestNeu=()=>({c:creatures.map(()=>0),v:rareNames.map(()=>0),f:{}});
+const bestArt=i=>i%6===5?{...BEST.boss,k:BEST.boss.k[Math.floor(i/6)%2]}:{...BEST.mob,k:BEST.mob.k[i%6]};
+const bestVar=i=>({...(i===5?BEST.regenbogen:BEST.v),k:BEST.v.k[i]});
+const bestStufe=(a,n)=>a.z.filter(z=>n>=z).length,bestWert=(a,n)=>a.w.slice(0,bestStufe(a,n)).reduce((x,y)=>x+y,0);
+function bestRechne(b){const f={};b.c.forEach((n,i)=>{const a=bestArt(i),w=bestWert(a,n);if(w)f[a.k]=(f[a.k]||1)+w;});b.v.forEach((n,i)=>{if(!i)return;const a=bestVar(i),w=bestWert(a,n);if(w)f[a.k]=(f[a.k]||1)+w;});b.f=f;}
+function bestZaehl(s,st){const g=s.dg,b=g.best,v=spawnData(g).v,i=zone(st)*6+(istBoss(st)?5:g.spawn.mob),z=(l,j,a)=>{l[j]++;if(a.z.includes(l[j])){bestRechne(b);dgNeu();}};z(b.c,i,bestArt(i));if(v)z(b.v,v,bestVar(v));}
+/* Stände von vor dem Bestiary: bekannte Siege nach Stufen auf die schon besuchten Gegner verteilt. Varianten beginnen bei 0. */
+function bestSchaetzen(n){if(!(n.life.kills>0))return;const w=n.best.c.map(()=>0),bw=w.slice();let sum=0,bs=0;for(let st=1;st<n.max;st++){const z=zone(st)*6;if(istBoss(st)){bw[z+5]++;bs++;}else{const k=dgSiege(st)/5;for(let m=0;m<5;m++)w[z+m]+=k;sum+=k*5;}}
+ const mobs=Math.max(0,n.life.kills-n.life.boss);n.best.c=w.map((x,i)=>i%6===5?(bs?Math.floor(n.life.boss*bw[i]/bs):0):sum?Math.floor(mobs*x/sum):0);}
+
+/* ---- Dungeon Rebirth (ab Ascension 6) ----
+   lohn[i]: Belohnung des (i+1)-ten Rebirths, bleibt für immer. Danach gibt jeder weitere noch einmal weiter. start gilt der höchste Wert, der Rest multipliziert sich.
+   sieg: Anteil der nötigen Siege auf Stufen, die schon einmal geschafft sind. qual: hebt jeden Wurf auf neuen Items. */
+const RB={ab:1000,plus:100,lohn:[{start:25,dmg:1.5,hp:1.5},{start:50,coin:2,tok:1.25},{dmg:1.5,hp:1.5,qual:.1,dust:1.5},{start:100,coin:2,credit:1.5},{sieg:.8,dmg:1.5,hp:1.5,tok:1.25},{start:150,qual:.1,coin:2}],weiter:{dmg:1.2,hp:1.2,coin:1.2}};
+const rbLohn=n=>RB.lohn[n-1]||RB.weiter;
+let rbM={n:-1};
+function rbBoni(n){if(rbM.n===n)return rbM.v;const v={dmg:1,hp:1,coin:1,tok:1,dust:1,credit:1,sieg:1,start:1,qual:0};for(let i=1;i<=n;i++){const l=rbLohn(i);for(const k in l)if(k==='start')v.start=Math.max(v.start,l.start);else if(k==='qual')v.qual+=l.qual;else v[k]=Math.min(1e100,v[k]*l[k]);}rbM={n,v};return v;}
+const dgRek=g=>Math.max(g.rek,g.max),rbStage=g=>RB.ab+RB.plus*g.rb,rbGeht=s=>s.asc>=6&&!s.dg.ar&&s.dg.max>=rbStage(s.dg);
+/* Nötige Siege auf einer Stufe. dgSiege() ist der Grundwert. */
+const siegeSoll=(g,st)=>istBoss(st)?1:Math.max(1,Math.ceil(dgSiege(st)*(g.rb&&st<=g.rek?rbBoni(g.rb).sieg:1)));
+/* Setzt den Lauf zurück. Übertragbare Enchantments kommen vorher ins Storage, auch von abgelegten Items. */
+function dgRebirth(s){if(!rbGeht(s))return false;const g=s.dg,n=dgNeuStand();for(const it of g.inv)eRaus(s,it);
+ g.rek=dgRek(g);g.rb++;for(const k of['sieg','farm','zurueck','coins','up','inv','eq','voll','ein','paid','rolls','kampf','spawn','skip'])g[k]=n[k];g.ea.an=0;g.ea.id=0;g.vorAr=null;for(const l of g.lo)l.eq={};g.loAkt=-1;
+ const st=rbBoni(g.rb).start;g.max=g.stufe=st;dgNeu();const c=dgW(s).coin;let x=0;for(let i=1;i<st;i++)x+=siegeSoll(g,i)*feind(i).coins*c;gibCoins(s,x);E=compute(s);return true;}
+function rbHaupt(s,fn){const r=rbBoni(s.dg.rb);for(const k of['dust','credit'])if(r[k]!==1)fn(k,r[k],'Rebirth');}
+
+/* ---- Enchantments (ab Ascension 6) ----
+   Item-Feld e: 0 keins, 1 bis 7 = Common bis Divine. k: Wert im Dungeon, w: Faktor je Rarity.
+   haupt: Boni im Hauptspiel ab Legendary (m, für starke Werte s), nur solange das Item getragen wird. Der Zweihänder ersetzt auch den Schild und trägt dessen Bonus mit. */
+const ERAR=[.95,.04,.007,.002,.0006,.0003,.0001]; // Chancen je Wurf, Summe 1
+const EW={dmg:[1.05,1.1,1.2,1.35,1.55,1.8,2.25],zwei:[1.07,1.14,1.28,1.5,1.8,2.2,2.9],schutz:[1.04,1.08,1.16,1.3,1.5,1.7,2],as:[1.02,1.04,1.07,1.1,1.15,1.2,1.3],cd:[1.03,1.06,1.1,1.16,1.24,1.34,1.5],m:[1.1,1.25,1.5],s:[1.05,1.12,1.25]};
+const ENCH={sw1:{n:'Sharpness',k:'dmg',w:EW.dmg,haupt:{cash:EW.m}},sw2:{n:'Brutality',k:'dmg',w:EW.zwei,haupt:{cash:EW.m,credit:EW.m}},schild:{n:'Protection',k:'def',w:EW.schutz,haupt:{credit:EW.m}},
+ helm:{n:'Vitality',k:'hp',w:EW.schutz,haupt:{luck:EW.m}},brust:{n:'Fortitude',k:'def',w:EW.schutz,haupt:{frost:EW.m}},hose:{n:'Endurance',k:'hp',w:EW.schutz,haupt:{dust:EW.m}},stiefel:{n:'Swiftness',k:'as',w:EW.as,haupt:{speed:EW.s}},
+ ring:{n:'Precision',k:'cd',w:EW.cd,haupt:{bulk:EW.s}},amulett:{n:'Fortune',k:'coin',w:EW.dmg,haupt:{sing:EW.s}}};
+const eFaktor=it=>it.e?ENCH[it.t].w[it.e-1]:1;
+/* Boni im Hauptspiel eines Items: [[Wert, Faktor], ...] */
+const eHaupt=(t,e)=>e>ENCH_WEG?Object.entries(ENCH[t].haupt).map(([k,l])=>[k,l[e-ENCH_WEG-1]]):[];
+function enchBoni(s,fn,eq=s.dg.eq){for(const sl in eq){const it=itemVon(s,eq[sl]);if(it&&it.e)for(const[k,f]of eHaupt(it.t,it.e))fn(k,f,ENCH[it.t].n);}}
+/* Tokens je Chest: Chance, von, bis. Bei rund 4.500 Chests je Stunde ab Stage 1.000 ergibt das etwa ein Legendary+ alle 25 Minuten. */
+const TOK=[[.05,1,1],[.1,1,1],[.25,1,1],[.5,1,1],[1,1,3]],tokSchnitt=i=>TOK[i][0]*(TOK[i][1]+TOK[i][2])/2;
+function gibTok(s,i,n){if(s.asc<6)return 0;const[p,a,b]=TOK[i],f=rbBoni(s.dg.rb).tok;let x=0;if(n<=2000)for(let j=0;j<n;j++){if(Math.random()<p)x+=a+Math.floor(Math.random()*(b-a+1));}else x=n*tokSchnitt(i);x*=f;x=Math.floor(x)+(Math.random()<x%1?1:0);s.dg.tok=plus(s.dg.tok,x);s.dg.tokG=plus(s.dg.tokG,x);return x;}
+const eLager=(g,t,r,n=1)=>{const k=t+':'+r,v=(g.sto[k]||0)+n;if(v>0)g.sto[k]=v;else delete g.sto[k];dgVer++;};
+/* Löst ein übertragbares Enchantment vom Item ins Storage */
+function eRaus(s,it){if(!it||!behaeltE(it)||s.dg.ar)return false;eLager(s.dg,it.t,it.e);it.e=0;dgNeu();return true;}
+/* Ein Wurf. Das bessere bleibt auf dem Item, ein übertragbares verdrängtes oder schwächeres kommt ins Storage. */
+function eWurf(s,it){const g=s.dg;if(s.asc<6||g.ar||!it||g.tok<1)return 0;g.tok--;g.eN++;const r=ziehe(ERAR)+1;g.eStat[r-1]++;const weg=r>(it.e||0)?it.e||0:r;if(r>(it.e||0)){it.e=r;dgNeu();}if(weg>ENCH_WEG)eLager(g,it.t,weg);return r;}
+/* Auto Enchant: höchstens EAUTO Würfe je Sekunde, endet am Ziel, am Limit oder ohne Tokens */
+const EAUTO=100;let eZ=0;
+function eAutoStart(s,id){const g=s.dg,it=dgHat(s,id);if(!it||s.asc<6||g.ar||g.tok<1||(it.e||0)>=g.ea.ziel)return false;Object.assign(g.ea,{an:1,id,n:0});eZ=0;return true;}
+function eAutoStep(s,dt,out){const g=s.dg,a=g.ea;if(!a.an||g.ar)return;const it=dgHat(s,a.id);eZ+=dt*EAUTO;let n=Math.min(5000,Math.floor(eZ));eZ%=1;
+ while(n-->0){if(!it||(it.e||0)>=a.ziel||g.tok<1||a.lim&&a.n>=a.lim){a.an=0;if(out)out.push({k:'dgEnch',it,n:a.n});return;}eWurf(s,it);a.n++;}}
+/* Preis fürs Anbringen: so viele Minuten normales Farmen auf der höchsten Stufe dieses Laufs, ohne Ausrüstung gerechnet.
+   Gewählte Stufe, Loadout und Damage ändern ihn also nicht. */
+const EMIN=[5,10,20];
+function ePreis(s,r){const g=s.dg,w=dgWerte(s,{}),st=Math.max(25,g.max);return glatt(DCFG.coins*wuchs('coins',st)*w.coin*w.kills/(w.respawn+.4)*60*EMIN[r-ENCH_WEG-1]);}
+function eAn(s,id,r){const g=s.dg,it=dgHat(s,id);if(!it||s.asc<6||g.ar||!(g.sto[it.t+':'+r]>0))return false;const c=ePreis(s,r);if(g.coins<c)return false;g.coins-=c;eRaus(s,it);eLager(g,it.t,r,-1);it.e=r;dgNeu();return true;}

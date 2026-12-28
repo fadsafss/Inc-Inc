@@ -20,6 +20,7 @@ function dgLoadouts(){const g=s.dg,w=dgW(s),p=stufeKraft(g.stufe),jetzt=[w.dps,e
   const voll=loVoll(s,i),eq=loEq(s,i),n=voll&&dgWerte(s,eq),neu=voll&&[n.dps,ehp(n,p),Object.values(eq).reduce((a,id)=>a+iScore(dgHat(s,id)),0)],f=loFehlt(s,i);
   return`<section class="pane${g.loAkt===i?' running':''}"><div class="fuseTitle"><input data-c="loName" data-i="${i}" value="${l.n.replace(/[&"<>]/g,c=>`&#${c.charCodeAt(0)};`)}" maxlength="16" aria-label="Name von Loadout ${i+1}">${g.loAkt===i?sym('ok','mini'):''}</div>
   <div class="loslots">${SLOTS.map(([k,name])=>{const it=l.eq[k]&&dgHat(s,l.eq[k]);return`<span title="${it?itemName(it):name}" style="--r:${it?DRAR[it.r].c:'var(--rand)'}">${it?gearIcon(it):''}</span>`;}).join('')}</div>${f?`<p class="muted">${f} ${f>1?'Items fehlen':'Item fehlt'}</p>`:''}
+  ${voll&&Object.keys(hauptMap(eq)).length?`<p class="mint">${Object.entries(hauptMap(eq)).map(([k,v])=>`${KEYTXT[k]} ${faktor(v)}`).join(', ')}</p>`:''}
   ${voll?`<dl class="fliste dgwerte">${['DPS','Effektive Health','Gear Score'].map((n,j)=>dgZeile(n,kurz(neu[j]),Math.abs(neu[j]/jetzt[j]-1)<.005?'':` <i class="${neu[j]>jetzt[j]?'mint':'dgrot'}">${faktor(neu[j]/jetzt[j])}</i>`)).join('')}${l.ae?dgZeile('Auto Equip',AEQ[l.ae.art][0]):''}</dl>`:'<p class="muted">Leer</p>'}
   <div class="wahl"><button data-a="loLaden" data-v="${i}"${voll&&!g.ar?'':' disabled'}>Laden</button><button data-a="loSave" data-v="${i}"${g.ar?' disabled':''}>Speichern</button><button data-a="loLeer" data-v="${i}"${voll?'':' disabled'}>Leeren</button></div></section>`;}).join('')}
  <section class="pane">${mi(s,'loar')?`<h3>Arena</h3><div class="wahl"><small>Loadout wechseln</small>${wk('loAr','1','An',g.loAr)}${wk('loAr','','Aus',!g.loAr)}</div><div class="wahl">${g.lo.map((l,i)=>wk('loArI',i,l.n.replace(/[&<>]/g,''),g.loArI===i)).join('')}</div>`:mileZu('loar')}</section></div>`;}
@@ -43,7 +44,61 @@ function vCond(){const g=condPlus(s),neu=s.cond+g,next=COND.boni.find(b=>s.cond<
  <button class="gross pp" data-a="condense"${condGeht(s)?'':' disabled'}>Condense <b>+${fmt(g,0)}</b></button>${g?'':`<p class="muted">Ab ${fmt(condFehlt(s),1)} Dust</p>`}</section>
  <section class="pane"><h3>Boni</h3><dl class="fliste dgwerte">${da.map(b=>condZeile(condName(b.key),neu>=b.ab?faktor(condBonus(s.cond,b)):`<span class="muted">Ab ${kurz(b.ab)}</span>`,neu>=b.ab?faktor(condBonus(neu,b)):'')).join('')}</dl></section></div>`;}
 
+/* ---- Bestiary (Reiter unter Battle) ---- */
+let bSicht='kampf',bZone=null;
+const BESTKEY={coin:'Dungeon Coins',dmg:'Damage',hp:'Health',chest:'Chest Drop Rate',gear:'Gear Drop Rate',dust:'Rune Dust',credit:'Mining Credits'};
+const bestBar=(a,n)=>{const l=bestStufe(a,n);return a.z[l]?n/a.z[l]:1;};
+function bestKarte(bild,name,n,a,key){const l=bestStufe(a,n),w=bestWert(a,n),z=a.z[l];
+ return`<div class="pane${n?'':' leer'}">${bild}<div><h3>${n?name:'???'}</h3><b class="mint">${n?`${BESTKEY[a.k]} ${w?'+'+prozent(w):''}`:'&nbsp;'}</b><p>${kurz(n)} Kills</p></div>${n?`<footer>${breit(key,z?kurz(n)+' / '+kurz(z):kurz(n))}${z?`<small>Dann +${prozent(bestWert(a,z))}</small>`:''}</footer>`:''}</div>`;}
+function vBestiary(){const g=s.dg,b=g.best,da=z=>[0,1,2,3,4,5].some(i=>b.c[z*6+i]),v=b.v.some(x=>x),akt=bZone===null?Math.min(zone(g.stufe),7):bZone,summe=bonusTilesDg(b.f);
+ return`<div class="dgkampf best"><div><div class="wahl bzonen">${worlds.map((n,z)=>wk('bZone',z,da(z)?n:'???',akt===z,da(z)?'':' disabled')).join('')}${wk('bZone',8,v?'Varianten':'???',akt===8,v?'':' disabled')}</div>
+ <div class="oindex">${akt===8?rareNames.map((n,i)=>i?bestKarte(`<i class="bbild sprite${i-1} mod${i}"></i>`,n,b.v[i],bestVar(i),'best:v'+i):'').join(''):[0,1,2,3,4,5].map(i=>{const j=akt*6+i;return bestKarte(`<i class="bbild sprite${j}"></i>`,creatures[j]+(i===5?' <small class="gold">Boss</small>':''),b.c[j],bestArt(j),'best:c'+j);}).join('')}</div></div>
+ <section class="pane"><h3>Boni</h3>${summe||'<p class="muted">Noch keine</p>'}</section></div>`;}
+const bonusTilesDg=f=>Object.keys(f).length?`<dl class="fliste dgwerte">${Object.keys(BESTKEY).filter(k=>f[k]).map(k=>dgZeile(BESTKEY[k],'+'+prozent(f[k]-1))).join('')}</dl>`:'';
+
+/* ---- Dungeon Rebirth (Reiter unter Battle) ---- */
+const RBTXT={start:v=>`Start ab Stage ${v}`,dmg:v=>`Dungeon Damage ${faktor(v)}`,hp:v=>`Dungeon Health ${faktor(v)}`,coin:v=>`Dungeon Coins ${faktor(v)}`,tok:v=>`Enchant Tokens ${faktor(v)}`,sieg:v=>`${prozent(1-v)} weniger Kills bis zur höchsten Stage`,qual:v=>`Roll Quality +${prozent(v)}`,dust:v=>`Rune Dust ${faktor(v)}`,credit:v=>`Mining Credits ${faktor(v)}`};
+const rbText=l=>Object.entries(RBTXT).filter(([k])=>k in l&&!(l[k]===1&&k!=='qual')&&l[k]).map(([k,f])=>f(l[k]));
+function vRebirth(){const g=s.dg,n=g.rb,ziel=rbStage(g),zeig=[...RB.lohn.keys()].map(i=>i+1).concat(n>=RB.lohn.length?[n+1]:[]);
+ return`<div class="dgkampf gleich"><section class="pane"><div class="hero">${sym('rebirth')}<span>Rebirths<strong>${n}</strong></span></div><div class="fuseTitle"><small>Stage</small><small>${mal(g.max)} / ${mal(ziel)}</small></div>${bar('rb')}
+ <button class="gross pp" data-a="dgRebirth"${rbGeht(s)?'':' disabled'}>Dungeon Rebirth</button><dl class="fliste dgwerte">${dgZeile('Höchste Stage',dgRek(g))}</dl>${n?`<h3>Boni</h3>${rbText(rbBoni(n)).map(t=>`<p class="mint">${t}</p>`).join('')}`:''}</section>
+ <section class="pane">${zeig.map(i=>`<div class="milestone ${i<=n?'hit':i===n+1?'next':''}">${sym(i<=n?'ok':'schloss')}<span>${rbText(rbLohn(i)).join('<br>')}<small>Rebirth ${i}</small></span></div>`).join('')}</section></div>`;}
+
+/* ---- Enchantments ---- */
+let eSicht='ench',eItem=null;
+const eName=(t,e)=>`<span style="color:${DRAR[e-1].c}">${DRAR[e-1].n} ${ENCH[t].n}</span>`;
+const eWirkt=(t,e)=>`${BESTKEY[ENCH[t].k]||{def:'Defense',as:'Attack Speed',cd:'Crit Damage'}[ENCH[t].k]} ${faktor(ENCH[t].w[e-1])}`;
+const eMain=(t,e)=>eHaupt(t,e).map(([k,f])=>`${KEYTXT[k]} ${faktor(f)}`);
+const hauptMap=eq=>{const m={};enchBoni(s,(k,f)=>{m[k]=(m[k]||1)*f;},eq);return m;};
+const eWahl=()=>{const g=s.dg;let it=eItem&&dgHat(s,eItem);if(!it){it=g.eq.haupt?dgHat(s,g.eq.haupt):g.inv[0];eItem=it?it.id:null;}return it;};
+const ELIM=[100,1e3,1e4,0];
+function eItems(){const g=s.dg,x=eWahl(),l=[...SLOTS.map(([k])=>g.eq[k]&&dgHat(s,g.eq[k])).filter(Boolean)];if(x&&!l.includes(x))l.push(x);return`<div class="ditems">${l.map(i=>`<button class="ditem" style="--r:${DRAR[i.r].c}" data-a="eItem" data-v="${i.id}" aria-pressed="${x===i}" aria-label="${itemName(i)}">${gearIcon(i)}${ePunkt(i)}<small>Lv. ${iLevel(i)}</small></button>`).join('')||'<p class="muted">Kein Equipment</p>'}</div>`;}
+const ePunkt=it=>it.e?`<i class="epunkt" style="--e:${DRAR[it.e-1].c}" title="${DRAR[it.e-1].n} ${ENCH[it.t].n}"></i>`:'';
+function vEnchant(){const g=s.dg,it=eWahl(),a=g.ea;if(!it)return'<p class="muted">Kein Equipment</p>';
+ if(eSicht==='lager')return vLager(it);const e=it.e||0,lauf=a.an;
+ return`<div class="dgkampf gleich ench"><section class="pane">${eItems()}
+ <div class="ditemkopf" style="--r:${DRAR[it.r].c}">${gearIcon(it)}<div><h3>${itemName(it)}</h3>${e?`<p><b>${eName(it.t,e)}</b></p><p>${[eWirkt(it.t,e),...eMain(it.t,e)].join('<br>')}</p>`:'<p class="muted">Kein Enchantment</p>'}</div></div>
+ <button class="gross pp" data-a="eWurf"${g.tok>=1&&!g.ar&&!lauf?'':' disabled'}>Enchant <b>1</b> ${sym('dtok','mini')}</button>
+ <h3>Auto Enchant</h3><div class="wahl"><small>Ziel</small>${[2,3,4,5,6,7].map(r=>`<button style="color:${DRAR[r-1].c}" data-a="eZiel" data-v="${r}" aria-pressed="${a.ziel===r}"${lauf?' disabled':''}>${DRAR[r-1].n}</button>`).join('')}</div>
+ <div class="wahl"><small>Höchstens</small>${ELIM.map(x=>wk('eLim',x,x?kurz(x):'Alle',a.lim===x,lauf?' disabled':'')).join('')}</div>
+ <button class="gross" data-a="eAuto"${lauf||g.tok>=1&&!g.ar&&e<a.ziel?'':' disabled'}>${lauf?`Stoppen · ${kurz(a.n)}`:'Starten'}</button></section>
+ <section class="pane"><div class="dgscroll"><table class="erzt etab"><thead><tr><th>${ENCH[it.t].n}</th><th>Chance</th><th>Bonus</th><th>Rolls</th></tr></thead><tbody>${ERAR.map((p,i)=>`<tr${e===i+1?' class="da"':''}><td style="color:${DRAR[i].c}">${DRAR[i].n}</td><td>${prozent(p,2).replace(/,(\d)0 /,',$1 ')}</td><td>${[faktor(ENCH[it.t].w[i]),...eMain(it.t,i+1)].join('<br>')}</td><td>${kurz(g.eStat[i])}</td></tr>`).join('')}</tbody></table></div><dl class="fliste dgwerte">${dgZeile('Rolls gesamt',kurz(g.eN))}</dl></section></div>`;}
+function vLager(it){const g=s.dg,l=Object.keys(ENCH).flatMap(t=>[7,6,5].map(r=>[t,r,g.sto[t+':'+r]||0])).filter(x=>x[2]);
+ return`<div class="dgkampf gleich ench"><section class="pane">${eItems()}<div class="ditemkopf" style="--r:${DRAR[it.r].c}">${gearIcon(it)}<div><h3>${itemName(it)}</h3><p>${it.e?`<b>${eName(it.t,it.e)}</b>`:'Kein Enchantment'}</p></div></div>
+ ${[7,6,5].filter(r=>g.sto[it.t+':'+r]).map(r=>{const c=ePreis(s,r);return`<div class="up"><i class="epunkt weit" style="--e:${DRAR[r-1].c}"></i><div><b>${eName(it.t,r)}</b><small>${[eWirkt(it.t,r),...eMain(it.t,r)].join('<br>')}</small></div><button data-a="eAn" data-v="${r}"${g.coins>=c&&!g.ar&&it.e!==r?'':' disabled'}>Anbringen<br>${kurz(c)} Coins</button></div>`;}).join('')||`<p class="muted">Nichts für ${DTYP[it.t].n} im Storage</p>`}
+ <button class="gross" data-a="eRaus"${behaeltE(it)&&!g.ar?'':' disabled'}>Ins Storage lösen</button></section>
+ <section class="pane"><h3>Storage</h3>${l.map(([t,r,n])=>`<div class="milestone">${gearIcon({t,r:r-1})}<span><b>${eName(t,r)}</b><small>${DTYP[t].n}, ${[eWirkt(t,r),...eMain(t,r)].join(', ')}</small></span><b class="mini">${kurz(n)}</b></div>`).join('')||'<p class="muted">Leer</p>'}</section></div>`;}
+
 const AUSBAUACT={
+ bSicht(d){bSicht=d.v;$('#inhalt').scrollTop=0;},bZone(d){bZone=+d.v;},
+ dgRebirth(){const g=s.dg;if(!rbGeht(s))return;const n=g.inv.filter(behaeltE).length;dialog({titel:'Dungeon Rebirth?',ja:'Rebirth',gefahr:true,
+  text:`<p><b>Zurückgesetzt:</b> Stage, Dungeon Coins, Coin-Upgrades, Equipment und Inventar (${g.inv.length} Items).</p><p><b>Bleibt:</b> permanente Chest-Funde, Multi-Stage, Dungeon Runes, Gems, Chests, Arena-Highscore, Bestiary, Milestones, Enchant Tokens, Storage, Loadout-Einstellungen und das ganze Hauptspiel.</p>${n?`<p>${n} übertragbare ${n>1?'Enchantments kommen':'Enchantment kommt'} ins Storage.</p>`:''}<p><b>Dauerhaft dazu:</b></p>${rbText(rbLohn(g.rb+1)).map(t=>`<p class="mint">${t}</p>`).join('')}`,
+  tat(){sichere('vor Dungeon Rebirth');if(dgRebirth(s)){eItem=dgAuswahl=null;bSicht='kampf';save();toast(`Dungeon Rebirth ${s.dg.rb}`);}}});},
+ eSicht(d){eSicht=d.v;$('#inhalt').scrollTop=0;},eItem(d){if(!s.dg.ea.an)eItem=+d.v;},dgEnch(d){eItem=+d.v;eSicht='ench';dgSeite='ench';$('#inhalt').scrollTop=0;},
+ eWurf(){const it=eWahl(),vor=it&&it.e||0,r=eWurf(s,it);if(r>ENCH_WEG)toast(`${DRAR[r-1].n} ${ENCH[it.t].n}!${r<=vor?' Im Storage.':''}`);},
+ eZiel(d){s.dg.ea.ziel=+d.v;},eLim(d){s.dg.ea.lim=+d.v;},eAuto(){const a=s.dg.ea,it=eWahl();if(a.an)a.an=0;else if(it)eAutoStart(s,it.id);},
+ eRaus(){eRaus(s,eWahl());},eAn(d){const it=eWahl(),r=+d.v,tat=()=>{if(it&&eAn(s,it.id,r))toast(`${DRAR[r-1].n} ${ENCH[it.t].n} angebracht`);};if(!it||(it.e||0)<=r)return tat();
+  dialog({titel:'Besseres Enchantment ersetzen?',ja:'Ersetzen',text:`<p>${eName(it.t,it.e)} kommt ins Storage, ${eName(it.t,r)} kommt auf das Item.</p>`,tat});},
  condense(){const g=condPlus(s);if(!condGeht(s))return;const l=COND.boni.filter(b=>s.cond+g>=b.ab);dialog({titel:'Condense?',ja:'Condense',
   text:`<dl class="fliste">${condZeile('Condensed Dust',fmt(s.cond,0),fmt(s.cond+g,0))}${l.map(b=>condZeile(condName(b.key),faktor(condBonus(s.cond,b)),faktor(condBonus(s.cond+g,b)))).join('')}</dl><p><b>Zurückgesetzt:</b> Rune Dust und alle Runen-Kopien.</p><p><b>Bleibt:</b> Fusionen, Rune Upgrades, Entdeckungen, Dungeon Runes und Statistiken.</p>`,
   tat(){sichere('vor Condense');const n=condense(s);save();if(n)toast(`+${fmt(n,0)} Condensed Dust`);}});},

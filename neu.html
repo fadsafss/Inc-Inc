@@ -759,6 +759,10 @@ button.ditem:hover{filter:brightness(1.15)}
 @media(max-width:900px){.dgkampf.gleich{grid-template-columns:minmax(0,1fr)}}
 .condZahl{display:flex;align-items:center;gap:1rem;margin-bottom:.8rem}.condZahl .ic{width:4rem;height:4rem}.condZahl b{display:block;font-size:2.2rem;line-height:1.1;color:var(--lila,#c9a8ff)}.condZahl span{color:var(--matt)}.cond .gross{width:100%;margin-top:1rem}
 .fliste i{font-style:normal}
+.bbild{display:block;width:3.6rem;height:3.6rem;background:no-repeat center/contain}.best .leer .bbild{filter:brightness(0) opacity(.6);animation:none}.best .oindex{grid-template-columns:repeat(auto-fill,minmax(15rem,1fr))}.best .oindex h3 small{display:inline;color:var(--gold);font-size:1rem}.bzonen{margin-bottom:.8rem}
+.epunkt{position:absolute;left:.3rem;top:.3rem;width:.75rem;height:.75rem;transform:rotate(45deg);background:var(--e);border:2px solid #14101f}.epunkt.weit{position:static;flex:none;width:1.4rem;height:1.4rem;margin:.6rem;justify-self:center}.ench .ditems{overflow:visible}
+.ench .ditems{margin-bottom:.8rem}.ench .ditem{height:5rem}.etab td{vertical-align:top}.etab .da td{background:#ffffff14}.eztext{margin:.5rem 0}.ench .milestone>.mini{width:auto;height:auto;font-size:1.4rem;color:var(--text)}.ench .gross{margin-block:.6rem}.ench .pane>.wahl small{width:100%}.ench .pane>.wahl button{padding-inline:.75rem}
+@media(min-width:901px){.dg .dgnav button{min-width:0;flex:1 1 0}}
 /* ---- Stat Breakdown, Backups, Performance Mode ---- */
 .bdw{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}.bdw button{padding:.45rem 1rem;border-radius:.7rem;background:#2d2d42;border:2px solid var(--rand);font-size:1.1rem}
 .bdw button[aria-pressed=true]{border-color:#c094ff;background:linear-gradient(#7247b3,#4a2d84)}
@@ -1122,8 +1126,8 @@ const ASC=[
   neu:['Sechs neue Erze','Mine bis Tiefe 2.500','Ore Luck, Multi Mine, Double Ore, Critical Mine, Ore Magnet, Index Power','Stats, Runen, Mine und Upgrades bleiben']},
  {n:'Dungeon',weich:true,pp:5e20,tiefe:170,boni:{luck:2,speed:1.5,bulk:1.5,dust:2,runeeff:1.1},
   neu:['Dungeon mit Bossen','Equipment und Chests','Dungeon Runes','Arena','Stats, Runen, Mine und Upgrades bleiben']},
- {n:'Limit Break',weich:true,stage:1000,boni:{}, // Wirkung in dungeon.js, siehe LIMIT
-  neu:['Attack Speed über 5/s wird zu Damage','Crit Chance über 100 % wird zu Damage','Base Damage, Health und Defense ohne Level-Grenze','Stats, Runen, Mine und Upgrades bleiben']}
+ {n:'Limit Break',weich:true,stage:1000,pp:1e32,boni:{frost:1.5,dust:1.5,credit:1.5}, // Wirkung im Dungeon: LIMIT in dungeon.js
+  neu:['Dungeon Rebirth','Enchantments, Enchant Tokens und Storage','Attack Speed über 5/s wird zu Damage','Crit Chance über 100 % wird zu Damage','Base Damage, Health und Defense ohne Level-Grenze','Stats, Runen, Mine und Upgrades bleiben']}
 ];
 /* Ab dieser Ascension behält ein Ascension-Reset seltene Runen. Welche: POOLS[].halten oder h:true/false an der Rune */
 const RETENTION={ab:3};
@@ -1289,6 +1293,8 @@ function jederBonus(s,ruf){
  gr='Singularity';if(s.sing>0){const l=Math.log10(1+s.sing);for(const k in FUSION.wirkung)fn(k,1+FUSION.wirkung[k]*l,'Singularity');}
  gr='Mining';for(const k in s.index){const b=indexBonus(s,k);if(b>1)fn(INDEX.erz[k][0],b,'Ore Index: '+indexName(k));}
  gr='Condensed Dust';if(s.cond)for(const b of COND.boni)if(b.key!=='dgcoin')fn(b.key,condBonus(s.cond,b),'Condensed Dust');
+ if(s.asc>=DCFG.ab){gr='Bestiary';for(const k of['dust','credit'])if(s.dg.best.f[k])fn(k,s.dg.best.f[k],'Bestiary');}
+ if(s.asc>=6){gr='Rebirth';rbHaupt(s,fn);gr='Enchantments';enchBoni(s,fn);}
  gr='Arena';dgBoni(s,fn);
  gr='Sonstiges'; for(const k in R.m)fn(k,R.m[k],'Challenge-Regel');
  if(s.wth){const w=WEATHER.find(w=>w.id===s.wth.id),m=s.wth.hit?w.h:w.m;for(const k in m)fn(k,m[k],w.n);}
@@ -1338,7 +1344,7 @@ const treeDa=(s,n)=>(n.asc||0)<=s.asc,treeOffen=(s,n)=>treeDa(s,n)&&(!n.r||!!s.t
 const treeKauf=(s,n)=>treeOffen(s,n)&&(s.tree[n.id]||0)<(n.max||1)&&s.frost>=lvCost(n,s.tree[n.id]||0);
 function buyTree(s,id){const n=TREE.find(n=>n.id===id),l=s.tree[id]||0;if(!n||!treeKauf(s,n))return false;s.frost-=lvCost(n,l);s.tree[id]=l+1;E=compute(s);return true;}
 /* Ascension */
-function ascFordert(s){const a=ASC[s.asc];if(!a)return[];if(a.stage)return[{n:'Stage im Dungeon',k:'Stage',hat:s.dg.max,soll:a.stage,ok:s.dg.max>=a.stage}];const frei=s.asc===0&&s.ascFrei;
+function ascFordert(s){const a=ASC[s.asc];if(!a)return[];if(a.stage)return[{n:'Stage im Dungeon',k:'Stage',hat:s.dg.max,soll:a.stage,ok:s.dg.max>=a.stage},{n:'Prestige Points in dieser Ascension',k:'PP verdient',hat:s.ascPP,soll:a.pp,ok:s.ascPP>=a.pp}];const frei=s.asc===0&&s.ascFrei;
  return[['Prestige Points in dieser Ascension',s.ascPP,a.pp,'PP verdient'],['Tiefe der Mine',U.mine(s)?s.mine.d:0,a.tiefe,'Minentiefe']].map(([n,hat,soll,k])=>({n,k,hat,soll,ok:!!frei||hat>=soll}));}
 const ascBereit=s=>!!ASC[s.asc]&&ascFordert(s).every(f=>f.ok);
 /* Setzt alles unterhalb der Ascension zurück. Nur was hier steht, geht verloren. Behaltene Runen geben keinen Dust. */
@@ -1472,7 +1478,7 @@ function advance(s,sec,out){const n=sec<=.5?1:Math.ceil(sec/(compute(s).respawn<
 /*>>> src/dungeon.js *//* ==========================================================================
    DUNGEON (ab Ascension 5) ohne Oberfläche. Läuft in step() mit und hält nichts außerhalb von s.dg fest.
    Balancing: DCFG, WEG, DSTAT, DTYP, DRAR, LOOT, DUPS, CHEST, CHESTW, PERM, DRUNE, DPACK, DRUP, ARENA.
-   s.dg gilt für immer, keine Ascension setzt es zurück. Alle Zahlen sind erste Schätzungen.
+   s.dg gilt für immer, keine Ascension setzt es zurück, nur der Dungeon Rebirth einen Teil davon. Alle Zahlen sind erste Schätzungen.
    Der Dungeon wirkt nur über die Arena (dgBoni) auf den Rest des Spiels, der Rest wirkt gar nicht auf den Dungeon.
    ========================================================================== */
 const DCFG={ab:5,
@@ -1592,7 +1598,7 @@ function dgMerge(g,roh=g){ // roh: Stand vor dem Auffüllen mit Standardwerten
  if(g.vorAr&&typeof g.vorAr==='object'){n.eq={};for(const[sl]of SLOTS){const it=n.inv.find(i=>i.id===g.vorAr[sl]);if(it&&DTYP[it.t].slot===sl)n.eq[sl]=it.id;}} // mitten in der Arena geschlossen
  return n;}
 function itemPruef(it){const T=it&&DTYP[it.t];if(!T||!DRAR[it.r]||!(it.l0>=1)||!Array.isArray(it.s))return null;const k=new Set(),st=it.s.filter(x=>Array.isArray(x)&&T.st[x[0]]&&!k.has(x[0])&&k.add(x[0])&&x[1]>=0&&x[1]<=1).slice(0,4).map(x=>[x[0],x[1]]);
- return st.length?{id:Math.floor(it.id)||0,t:it.t,r:it.r,l0:Math.min(1e5,Math.floor(it.l0)),u:Math.min(DRAR[it.r].up,Math.max(0,Math.floor(it.u)||0)),s:st,lock:it.lock?1:0}:null;}
+ return st.length?{id:Math.floor(it.id)||0,t:it.t,r:it.r,l0:Math.min(1e5,Math.floor(it.l0)),u:Math.min(DRAR[it.r].up,Math.max(0,Math.floor(it.u)||0)),s:st,lock:it.lock?1:0,...(it.e>=1&&it.e<=7?{e:Math.floor(it.e)}:{})}:null;}
 
 /* ---- Items ----
    {id, t Art, r Rarity, l0 Level beim Drop, u Upgrades, s [[Wert, Wurf 0..1], ...], lock}. Gespeichert wird nur der Wurf, der Wert folgt daraus. */
@@ -1610,7 +1616,7 @@ function dgItem(s,stufe,t,r){
  const T=DTYP[t],[a,b]=DRAR[r].st,n=a+Math.floor(Math.random()*(b-a+1)),pool=Object.keys(T.st),st=[];
  if(T.fest){st.push(T.fest);pool.splice(pool.indexOf(T.fest),1);}
  while(st.length<n&&pool.length)st.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
- return{id:s.dg.nid++,t,r,l0:Math.max(1,Math.floor(stufe)),u:0,s:st.map(k=>[k,Math.random()]),lock:0};}
+ return{id:s.dg.nid++,t,r,l0:Math.max(1,Math.floor(stufe)),u:0,s:st.map(k=>[k,1-(1-Math.random())*(1-rbBoni(s.dg.rb).qual)]),lock:0};}
 const dgHat=(s,id)=>s.dg.inv.find(i=>i.id===id),dgTraegt=(s,id)=>Object.values(s.dg.eq).includes(id);
 const iPreis=it=>glatt(DCFG.upC*Math.pow(DCFG.upLW,iLevel(it))*Math.pow(DCFG.upUW,it.u)*(1+it.r*.6));
 const iVerkauf=it=>glatt(DCFG.verkauf*Math.pow(DCFG.upLW,iLevel(it))*(1+it.r));
@@ -1639,7 +1645,7 @@ const itemVon=(s,x)=>typeof x==='object'?x:dgHat(s,x);
 function dgEquip(s,id){const it=dgHat(s,id);if(!it||s.dg.ar)return false;s.dg.eq=mitItem(s,s.dg.eq,it);dgNeu();return true;}
 function dgAb(s,slot){if(s.dg.ar||!s.dg.eq[slot])return false;delete s.dg.eq[slot];dgNeu();return true;}
 function dgLock(s,id){const it=dgHat(s,id);if(it){it.lock=it.lock?0:1;dgVer++;}}
-function dgSell(s,id){const it=dgHat(s,id);if(!it||!darfWeg(s,it))return 0;const c=iVerkauf(it);raus(s,it);gibCoins(s,c);s.dg.voll=0;return c;}
+function dgSell(s,id){const it=dgHat(s,id);if(!it||!darfWeg(s,it))return 0;eRaus(s,it);const c=iVerkauf(it);raus(s,it);gibCoins(s,c);s.dg.voll=0;return c;}
 const dgFreie=s=>s.dg.inv.filter(i=>darfWeg(s,i));
 const dgItemUp=(s,it)=>!s.dg.ar&&it.u<iMax(it)&&s.dg.coins>=iPreis(it);
 function dgUpItem(s,id){const it=dgHat(s,id);if(!it||!dgItemUp(s,it))return false;s.dg.coins-=iPreis(it);it.u++;dgNeu();return true;}
@@ -1658,7 +1664,7 @@ function dgWerte(s,eq=s.dg.eq){const g=s.dg,i={},r={},u=k=>(DUPI[k].p||0)*(g.up[
  const w={dmg:(DCFG.dmg*f('dmg')+i.fd)*(1+i.md)*al('dmg')*r.dmg,hp:(DCFG.hp*f('hp')+i.fh)*(1+i.mh)*al('hp')*r.hp,def:(DCFG.def*f('def')+i.ff)*(1+i.mf)*al('def')*r.def,
   asRoh:(DCFG.as+u('as')+i.as)*(1+i.am)*r.as,ccRoh:DCFG.cc+u('cc')+i.cc+r.cc,cd:DCFG.cd+u('cd')+i.cd+r.cd,rs:1+u('rs')+i.rs,
   coin:(1+u('coin')+i.co)*r.coin*(1+permWert(g,'coin')),gear:(1+u('gear'))*(1+permWert(g,'gear')),chest:(1+u('chest'))*r.chest*(1+permWert(g,'chest')),hits:1+permWert(g,'hits'),kills:1+permWert(g,'kills'),skip:Math.min(DCFG.skipMax,permWert(g,'stage'))};
- dgQuellen(s,(k,f)=>{w[k==='as'?'asRoh':k]*=f;});w.i=i;w.r=r;
+ dgQuellen(s,(k,f)=>{if(k in w||k==='as')w[k==='as'?'asRoh':k]*=f;},eq);w.i=i;w.r=r;
  w.as=Math.min(DCFG.asMax,w.asRoh);w.cc=Math.min(DCFG.ccMax,w.ccRoh);w.limit=s.asc>=LIMIT.ab?Math.max(1,w.asRoh/DCFG.asMax)*(1+Math.max(0,w.ccRoh-DCFG.ccMax)):1;w.dmg*=w.limit;w.dps=w.dmg*w.as*w.hits*(1+w.cc*(w.cd-1));w.respawn=Math.max(DCFG.respawnMin,DCFG.respawn/w.rs);return w;}
 const dgW=s=>{if(!dW||dWs!==s.dg){dW=dgWerte(s);dWs=s.dg;}return dW;};
 const gearScore=s=>Object.values(s.dg.eq).reduce((a,id)=>{const it=dgHat(s,id);return a+(it?iScore(it):0);},0);
@@ -1714,11 +1720,11 @@ const festerTreffer=w=>w.dmg*w.hits*(w.cc>=1?w.cd:1);
 function dgSkip(s,st){const g=s.dg,w=dgW(s);if(!w.skip||!g.ein||g.farm||g.ar||istBoss(st)||st!==g.max)return 0;const d=festerTreffer(w);let n=0;
  while(n<Math.min(w.skip,DCFG.skipMax)){const x=st+1+n;if(istBoss(x)||zone(x)!==zone(x-1)||feind(x).hp>d)break;n++;}return n;}
 /* Loot genau einer Stufe, gerechnet auf der letzten übersprungenen. Was im Kampf schon ausgezahlt wurde, geht davon ab. */
-function skipLohn(s,st,out){const g=s.dg,w=dgW(s),n=dgSiege(st),tw=mischung(CHESTW,st),c=Math.max(0,feind(st).coins*w.coin*n-g.paid);if(c)gibCoins(s,c);
+function skipLohn(s,st,out){const g=s.dg,w=dgW(s),n=siegeSoll(g,st),tw=mischung(CHESTW,st),c=Math.max(0,feind(st).coins*w.coin*n-g.paid);if(c)gibCoins(s,c);
  for(let i=Math.max(0,n-g.rolls);i>0;i--){if(Math.random()<gearChance(s,st))gibItem(s,dgItem(s,st),out);if(Math.random()<chestChance(s,st))g.chests[ziehe(tw)]++;}}
-function dgKill(s,out){const g=s.dg,k=g.kampf,st=g.stufe;k.n++;g.life.kills++;if(st===g.max&&k.h>1)g.ein=0;if(istBoss(st))g.life.boss++;belohne(s,st,out);
+function dgKill(s,out){const g=s.dg,k=g.kampf,st=g.stufe;k.n++;g.life.kills++;if(st===g.max&&k.h>1)g.ein=0;if(istBoss(st))g.life.boss++;bestZaehl(s,st);belohne(s,st,out);
  k.re=dgW(s).respawn*(istBoss(st)?DCFG.boss.respawn:1);k.f=0;k.hp=Math.min(dgW(s).hp,k.hp+dgW(s).hp*DCFG.heil);
- if(st===g.max&&(g.sieg+=istBoss(st)?1:dgW(s).kills)>=dgSiege(st)){const n=dgSkip(s,st);if(n){skipLohn(s,st+n,out);g.skip={n,z:performance.now()};if(out)out.push({k:'dgSkip',n});}g.sieg=g.paid=g.rolls=0;g.ein=1;g.max=Math.min(DCFG.stMax,g.max+1+n);}
+ if(st===g.max&&(g.sieg+=istBoss(st)?1:dgW(s).kills)>=siegeSoll(g,st)){const n=dgSkip(s,st);if(n){skipLohn(s,st+n,out);g.skip={n,z:performance.now()};if(out)out.push({k:'dgSkip',n});}g.sieg=g.paid=g.rolls=0;g.ein=1;g.max=Math.min(DCFG.stMax,g.max+1+n);}
  if(!g.farm&&g.stufe<g.max){if(g.zurueck>0)g.zurueck--;if(g.zurueck<=0){const re=k.re;dgStufe(s,g.max);g.kampf.re=re;g.kampf.f=0;g.kampf.d=k.d;g.kampf.c=k.c;}}}
 /* Niederlage: nichts geht verloren, weiter eine Stufe darunter */
 function dgTod(s){const g=s.dg;g.life.tode++;if(g.stufe===g.max){g.sieg=0;g.ein=1;}g.zurueck=DCFG.erneut;const st=g.stufe-1;if(st>0)dgStufe(s,istBoss(st)?st-1:st); // nicht auf einem Boss landen
@@ -1729,7 +1735,7 @@ function farmUhr(g,dt){if(farm.g!==g)farm={g,z:0,l:[]};farm.z+=dt;const l=farm.l
 function farmLog(g,kills,coins,gear,chests){if(farm.g===g)farm.l.push([farm.z,kills,coins,gear,chests]);}
 function dgStep(s,dt,out){
  farmUhr(s.dg,dt);
- dgRollen(s,dt,out);if(s.dg.ar){arenaStep(s,dt,out);return;}
+ dgRollen(s,dt,out);eAutoStep(s,dt,out);if(s.dg.ar){arenaStep(s,dt,out);return;}
  const g=s.dg;if(!g.kampf)g.kampf=neuKampf(s);let rest=dt,schutzZ=0;
  while(rest>1e-9&&schutzZ++<500){const k=g.kampf,w=dgW(s);k.hp=Math.min(k.hp,w.hp);k.tS=Math.min(k.tS,1/w.as);
   if(k.re>0){const t=Math.min(k.re,rest);k.re-=t;rest-=t;k.hp=Math.min(w.hp,k.hp+w.hp*DCFG.regen*t);if(k.re<=1e-9){const f=feind(g.stufe);k.re=k.z=k.h=0;k.f=k.fx=f.hp*(spawnData(g).v===4?2:1);k.tS=Math.min(k.tS,1/w.as);k.tF=DCFG.feindTakt;}continue;}
@@ -1743,7 +1749,7 @@ const chestGems=(s,i)=>CHEST[i].gems.map(x=>x*(1+permWert(s.dg,'gem')));
 function dgOpen(s,i,n){const g=s.dg;n=Math.min(Math.floor(n),g.chests[i]||0);if(n<1)return null;const[a,b]=CHEST[i].gems,neu=[];let roh=0;const mult=1+permWert(g,'gem');
  if(n<=2000)for(let j=0;j<n;j++)roh+=a+Math.floor(Math.random()*(b-a+1));else roh=Math.round(n*(a+b)/2);
  for(const p of PERM){const l=g.perm[p.id]||(g.perm[p.id]=CHEST.map(()=>0));if(!l[i]&&sample(n,p.p)>0){l[i]=1;neu.push(p.id);}}
- const gems=Math.round(roh*mult);g.chests[i]-=n;g.gems=plus(g.gems,gems);g.life.gems=plus(g.life.gems,gems);g.life.chests=plus(g.life.chests,n);if(neu.length)dgNeu();return{n,gems,neu,i};}
+ const gems=Math.round(roh*mult);g.chests[i]-=n;g.gems=plus(g.gems,gems);g.life.gems=plus(g.life.gems,gems);g.life.chests=plus(g.life.chests,n);if(neu.length)dgNeu();return{n,gems,neu,i,tok:gibTok(s,i,n)};}
 
 /* ---- Dungeon Runes ---- */
 const drWert=(g,id)=>Math.pow(DRUPI[id].f,g.rup[id]||0),drSpeed=g=>DCFG.rollSpeed*drWert(g,'speed');
@@ -1805,13 +1811,16 @@ function dgBreakdown(s,k){
  else if(k==='as'){z('Base','+',DCFG.as);z('Upgrades','+',u('as'));z('Equipment','+',i.as);z('Equipment %','×',1+i.am);z('Dungeon Runes','×',r.as);}
  else if(k==='cc'||k==='cd'){z('Base','+',DCFG[k]);z('Upgrades','+',u(k));z('Equipment','+',i[k]);z('Dungeon Runes','+',r[k]);}
  else{z('Base','+',1);z('Upgrades','+',u(k));if(k==='coin')z('Equipment','+',i.co);if(k!=='gear')z('Dungeon Runes','×',r[k]);z('Chests','×',1+permWert(g,k));}
- dgQuellen(s,(b,f,n)=>{if(b===k)z(n,'×',f);});
+ dgQuellen(s,(b,f,n)=>{if(b===k)z(n,'×',f);},g.eq);
  let v=0;for(const x of l)v=x.art==='+'?v+x.v:v*x.v;
  if((k==='as'||k==='cc')&&v>w[k]){z('Höchstwert','×',w[k]/v);v=w[k];}
  if(k==='dmg'&&w.limit!==1){z('Limit Break','×',w.limit);v*=w.limit;}
  return{n:BD_DGN[k],teile:l,wert:v,ist:w[k]};}
 /* Dauerhafte Dungeon-Boni von außerhalb der Ausrüstung: fn(Wert, Faktor, Herkunft). dgWerte() multipliziert sie. */
-function dgQuellen(s,fn){
+function dgQuellen(s,fn,eq){const g=s.dg;
+ for(const k in g.best.f)fn(k,g.best.f[k],'Bestiary');
+ if(g.rb){const r=rbBoni(g.rb);for(const k of['dmg','hp','coin'])if(r[k]!==1)fn(k,r[k],'Rebirth');}
+ for(const sl in eq){const it=itemVon(s,eq[sl]);if(it&&it.e)fn(ENCH[it.t].k,ENCH[it.t].w[it.e-1],'Enchantments');}
  for(const b of COND.boni)if(b.key==='dgcoin'&&s.cond>=b.ab)fn('coin',condBonus(s.cond,b),'Condensed Dust');
 }
 
@@ -1851,7 +1860,7 @@ const AEQ={score:['Score'],dmg:['Damage',1],dps:['DPS',1],surv:['Survivability',
 const AEW={dps:'DPS',dmg:'Damage',hp:'Health',def:'Defense',coin:'Dungeon Coins',rs:'Respawn Speed'}; // Gewichte 0 bis 3 für 'eigen'
 const aeArt=s=>AEQ[s.dg.ae.art][1]&&!mi(s,'aeplus')?'score':s.dg.ae.art;
 function aeWert(s,eq,art=aeArt(s)){
- if(art==='score')return Object.values(eq).reduce((a,x)=>a+(x?iScore(itemVon(s,x)):0),0);
+ if(art==='score')return Object.values(eq).reduce((a,x)=>{const it=x&&itemVon(s,x);return a+(it?iScore(it)*eFaktor(it):0);},0);
  const w=dgWerte(s,eq),p=stufeKraft(s.dg.stufe),l=Math.log;
  if(art==='dmg')return l(w.dmg);if(art==='dps')return l(w.dps);if(art==='surv')return l(ehp(w,p));
  if(art==='farm'){const f=feind(s.dg.stufe),z=w.respawn+Math.max(1/w.as,f.hp/w.dps);return l(w.coin/z)+.25*l(w.gear*w.chest);}
@@ -1887,13 +1896,14 @@ const VFQ=[0,.5,.7,.85,.95],VFS=[0,60,80,100,120];
 const ENCH_WEG=4; // ab dieser Rarity ist ein Enchantment übertragbar
 const darfWeg=(s,it)=>!it.lock&&!dgTraegt(s,it.id)&&!imLoadout(s.dg,it.id);
 const behaeltE=it=>(it.e||0)>ENCH_WEG;
-function nuetzlich(s,it){const g=s.dg,voll=x=>({...x,u:iMax(x)}),e={};for(const k in g.eq){const x=dgHat(s,g.eq[k]);if(x)e[k]=voll(x);}const n=mitItem(s,e,voll(it));return aeWert(s,n,'bal')>aeWert(s,e,'bal')+1e-9;}
+/* Beide Seiten voll ausgebaut; ein übertragbares Enchantment des Getragenen zieht im Vergleich mit um */
+function nuetzlich(s,it){const g=s.dg,voll=x=>({...x,u:iMax(x)}),e={},da=dgHat(s,g.eq[DTYP[it.t].slot]);if(da&&da.t===it.t&&behaeltE(da))it={...it,e:Math.max(it.e||0,da.e)};for(const k in g.eq){const x=dgHat(s,g.eq[k]);if(x)e[k]=voll(x);}const n=mitItem(s,e,voll(it));return aeWert(s,n,'bal')>aeWert(s,e,'bal')+1e-9;}
 function autoWeg(s,it){const g=s.dg,v=g.vf;if(!mi(s,'verk')||!g.verk[it.r]||v.typ[it.t]||behaeltE(it)||it.lock)return false;
  if(mi(s,'vq')){if(v.q&&iQual(it)>=v.q)return false;const alt=v.sc&&dgHat(s,g.eq[DTYP[it.t].slot]);if(alt&&iScore(it)>=iScore(alt)*v.sc/100)return false;}
  if(mi(s,'vplus')&&it.s.some(x=>v.st[x[0]]))return false;
  return!(v.besser&&nuetzlich(s,it));}
 /* Felder in s.dg und ihre Prüfung beim Laden */
-const ausbauNeu=()=>({frei:{},ae:{an:0,art:'score',w:{dps:2,hp:1,def:1}},lo:LONAME.map(n=>({n,eq:{},ae:null})),loAkt:-1,loAr:0,loArI:2,vorAr:null,vf:{typ:{},q:0,sc:0,besser:1,st:{}}});
+const ausbauNeu=()=>({frei:{},ae:{an:0,art:'score',w:{dps:2,hp:1,def:1}},lo:LONAME.map(n=>({n,eq:{},ae:null})),loAkt:-1,loAr:0,loArI:2,vorAr:null,vf:{typ:{},q:0,sc:0,besser:1,st:{}},best:bestNeu(),rb:0,rek:0,tok:0,tokG:0,eN:0,eStat:ERAR.map(()=>0),sto:{},ea:{an:0,id:0,ziel:5,lim:100,n:0}});
 function ausbauMerge(n,g,roh){
  const ae=x=>{const w={};for(const k in AEW){const v=Math.floor(x&&x.w&&x.w[k]);if(v>0)w[k]=Math.min(3,v);}return{an:x&&x.an?1:0,art:x&&AEQ[x.art]&&Object.hasOwn(AEQ,x.art)?x.art:'score',w};},an=(m,d)=>{const r={};for(const k in m||{})if(Object.hasOwn(d,k)&&m[k])r[k]=1;return r;};
  const eq=e=>{const r={};for(const[k]of SLOTS){const id=e&&e[k];if(Number.isInteger(id)&&id>0)r[k]=id;}return r;};
@@ -1901,7 +1911,12 @@ function ausbauMerge(n,g,roh){
  if(roh&&roh.ae)n.ae=ae(g.ae);
  n.lo=n.lo.map((l,i)=>{const x=g.lo&&g.lo[i];return x&&typeof x==='object'?{n:typeof x.n==='string'&&x.n.trim()?x.n.trim().slice(0,16):l.n,eq:eq(x.eq),ae:x.ae?ae(x.ae):null}:l;});
  n.loAkt=[0,1,2].includes(g.loAkt)?g.loAkt:-1;n.loAr=g.loAr?1:0;n.loArI=[0,1,2].includes(g.loArI)?g.loArI:2;
- const v=roh&&roh.vf;if(v)n.vf={typ:an(v.typ,DTYP),q:VFQ.includes(v.q)?v.q:0,sc:VFS.includes(v.sc)?v.sc:0,besser:v.besser?1:0,st:an(v.st,DSTAT)};else if(n.frei.verk)n.vf.besser=0;}
+ const v=roh&&roh.vf;if(v)n.vf={typ:an(v.typ,DTYP),q:VFQ.includes(v.q)?v.q:0,sc:VFS.includes(v.sc)?v.sc:0,besser:v.besser?1:0,st:an(v.st,DSTAT)};else if(n.frei.verk)n.vf.besser=0;
+ const z=(v,d=0)=>typeof v==='number'&&v>=0?Math.min(Math.floor(v),1e15):d;
+ if(roh&&roh.best){for(const k of['c','v'])n.best[k]=n.best[k].map((_,i)=>z(g.best&&g.best[k]&&g.best[k][i]));}else bestSchaetzen(n);bestRechne(n.best);
+ n.rb=z(g.rb);n.rek=Math.min(DCFG.stMax,z(g.rek));n.tok=z(g.tok);n.tokG=z(g.tokG);n.eN=z(g.eN);n.eStat=n.eStat.map((_,i)=>z(g.eStat&&g.eStat[i]));
+ for(const t in ENCH)for(let r=ENCH_WEG+1;r<=ERAR.length;r++){const x=z(g.sto&&g.sto[t+':'+r]);if(x)n.sto[t+':'+r]=x;}
+ if(g.ea)n.ea={an:0,id:0,ziel:Math.min(7,Math.max(2,z(g.ea.ziel,5))),lim:z(g.ea.lim,100),n:0};}
 
 /* ---- Condensed Rune Dust (ab Ascension 3) ----
    Hängt nur an der Summe des je umgewandelten Dusts: cond = (Summe / start)^exp, abgerundet. Viele kleine Resets bringen also nie mehr als ein großer.
@@ -1919,6 +1934,68 @@ const condGeht=s=>s.asc>=COND.ab&&condPlus(s)>=1;
 function condense(s){if(!condGeht(s))return 0;const g=condPlus(s);s.condDust=plus(s.condDust,s.dust);s.cond=plus(s.cond,g);s.condN++;s.dust=0;s.runes={};E=compute(s);return g;}
 let condEffM=[0,1];
 const condEffekt=s=>{if(condEffM[0]!==s.cond)condEffM=[s.cond,condBonus(s.cond,COND.boni.find(b=>b.key==='runeeff'))];return condEffM[1];};
+
+/* ---- Bestiary ----
+   best: c = Siege je Gegner (Zone × 6 + Gegner, 5 = Boss), v = Siege je Variante. f: daraus gerechnete Faktoren, nicht gespeichert.
+   Je Meilenstein addiert sich w auf den Bonus der Kategorie. Kategorien: eine je Gegner einer Zone, Bosse im Wechsel. */
+const BEST={mob:{z:[10,100,1e3,1e4,1e5],w:[.005,.005,.01,.015,.02],k:['coin','dmg','hp','chest','gear']},boss:{z:[10,50,250],w:[.02,.03,.05],k:['dust','credit']},
+ v:{z:[10,100,1e3],w:[.02,.03,.05],k:['','coin','gear','chest','dmg','dust']},regenbogen:{z:[1,5,25],w:[.02,.03,.05]}};
+const bestNeu=()=>({c:creatures.map(()=>0),v:rareNames.map(()=>0),f:{}});
+const bestArt=i=>i%6===5?{...BEST.boss,k:BEST.boss.k[Math.floor(i/6)%2]}:{...BEST.mob,k:BEST.mob.k[i%6]};
+const bestVar=i=>({...(i===5?BEST.regenbogen:BEST.v),k:BEST.v.k[i]});
+const bestStufe=(a,n)=>a.z.filter(z=>n>=z).length,bestWert=(a,n)=>a.w.slice(0,bestStufe(a,n)).reduce((x,y)=>x+y,0);
+function bestRechne(b){const f={};b.c.forEach((n,i)=>{const a=bestArt(i),w=bestWert(a,n);if(w)f[a.k]=(f[a.k]||1)+w;});b.v.forEach((n,i)=>{if(!i)return;const a=bestVar(i),w=bestWert(a,n);if(w)f[a.k]=(f[a.k]||1)+w;});b.f=f;}
+function bestZaehl(s,st){const g=s.dg,b=g.best,v=spawnData(g).v,i=zone(st)*6+(istBoss(st)?5:g.spawn.mob),z=(l,j,a)=>{l[j]++;if(a.z.includes(l[j])){bestRechne(b);dgNeu();}};z(b.c,i,bestArt(i));if(v)z(b.v,v,bestVar(v));}
+/* Stände von vor dem Bestiary: bekannte Siege nach Stufen auf die schon besuchten Gegner verteilt. Varianten beginnen bei 0. */
+function bestSchaetzen(n){if(!(n.life.kills>0))return;const w=n.best.c.map(()=>0),bw=w.slice();let sum=0,bs=0;for(let st=1;st<n.max;st++){const z=zone(st)*6;if(istBoss(st)){bw[z+5]++;bs++;}else{const k=dgSiege(st)/5;for(let m=0;m<5;m++)w[z+m]+=k;sum+=k*5;}}
+ const mobs=Math.max(0,n.life.kills-n.life.boss);n.best.c=w.map((x,i)=>i%6===5?(bs?Math.floor(n.life.boss*bw[i]/bs):0):sum?Math.floor(mobs*x/sum):0);}
+
+/* ---- Dungeon Rebirth (ab Ascension 6) ----
+   lohn[i]: Belohnung des (i+1)-ten Rebirths, bleibt für immer. Danach gibt jeder weitere noch einmal weiter. start gilt der höchste Wert, der Rest multipliziert sich.
+   sieg: Anteil der nötigen Siege auf Stufen, die schon einmal geschafft sind. qual: hebt jeden Wurf auf neuen Items. */
+const RB={ab:1000,plus:100,lohn:[{start:25,dmg:1.5,hp:1.5},{start:50,coin:2,tok:1.25},{dmg:1.5,hp:1.5,qual:.1,dust:1.5},{start:100,coin:2,credit:1.5},{sieg:.8,dmg:1.5,hp:1.5,tok:1.25},{start:150,qual:.1,coin:2}],weiter:{dmg:1.2,hp:1.2,coin:1.2}};
+const rbLohn=n=>RB.lohn[n-1]||RB.weiter;
+let rbM={n:-1};
+function rbBoni(n){if(rbM.n===n)return rbM.v;const v={dmg:1,hp:1,coin:1,tok:1,dust:1,credit:1,sieg:1,start:1,qual:0};for(let i=1;i<=n;i++){const l=rbLohn(i);for(const k in l)if(k==='start')v.start=Math.max(v.start,l.start);else if(k==='qual')v.qual+=l.qual;else v[k]=Math.min(1e100,v[k]*l[k]);}rbM={n,v};return v;}
+const dgRek=g=>Math.max(g.rek,g.max),rbStage=g=>RB.ab+RB.plus*g.rb,rbGeht=s=>s.asc>=6&&!s.dg.ar&&s.dg.max>=rbStage(s.dg);
+/* Nötige Siege auf einer Stufe. dgSiege() ist der Grundwert. */
+const siegeSoll=(g,st)=>istBoss(st)?1:Math.max(1,Math.ceil(dgSiege(st)*(g.rb&&st<=g.rek?rbBoni(g.rb).sieg:1)));
+/* Setzt den Lauf zurück. Übertragbare Enchantments kommen vorher ins Storage, auch von abgelegten Items. */
+function dgRebirth(s){if(!rbGeht(s))return false;const g=s.dg,n=dgNeuStand();for(const it of g.inv)eRaus(s,it);
+ g.rek=dgRek(g);g.rb++;for(const k of['sieg','farm','zurueck','coins','up','inv','eq','voll','ein','paid','rolls','kampf','spawn','skip'])g[k]=n[k];g.ea.an=0;g.ea.id=0;g.vorAr=null;for(const l of g.lo)l.eq={};g.loAkt=-1;
+ const st=rbBoni(g.rb).start;g.max=g.stufe=st;dgNeu();const c=dgW(s).coin;let x=0;for(let i=1;i<st;i++)x+=siegeSoll(g,i)*feind(i).coins*c;gibCoins(s,x);E=compute(s);return true;}
+function rbHaupt(s,fn){const r=rbBoni(s.dg.rb);for(const k of['dust','credit'])if(r[k]!==1)fn(k,r[k],'Rebirth');}
+
+/* ---- Enchantments (ab Ascension 6) ----
+   Item-Feld e: 0 keins, 1 bis 7 = Common bis Divine. k: Wert im Dungeon, w: Faktor je Rarity.
+   haupt: Boni im Hauptspiel ab Legendary (m, für starke Werte s), nur solange das Item getragen wird. Der Zweihänder ersetzt auch den Schild und trägt dessen Bonus mit. */
+const ERAR=[.95,.04,.007,.002,.0006,.0003,.0001]; // Chancen je Wurf, Summe 1
+const EW={dmg:[1.05,1.1,1.2,1.35,1.55,1.8,2.25],zwei:[1.07,1.14,1.28,1.5,1.8,2.2,2.9],schutz:[1.04,1.08,1.16,1.3,1.5,1.7,2],as:[1.02,1.04,1.07,1.1,1.15,1.2,1.3],cd:[1.03,1.06,1.1,1.16,1.24,1.34,1.5],m:[1.1,1.25,1.5],s:[1.05,1.12,1.25]};
+const ENCH={sw1:{n:'Sharpness',k:'dmg',w:EW.dmg,haupt:{cash:EW.m}},sw2:{n:'Brutality',k:'dmg',w:EW.zwei,haupt:{cash:EW.m,credit:EW.m}},schild:{n:'Protection',k:'def',w:EW.schutz,haupt:{credit:EW.m}},
+ helm:{n:'Vitality',k:'hp',w:EW.schutz,haupt:{luck:EW.m}},brust:{n:'Fortitude',k:'def',w:EW.schutz,haupt:{frost:EW.m}},hose:{n:'Endurance',k:'hp',w:EW.schutz,haupt:{dust:EW.m}},stiefel:{n:'Swiftness',k:'as',w:EW.as,haupt:{speed:EW.s}},
+ ring:{n:'Precision',k:'cd',w:EW.cd,haupt:{bulk:EW.s}},amulett:{n:'Fortune',k:'coin',w:EW.dmg,haupt:{sing:EW.s}}};
+const eFaktor=it=>it.e?ENCH[it.t].w[it.e-1]:1;
+/* Boni im Hauptspiel eines Items: [[Wert, Faktor], ...] */
+const eHaupt=(t,e)=>e>ENCH_WEG?Object.entries(ENCH[t].haupt).map(([k,l])=>[k,l[e-ENCH_WEG-1]]):[];
+function enchBoni(s,fn,eq=s.dg.eq){for(const sl in eq){const it=itemVon(s,eq[sl]);if(it&&it.e)for(const[k,f]of eHaupt(it.t,it.e))fn(k,f,ENCH[it.t].n);}}
+/* Tokens je Chest: Chance, von, bis. Bei rund 4.500 Chests je Stunde ab Stage 1.000 ergibt das etwa ein Legendary+ alle 25 Minuten. */
+const TOK=[[.05,1,1],[.1,1,1],[.25,1,1],[.5,1,1],[1,1,3]],tokSchnitt=i=>TOK[i][0]*(TOK[i][1]+TOK[i][2])/2;
+function gibTok(s,i,n){if(s.asc<6)return 0;const[p,a,b]=TOK[i],f=rbBoni(s.dg.rb).tok;let x=0;if(n<=2000)for(let j=0;j<n;j++){if(Math.random()<p)x+=a+Math.floor(Math.random()*(b-a+1));}else x=n*tokSchnitt(i);x*=f;x=Math.floor(x)+(Math.random()<x%1?1:0);s.dg.tok=plus(s.dg.tok,x);s.dg.tokG=plus(s.dg.tokG,x);return x;}
+const eLager=(g,t,r,n=1)=>{const k=t+':'+r,v=(g.sto[k]||0)+n;if(v>0)g.sto[k]=v;else delete g.sto[k];dgVer++;};
+/* Löst ein übertragbares Enchantment vom Item ins Storage */
+function eRaus(s,it){if(!it||!behaeltE(it)||s.dg.ar)return false;eLager(s.dg,it.t,it.e);it.e=0;dgNeu();return true;}
+/* Ein Wurf. Das bessere bleibt auf dem Item, ein übertragbares verdrängtes oder schwächeres kommt ins Storage. */
+function eWurf(s,it){const g=s.dg;if(s.asc<6||g.ar||!it||g.tok<1)return 0;g.tok--;g.eN++;const r=ziehe(ERAR)+1;g.eStat[r-1]++;const weg=r>(it.e||0)?it.e||0:r;if(r>(it.e||0)){it.e=r;dgNeu();}if(weg>ENCH_WEG)eLager(g,it.t,weg);return r;}
+/* Auto Enchant: höchstens EAUTO Würfe je Sekunde, endet am Ziel, am Limit oder ohne Tokens */
+const EAUTO=100;let eZ=0;
+function eAutoStart(s,id){const g=s.dg,it=dgHat(s,id);if(!it||s.asc<6||g.ar||g.tok<1||(it.e||0)>=g.ea.ziel)return false;Object.assign(g.ea,{an:1,id,n:0});eZ=0;return true;}
+function eAutoStep(s,dt,out){const g=s.dg,a=g.ea;if(!a.an||g.ar)return;const it=dgHat(s,a.id);eZ+=dt*EAUTO;let n=Math.min(5000,Math.floor(eZ));eZ%=1;
+ while(n-->0){if(!it||(it.e||0)>=a.ziel||g.tok<1||a.lim&&a.n>=a.lim){a.an=0;if(out)out.push({k:'dgEnch',it,n:a.n});return;}eWurf(s,it);a.n++;}}
+/* Preis fürs Anbringen: so viele Minuten normales Farmen auf der höchsten Stufe dieses Laufs, ohne Ausrüstung gerechnet.
+   Gewählte Stufe, Loadout und Damage ändern ihn also nicht. */
+const EMIN=[5,10,20];
+function ePreis(s,r){const g=s.dg,w=dgWerte(s,{}),st=Math.max(25,g.max);return glatt(DCFG.coins*wuchs('coins',st)*w.coin*w.kills/(w.respawn+.4)*60*EMIN[r-ENCH_WEG-1]);}
+function eAn(s,id,r){const g=s.dg,it=dgHat(s,id);if(!it||s.asc<6||g.ar||!(g.sto[it.t+':'+r]>0))return false;const c=ePreis(s,r);if(g.coins<c)return false;g.coins-=c;eRaus(s,it);eLager(g,it.t,r,-1);it.e=r;dgNeu();return true;}
 /*<<< src/ausbau.js */
 /*>>> src/dungeon-ui.js *//* ==========================================================================
    DUNGEON-OBERFLÄCHE. Liest nur s.dg und ruft die Funktionen aus dungeon.js auf, rechnet selbst nichts Spielrelevantes.
@@ -1942,6 +2019,8 @@ function dungeonArt({art,path,pen,oval,pos,spin,grad,ink,stone,glyph,gemCut,shin
  art.d_ring=c=>oval(24,30,15,15,'none',ink,8)+oval(24,30,15,15,'none',c,5)+path('M24 2L34 10L24 20L14 10Z',c,ink)+path('M24 2V20L14 10Z','#ffffff70');
  art.d_amulett=c=>pen('M7 4Q9 24 24 26Q39 24 41 4',gold,3)+path('M24 20L36 31L24 47L12 31Z',c,ink,2)+path('M24 20V47L12 31Z','#ffffff60');
  for(const t in DTYP){const f=art['d_'+t];delete art['d_'+t];rar.forEach((c,i)=>{art[t+'_'+i]=f(c);});art[t]=f(stahl);}
+ art.ench=path('M24 3L30 17L45 20L33 30L37 45L24 37L11 45L15 30L3 20L18 17Z',grad('ench','ffffff d9b6ff 9150e8 3b1670'),ink,2)+path('M24 3L24 37L11 45L15 30L3 20L18 17Z','#ffffff38')+path('M24 16L30 25L24 33L18 25Z',gold,ink,1.3);
+ art.dtok=path('M24 3L42 13V35L24 45L6 35V13Z',grad('dtok','f4e6ff b98cff 7b3fe0 321266'),ink,2)+path('M24 3V45L6 35V13Z','#ffffff33')+path('M24 12L28 21L37 24L28 27L24 36L20 27L11 24L20 21Z','#fff6c8',ink,1.3);
  CHEST.forEach((c,i)=>{const f=grad('chest'+i,['ffffff',c.c.slice(1),c.c.slice(1),'2a1838'].join(' '));art['chest'+i]=path('M4 20Q4 6 15 6H33Q44 6 44 20V24H4Z',f,ink,2)+path('M4 24H44V42H4Z',f,ink,2)+path('M4 20Q4 6 15 6H20V42H4Z','#ffffff30')+path('M10 7H15V42H10ZM33 7H38V42H33Z',i>2?stahl:gold,ink,1)+path('M19 20H29V31H19Z',gold,ink)+path('M22 23H26V28H22Z',ink)+(i>2?shine(36,8,5):'');});
  const marks=['M12 4V21M7 21H17M12 21V28M12 4L9 8M12 4L15 8','M12 27Q3 20 3 12Q4 6 9 8L12 11L15 8Q20 6 21 12Q21 20 12 27','M4 7L12 4L20 7V16Q19 24 12 28Q5 24 4 16Z','M3 10H14Q19 9 16 5M2 16H19Q23 17 20 22M5 22H12','M4 27L20 5M20 5H12M20 5V13M4 27L8 28M4 27L3 23','M12 4L15 13L12 28L9 13ZM5 13H19','M5 5L19 27M19 5L5 27M3 22L9 28M21 22L15 28','M3 13H21V26H3ZM3 13Q3 6 9 6H15Q21 6 21 13M12 15V20','M3 24L4 9L9 16L12 6L15 16L20 9L21 24Z','M12 3L20 8V17Q19 24 12 28Q5 24 4 17V8ZM8 15H16M12 11V20','M6 4L18 28M18 4L6 28M12 4V28','M2 12L7 17L12 4L17 17L22 12L19 26H5ZM8 21H16'];
  DRUNE.forEach((r,i)=>art['dr_'+r.id]=stone(47+i,glyph(marks[i]),i>7));
@@ -1983,7 +2062,7 @@ function feindSvg(st,arena){const P=(d,f,o='')=>`<path d="${d}" fill="${f}"${o}/
 
 /* ---- Bausteine ---- */
 let dgSeite='battle',dgAuswahl=null,dgSort='score',dgFilter='alle',dgLetzteTruhe=null,drSicht='samm',drWahl=null;
-const DGSEITEN=[['battle','Battle','challenge'],['gear','Equipment','brust_2'],['up','Upgrades','balken'],['chests','Chests','chest2'],['runes','Runes','dr_monarch'],['arena','Arena','menu-Achievements']];
+const DGSEITEN=[['battle','Battle','challenge'],['gear','Equipment','brust_2'],['up','Upgrades','balken'],['chests','Chests','chest2'],['runes','Runes','dr_monarch'],['arena','Arena','menu-Achievements'],['ench','Enchant','ench']];
 const prozent=(x,n=1)=>komma((x*100).toFixed(n).replace(/\.0+$/,''))+' %',kommaZ=(x,n=2)=>x<1000?ohneNullen(komma(x.toFixed(n))):kurz(x);
 const dgZeile=(a,b,c='')=>`<div><dt>${a}</dt><dd>${b}${c}</dd></div>`;
 /* Teure Listen nur neu bauen, wenn sich ihr Schlüssel ändert */
@@ -1993,7 +2072,7 @@ const itemName=it=>`${DRAR[it.r].n} ${DTYP[it.t].n}`;
 const statText=(k,v)=>DSTAT[k].p?'+'+prozent(v):'+'+(k==='as'?kommaZ(v)+'/s':kurz(v));
 const dgKauf=()=>DUPS.some(u=>dgUpKauf(s,u));
 /* Werte für Leisten, gerufen aus barVal() */
-function dgBar(a){const g=s.dg,k=g.kampf,A=g.ar;switch(a[1]){case'strike':{const t=dgSeite==='arena'?A:!A?k:null;if(!t||t.re)return 0;const speed=A?A.w.as:dgW(s).as;return speed>=4?1:1-t.tS*speed}case'p':return k?k.hp/dgW(s).hp:1;case'e':return k?(k.re>0?0:k.f/k.fx):1;case's':return g.stufe===g.max?g.sieg/dgSiege(g.max):1;
+function dgBar(a){const g=s.dg,k=g.kampf,A=g.ar;switch(a[1]){case'strike':{const t=dgSeite==='arena'?A:!A?k:null;if(!t||t.re)return 0;const speed=A?A.w.as:dgW(s).as;return speed>=4?1:1-t.tS*speed}case'p':return k?k.hp/dgW(s).hp:1;case'e':return k?(k.re>0?0:k.f/k.fx):1;case's':return g.stufe===g.max?g.sieg/siegeSoll(g,g.max):1;
  case'ap':return A?A.hp/A.w.hp:0;case'at':return A?1-A.t/ARENA.dauer:0;case'am':{const n=ARENA.lohn.find(l=>l.bei>g.arena.best);return n?Math.log10(1+g.arena.best)/Math.log10(1+n.bei):1;}case'r':return g.rollt?(drSpeed(g)>6?1:g.racc%1):0;}return 0;}
 
 /* ---- Battle ---- */
@@ -2008,7 +2087,7 @@ function dgBattle(){const g=s.dg,w=dgW(s),k=g.kampf||{hp:w.hp,f:1,fx:1,re:0},f=f
  <section class="pane"><div class="wahl dgstats"><button data-a="dgStats" data-v="stats" aria-pressed="${!farmView}">Stats</button><button data-a="dgStats" data-v="farm" aria-pressed="${farmView}">Farm · 60 s</button></div>${farmView?farmStats(g):`<dl class="fliste dgwerte">${dgZeile('DPS',kurz(w.dps))+dgZeile('Damage',kurz(w.dmg))+dgZeile('Attack Speed',kommaZ(w.as)+'/s')+dgZeile('Crit Chance',prozent(w.cc))+dgZeile('Crit Damage','×'+kommaZ(w.cd))+dgZeile('Health',kurz(w.hp))+dgZeile('Defense',kurz(w.def))+dgZeile('Weniger Schaden',prozent(red))+dgZeile('Gegner greift an mit',kurz(f.sd*(1-red)))+dgZeile('Enemy Respawn',kommaZ(w.respawn)+' s')+dgZeile('Dungeon Coins','×'+kommaZ(w.coin))+dgZeile('Gear Drop Rate','×'+kommaZ(w.gear))+dgZeile('Chest Drop Rate','×'+kommaZ(w.chest))+dgZeile('Treffer je Angriff',w.hits)+dgZeile('Loot-Rolls je Sieg',kommaZ(q.n))+dgZeile('Multi-Stage','+'+w.skip)+dgZeile('Gear Score',kurz(gearScore(s)))}</dl>`}</section></div>`;}
 
 /* ---- Equipment ---- */
-const itemKachel=(it,an,mark='')=>`<button class="ditem" style="--r:${DRAR[it.r].c}" data-a="dgItem" data-v="${it.id}" aria-pressed="${an}" aria-label="${itemName(it)}, Score ${kurz(iScore(it))}">${gearIcon(it)}<b>${kurz(iScore(it))}</b><small>Lv. ${iLevel(it)}</small>${it.lock||imLoadout(s.dg,it.id)?sym(it.lock?'schloss':'ok','dlock'):''}${mark}</button>`;
+const itemKachel=(it,an,mark='')=>`<button class="ditem" style="--r:${DRAR[it.r].c}" data-a="dgItem" data-v="${it.id}" aria-pressed="${an}" aria-label="${itemName(it)}, Score ${kurz(iScore(it))}">${gearIcon(it)}<b>${kurz(iScore(it))}</b><small>Lv. ${iLevel(it)}</small>${ePunkt(it)}${it.lock||imLoadout(s.dg,it.id)?sym(it.lock?'schloss':'ok','dlock'):''}${mark}</button>`;
 function dgListe(){const g=s.dg,sort={score:(a,b)=>iScore(b)-iScore(a),rar:(a,b)=>b.r-a.r||iScore(b)-iScore(a),lv:(a,b)=>iLevel(b)-iLevel(a)||iScore(b)-iScore(a)}[dgSort];
  return g.inv.filter(i=>!dgTraegt(s,i.id)&&(dgFilter==='alle'||i.t===dgFilter)).sort(sort);}
 function dgDetail(){const it=dgAuswahl&&dgHat(s,dgAuswahl);if(!it)return'<p class="muted">Tippe ein Item an.</p>';
@@ -2016,8 +2095,9 @@ function dgDetail(){const it=dgAuswahl&&dgHat(s,dgAuswahl);if(!it)return'<p clas
  const diff=(name,a,b,f)=>Math.abs(a-b)<=1e-9*Math.max(a,b)?'':dgZeile(name,`${f(a)} → ${f(b)} `,`<i class="${b>a?'mint':'dgrot'}">${b>a?'+':'−'}${f(Math.abs(b-a))}</i>`);
  return`<div class="ditemkopf" style="--r:${DRAR[it.r].c}">${gearIcon(it)}<div><h3>${itemName(it)}</h3><p>Level ${iLevel(it)}${it.u?` (Drop ${it.l0})`:''}, Upgrades ${it.u} / ${iMax(it)}</p><p>Score <b>${kurz(sc)}</b>${an?'':` <i class="${sc>=altSc?'mint':'dgrot'}">${sc>=altSc?'+':'−'}${kurz(Math.abs(sc-altSc))}</i>`}, Qualität ${prozent(iQual(it))}</p></div></div>
  <table class="erzt"><tbody>${it.s.map(([k,q],i)=>{const[a,b]=iSpanne(it,k);return`<tr><td>${DSTAT[k].n}${DSTAT[k].p&&['md','mf','mh','am'].includes(k)?' %':''}</td><td><b>${statText(k,iWert(it,i))}</b></td><td class="matt">${statText(k,a).slice(1)} bis ${statText(k,b).slice(1)}</td><td>${prozent(q)}</td></tr>`;}).join('')}</tbody></table>
- ${n?`<h3>Wenn ausgerüstet</h3><dl class="fliste dgwerte">${diff('DPS',w.dps,n.dps,kurz)+diff('Damage',w.dmg,n.dmg,kurz)+diff('Attack Speed',w.as,n.as,kommaZ)+diff('Crit Chance',w.cc,n.cc,prozent)+diff('Crit Damage',w.cd,n.cd,prozent)+diff('Health',w.hp,n.hp,kurz)+diff('Defense',w.def,n.def,kurz)+diff('Respawn Speed',w.rs,n.rs,prozent)+diff('Dungeon Coins',w.coin,n.coin,prozent)||'<div>Kein Unterschied</div>'}</dl>${raus.length?`<p class="muted">Legt ab: ${raus.map(itemName).join(', ')}</p>`:''}`:''}
- <div class="wahl"><button data-a="${an?'dgAb':'dgAn'}" data-v="${an?sl:it.id}"${g.ar?' disabled':''}>${an?'Ablegen':'Ausrüsten'}</button><button data-a="dgItemUp" data-v="${it.id}"${dgItemUp(s,it)?'':' disabled'}>${voll?'Upgrade MAX':`Upgrade ${kurz(iPreis(it))} Coins`}</button><button data-a="dgLock" data-v="${it.id}" aria-pressed="${!!it.lock}">${it.lock?'Entsperren':'Sperren'}</button>${an?'':`<button data-a="dgSell" data-v="${it.id}"${darfWeg(s,it)?'':' disabled'}>Verkaufen +${kurz(iVerkauf(it))}</button>`}</div>${g.ar?'<p class="muted">Während der Arena gesperrt</p>':''}`;}
+ ${it.e?`<p class="eztext"><b>${eName(it.t,it.e)}</b><br>${[eWirkt(it.t,it.e),...eMain(it.t,it.e)].join('<br>')}</p>`:''}
+ ${n?`<h3>Wenn ausgerüstet</h3><dl class="fliste dgwerte">${diff('DPS',w.dps,n.dps,kurz)+diff('Damage',w.dmg,n.dmg,kurz)+diff('Attack Speed',w.as,n.as,kommaZ)+diff('Crit Chance',w.cc,n.cc,prozent)+diff('Crit Damage',w.cd,n.cd,prozent)+diff('Health',w.hp,n.hp,kurz)+diff('Defense',w.def,n.def,kurz)+diff('Respawn Speed',w.rs,n.rs,prozent)+diff('Dungeon Coins',w.coin,n.coin,prozent)+(()=>{const a=hauptMap(g.eq),b=hauptMap(neuEq);return Object.keys({...a,...b}).map(k=>diff(KEYTXT[k],a[k]||1,b[k]||1,faktor)).join('');})()||'<div>Kein Unterschied</div>'}</dl>${raus.length?`<p class="muted">Legt ab: ${raus.map(itemName).join(', ')}</p>`:''}`:''}
+ <div class="wahl"><button data-a="${an?'dgAb':'dgAn'}" data-v="${an?sl:it.id}"${g.ar?' disabled':''}>${an?'Ablegen':'Ausrüsten'}</button><button data-a="dgItemUp" data-v="${it.id}"${dgItemUp(s,it)?'':' disabled'}>${voll?'Upgrade MAX':`Upgrade ${kurz(iPreis(it))} Coins`}</button><button data-a="dgLock" data-v="${it.id}" aria-pressed="${!!it.lock}">${it.lock?'Entsperren':'Sperren'}</button>${s.asc>=6?`<button data-a="dgEnch" data-v="${it.id}">Enchant</button>`:''}${an?'':`<button data-a="dgSell" data-v="${it.id}"${darfWeg(s,it)?'':' disabled'}>Verkaufen +${kurz(iVerkauf(it))}</button>`}</div>${g.ar?'<p class="muted">Während der Arena gesperrt</p>':''}`;}
 function dgGear(){if(gSicht==='lo')return dgLoadouts();if(gSicht==='auto')return dgAutomation();const g=s.dg,eq=dgEqItems();
  const knopf=(a,v,n,an)=>`<button data-a="${a}" data-v="${v}" aria-pressed="${an}">${n}</button>`;
  return`<div class="dggear"><section class="pane"><div class="dgpuppe">${SLOTS.map(([k,n])=>`<div class="dgslot s-${k}">${eq[k]?itemKachel(eq[k],dgAuswahl===eq[k].id):`<div class="ditem leer">${gearIcon({t:({haupt:'sw1',neben:'schild'}[k]||k),r:0})}</div>`}<small>${n}</small></div>`).join('')}<div class="dgfig">${pixelHero(eq)}</div></div>
@@ -2034,8 +2114,8 @@ const dgUps=()=>`<div class="dgups">${DUPS.map(u=>{const l=s.dg.up[u.id]||0;retu
 
 /* ---- Chests ---- */
 function dgChests(){const g=s.dg,x=dgLetzteTruhe;
- return`<div class="dgtruhen">${CHEST.map((c,i)=>{const n=g.chests[i],[a,b]=chestGems(s,i);return`<section class="pane${n?'':' leer'}">${sym('chest'+i)}<h3>${c.n}</h3><b>${kurz(n)}</b><p>${kurz(a)} bis ${kurz(b)} ${sym('dgem','mini')}</p><div class="wahl">${[['1','1'],['10','10'],['alle','Alle']].map(([v,t])=>`<button data-a="dgOpen" data-k="${i}" data-v="${v}"${n>=(v==='10'?10:1)?'':' disabled'}>${t}</button>`).join('')}</div></section>`;}).join('')}</div>
- ${x?`<p class="mint" role="status">${kurz(x.n)} ${CHEST[x.i].n}: +${kurz(x.gems)} Gems${x.neu.map(id=>`, ${PERM.find(p=>p.id===id).n}!`).join('')}</p>`:''}
+ return`<div class="dgtruhen">${CHEST.map((c,i)=>{const n=g.chests[i],[a,b]=chestGems(s,i);return`<section class="pane${n?'':' leer'}">${sym('chest'+i)}<h3>${c.n}</h3><b>${kurz(n)}</b><p>${kurz(a)} bis ${kurz(b)} ${sym('dgem','mini')}</p>${s.asc>=6?`<p>${TOK[i][0]<1?prozent(TOK[i][0]):TOK[i][1]+' bis '+TOK[i][2]} ${sym('dtok','mini')}</p>`:''}<div class="wahl">${[['1','1'],['10','10'],['alle','Alle']].map(([v,t])=>`<button data-a="dgOpen" data-k="${i}" data-v="${v}"${n>=(v==='10'?10:1)?'':' disabled'}>${t}</button>`).join('')}</div></section>`;}).join('')}</div>
+ ${x?`<p class="mint" role="status">${kurz(x.n)} ${CHEST[x.i].n}: +${kurz(x.gems)} Gems${x.tok?`, +${kurz(x.tok)} Enchant Tokens`:''}${x.neu.map(id=>`, ${PERM.find(p=>p.id===id).n}!`).join('')}</p>`:''}
  <div class="dgscroll"><table class="erzt dgmatrix"><thead><tr><th>Permanent</th><th>Aktuell</th>${CHEST.map((c,i)=>`<th>${sym('chest'+i,'mini')}</th>`).join('')}</tr></thead><tbody>${PERM.map(p=>{const z=permZahl(g,p.id),e=permWert(g,p.id);return`<tr><td>${sym(DGSIGN[p.id],'mini')} ${p.n}</td><td>${z?(p.w>=1?'+'+e:'+'+prozent(e)):'–'}</td>${CHEST.map((_,i)=>`<td>${g.perm[p.id]&&g.perm[p.id][i]?sym('ok','mini'):`<span class="matt">1 / ${kurz(1/p.p)}</span>`}</td>`).join('')}</tr>`;}).join('')}</tbody></table></div>`;}
 
 /* ---- Dungeon Runes ---- */
@@ -2063,9 +2143,10 @@ function dgArena(){const g=s.dg,a=g.ar,w=a?a.w:dgW(s),i=a?a.i:arenaWahl(g),b=g.a
  :`<button class="gross pp" data-a="dgArena">Starten</button>${L?`<dl class="fliste dgwerte">${dgZeile('Letzter Score',kurz(L.p),L.rekord?' <i class="mint">Rekord</i>':'')+dgZeile('Total Damage',kurz(L.dmg))+dgZeile('Überlebt',komma(L.t.toFixed(1))+' s')+dgZeile('Difficulty',L.i)}</dl>`:''}`}</section>
  <section class="pane"><div class="hero">${sym('menu-Achievements')}<span>Highscore<strong>${kurz(b)}</strong></span></div>${next?`${bar('dg:am')}<p class="muted">Nächster Bonus ab ${kurz(next.bei)}</p>`:''}
  ${ARENA.lohn.map(l=>{const hat=b>=l.bei;return`<div class="milestone ${hat?'hit':l===next?'next':''}">${sym(signs[l.key]||l.key)}<span>${hat||l===next?KEYTXT[l.key]:'???'}${hat||l===next?` ×${mal(arenaBonus(Math.max(b,l.bei),l))}`:''}<small>${hat&&!l.fest?`Bei ${kurz(b*10)}: ×${mal(arenaBonus(b*10,l))}`:'Ab '+kurz(l.bei)}</small></span>${sym(hat?'ok':'schloss','mini')}</div>`;}).join('')}</section></div>`;}
-function vDungeon(){const P={battle:dgBattle,gear:dgGear,up:dgUps,chests:dgChests,runes:dgRunes,arena:dgArena};
- return`<div class="akarte ascview dg"><div class="asNav dgnav">${DGSEITEN.map(([k,n,ic])=>`<button data-a="dgPage" data-v="${k}" aria-pressed="${k===dgSeite}">${sym(ic,'mini')}${n}${k==='chests'&&s.dg.chests.some(x=>x)?' •':''}</button>`).join('')}</div>${P[dgSeite]()}</div>`;}
-const kopfDungeon=()=>`${dgSeite==='gear'?`<div class="reiter">${GSICHT.map(([v,n])=>`<button data-a="gSicht" data-v="${v}" aria-pressed="${gSicht===v}">${n}</button>`).join('')}</div>`:''}${dgSeite==='runes'?`<div class="reiter">${[['samm','Sammlung'],['up','Upgrades']].map(([v,n])=>`<button data-a="drSicht" data-v="${v}" aria-pressed="${drSicht===v}">${n}</button>`).join('')}</div>`:''}<span class="guthaben">${sym('dcoin')}${kurz(Math.floor(s.dg.coins))}${sym('dgem')}${kurz(Math.floor(s.dg.gems))}</span>`;
+function vDungeon(){if(dgSeite==='ench'&&s.asc<6)dgSeite='battle';if(bSicht==='rb'&&s.asc<6)bSicht='kampf';const P={battle:bSicht==='best'?vBestiary:bSicht==='rb'?vRebirth:dgBattle,ench:vEnchant,gear:dgGear,up:dgUps,chests:dgChests,runes:dgRunes,arena:dgArena};
+ return`<div class="akarte ascview dg"><div class="asNav dgnav">${DGSEITEN.filter(x=>x[0]!=='ench'||s.asc>=6).map(([k,n,ic])=>`<button data-a="dgPage" data-v="${k}" aria-pressed="${k===dgSeite}">${sym(ic,'mini')}${n}${k==='chests'&&s.dg.chests.some(x=>x)?' •':''}</button>`).join('')}</div>${P[dgSeite]()}</div>`;}
+const reiter=(a,l,an)=>`<div class="reiter">${l.map(([v,n])=>`<button data-a="${a}" data-v="${v}" aria-pressed="${an===v}">${n}</button>`).join('')}</div>`;
+const kopfDungeon=()=>`${dgSeite==='battle'?reiter('bSicht',[['kampf','Battle'],['best','Bestiary'],...(s.asc>=6?[['rb','Rebirth']]:[])],bSicht):dgSeite==='ench'?reiter('eSicht',[['ench','Enchant'],['lager','Storage']],eSicht):''}${dgSeite==='gear'?`<div class="reiter">${GSICHT.map(([v,n])=>`<button data-a="gSicht" data-v="${v}" aria-pressed="${gSicht===v}">${n}</button>`).join('')}</div>`:''}${dgSeite==='runes'?`<div class="reiter">${[['samm','Sammlung'],['up','Upgrades']].map(([v,n])=>`<button data-a="drSicht" data-v="${v}" aria-pressed="${drSicht===v}">${n}</button>`).join('')}</div>`:''}<span class="guthaben">${sym('dcoin')}${kurz(Math.floor(s.dg.coins))}${sym('dgem')}${kurz(Math.floor(s.dg.gems))}${s.asc>=6?sym('dtok')+kurz(s.dg.tok):''}</span>`;
 
 /* ---- Bewegungen: vergleicht nach jedem Rendern die Zähler aus dem Kampf. Abschaltbar, ohne Einfluss auf den Kampf. ---- */
 let dgZuletzt={};
@@ -2076,7 +2157,7 @@ function pixelRoom(g,w,duel=-1){
  <span class="foeHud rotb"><strong>${rareNames[v]} ${creatures[id]}</strong>${arena?'':breit('dg:e',kurz(Math.max(0,k?k.f:hp))+' / '+kurz(hp))}</span>
  <i class="monster sprite${id} mod${v} ${b?'large':''}"></i>
  <span class="floatNumber" data-pop="hit"></span>
- <small class="tag">${arena?'Duell':b?'BOSS':st===g.max?g.sieg+' / '+dgSiege(st)+' Kills':'Farm'}</small>
+ <small class="tag">${arena?'Duell':b?'BOSS':st===g.max?g.sieg+' / '+siegeSoll(g,st)+' Kills':'Farm'}</small>
  ${!arena&&k?.re>0?'<b class="resp">Respawn · '+kommaZ(k.re)+' s</b>':''}${!arena&&g.skip&&performance.now()-g.skip.z<2500?`<b class="skip" role="status">+${g.skip.n} ${g.skip.n>1?'Stages':'Stage'}</b>`:''}</div>
  <div class="swing">${sym('sw1','mini')} Angriff ${bar('dg:strike')}<b>${kommaZ(w.as)} / s</b></div>`
 }
@@ -2137,7 +2218,7 @@ function pixelHero(eq){
  return `<div class="paperHero" aria-hidden="true">${legs}${layer(arms)}${body}${layer(guards)}${sword}${layer(hand(122,283)+hand(378,293))}${eq.neben?part(6,eq.neben.r,305,203,163,167):''}</div>`;
 }
 /* Meldungen aus dem Kampf */
-function dgEvent(e){if(e.k==='dgItem')toast(`${itemName(e.it)} gefunden!`);else if(e.k==='dgRune'){const r=DRALLE.find(x=>x.id===e.id);if(r.x>=50)toast(`Neue Dungeon Rune: ${r.n}`);}else if(e.k==='dgSkip');else if(e.k==='arena')toast(`Arena: ${kurz(e.p)}${e.rekord?', neuer Highscore!':''}`);else return false;return true;}
+function dgEvent(e){if(e.k==='dgItem')toast(`${itemName(e.it)} gefunden!`);else if(e.k==='dgRune'){const r=DRALLE.find(x=>x.id===e.id);if(r.x>=50)toast(`Neue Dungeon Rune: ${r.n}`);}else if(e.k==='dgSkip');else if(e.k==='dgEnch')toast(e.it&&(e.it.e||0)>=s.dg.ea.ziel?`${DRAR[e.it.e-1].n} ${ENCH[e.it.t].n} nach ${kurz(e.n)} Rolls`:`Auto Enchant beendet, ${kurz(e.n)} Rolls`);else if(e.k==='arena')toast(`Arena: ${kurz(e.p)}${e.rekord?', neuer Highscore!':''}`);else return false;return true;}
 
 /* ---- Klicks ---- */
 const DGACT={
@@ -2181,6 +2262,7 @@ function dgLoadouts(){const g=s.dg,w=dgW(s),p=stufeKraft(g.stufe),jetzt=[w.dps,e
   const voll=loVoll(s,i),eq=loEq(s,i),n=voll&&dgWerte(s,eq),neu=voll&&[n.dps,ehp(n,p),Object.values(eq).reduce((a,id)=>a+iScore(dgHat(s,id)),0)],f=loFehlt(s,i);
   return`<section class="pane${g.loAkt===i?' running':''}"><div class="fuseTitle"><input data-c="loName" data-i="${i}" value="${l.n.replace(/[&"<>]/g,c=>`&#${c.charCodeAt(0)};`)}" maxlength="16" aria-label="Name von Loadout ${i+1}">${g.loAkt===i?sym('ok','mini'):''}</div>
   <div class="loslots">${SLOTS.map(([k,name])=>{const it=l.eq[k]&&dgHat(s,l.eq[k]);return`<span title="${it?itemName(it):name}" style="--r:${it?DRAR[it.r].c:'var(--rand)'}">${it?gearIcon(it):''}</span>`;}).join('')}</div>${f?`<p class="muted">${f} ${f>1?'Items fehlen':'Item fehlt'}</p>`:''}
+  ${voll&&Object.keys(hauptMap(eq)).length?`<p class="mint">${Object.entries(hauptMap(eq)).map(([k,v])=>`${KEYTXT[k]} ${faktor(v)}`).join(', ')}</p>`:''}
   ${voll?`<dl class="fliste dgwerte">${['DPS','Effektive Health','Gear Score'].map((n,j)=>dgZeile(n,kurz(neu[j]),Math.abs(neu[j]/jetzt[j]-1)<.005?'':` <i class="${neu[j]>jetzt[j]?'mint':'dgrot'}">${faktor(neu[j]/jetzt[j])}</i>`)).join('')}${l.ae?dgZeile('Auto Equip',AEQ[l.ae.art][0]):''}</dl>`:'<p class="muted">Leer</p>'}
   <div class="wahl"><button data-a="loLaden" data-v="${i}"${voll&&!g.ar?'':' disabled'}>Laden</button><button data-a="loSave" data-v="${i}"${g.ar?' disabled':''}>Speichern</button><button data-a="loLeer" data-v="${i}"${voll?'':' disabled'}>Leeren</button></div></section>`;}).join('')}
  <section class="pane">${mi(s,'loar')?`<h3>Arena</h3><div class="wahl"><small>Loadout wechseln</small>${wk('loAr','1','An',g.loAr)}${wk('loAr','','Aus',!g.loAr)}</div><div class="wahl">${g.lo.map((l,i)=>wk('loArI',i,l.n.replace(/[&<>]/g,''),g.loArI===i)).join('')}</div>`:mileZu('loar')}</section></div>`;}
@@ -2204,7 +2286,61 @@ function vCond(){const g=condPlus(s),neu=s.cond+g,next=COND.boni.find(b=>s.cond<
  <button class="gross pp" data-a="condense"${condGeht(s)?'':' disabled'}>Condense <b>+${fmt(g,0)}</b></button>${g?'':`<p class="muted">Ab ${fmt(condFehlt(s),1)} Dust</p>`}</section>
  <section class="pane"><h3>Boni</h3><dl class="fliste dgwerte">${da.map(b=>condZeile(condName(b.key),neu>=b.ab?faktor(condBonus(s.cond,b)):`<span class="muted">Ab ${kurz(b.ab)}</span>`,neu>=b.ab?faktor(condBonus(neu,b)):'')).join('')}</dl></section></div>`;}
 
+/* ---- Bestiary (Reiter unter Battle) ---- */
+let bSicht='kampf',bZone=null;
+const BESTKEY={coin:'Dungeon Coins',dmg:'Damage',hp:'Health',chest:'Chest Drop Rate',gear:'Gear Drop Rate',dust:'Rune Dust',credit:'Mining Credits'};
+const bestBar=(a,n)=>{const l=bestStufe(a,n);return a.z[l]?n/a.z[l]:1;};
+function bestKarte(bild,name,n,a,key){const l=bestStufe(a,n),w=bestWert(a,n),z=a.z[l];
+ return`<div class="pane${n?'':' leer'}">${bild}<div><h3>${n?name:'???'}</h3><b class="mint">${n?`${BESTKEY[a.k]} ${w?'+'+prozent(w):''}`:'&nbsp;'}</b><p>${kurz(n)} Kills</p></div>${n?`<footer>${breit(key,z?kurz(n)+' / '+kurz(z):kurz(n))}${z?`<small>Dann +${prozent(bestWert(a,z))}</small>`:''}</footer>`:''}</div>`;}
+function vBestiary(){const g=s.dg,b=g.best,da=z=>[0,1,2,3,4,5].some(i=>b.c[z*6+i]),v=b.v.some(x=>x),akt=bZone===null?Math.min(zone(g.stufe),7):bZone,summe=bonusTilesDg(b.f);
+ return`<div class="dgkampf best"><div><div class="wahl bzonen">${worlds.map((n,z)=>wk('bZone',z,da(z)?n:'???',akt===z,da(z)?'':' disabled')).join('')}${wk('bZone',8,v?'Varianten':'???',akt===8,v?'':' disabled')}</div>
+ <div class="oindex">${akt===8?rareNames.map((n,i)=>i?bestKarte(`<i class="bbild sprite${i-1} mod${i}"></i>`,n,b.v[i],bestVar(i),'best:v'+i):'').join(''):[0,1,2,3,4,5].map(i=>{const j=akt*6+i;return bestKarte(`<i class="bbild sprite${j}"></i>`,creatures[j]+(i===5?' <small class="gold">Boss</small>':''),b.c[j],bestArt(j),'best:c'+j);}).join('')}</div></div>
+ <section class="pane"><h3>Boni</h3>${summe||'<p class="muted">Noch keine</p>'}</section></div>`;}
+const bonusTilesDg=f=>Object.keys(f).length?`<dl class="fliste dgwerte">${Object.keys(BESTKEY).filter(k=>f[k]).map(k=>dgZeile(BESTKEY[k],'+'+prozent(f[k]-1))).join('')}</dl>`:'';
+
+/* ---- Dungeon Rebirth (Reiter unter Battle) ---- */
+const RBTXT={start:v=>`Start ab Stage ${v}`,dmg:v=>`Dungeon Damage ${faktor(v)}`,hp:v=>`Dungeon Health ${faktor(v)}`,coin:v=>`Dungeon Coins ${faktor(v)}`,tok:v=>`Enchant Tokens ${faktor(v)}`,sieg:v=>`${prozent(1-v)} weniger Kills bis zur höchsten Stage`,qual:v=>`Roll Quality +${prozent(v)}`,dust:v=>`Rune Dust ${faktor(v)}`,credit:v=>`Mining Credits ${faktor(v)}`};
+const rbText=l=>Object.entries(RBTXT).filter(([k])=>k in l&&!(l[k]===1&&k!=='qual')&&l[k]).map(([k,f])=>f(l[k]));
+function vRebirth(){const g=s.dg,n=g.rb,ziel=rbStage(g),zeig=[...RB.lohn.keys()].map(i=>i+1).concat(n>=RB.lohn.length?[n+1]:[]);
+ return`<div class="dgkampf gleich"><section class="pane"><div class="hero">${sym('rebirth')}<span>Rebirths<strong>${n}</strong></span></div><div class="fuseTitle"><small>Stage</small><small>${mal(g.max)} / ${mal(ziel)}</small></div>${bar('rb')}
+ <button class="gross pp" data-a="dgRebirth"${rbGeht(s)?'':' disabled'}>Dungeon Rebirth</button><dl class="fliste dgwerte">${dgZeile('Höchste Stage',dgRek(g))}</dl>${n?`<h3>Boni</h3>${rbText(rbBoni(n)).map(t=>`<p class="mint">${t}</p>`).join('')}`:''}</section>
+ <section class="pane">${zeig.map(i=>`<div class="milestone ${i<=n?'hit':i===n+1?'next':''}">${sym(i<=n?'ok':'schloss')}<span>${rbText(rbLohn(i)).join('<br>')}<small>Rebirth ${i}</small></span></div>`).join('')}</section></div>`;}
+
+/* ---- Enchantments ---- */
+let eSicht='ench',eItem=null;
+const eName=(t,e)=>`<span style="color:${DRAR[e-1].c}">${DRAR[e-1].n} ${ENCH[t].n}</span>`;
+const eWirkt=(t,e)=>`${BESTKEY[ENCH[t].k]||{def:'Defense',as:'Attack Speed',cd:'Crit Damage'}[ENCH[t].k]} ${faktor(ENCH[t].w[e-1])}`;
+const eMain=(t,e)=>eHaupt(t,e).map(([k,f])=>`${KEYTXT[k]} ${faktor(f)}`);
+const hauptMap=eq=>{const m={};enchBoni(s,(k,f)=>{m[k]=(m[k]||1)*f;},eq);return m;};
+const eWahl=()=>{const g=s.dg;let it=eItem&&dgHat(s,eItem);if(!it){it=g.eq.haupt?dgHat(s,g.eq.haupt):g.inv[0];eItem=it?it.id:null;}return it;};
+const ELIM=[100,1e3,1e4,0];
+function eItems(){const g=s.dg,x=eWahl(),l=[...SLOTS.map(([k])=>g.eq[k]&&dgHat(s,g.eq[k])).filter(Boolean)];if(x&&!l.includes(x))l.push(x);return`<div class="ditems">${l.map(i=>`<button class="ditem" style="--r:${DRAR[i.r].c}" data-a="eItem" data-v="${i.id}" aria-pressed="${x===i}" aria-label="${itemName(i)}">${gearIcon(i)}${ePunkt(i)}<small>Lv. ${iLevel(i)}</small></button>`).join('')||'<p class="muted">Kein Equipment</p>'}</div>`;}
+const ePunkt=it=>it.e?`<i class="epunkt" style="--e:${DRAR[it.e-1].c}" title="${DRAR[it.e-1].n} ${ENCH[it.t].n}"></i>`:'';
+function vEnchant(){const g=s.dg,it=eWahl(),a=g.ea;if(!it)return'<p class="muted">Kein Equipment</p>';
+ if(eSicht==='lager')return vLager(it);const e=it.e||0,lauf=a.an;
+ return`<div class="dgkampf gleich ench"><section class="pane">${eItems()}
+ <div class="ditemkopf" style="--r:${DRAR[it.r].c}">${gearIcon(it)}<div><h3>${itemName(it)}</h3>${e?`<p><b>${eName(it.t,e)}</b></p><p>${[eWirkt(it.t,e),...eMain(it.t,e)].join('<br>')}</p>`:'<p class="muted">Kein Enchantment</p>'}</div></div>
+ <button class="gross pp" data-a="eWurf"${g.tok>=1&&!g.ar&&!lauf?'':' disabled'}>Enchant <b>1</b> ${sym('dtok','mini')}</button>
+ <h3>Auto Enchant</h3><div class="wahl"><small>Ziel</small>${[2,3,4,5,6,7].map(r=>`<button style="color:${DRAR[r-1].c}" data-a="eZiel" data-v="${r}" aria-pressed="${a.ziel===r}"${lauf?' disabled':''}>${DRAR[r-1].n}</button>`).join('')}</div>
+ <div class="wahl"><small>Höchstens</small>${ELIM.map(x=>wk('eLim',x,x?kurz(x):'Alle',a.lim===x,lauf?' disabled':'')).join('')}</div>
+ <button class="gross" data-a="eAuto"${lauf||g.tok>=1&&!g.ar&&e<a.ziel?'':' disabled'}>${lauf?`Stoppen · ${kurz(a.n)}`:'Starten'}</button></section>
+ <section class="pane"><div class="dgscroll"><table class="erzt etab"><thead><tr><th>${ENCH[it.t].n}</th><th>Chance</th><th>Bonus</th><th>Rolls</th></tr></thead><tbody>${ERAR.map((p,i)=>`<tr${e===i+1?' class="da"':''}><td style="color:${DRAR[i].c}">${DRAR[i].n}</td><td>${prozent(p,2).replace(/,(\d)0 /,',$1 ')}</td><td>${[faktor(ENCH[it.t].w[i]),...eMain(it.t,i+1)].join('<br>')}</td><td>${kurz(g.eStat[i])}</td></tr>`).join('')}</tbody></table></div><dl class="fliste dgwerte">${dgZeile('Rolls gesamt',kurz(g.eN))}</dl></section></div>`;}
+function vLager(it){const g=s.dg,l=Object.keys(ENCH).flatMap(t=>[7,6,5].map(r=>[t,r,g.sto[t+':'+r]||0])).filter(x=>x[2]);
+ return`<div class="dgkampf gleich ench"><section class="pane">${eItems()}<div class="ditemkopf" style="--r:${DRAR[it.r].c}">${gearIcon(it)}<div><h3>${itemName(it)}</h3><p>${it.e?`<b>${eName(it.t,it.e)}</b>`:'Kein Enchantment'}</p></div></div>
+ ${[7,6,5].filter(r=>g.sto[it.t+':'+r]).map(r=>{const c=ePreis(s,r);return`<div class="up"><i class="epunkt weit" style="--e:${DRAR[r-1].c}"></i><div><b>${eName(it.t,r)}</b><small>${[eWirkt(it.t,r),...eMain(it.t,r)].join('<br>')}</small></div><button data-a="eAn" data-v="${r}"${g.coins>=c&&!g.ar&&it.e!==r?'':' disabled'}>Anbringen<br>${kurz(c)} Coins</button></div>`;}).join('')||`<p class="muted">Nichts für ${DTYP[it.t].n} im Storage</p>`}
+ <button class="gross" data-a="eRaus"${behaeltE(it)&&!g.ar?'':' disabled'}>Ins Storage lösen</button></section>
+ <section class="pane"><h3>Storage</h3>${l.map(([t,r,n])=>`<div class="milestone">${gearIcon({t,r:r-1})}<span><b>${eName(t,r)}</b><small>${DTYP[t].n}, ${[eWirkt(t,r),...eMain(t,r)].join(', ')}</small></span><b class="mini">${kurz(n)}</b></div>`).join('')||'<p class="muted">Leer</p>'}</section></div>`;}
+
 const AUSBAUACT={
+ bSicht(d){bSicht=d.v;$('#inhalt').scrollTop=0;},bZone(d){bZone=+d.v;},
+ dgRebirth(){const g=s.dg;if(!rbGeht(s))return;const n=g.inv.filter(behaeltE).length;dialog({titel:'Dungeon Rebirth?',ja:'Rebirth',gefahr:true,
+  text:`<p><b>Zurückgesetzt:</b> Stage, Dungeon Coins, Coin-Upgrades, Equipment und Inventar (${g.inv.length} Items).</p><p><b>Bleibt:</b> permanente Chest-Funde, Multi-Stage, Dungeon Runes, Gems, Chests, Arena-Highscore, Bestiary, Milestones, Enchant Tokens, Storage, Loadout-Einstellungen und das ganze Hauptspiel.</p>${n?`<p>${n} übertragbare ${n>1?'Enchantments kommen':'Enchantment kommt'} ins Storage.</p>`:''}<p><b>Dauerhaft dazu:</b></p>${rbText(rbLohn(g.rb+1)).map(t=>`<p class="mint">${t}</p>`).join('')}`,
+  tat(){sichere('vor Dungeon Rebirth');if(dgRebirth(s)){eItem=dgAuswahl=null;bSicht='kampf';save();toast(`Dungeon Rebirth ${s.dg.rb}`);}}});},
+ eSicht(d){eSicht=d.v;$('#inhalt').scrollTop=0;},eItem(d){if(!s.dg.ea.an)eItem=+d.v;},dgEnch(d){eItem=+d.v;eSicht='ench';dgSeite='ench';$('#inhalt').scrollTop=0;},
+ eWurf(){const it=eWahl(),vor=it&&it.e||0,r=eWurf(s,it);if(r>ENCH_WEG)toast(`${DRAR[r-1].n} ${ENCH[it.t].n}!${r<=vor?' Im Storage.':''}`);},
+ eZiel(d){s.dg.ea.ziel=+d.v;},eLim(d){s.dg.ea.lim=+d.v;},eAuto(){const a=s.dg.ea,it=eWahl();if(a.an)a.an=0;else if(it)eAutoStart(s,it.id);},
+ eRaus(){eRaus(s,eWahl());},eAn(d){const it=eWahl(),r=+d.v,tat=()=>{if(it&&eAn(s,it.id,r))toast(`${DRAR[r-1].n} ${ENCH[it.t].n} angebracht`);};if(!it||(it.e||0)<=r)return tat();
+  dialog({titel:'Besseres Enchantment ersetzen?',ja:'Ersetzen',text:`<p>${eName(it.t,it.e)} kommt ins Storage, ${eName(it.t,r)} kommt auf das Item.</p>`,tat});},
  condense(){const g=condPlus(s);if(!condGeht(s))return;const l=COND.boni.filter(b=>s.cond+g>=b.ab);dialog({titel:'Condense?',ja:'Condense',
   text:`<dl class="fliste">${condZeile('Condensed Dust',fmt(s.cond,0),fmt(s.cond+g,0))}${l.map(b=>condZeile(condName(b.key),faktor(condBonus(s.cond,b)),faktor(condBonus(s.cond+g,b)))).join('')}</dl><p><b>Zurückgesetzt:</b> Rune Dust und alle Runen-Kopien.</p><p><b>Bleibt:</b> Fusionen, Rune Upgrades, Entdeckungen, Dungeon Runes und Statistiken.</p>`,
   tat(){sichere('vor Condense');const n=condense(s);save();if(n)toast(`+${fmt(n,0)} Condensed Dust`);}});},
@@ -2650,7 +2786,7 @@ function ascOverview(){
  const a=ASC[s.asc],tiers=ASC.map((x,i)=>`<div class="${i<s.asc?'owned':i===s.asc?'upcoming':''}">${sym(['evo','trans','sing','index','menu-Dungeon','dr_overlord'][i])}<span>${i+1} · ${i<=s.asc?x.n:'???'}</span>${i<s.asc?sym('ok','mini'):''}</div>`).join('');
  const header=`<div class="ladder">${tiers}</div>`;
  if(!a)return header+`<div class="finalStage">${sym('asc')}<div><h3>Alle Ascensions erreicht</h3><p>Aktive permanente Boni</p></div></div>${bonusTiles(currentAscBoni())}`;
- const unlocks=[['evo','pack2','menu-Mine','krone','steine'],['trans','pack3','challenge','automation','menu-Mine'],['sing','pack4','challenge','k1','menu-Mine','maxed'],['ores','menu-Mine','index','ok'],['menu-Dungeon','brust_2','dr_monarch','menu-Achievements','ok'],['sw1','dr_assassin','brust_2','ok']][s.asc];
+ const unlocks=[['evo','pack2','menu-Mine','krone','steine'],['trans','pack3','challenge','automation','menu-Mine'],['sing','pack4','challenge','k1','menu-Mine','maxed'],['ores','menu-Mine','index','ok'],['menu-Dungeon','brust_2','dr_monarch','menu-Achievements','ok'],['rebirth','ench','blitz','dr_assassin','brust_2','ok']][s.asc];
  return header+`<div class="requirements">${ascFordert(s).map((f,i,l)=>`<section${l.length<2?' style="grid-column:1/-1"':''}>${f.k} <strong>${kurz(f.hat)} / ${kurz(f.soll)} ${f.ok?'✓':''}</strong>${f.ok?'<div class="bar"><i style="transform:scaleX(1)"></i></div>':bar('a:'+i)}</section>`).join('')}</div>
  <div class="ascbody">${Object.keys(a.boni).length?`<section><h3>Permanente Boni</h3>${bonusTiles(a.boni)}</section>`:''}
  <section><h3>Freischaltungen</h3>${a.neu.map((n,i)=>`<p>${sym(unlocks[i])}${n}</p>`).join('')}</section></div>
@@ -2748,7 +2884,7 @@ function vDrops(){if(!U.runes(s))return vZiel();return vZiel()+vRolle()+`<div cl
    put() und wandBild() tun das selbst, wer sonst data-num oder data-bar einfügt, muss es auch. */
 const shown=new WeakMap();let liveZiele=null;
 const domNeu=()=>{liveZiele=null;};
-function barVal(k,a=k.split(':')){if(a[0]==='dg')return dgBar(a);if(a[0]==='cond'){const b=COND.boni.find(b=>s.cond<b.ab);return b?s.cond/b.ab:1;}if(a[0]==='mile'){const m=MILES.find(m=>m.id===a[1]),n=m.l.find(x=>!mi(s,x[1]));return n?m.wert(s)/n[0]:1;}if(a[0]==='ix'){const z=indexZiele(a[1])[indexStufe(s,a[1])];return z?(s.index[a[1]]||0)/z:1;}if(a[0]==='p')return s.st[a[1]-1]/btnCost(+a[1],+a[2]);if(a[0]==='r')return(s.runes[a[1]]||0)/runeCap(s,a[1]);if(a[0]==='a'){const f=ascFordert(s)[a[1]];return f?f.hat/f.soll:1;}if(a[0]==='c'){const z=chalZiel(s,CHAL.find(c=>c.id===a[1]));return z?s.st[0]/z:1;}if(a[0]==='t'){const t=s.mine.grid[a[1]];return t?t.hp/t.mx:0;}if(a[0]==='q')return s.mine.q/quota(s.mine.d);if(k==='ziel'){const z=ziel();return z?z[1]/z[2]:0;}if(a[0]==='f'){const x=ACH.find(x=>x.id===a[1]),z=achZiel(s,x);return z?achWert(s,x)/z:1;}if(k==='roll')return!rollt()?0:E.rps>6?1:s.acc%1;return 0;}
+function barVal(k,a=k.split(':')){if(a[0]==='dg')return dgBar(a);if(a[0]==='rb')return s.dg.max/rbStage(s.dg);if(a[0]==='best'){const i=+a[1].slice(1),v=a[1][0]==='v';return bestBar(v?bestVar(i):bestArt(i),s.dg.best[a[1][0]][i]);}if(a[0]==='cond'){const b=COND.boni.find(b=>s.cond<b.ab);return b?s.cond/b.ab:1;}if(a[0]==='mile'){const m=MILES.find(m=>m.id===a[1]),n=m.l.find(x=>!mi(s,x[1]));return n?m.wert(s)/n[0]:1;}if(a[0]==='ix'){const z=indexZiele(a[1])[indexStufe(s,a[1])];return z?(s.index[a[1]]||0)/z:1;}if(a[0]==='p')return s.st[a[1]-1]/btnCost(+a[1],+a[2]);if(a[0]==='r')return(s.runes[a[1]]||0)/runeCap(s,a[1]);if(a[0]==='a'){const f=ascFordert(s)[a[1]];return f?f.hat/f.soll:1;}if(a[0]==='c'){const z=chalZiel(s,CHAL.find(c=>c.id===a[1]));return z?s.st[0]/z:1;}if(a[0]==='t'){const t=s.mine.grid[a[1]];return t?t.hp/t.mx:0;}if(a[0]==='q')return s.mine.q/quota(s.mine.d);if(k==='ziel'){const z=ziel();return z?z[1]/z[2]:0;}if(a[0]==='f'){const x=ACH.find(x=>x.id===a[1]),z=achZiel(s,x);return z?achWert(s,x)/z:1;}if(k==='roll')return!rollt()?0:E.rps>6?1:s.acc%1;return 0;}
 /* Ändert den vorhandenen Textknoten. textContent würde ihn austauschen, und jede :has()-Regel im CSS müsste neu gerechnet werden. */
 function schreibText(e,t){const f=e.firstChild;if(f&&f.nodeType===3&&!f.nextSibling)f.data=t;else e.textContent=t;}
 const zahlText=k=>k==='f'?fmt(s.frost,1):k==='0'?fmt(s.st[0],1):k==='trans'||k==='sing'?mal(s[k]):mal(s.st[k]);
@@ -2979,7 +3115,7 @@ if(DEV_CFG.aktiv)DEV=(()=>{
 
  /* ---- Eingriffe in den Teststand ---- */
  /* Werte außerhalb von STATS: [Schlüssel, Name] */
- const EXTRA=[['f','Prestige Points'],['ascPP','PP in dieser Ascension'],['dust','Rune Dust'],['credits','Mining Credits'],['trans','Transcendence'],['sing','Singularity']];
+ const EXTRA=[['f','Prestige Points'],['ascPP','PP in dieser Ascension'],['dust','Rune Dust'],['credits','Mining Credits'],['trans','Transcendence'],['sing','Singularity'],['cond','Condensed Dust']];
  const lies=k=>k==='f'?s.frost:k in s.st?s.st[k]:s[k];
  function setze(k,v){v=Math.min(ZMAX,Math.max(0,v));if(k==='f'){s.frost=v;s.frostTot=Math.max(s.frostTot,v);}
   else if(!(k in s.st)){if(v>s[k]&&k in s.life)s.life[k]=plus(s.life[k],v-s[k]);s[k]=v;}else{s.st[k]=v;s.max[k]=Math.max(s.max[k],v);}}
@@ -3086,6 +3222,7 @@ if(DEV_CFG.aktiv)DEV=(()=>{
    +teil(`Dungeon Coins ${kurz(g.coins)}, Gems ${kurz(g.gems)}`,feld('dgmenge','Menge','1M'),reihe(knopf('Coins','dgCoins'),knopf('Gems','dgGems')))
    +teil('Equipment',opt('dgtyp','Typ',[['','Zufall'],...Object.keys(DTYP).map(t=>[t,DTYP[t].n])]),opt('dgrar','Rarity',[['','Zufall'],...DRAR.map((x,i)=>[i,x.n])]),feld('dglv','Level','50'),feld('dganz','Anzahl','1'),reihe(knopf('Erzeugen','dgItems'),knopf('Inventar leeren','dgLeer')))
    +teil(`Milestones, ${kurz(g.life.kills)} Kills, ${kurz(s.life.ores)} Ores`,feld('mkills','Anzahl','100K'),reihe(knopf('Kills setzen','dgKills'),knopf('Ores setzen','mOres')))
+   +teil(`Rebirth ${g.rb}, Tokens ${kurz(g.tok)}`,feld('rbn','Anzahl','1000'),reihe(knopf('Tokens dazu','dgTok'),knopf('Rebirths setzen','dgRb'),knopf('Rebirth möglich','dgRbReif'),knopf('Bestiary füllen','dgBesti'),knopf('Storage füllen','dgSto')))
    +teil('Chests',feld('dgch','Anzahl','10'),reihe(...CHEST.map((c,i)=>knopf(`${c.n.split(' ')[0]} (${kurz(g.chests[i])})`,'dgChest',i))))
    +teil('Permanente Upgrades',PERM.map(p=>zeile(p.n,`${permZahl(g,p.id)}/5`,knopf('−','dgPermMinus',p.id),knopf('+','dgPermPlus',p.id))).join(''))
    +teil('Dungeon Runes',opt('dgrune','Rune',DRUNE.map(x=>[x.id,x.n])),feld('dgrn','Anzahl','10'),reihe(knopf('Hinzufügen','dgRuneGib'),knopf('Alle voll','dgRunenVoll'),knopf('Alle weg','dgRunenWeg')),feld('dgrolls','Rolls ohne Gems','10K'),reihe(knopf('Rollen','dgRolls')),vertDR||'')
@@ -3125,7 +3262,7 @@ if(DEV_CFG.aktiv)DEV=(()=>{
   stat(v){stat=v;},plus(v){setze(stat,plus(lies(stat),+v));},setzen(){setze(stat,wert('wert'));},addieren(){setze(stat,plus(lies(stat),wert('wert')));},malnehmen(){setze(stat,lies(stat)*wert('wert'));},null(){setze(stat,0);},alleNull(){for(const k of[...STATS.keys(),...EXTRA.map(x=>x[0])])setze(k,0);},
   alleMenues(){for(const f of FREI.slice(0,2))f[3](true);gibTree('f6');gibTree('f10');s.presses=Math.max(s.presses,10);},
   pools(){TEST.pools=!TEST.pools;s.pools=s.pools.filter(p=>U.pool(s,p));if(!s.pools.length)s.pools=[0];},
-  ascLevel(v){setzeAsc(+v);},ascFrei(){const a=ASC[s.asc];if(!a)throw Error('Höchste Ascension erreicht.');gibTree('f6');if(a.stage){s.dg.max=Math.max(s.dg.max,a.stage);return;}s.ascPP=Math.max(s.ascPP,a.pp);s.mine.d=Math.max(s.mine.d,a.tiefe);},
+  ascLevel(v){setzeAsc(+v);},ascFrei(){const a=ASC[s.asc];if(!a)throw Error('Höchste Ascension erreicht.');gibTree('f6');if(a.stage){s.dg.max=Math.max(s.dg.max,a.stage);s.ascPP=Math.max(s.ascPP,a.pp);return;}s.ascPP=Math.max(s.ascPP,a.pp);s.mine.d=Math.max(s.mine.d,a.tiefe);},
   ascGeht(){if(!ascend(s))throw Error('Die Voraussetzungen fehlen noch.');setzeStand(s);toast(`Ascension ${s.asc}`);},ascReset(){ascReset(s);setzeStand(s);},
   retTest(){s.asc=Math.max(s.asc,RETENTION.ab);const probe=['0_0','0_6','2_6','4_6'],vor=s.dust;for(const id of probe)s.runes[id]=runeCap(s,id)+5;const soll=probe.filter(id=>bleibt(s,id));ascReset(s);setzeStand(s);
    const ok=probe.every(id=>!!s.runes[id]===soll.includes(id))&&s.dust===0;toast(`${ok?'OK':'FEHLER'}: behalten ${soll.map(id=>runeDef(id)[0]).join(', ')}; Dust ${kurz(vor)} zu ${kurz(s.dust)}`);},
@@ -3155,6 +3292,8 @@ if(DEV_CFG.aktiv)DEV=(()=>{
   dgPermPlus(id){const l=s.dg.perm[id]||(s.dg.perm[id]=CHEST.map(()=>0)),i=l.indexOf(0);if(i>=0)l[i]=1;},dgPermMinus(id){const l=s.dg.perm[id],i=l?l.lastIndexOf(1):-1;if(i>=0)l[i]=0;},
   dgRuneGib(){const id=$('#dv-dgrune').value;s.dg.runen[id]=plus(s.dg.runen[id]||0,Math.floor(wert('dgrn')));},dgRunenVoll(){for(const x of DRUNE)s.dg.runen[x.id]=Math.max(x.cap,s.dg.runen[x.id]||0);},dgRunenWeg(){s.dg.runen={};},
   dgRolls(){const v={...s.dg.runen},n=Math.floor(wert('dgrolls')),p=drChancen(s.dg),vor=s.dg.life.rolls;drRoll(s,n);const g=s.dg.life.rolls-vor;vertDR='<p>Gewürfelt / angezeigt</p>'+DRUNE.map((x,i)=>zeile(x.n,`${pz(((s.dg.runen[x.id]||0)-(v[x.id]||0))/g)} / ${pz(p[i])}`)).join('');},
+  dgTok(){s.dg.tok=plus(s.dg.tok,wert('rbn'));},dgRb(){const g=s.dg;g.rb=Math.min(1000,Math.floor(wert('rbn')));g.rek=Math.max(g.rek,g.max);dgNeu();},dgRbReif(){if(s.asc<6)setzeAsc(6);s.dg.max=Math.max(s.dg.max,rbStage(s.dg));dgNeu();},
+  dgBesti(){const b=s.dg.best;b.c=b.c.map((n,i)=>Math.max(n,i%6===5?250:1e4));b.v=b.v.map((n,i)=>i?Math.max(n,1e3):0);bestRechne(b);dgNeu();},dgSto(){for(const t in ENCH)for(const r of[5,6,7])eLager(s.dg,t,r);},
   dgKills(){s.dg.life.kills=wert('mkills');},mOres(){s.life.ores=wert('mkills');},
   dgScore(){s.dg.arena.best=wert('dgscore');},dgArenaNun(){const out=[];if(s.dg.ar)arenaEnde(s,out);arenaStart(s,wert('dgdiff'));arenaStep(s,31,out);melde(out);},dgVoll,
   geoden(){const m=s.mine;if(m.grid.length!==CFG.felder)fillGrid(s);for(let i=0;i<3;i++)m.grid[Math.floor(Math.random()*CFG.felder)]=mkGeode(m.at);},

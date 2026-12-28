@@ -1,7 +1,7 @@
 /* ==========================================================================
    DUNGEON (ab Ascension 5) ohne Oberfläche. Läuft in step() mit und hält nichts außerhalb von s.dg fest.
    Balancing: DCFG, WEG, DSTAT, DTYP, DRAR, LOOT, DUPS, CHEST, CHESTW, PERM, DRUNE, DPACK, DRUP, ARENA.
-   s.dg gilt für immer, keine Ascension setzt es zurück. Alle Zahlen sind erste Schätzungen.
+   s.dg gilt für immer, keine Ascension setzt es zurück, nur der Dungeon Rebirth einen Teil davon. Alle Zahlen sind erste Schätzungen.
    Der Dungeon wirkt nur über die Arena (dgBoni) auf den Rest des Spiels, der Rest wirkt gar nicht auf den Dungeon.
    ========================================================================== */
 const DCFG={ab:5,
@@ -121,7 +121,7 @@ function dgMerge(g,roh=g){ // roh: Stand vor dem Auffüllen mit Standardwerten
  if(g.vorAr&&typeof g.vorAr==='object'){n.eq={};for(const[sl]of SLOTS){const it=n.inv.find(i=>i.id===g.vorAr[sl]);if(it&&DTYP[it.t].slot===sl)n.eq[sl]=it.id;}} // mitten in der Arena geschlossen
  return n;}
 function itemPruef(it){const T=it&&DTYP[it.t];if(!T||!DRAR[it.r]||!(it.l0>=1)||!Array.isArray(it.s))return null;const k=new Set(),st=it.s.filter(x=>Array.isArray(x)&&T.st[x[0]]&&!k.has(x[0])&&k.add(x[0])&&x[1]>=0&&x[1]<=1).slice(0,4).map(x=>[x[0],x[1]]);
- return st.length?{id:Math.floor(it.id)||0,t:it.t,r:it.r,l0:Math.min(1e5,Math.floor(it.l0)),u:Math.min(DRAR[it.r].up,Math.max(0,Math.floor(it.u)||0)),s:st,lock:it.lock?1:0}:null;}
+ return st.length?{id:Math.floor(it.id)||0,t:it.t,r:it.r,l0:Math.min(1e5,Math.floor(it.l0)),u:Math.min(DRAR[it.r].up,Math.max(0,Math.floor(it.u)||0)),s:st,lock:it.lock?1:0,...(it.e>=1&&it.e<=7?{e:Math.floor(it.e)}:{})}:null;}
 
 /* ---- Items ----
    {id, t Art, r Rarity, l0 Level beim Drop, u Upgrades, s [[Wert, Wurf 0..1], ...], lock}. Gespeichert wird nur der Wurf, der Wert folgt daraus. */
@@ -139,7 +139,7 @@ function dgItem(s,stufe,t,r){
  const T=DTYP[t],[a,b]=DRAR[r].st,n=a+Math.floor(Math.random()*(b-a+1)),pool=Object.keys(T.st),st=[];
  if(T.fest){st.push(T.fest);pool.splice(pool.indexOf(T.fest),1);}
  while(st.length<n&&pool.length)st.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
- return{id:s.dg.nid++,t,r,l0:Math.max(1,Math.floor(stufe)),u:0,s:st.map(k=>[k,Math.random()]),lock:0};}
+ return{id:s.dg.nid++,t,r,l0:Math.max(1,Math.floor(stufe)),u:0,s:st.map(k=>[k,1-(1-Math.random())*(1-rbBoni(s.dg.rb).qual)]),lock:0};}
 const dgHat=(s,id)=>s.dg.inv.find(i=>i.id===id),dgTraegt=(s,id)=>Object.values(s.dg.eq).includes(id);
 const iPreis=it=>glatt(DCFG.upC*Math.pow(DCFG.upLW,iLevel(it))*Math.pow(DCFG.upUW,it.u)*(1+it.r*.6));
 const iVerkauf=it=>glatt(DCFG.verkauf*Math.pow(DCFG.upLW,iLevel(it))*(1+it.r));
@@ -168,7 +168,7 @@ const itemVon=(s,x)=>typeof x==='object'?x:dgHat(s,x);
 function dgEquip(s,id){const it=dgHat(s,id);if(!it||s.dg.ar)return false;s.dg.eq=mitItem(s,s.dg.eq,it);dgNeu();return true;}
 function dgAb(s,slot){if(s.dg.ar||!s.dg.eq[slot])return false;delete s.dg.eq[slot];dgNeu();return true;}
 function dgLock(s,id){const it=dgHat(s,id);if(it){it.lock=it.lock?0:1;dgVer++;}}
-function dgSell(s,id){const it=dgHat(s,id);if(!it||!darfWeg(s,it))return 0;const c=iVerkauf(it);raus(s,it);gibCoins(s,c);s.dg.voll=0;return c;}
+function dgSell(s,id){const it=dgHat(s,id);if(!it||!darfWeg(s,it))return 0;eRaus(s,it);const c=iVerkauf(it);raus(s,it);gibCoins(s,c);s.dg.voll=0;return c;}
 const dgFreie=s=>s.dg.inv.filter(i=>darfWeg(s,i));
 const dgItemUp=(s,it)=>!s.dg.ar&&it.u<iMax(it)&&s.dg.coins>=iPreis(it);
 function dgUpItem(s,id){const it=dgHat(s,id);if(!it||!dgItemUp(s,it))return false;s.dg.coins-=iPreis(it);it.u++;dgNeu();return true;}
@@ -187,7 +187,7 @@ function dgWerte(s,eq=s.dg.eq){const g=s.dg,i={},r={},u=k=>(DUPI[k].p||0)*(g.up[
  const w={dmg:(DCFG.dmg*f('dmg')+i.fd)*(1+i.md)*al('dmg')*r.dmg,hp:(DCFG.hp*f('hp')+i.fh)*(1+i.mh)*al('hp')*r.hp,def:(DCFG.def*f('def')+i.ff)*(1+i.mf)*al('def')*r.def,
   asRoh:(DCFG.as+u('as')+i.as)*(1+i.am)*r.as,ccRoh:DCFG.cc+u('cc')+i.cc+r.cc,cd:DCFG.cd+u('cd')+i.cd+r.cd,rs:1+u('rs')+i.rs,
   coin:(1+u('coin')+i.co)*r.coin*(1+permWert(g,'coin')),gear:(1+u('gear'))*(1+permWert(g,'gear')),chest:(1+u('chest'))*r.chest*(1+permWert(g,'chest')),hits:1+permWert(g,'hits'),kills:1+permWert(g,'kills'),skip:Math.min(DCFG.skipMax,permWert(g,'stage'))};
- dgQuellen(s,(k,f)=>{w[k==='as'?'asRoh':k]*=f;});w.i=i;w.r=r;
+ dgQuellen(s,(k,f)=>{if(k in w||k==='as')w[k==='as'?'asRoh':k]*=f;},eq);w.i=i;w.r=r;
  w.as=Math.min(DCFG.asMax,w.asRoh);w.cc=Math.min(DCFG.ccMax,w.ccRoh);w.limit=s.asc>=LIMIT.ab?Math.max(1,w.asRoh/DCFG.asMax)*(1+Math.max(0,w.ccRoh-DCFG.ccMax)):1;w.dmg*=w.limit;w.dps=w.dmg*w.as*w.hits*(1+w.cc*(w.cd-1));w.respawn=Math.max(DCFG.respawnMin,DCFG.respawn/w.rs);return w;}
 const dgW=s=>{if(!dW||dWs!==s.dg){dW=dgWerte(s);dWs=s.dg;}return dW;};
 const gearScore=s=>Object.values(s.dg.eq).reduce((a,id)=>{const it=dgHat(s,id);return a+(it?iScore(it):0);},0);
@@ -243,11 +243,11 @@ const festerTreffer=w=>w.dmg*w.hits*(w.cc>=1?w.cd:1);
 function dgSkip(s,st){const g=s.dg,w=dgW(s);if(!w.skip||!g.ein||g.farm||g.ar||istBoss(st)||st!==g.max)return 0;const d=festerTreffer(w);let n=0;
  while(n<Math.min(w.skip,DCFG.skipMax)){const x=st+1+n;if(istBoss(x)||zone(x)!==zone(x-1)||feind(x).hp>d)break;n++;}return n;}
 /* Loot genau einer Stufe, gerechnet auf der letzten übersprungenen. Was im Kampf schon ausgezahlt wurde, geht davon ab. */
-function skipLohn(s,st,out){const g=s.dg,w=dgW(s),n=dgSiege(st),tw=mischung(CHESTW,st),c=Math.max(0,feind(st).coins*w.coin*n-g.paid);if(c)gibCoins(s,c);
+function skipLohn(s,st,out){const g=s.dg,w=dgW(s),n=siegeSoll(g,st),tw=mischung(CHESTW,st),c=Math.max(0,feind(st).coins*w.coin*n-g.paid);if(c)gibCoins(s,c);
  for(let i=Math.max(0,n-g.rolls);i>0;i--){if(Math.random()<gearChance(s,st))gibItem(s,dgItem(s,st),out);if(Math.random()<chestChance(s,st))g.chests[ziehe(tw)]++;}}
-function dgKill(s,out){const g=s.dg,k=g.kampf,st=g.stufe;k.n++;g.life.kills++;if(st===g.max&&k.h>1)g.ein=0;if(istBoss(st))g.life.boss++;belohne(s,st,out);
+function dgKill(s,out){const g=s.dg,k=g.kampf,st=g.stufe;k.n++;g.life.kills++;if(st===g.max&&k.h>1)g.ein=0;if(istBoss(st))g.life.boss++;bestZaehl(s,st);belohne(s,st,out);
  k.re=dgW(s).respawn*(istBoss(st)?DCFG.boss.respawn:1);k.f=0;k.hp=Math.min(dgW(s).hp,k.hp+dgW(s).hp*DCFG.heil);
- if(st===g.max&&(g.sieg+=istBoss(st)?1:dgW(s).kills)>=dgSiege(st)){const n=dgSkip(s,st);if(n){skipLohn(s,st+n,out);g.skip={n,z:performance.now()};if(out)out.push({k:'dgSkip',n});}g.sieg=g.paid=g.rolls=0;g.ein=1;g.max=Math.min(DCFG.stMax,g.max+1+n);}
+ if(st===g.max&&(g.sieg+=istBoss(st)?1:dgW(s).kills)>=siegeSoll(g,st)){const n=dgSkip(s,st);if(n){skipLohn(s,st+n,out);g.skip={n,z:performance.now()};if(out)out.push({k:'dgSkip',n});}g.sieg=g.paid=g.rolls=0;g.ein=1;g.max=Math.min(DCFG.stMax,g.max+1+n);}
  if(!g.farm&&g.stufe<g.max){if(g.zurueck>0)g.zurueck--;if(g.zurueck<=0){const re=k.re;dgStufe(s,g.max);g.kampf.re=re;g.kampf.f=0;g.kampf.d=k.d;g.kampf.c=k.c;}}}
 /* Niederlage: nichts geht verloren, weiter eine Stufe darunter */
 function dgTod(s){const g=s.dg;g.life.tode++;if(g.stufe===g.max){g.sieg=0;g.ein=1;}g.zurueck=DCFG.erneut;const st=g.stufe-1;if(st>0)dgStufe(s,istBoss(st)?st-1:st); // nicht auf einem Boss landen
@@ -258,7 +258,7 @@ function farmUhr(g,dt){if(farm.g!==g)farm={g,z:0,l:[]};farm.z+=dt;const l=farm.l
 function farmLog(g,kills,coins,gear,chests){if(farm.g===g)farm.l.push([farm.z,kills,coins,gear,chests]);}
 function dgStep(s,dt,out){
  farmUhr(s.dg,dt);
- dgRollen(s,dt,out);if(s.dg.ar){arenaStep(s,dt,out);return;}
+ dgRollen(s,dt,out);eAutoStep(s,dt,out);if(s.dg.ar){arenaStep(s,dt,out);return;}
  const g=s.dg;if(!g.kampf)g.kampf=neuKampf(s);let rest=dt,schutzZ=0;
  while(rest>1e-9&&schutzZ++<500){const k=g.kampf,w=dgW(s);k.hp=Math.min(k.hp,w.hp);k.tS=Math.min(k.tS,1/w.as);
   if(k.re>0){const t=Math.min(k.re,rest);k.re-=t;rest-=t;k.hp=Math.min(w.hp,k.hp+w.hp*DCFG.regen*t);if(k.re<=1e-9){const f=feind(g.stufe);k.re=k.z=k.h=0;k.f=k.fx=f.hp*(spawnData(g).v===4?2:1);k.tS=Math.min(k.tS,1/w.as);k.tF=DCFG.feindTakt;}continue;}
@@ -272,7 +272,7 @@ const chestGems=(s,i)=>CHEST[i].gems.map(x=>x*(1+permWert(s.dg,'gem')));
 function dgOpen(s,i,n){const g=s.dg;n=Math.min(Math.floor(n),g.chests[i]||0);if(n<1)return null;const[a,b]=CHEST[i].gems,neu=[];let roh=0;const mult=1+permWert(g,'gem');
  if(n<=2000)for(let j=0;j<n;j++)roh+=a+Math.floor(Math.random()*(b-a+1));else roh=Math.round(n*(a+b)/2);
  for(const p of PERM){const l=g.perm[p.id]||(g.perm[p.id]=CHEST.map(()=>0));if(!l[i]&&sample(n,p.p)>0){l[i]=1;neu.push(p.id);}}
- const gems=Math.round(roh*mult);g.chests[i]-=n;g.gems=plus(g.gems,gems);g.life.gems=plus(g.life.gems,gems);g.life.chests=plus(g.life.chests,n);if(neu.length)dgNeu();return{n,gems,neu,i};}
+ const gems=Math.round(roh*mult);g.chests[i]-=n;g.gems=plus(g.gems,gems);g.life.gems=plus(g.life.gems,gems);g.life.chests=plus(g.life.chests,n);if(neu.length)dgNeu();return{n,gems,neu,i,tok:gibTok(s,i,n)};}
 
 /* ---- Dungeon Runes ---- */
 const drWert=(g,id)=>Math.pow(DRUPI[id].f,g.rup[id]||0),drSpeed=g=>DCFG.rollSpeed*drWert(g,'speed');
