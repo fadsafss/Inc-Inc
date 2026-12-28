@@ -135,7 +135,7 @@ small{font-size:1.125rem}
 #top em{font-style:normal;color:var(--c);font-size:1.1875rem;line-height:1.25rem;display:block}
 #top .c0 b,#top .event b{margin-top:-1px;line-height:2.6875rem}
 #top .event{display:flex;flex-direction:column;--c:var(--gold);flex:0 0 9.9375rem;min-width:0;padding-left:1rem;border-color:#a0803f;background:#2d2830}
-#top .event:not(:disabled):hover{filter:brightness(1.15)}
+#top .event:not(:disabled):hover{outline:1px solid #d5d4ff99;outline-offset:-2px}
 #top .event.hit{border-color:#544635;background:#201e29}
 #top .event small{font-size:1rem}
 #top .event b{font-size:2.25rem}
@@ -144,7 +144,7 @@ nav{grid-area:1/1/3/2;display:flex;flex-direction:column;gap:1.125rem;overflow-y
 nav button{flex:none;width:7.125rem;height:6.3125rem;border:2px solid var(--rand);border-radius:1.0625rem;background:var(--pan);box-shadow:var(--kante),var(--tief);position:relative;text-align:center;padding-bottom:0.3125rem;font-size:1.1875rem;line-height:1.375rem;transition:transform .08s,filter .12s}
 nav .img{width:4.1875rem;margin:3px auto 0}
 nav button[data-v=funde] span:not(.img){font-size:0.9375rem}
-nav button:hover{filter:brightness(1.15)}
+nav button:hover{outline:1px solid #d5d4ff99;outline-offset:-2px}
 nav button:active{transform:translateY(2px)}
 nav button[aria-expanded=true]{border-color:var(--c);background:linear-gradient(var(--o),var(--u))}
 nav i{position:absolute;right:0.4375rem;top:0.4375rem;width:0.75rem;height:0.75rem;border-radius:50%;background:#f17679}
@@ -163,7 +163,7 @@ main{position:relative;min-height:0;min-width:0}
 .guthaben small{color:var(--matt)}
 .reiter{display:flex;gap:0.75rem;margin-left:1.25rem}
 .reiter button{min-width:12rem;height:3.25rem;padding:0 1.25rem;text-align:center;font-size:1.5rem;border-radius:0.9375rem;border:2px solid var(--rand);background:var(--karte);color:var(--hell)}
-.reiter button:hover{filter:brightness(1.15)}
+.reiter button:hover{outline:1px solid #d5d4ff99;outline-offset:-2px}
 .reiter button:active{transform:translateY(2px)}
 .reiter button[aria-pressed=true]{border-color:#c79bff;background:linear-gradient(#8f55d6,#6331a6);color:#fff;box-shadow:inset 0 1px #ffffff40}
 .x{flex:none;width:2.875rem;height:2.875rem;border-radius:0.75rem;display:grid;place-items:center}
@@ -190,7 +190,7 @@ main{position:relative;min-height:0;min-width:0}
 .pl b{display:block;color:var(--c);line-height:3.25rem;font-size:min(2.9375rem,calc(150cqw/var(--n)));white-space:nowrap}
 .pl small{display:block;color:#f3f2fb;line-height:1.625rem;margin-bottom:0.5625rem;font-size:min(1.3125rem,calc(178cqw/var(--n)));white-space:nowrap}
 .pl .bar i{background:var(--rim)}
-.pl.an:hover{filter:brightness(1.08)}
+.pl.an:hover{outline:1px solid #d5d4ff99;outline-offset:-2px}
 .pl.an:active{transform:translateY(2px)}
 .pl.aus{background:var(--dim);border-color:var(--dr);box-shadow:var(--kante),var(--tief);cursor:default}
 .pl.aus b{color:var(--di)}.pl.aus small{color:#b9b7cb}.pl.aus .bar i{background:var(--di)}
@@ -202,7 +202,7 @@ main{position:relative;min-height:0;min-width:0}
 .pack{flex:none;position:relative;display:grid;justify-items:center;align-content:center;gap:0.375rem;height:9.25rem;border-radius:1.0625rem;border:2px solid color-mix(in srgb,var(--c) 40%,var(--rand));background:linear-gradient(color-mix(in srgb,var(--pf) 70%,var(--karte)),var(--karte));box-shadow:var(--kante);font-size:1.4375rem;text-align:center}
 .pack .img,.pack .gem{width:5rem;height:5rem;object-fit:contain}
 .pack.offen{border-color:var(--c);background:linear-gradient(color-mix(in srgb,var(--pf) 82%,var(--c)),var(--pf));box-shadow:var(--kante),0 0 0 1px var(--c)}
-.pack:hover{filter:brightness(1.12)}
+.pack:hover{outline:1px solid #d5d4ff99;outline-offset:-2px}
 .pack:active{transform:translateY(2px)}
 .pack small{position:absolute;right:0.5rem;top:0.375rem;font-size:0.9375rem;line-height:1.25rem;padding:0 0.5rem;border-radius:0.5rem;background:#101019b3;color:var(--c)}
 .rrechts{min-width:0;min-height:0;display:flex;flex-direction:column;gap:0.625rem}
@@ -214,7 +214,7 @@ main{position:relative;min-height:0;min-width:0}
 .rune{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.25rem;border:2px solid var(--rand);border-radius:1.0625rem;background:linear-gradient(#26263a,var(--karte));box-shadow:var(--kante);font-size:1.375rem;text-align:center;min-width:0}
 .rune .gem{width:5.75rem;height:5.75rem;flex:none}
 .rune b{line-height:1.5rem}
-.rune:hover{filter:brightness(1.15)}
+.rune:hover{outline:1px solid #d5d4ff99;outline-offset:-2px}
 .rune:active{transform:translateY(2px)}
 .rune[aria-pressed=true]{border-color:var(--mint);background:color-mix(in srgb,var(--mint) 18%,var(--karte))}
 .zu .gem{filter:brightness(0) opacity(.45)}
@@ -230,7 +230,7 @@ main{position:relative;min-height:0;min-width:0}
 .rdetail dd.gut{color:var(--gruen)}
 .rdetail dd.voll{color:var(--gold)}
 .violett{border:2px solid #c79bff;border-radius:1rem;background:linear-gradient(#9a5fe0,#6331a6);box-shadow:inset 0 1px #ffffff40,var(--tief);color:#fff;text-align:center;font-size:1.625rem}
-.violett:hover:not(:disabled){filter:brightness(1.12)}
+.violett:hover:not(:disabled){outline:1px solid #d5d4ff99;outline-offset:-2px}
 .violett:active:not(:disabled){transform:translateY(2px)}
 .violett:disabled{background:#2a2a3b;border-color:var(--rand);color:var(--matt);box-shadow:none}
 .rstop{grid-column:1/-1;justify-self:center;width:25rem;height:3.75rem}
@@ -253,7 +253,7 @@ svg.gem{display:block}
 @keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.05)}}
 /* Prestige */
 .gross{display:inline-block;padding:0.8125rem 2.125rem;border-radius:0.75rem;background:#3f9a72;box-shadow:0 3px #28664c;font-size:1.5rem;text-align:center}
-.gross:hover:not(:disabled){filter:brightness(1.1)}
+.gross:hover:not(:disabled){outline:1px solid #d5d4ff99;outline-offset:-2px}
 .gross:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px #28664c}
 .gross.pp{border:2px solid #c79bff;background:linear-gradient(#9a5fe0,#6331a6);color:#fff;box-shadow:inset 0 1px #ffffff40,var(--tief);font-size:1.625rem;min-width:18rem;height:3.5rem;padding:0 1.5rem}
 .gross:disabled{background:#2a2a3b!important;border-color:var(--rand)!important;color:var(--matt)!important;box-shadow:none!important}
@@ -285,11 +285,11 @@ svg.gem{display:block}
 .kn.ziel17.zu .ic{filter:none}
 .kn.ziel17 b{color:var(--text)}
 .kn:not(.kauf){cursor:default}
-.kn.kauf:hover{filter:brightness(1.15)}
+.kn.kauf:hover{outline:1px solid #d5d4ff99;outline-offset:-2px}
 .kn.kauf:active{transform:translateY(2px)}
 .zoom{position:absolute;left:0;bottom:0;display:flex;gap:0.375rem}
 .zoom button{width:2.5rem;height:2.5rem;text-align:center;font-size:1.375rem;border-radius:0.6875rem;border:2px solid var(--rand);background:var(--karte)}
-.zoom button:hover{filter:brightness(1.2)}
+.zoom button:hover{outline:1px solid #d5d4ff99;outline-offset:-2px}
 /* Mine */
 .grube{height:100%;display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:1rem}
 .grube>div{min-width:0;min-height:0;display:flex;flex-direction:column;gap:0.5rem}
@@ -312,7 +312,7 @@ svg.gem{display:block}
 .klein{padding:0.25rem 0.875rem;min-height:2.375rem;border-radius:0.6875rem;border:2px solid var(--rand);background:#2d2d42;white-space:nowrap;text-align:center}
 .klein.pf{width:2.75rem;padding:0;font-size:1.5rem;line-height:1}
 .klein.los{border-color:var(--mint);background:linear-gradient(#5cf0cd,#2cbf9e);color:#08261f}
-.klein:hover:not(:disabled){filter:brightness(1.2)}
+.klein:hover:not(:disabled){outline:1px solid #d5d4ff99;outline-offset:-2px}
 .klein:active:not(:disabled){transform:translateY(2px)}
 .klein:disabled{color:#797591}
 .fundt{flex:none;border:2px solid var(--rand);border-radius:0.9375rem;background:var(--karte);padding:0.375rem 1.25rem}
@@ -334,7 +334,7 @@ svg.gem{display:block}
 .up em{font-style:normal;color:#9fdcff;font-size:1.125rem;line-height:1.25rem}
 .up small{color:var(--matt);font-size:0.9375rem;line-height:1.125rem}
 .up button{min-width:7rem;min-height:2.875rem;padding:0.25rem 0.625rem;border-radius:0.75rem;text-align:center;font-size:1.125rem;border:2px solid #7ff5d8;background:linear-gradient(#5cf0cd,#2cbf9e);box-shadow:inset 0 1px #ffffff66;color:#08261f}
-.up button:hover:not(:disabled){filter:brightness(1.1)}
+.up button:hover:not(:disabled){outline:1px solid #d5d4ff99;outline-offset:-2px}
 .up button:active:not(:disabled){transform:translateY(2px)}
 .up button:disabled{border-color:var(--rand);background:#2f2f45;box-shadow:none;color:var(--matt)}
 /* Achievements und Settings */
@@ -358,7 +358,7 @@ svg.gem{display:block}
 .sich small{display:block;color:var(--matt);font-size:1rem}
 .sich button{padding:0.375rem 1.125rem;border-radius:0.5625rem;background:#2d2d42;border:2px solid #424057}
 .wahl button{padding:0.625rem 1.25rem;border-radius:0.6875rem;background:#2d2d42;border:2px solid #424057}
-.wahl button:hover{filter:brightness(1.15)}
+.wahl button:hover{outline:1px solid #d5d4ff99;outline-offset:-2px}
 textarea{width:100%;height:7.5rem;background:#14141f;color:var(--text);border:2px solid var(--rand);border-radius:0.75rem;padding:0.75rem;font:0.8125rem/1.4 Consolas,monospace;margin:0.875rem 0}
 /* Rechte Seite */
 #drops{display:flex;flex-direction:column;justify-content:space-between;min-height:0;gap:0.875rem}
@@ -404,6 +404,7 @@ textarea{width:100%;height:7.5rem;background:#14141f;color:var(--text);border:2p
 /* Tooltip: einer für alle, von zeigeTipp() platziert */
 #tipp{position:fixed;left:0;top:0;z-index:8;pointer-events:none;max-width:22rem;background:#0c0c15;border:2px solid #57536f;border-radius:0.5625rem;padding:0.3125rem 0.8125rem;font-size:1.0625rem;white-space:nowrap}
 #tipp b{display:block;color:var(--hell)}
+#tipp p{margin:0;white-space:normal}
 #tipp span{display:flex;justify-content:space-between;gap:1.5rem;color:var(--matt)}
 #tipp i{font-style:normal;color:var(--text)}
 [data-tip]:not(button):not(.w){cursor:help}
@@ -417,7 +418,7 @@ textarea{width:100%;height:7.5rem;background:#14141f;color:var(--text);border:2p
 #dev p{color:var(--matt);margin:0.5rem 0}
 #dev i{font-style:normal;color:var(--matt)}
 #dev button:not(.x){padding:0.3125rem 0.8125rem;border-radius:0.5625rem;background:#2d2d42;border:2px solid #424057}
-#dev button:hover{filter:brightness(1.15)}
+#dev button:hover{outline:1px solid #d5d4ff99;outline-offset:-2px}
 #dev button[aria-pressed=true]{border-color:#bc9aff;background:#392c55}
 .dk,.dr{display:flex;flex-wrap:wrap;gap:0.4375rem;align-items:center;margin:0.4375rem 0}
 .dk{display:grid;grid-template-columns:repeat(5,1fr);gap:0.3125rem;padding:0 1.25rem 0.625rem;margin:0;border-bottom:2px solid var(--rand)}
@@ -646,7 +647,7 @@ summary{cursor:pointer;color:#d9baff;font-size:1.2rem}
 .lateCols .hero{margin-bottom:1.35rem}
 .splitChoice{display:grid;grid-template-columns:repeat(4,1fr);gap:.45rem}
 .splitChoice button[aria-pressed=true]{border-color:#61eed6;background:linear-gradient(#237769,#194840);color:#abfff2}
-.splitChoice button:hover,.asNav button:hover,.autoTile:hover{filter:brightness(1.13)}
+.splitChoice button:hover,.asNav button:hover,.autoTile:hover{outline:1px solid #d5d4ff99;outline-offset:-2px}
 .flowBar,.meter,.marks i{background:#11121f;border-radius:1rem;overflow:hidden;height:.7rem;margin:1rem 0 .6rem}
 .flowBar{background:#42e5cf}.flowBar i,.meter i{height:100%;display:block;background:var(--gold)}
 .splitLabels{justify-content:space-between;font-size:1.1rem}.splitLabels span:first-child{color:var(--gold)}
@@ -737,7 +738,7 @@ summary{cursor:pointer;color:#d9baff;font-size:1.2rem}
 .ditem{position:relative;width:5.2rem;height:5.6rem;border:2px solid var(--r,var(--rand));border-radius:.8rem;background:linear-gradient(color-mix(in srgb,var(--r,#333) 22%,#1b1b2b),#191927);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;text-align:center;padding:.2rem}
 .ditem .ic{width:2.8rem;height:2.8rem}.ditem b{font-size:1.05rem}.ditem small{color:var(--hell);font-size:.85rem}.ditem.leer .ic{filter:grayscale(1) brightness(.45)}
 .ditem[aria-pressed=true]{box-shadow:0 0 0 3px #fff}.ditem .dlock{position:absolute;right:.15rem;top:.15rem;width:1.2rem;height:1.2rem}
-button.ditem:hover{filter:brightness(1.15)}
+button.ditem:hover{outline:1px solid #d5d4ff99;outline-offset:-2px}
 .ditems{display:grid;grid-template-columns:repeat(auto-fill,5.2rem);gap:.5rem;max-height:25rem;overflow-y:auto;padding:.25rem;scrollbar-color:#6b688c transparent}
 .dgtools{display:flex;gap:1rem;flex-wrap:wrap}.dgtools label{display:flex;gap:.5rem;align-items:center;color:var(--matt)}
 .dgtools select{max-width:11rem;font:inherit;color:var(--text);background:#2d2d42;border:2px solid var(--rand);border-radius:.6rem;padding:.3rem .5rem}
@@ -1010,6 +1011,25 @@ nav i{background:#ff7085;box-shadow:0 0 0 2px #261d33,inset 0 2px #ffc3bd80}
 #inhalt :is(.erzt,.dgmatrix) th{color:#d8daf0}
 #inhalt .wahl button:active:not(:disabled),#inhalt .asNav button:active:not(:disabled){transform:translateY(1px)}
 @media(max-width:900px){#top .w:not(.event){min-width:10.4rem}#top .w small{font-size:min(1rem,12cqw)}}
+</style><style>
+/* Aktionen: nur Bedienelemente, keine Spielsteine oder Figuren */
+body :is(.klein,.gross,.violett,.wahl button,.reiter button,.asNav button,.splitChoice button,.up button,.zoom button):enabled{
+ --face:#323348;--base:#242539;--edge:#696d8e;--ink:#fafaff;
+ color:var(--ink)!important;background:linear-gradient(var(--face),var(--base))!important;border-color:var(--edge)!important;
+ box-shadow:inset 0 1px #ffffff18,inset 0 -3px #07091b3a,0 2px 3px #08091544!important}
+body button:is(.violett,.pp,[aria-pressed=true],[aria-selected=true],.reiter .an):enabled{
+ --face:#513978;--base:#372552;--edge:#ae8de3;--ink:#f1e4ff}
+body button:is([data-a=claim],[data-a=alleHolen],[data-a=ascend]):enabled{
+ --face:#493e49;--base:#302939;--edge:#dcb16b;--ink:#ffe29b}
+body button:is([data-a=forge],[data-a=dustUp],[data-a=dgUp],[data-a=dgRup],[data-a=dgItemUp],[data-a=dgPlatz],[data-a=alleTree],[data-a=alleMine],[data-a=alleDust],.klein.los,.up button):enabled{
+ --face:#204c4c;--base:#143335;--edge:#53bfab;--ink:#94ffdb}
+body button:is(.gross.rot,[data-a=dgSell],[data-a=dgSellAll],[data-a=reset],[data-a=loLeer],[data-a=chalAb]):enabled{
+ --face:#542e3c;--base:#381e2b;--edge:#dc7989;--ink:#ffb6b9}
+body :is(.klein,.gross,.violett,.wahl button,.reiter button,.asNav button,.splitChoice button,.up button,.zoom button):disabled{
+ background:#27283b!important;color:#b5b6cd!important;border-color:#494b64!important;opacity:1;box-shadow:none!important}
+@media(hover:hover){body button:enabled:not([aria-disabled=true]):hover{outline:1px solid var(--ink,#c8c9e8);outline-offset:-2px}}
+body button:disabled:hover{outline:none}
+body button:focus-visible{outline:2px solid #fff!important;outline-offset:2px}
 </style></head><body><div id="top"></div><nav aria-label="Menü"></nav><main><div id="buehne"><div id="ruhe" style="display:contents"></div><section id="fenster"><header><span id="tsym"></span><h2 id="titel"></h2><div id="kopf"></div><button class="x" data-a="tab" data-v="x" aria-label="Schließen"><svg viewBox="0 0 16 16"><path d="M2 2l12 12M14 2L2 14"/></svg></button></header><div id="inhalt"></div></section></div></main><aside id="drops" aria-label="Ziel und Runen"></aside><div id="toast" role="status"></div><div id="tipp" role="tooltip" hidden></div><div id="decke" hidden></div><script>
 
 /*>>> src/logic.js */
@@ -1062,6 +1082,9 @@ const CFG={
   neu:5,neuFaktor:.92,neuMin:.2,  // Sekunden bis ein Feld nachwächst, Faktor je Upgrade-Level, Untergrenze
   drill:.35,drillWachstum:1.28
 };
+/* Overkill Mining: Ein Feld zählt für die Tiefe 1 + je x log10(Mining Damage / volles Leben des Feldes) mal, nie unter 1.
+   an: false in neu.html, true in overkill.html (setzt build.py). Aus heißt: alles rechnet wie vor dem Overkill. */
+const OVERKILL={an:false,je:1};
 /* Obergrenze für alle Werte. Unendlich würde als null gespeichert und wäre nach dem Laden 0. */
 const ZMAX=1e300;
 const plus=(a,b)=>{const x=a+b;return x<ZMAX?x:ZMAX;};
@@ -1348,7 +1371,7 @@ function mergeState(o){
  if(!o.index)n.index={...m.ores.map(Math.floor)}; // vor dem Ore Index: mit dem beginnen, was der Stand noch weiß
  n.index=stufen(n.index,k=>(k==='s'||/^\d+$/.test(k)&&!!ORES[k])&&ZMAX);
  n.dg=dgMerge(n.dg,o.dg);m.broken=zahl(m.broken);
- m.d=ganz(m.d,1,CFG.tiefeMax[CFG.tiefeMax.length-1]);m.at=ganz(m.at,1,m.d);m.q=ganz(m.q,0,quota(m.d));m.grid=wandPruef(m.grid);m.tgt=null;
+ m.d=ganz(m.d,1,CFG.tiefeMax[CFG.tiefeMax.length-1]);m.at=ganz(m.at,1,m.d);m.q=Math.min(zahl(m.q),quota(m.d));m.grid=wandPruef(m.grid);m.tgt=null;
  if(alt){ // Erze werden zu Mining Credits, die Lebenszeit-Werte starten mit dem, was der alte Stand noch weiß
   const c=Math.floor(m.ores.reduce((a,x,i)=>a+x*(ORES[i]?ORES[i].wert:0),0));n.credits=zahl(c);m.ores=ORES.map(()=>0);
   let kopien=0;for(const k in n.runes)kopien+=n.runes[k];
@@ -1523,9 +1546,13 @@ const TILEHP={g:CFG.geodeHP,x:CFG.kristallHP,s:CFG.steinHP};
 /* Runen je Geode in Sekunden Rollen, samt allem, was die Chance über ihre Obergrenze heben würde */
 const geodeUeber=()=>Math.pow(Math.max(1,CFG.geode*E.geo/CFG.geodeMax),CFG.geodeMehr);
 const geodeWurf=()=>Math.ceil(E.rps*CFG.geodeRolls*geodeUeber());
-const mkFeld=(k,d)=>{const h=tileHP(d)*(TILEHP[k]||ORES[k]?.x?.hp||1);return{k,hp:h,mx:h};},mkGeode=d=>mkFeld('g',d);
+const mkFeld=(k,d)=>{const h=feldHP(k,d);return{k,hp:h,mx:h};},mkGeode=d=>mkFeld('g',d);
 /* Gewicht eines Erzes: steigt von ab bis spitze, fällt danach mit der dritten Potenz */
 const erzGewicht=(s,o,d)=>d<o.ab||(o.asc||0)>s.asc?0:o.gew*Math.min(1,(d-o.ab+1)/(o.spitze-o.ab+1))*(d>o.spitze?Math.pow(o.spitze/d,3):1);
+/* So oft zählt ein Feld mit so viel vollem Leben für die Tiefe. Grundlage ist immer Mining Damage: von Hand, beim Auto Drill, in Ketten und offline gleich,
+   also unabhängig von Schrittlänge, Restleben und Critical Mine. Lohn und Zähler bleiben davon unberührt. */
+const overkill=mx=>OVERKILL.an?1+OVERKILL.je*Math.max(0,Math.log10(E.dmg/mx)):1;
+const feldHP=(k,d)=>tileHP(d)*(TILEHP[k]||ORES[k]?.x?.hp||1),feldTiefe=(k,mx)=>(ORES[k]?.x?.tiefe||1)*overkill(mx);
 /* Chancen je Feld als [[Art, Anteil], ...], Summe 1. Dieselbe Liste würfelt und steht in der Anzeige. */
 let chD,chAsc,chG,chL,chListe=null;
 function tileChancen(s,d){
@@ -1549,17 +1576,18 @@ let mineUhr=0; // Zeit innerhalb des laufenden Schritts, siehe mineStep()
 function hit(s,i,dmg,hand,out,kette){const m=s.mine,t=m.grid[i];if(!t||t.hp<=0)return;
  if(hand&&E.krit&&Math.random()<E.krit)dmg*=CFG.krit;
  t.hp-=hand&&t.k!=='g'&&t.k!=='x'?t.hp:dmg;if(t.hp>0)return;
- t.hp=0;t.re=mineUhr+E.respawn;m.broken++;let zaehlt=1,mit=!kette&&E.multi&&Math.random()<E.multi?1:0;
+ t.hp=0;t.re=mineUhr+E.respawn;m.broken++;let mit=!kette&&E.multi&&Math.random()<E.multi?1:0;
  if(t.k==='s'){s.st[0]=plus(s.st[0],cashRate(s)*CFG.steinCash);s.index.s=plus(s.index.s||0,1);}
  else if(t.k==='g'){m.geo++;s.life.geo++;const n=geodeWurf();rollRunes(s,n,E.luck*CFG.geodeLuck,out);if(out)out.push({k:'geo',n,hand});}
  else if(t.k==='x'){const g=gibCredits(s,erzSchnitt(s,m.at)*CFG.kristallWert);if(out)out.push({k:'kri',g,hand});}
  else{const x=ORES[t.k].x;m.ores[t.k]++;s.life.ores++;s.index[t.k]=plus(s.index[t.k]||0,E.dbl&&Math.random()<E.dbl?2:1);gibCredits(s,ORES[t.k].wert);
   if(x){if(x.rollen)rollRunes(s,Math.ceil(E.rps*x.rollen),E.luck,out);if(x.cash)s.st[0]=plus(s.st[0],cashRate(s)*x.cash);
-   if(x.frisch)for(const f of m.grid)if(f.hp<=0)f.re=0;if(x.tiefe)zaehlt=x.tiefe;if(x.kette&&!kette)mit+=x.kette;}}
- if(m.at===m.d){m.q=Math.min(quota(m.d),m.q+zaehlt);descend(s);}
+   if(x.frisch)for(const f of m.grid)if(f.hp<=0)f.re=0;if(x.kette&&!kette)mit+=x.kette;}}
+ vertiefe(s,feldTiefe(t.k,t.mx));
  while(mit-->0){const voll=[];m.grid.forEach((f,j)=>{if(f.hp>0)voll.push(j);});if(!voll.length)break;const j=voll[Math.floor(Math.random()*voll.length)];hit(s,j,m.grid[j].hp,false,out,true);}}
-/* Geht von selbst weiter, sobald genug abgebaut ist. Die Wand bleibt stehen, neue Felder kommen aus der neuen Tiefe. */
-function descend(s){const m=s.mine;if(m.at!==m.d||m.q<quota(m.d)||m.d>=tiefeMax(s))return false;m.d++;m.at=m.d;m.q=0;s.life.depth=Math.max(s.life.depth,m.d);return true;}
+/* Geht von selbst weiter, sobald genug abgebaut ist, mit Overkill samt Rest. Die Wand bleibt stehen, neue Felder kommen aus der neuen Tiefe. */
+function vertiefe(s,n){const m=s.mine;if(m.at!==m.d)return;m.q+=n;while(descend(s));m.q=Math.min(quota(m.d),m.q);}
+function descend(s){const m=s.mine;if(m.at!==m.d||m.q<quota(m.d)||m.d>=tiefeMax(s))return false;m.q=OVERKILL.an?m.q-quota(m.d):0;m.d++;m.at=m.d;s.life.depth=Math.max(s.life.depth,m.d);return true;}
 /* Leere Felder behalten ihre Wartezeit, sonst wäre Tiefe wechseln schneller als Nachwachsen. Stehende behalten Wurf und Schadensanteil:
    Eine Geode bleibt in jeder Tiefe eine Geode, hin und her wechseln würfelt also nichts neu. */
 function goDepth(s,d){const m=s.mine;d=Math.max(1,Math.min(m.d,Math.floor(d)||1));if(d!==m.at){m.at=d;m.grid=m.grid.map(t=>{if(t.hp<=0)return t;const f=mkTile(s,d,t.u);f.hp=f.mx*t.hp/t.mx;if(t.kr)f.kr=t.kr;return f;});}}
@@ -1609,15 +1637,15 @@ function abbauProbe(l,r){
  return v;}
 /* Baut so viele Felder ab, wie in sec Sekunden fallen, und gibt die verbrauchte Zeit zurück. An der Front endet die Menge mit der Tiefe. */
 function abbauMenge(s,sec,out,r=abbauRate(s)){const m=s.mine,l=tileChancen(s,m.at),front=m.at===m.d&&m.d<tiefeMax(s);let n=Math.floor(r*sec+Math.random());
- if(front){const je=l.reduce((a,[k,p])=>a+p*(ORES[k]?.x?.tiefe||1),0);n=Math.min(n,Math.ceil((quota(m.d)-m.q)/je));}
+ if(front){const je=l.reduce((a,[k,p])=>a+p*feldTiefe(k,feldHP(k,m.at)),0);n=Math.min(n,Math.ceil((quota(m.d)-m.q)/je));}
  if(n<1)return sec;let rest=n,p=1,q=0;
- for(const[k,c]of l){if(rest<1)break;const z=c>=p-1e-12?rest:sample(rest,Math.min(1,c/p));rest-=z;p-=c;if(!z)continue;m.broken+=z;q+=z*(ORES[k]?.x?.tiefe||1);
+ for(const[k,c]of l){if(rest<1)break;const z=c>=p-1e-12?rest:sample(rest,Math.min(1,c/p));rest-=z;p-=c;if(!z)continue;m.broken+=z;q+=z*feldTiefe(k,feldHP(k,m.at));
   if(k==='s'){s.st[0]=plus(s.st[0],cashRate(s)*CFG.steinCash*z);s.index.s=plus(s.index.s||0,z);}
   else if(k==='g'){m.geo+=z;s.life.geo+=z;rollRunes(s,geodeWurf()*z,E.luck*CFG.geodeLuck,out);}
   else if(k==='x')gibCredits(s,erzSchnitt(s,m.at)*CFG.kristallWert*z);
   else{const x=ORES[k].x;m.ores[k]+=z;s.life.ores+=z;s.index[k]=plus(s.index[k]||0,z+sample(z,E.dbl));gibCredits(s,ORES[k].wert*z);
    if(x&&x.rollen)rollRunes(s,Math.ceil(E.rps*x.rollen)*z,E.luck,out);if(x&&x.cash)s.st[0]=plus(s.st[0],cashRate(s)*x.cash*z);}}
- if(m.at===m.d){m.q=Math.min(quota(m.d),m.q+q);descend(s);}
+ vertiefe(s,q);
  return front?Math.min(sec,n/r):sec;}
 const forgeOffen=(s,u)=>!!s.mine.up[u.id]||(u.asc||0)<=s.asc&&s.mine.d>=u.ab;
 const forgeKauf=(s,u)=>forgeOffen(s,u)&&(s.mine.up[u.id]||0)<u.max&&s.credits>=lvCost(u,s.mine.up[u.id]||0);
@@ -2611,8 +2639,8 @@ const handTiefe=d=>{if(tiefeHand(s,d))toast('Automatisches Ziel ist aus');};
 /* Was die Mine gerade tut */
 const mineModus=()=>{const k=mineAutoZiel(s),m=s.mine;return m.up.drill&&regel(s).autos?'Challenge: Auto Drill pausiert':k!==null?`${s.mineAuto.idx?'Index-Ziel':'Farmt'}: ${indexName(k)}`:s.mineAuto.idx?'Index-Ziel: keins offen':m.at<m.d?`Bleibt in Tiefe ${m.at}`:m.d>=tiefeMax(s)?'Tiefste Ebene':'Gräbt tiefer';};
 function vGrube(){if(msicht==='up')return vMineUps();if(msicht==='index')return vIndex();const m=s.mine,front=m.at===m.d,qz=quota(m.d),ende=m.d>=tiefeMax(s);let h=`<div class="grube"><div><div class="kopf"><h3>Tiefe ${m.at}</h3><button class="klein" data-a="tiefe" data-v="${m.at-10}"${m.at<=1?' disabled':''} aria-label="10 Ebenen hoch">−10</button><button class="klein" data-a="tiefe" data-v="${m.at-1}"${m.at<=1?' disabled':''}>Hoch</button><button class="klein" data-a="tiefe" data-v="${m.at+1}"${front?' disabled':''}>Runter</button><button class="klein" data-a="tiefe" data-v="${m.at+10}"${front?' disabled':''} aria-label="10 Ebenen runter">+10</button>${front?'':`<button class="klein" data-a="tiefe" data-v="${m.d}">Ganz runter (${m.d})</button>`}${mi(s,'mtief')?`<input type="number" min="1" max="${m.d}" value="${m.at}" data-c="mTief" aria-label="Tiefe wählen">`:''}<small class="modus">${mineModus()}</small></div><div class="wand" id="wand" data-eigen="wand"></div>`;
- if(front)h+=ende&&m.q>=qz?`<p class="hin">Tiefste Ebene${ASC[s.asc]?' bis zur nächsten Ascension':''}</p>`:`<p style="margin-bottom:6px">${m.q} / ${qz} bis Tiefe ${m.d+1}</p>${bar('q')}`;
- h+=`<p class="hin" style="margin-top:12px"><span tabindex="0" ${tip('dmg')}>Damage ${mal(E.dmg)}</span>${E.drill?`, Auto ${mal(E.drill)}/s`:''}, Respawn ${komma(E.respawn.toFixed(2))} s</p></div>
+ if(front)h+=ende&&m.q>=qz?`<p class="hin">Tiefste Ebene${ASC[s.asc]?' bis zur nächsten Ascension':''}</p>`:`<p style="margin-bottom:6px">${Math.floor(m.q)} / ${qz} bis Tiefe ${m.d+1}</p>${bar('q')}`;
+ h+=`<p class="hin" style="margin-top:12px"><span tabindex="0" ${tip('dmg')}>Damage ${mal(E.dmg)}</span>${E.drill?`, Auto ${mal(E.drill)}/s`:''}, Respawn ${komma(E.respawn.toFixed(2))} s${OVERKILL.an&&front&&!(ende&&m.q>=qz)?`, <span tabindex="0" ${tip('over')}>Overkill ×${mal(overkill(tileHP(m.at)))}</span>`:''}</p></div>
 <div class="mtab"><table class="erzt"><thead><tr><th>Tiefe ${m.at}</th><th>Chance</th><th>Credits</th><th>Abgebaut</th></tr></thead><tbody>${tileChancen(s,m.at).map(([k,p])=>{const isOre=typeof k==='number';return`<tr><td style="color:${feldFarbe(k)}">${erz(k)} ${isOre?ORES[k].n:FELDNAME[k]}</td><td>${pz(p)}</td><td>${isOre?'+'+mal(ORES[k].wert*E.credit):k==='x'?'+'+mal(erzSchnitt(s,m.at)*CFG.kristallWert*E.credit):k==='g'?'Runen'+(geodeUeber()>1?' ×'+mal(geodeUeber()):''):'Cash'}</td><td>${isOre||k==='s'?kurz(s.index[k]||0):''}</td></tr>`;}).join('')}</tbody></table></div></div>`;return h;}
 function vMineUps(){const m=s.mine;let h=`<div class="mups">${s.tree.k2?autoSchalter('k2'):''}${alleKnopf('alleMine',FORGE.some(u=>forgeKauf(s,u)))}<div class="ups">`;
  for(const u of FORGE){if(!forgeOffen(s,u))continue;const l=m.up[u.id]||0;h+=upKachel('forge',u,l,lvCost(u,l),'Credits',forgeKauf(s,u));}
@@ -2911,6 +2939,8 @@ const TIPP={
  speed:()=>liste('Rune Speed',[...quellen(s,'speed')]),
  bulk:()=>liste('Rune Bulk',quellen(s,'bulk')),
  dmg:()=>liste('Mining Damage',quellen(s,'dmg')),
+ over:()=>{const d=s.mine.at,m={},norm=mal(overkill(tileHP(d)));for(const[k]of tileChancen(s,d)){const v=mal(overkill(feldHP(k,d)));if(v!==norm)(m[v]=m[v]||[]).push(FELDNAME[k]||ORES[k].n);}
+  return`<b>Overkill Mining</b><p>Überschüssiger Mining Damage erhöht deinen Tiefenfortschritt. Je stärker du ein Erz mit einem Schlag zerstörst, desto mehr Fortschritt erhältst du.</p>`+[[Object.keys(m).length?'Erze':'Alle Felder',norm],...Object.entries(m).map(([v,n])=>[n.join(', '),v])].map(([n,v])=>`<span>${n}<i>×${v}</i></span>`).join('');},
  credit:()=>liste('Mining Credits',quellen(s,'credit')),
  dust:()=>liste('Rune Dust',quellen(s,'dust')),
  trans:()=>liste('Transcendence',quellen(s,'trans')),

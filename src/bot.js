@@ -9,9 +9,9 @@ function runBot(o){
  const G=k=>{const d=(s.t-gross)/60;if(d>=12)luecken.push([H(),'A'+s.asc,Math.round(d)+'min',grossN+' -> '+k]);gross=s.t;grossN=k;L(k);};
  const L=k=>{const d=(s.t-klein)/60;if(d>=8)kleinL.push([H(),'A'+s.asc,Math.round(d)+'min -> '+k]);klein=s.t;};
  const einmal=(k,g=true)=>{if(seen[k])return;seen[k]=1;if(g)G(k);else L(k);ev.push(H()+' '+k);};
- let ascStart=0,wVor=0,cashAsc=0;
+ let engpass=null,okS=0,okT=0,okM=0;const engAus=[];let ascStart=0,wVor=0,cashAsc=0;
  while(s.t-t0<o.std*3600&&performance.now()<ende){
-  const dt=s.asc||s.t>7200?1:.5,z=(s.t%600)/600;
+  const dt=s.asc||s.t>7200?(o.dt||1):.5,z=(s.t%600)/600;
   let akt='B';if(U.runes(s)&&z<o.runen)akt='R';else if(U.mine(s)&&z<o.runen+o.mine&&s.mine.d<tiefeMax(s))akt='M';
   s.mode=akt==='R'?'runes':'stats';step(s,dt,null);if(!s.chal)cashAsc=Math.max(cashAsc,s.st[0]);
   if(akt==='B'){
@@ -47,13 +47,17 @@ function runBot(o){
   if(U.mine(s)){if(s.mine.d!==wVor){wVor=s.mine.d;if(wVor%5===0)L('Tiefe '+wVor);}ORES.forEach(x=>{if((x.asc||0)<=s.asc&&s.mine.d>=x.ab&&s.mine.d>1)einmal('Erz '+x.n);});}
   if(U.runes(s))einmal('Runes');for(const k in s.chalDone)einmal('Chal '+k+s.chalDone[k]);
   while(s.max[0]>=rekord*10){rekord*=10;L('Cash');}
-  if(ascBereit(s)){zeiten.push([`A${s.asc+1}`,H(),'Dauer '+((s.t-ascStart)/3600).toFixed(2)]);ascend(s);ascStart=s.t;cashAsc=0;G('ASCENSION '+s.asc);ev.push(H()+' === ASC '+s.asc);best=0;rekord=1;wVor=0;}
+  // Was fordert die nächste Ascension zuletzt? Zeit je Voraussetzung, dazu Overkill über die Zeit an der Front
+  if(U.mine(s)&&s.mine.d<tiefeMax(s)){const v=overkill(tileHP(s.mine.d));okS+=v*dt;okT+=dt;okM=Math.max(okM,v);}
+  if(ASC[s.asc]){if(!engpass)engpass={};ascFordert(s).forEach((x,i)=>{if(x.ok&&engpass[i]===undefined)engpass[i]=s.t;});}
+  if(o.tiefen)for(const d of o.tiefen)if(s.mine.d>=d)einmal('T'+d);
+  if(ascBereit(s)){{const[p,m]=[engpass[0],engpass[1]].map(x=>x??s.t),h=x=>(x/3600).toFixed(2);engAus.push(`A${s.asc+1} PP ${h(p)} Tiefe ${h(m)} nurMine ${h(Math.max(0,m-p))} okMittel ${(okS/Math.max(1,okT)).toFixed(2)} okMax ${okM.toFixed(2)}`);engpass=null;okS=okT=okM=0;}zeiten.push([`A${s.asc+1}`,H(),'Dauer '+((s.t-ascStart)/3600).toFixed(2)]);ascend(s);ascStart=s.t;cashAsc=0;G('ASCENSION '+s.asc);ev.push(H()+' === ASC '+s.asc);best=0;rekord=1;wVor=0;}
   if(s.t>=next){next+=(o.takt||1800);snaps.push([H(),'A'+s.asc,s.st.map(f).join(' '),'W'+s.winters,'PP'+f(s.ascPP),'L'+f(E.luck),'R'+f(E.rps),'D'+s.mine.d,'MC'+f(s.life.credits),'Dust'+f(s.life.dust),'T'+f(s.trans),'Cond'+f(s.cond)+' n'+s.condN,'Ores'+f(s.life.ores),'Boni c'+f(E.cash)+' m'+f(E.mult)+' r'+f(E.rebirth)+' s'+f(E.super)+' e'+f(E.evo)+' all'+f(E.all)+' pp'+f(E.frost)+' mc'+f(E.credit)+' d'+f(E.dust)+' dmg'+f(E.dmg)+' dr'+f(E.drill)+' re'+f(E.respawn)].join(' | '));}
   if(o.halt!==undefined&&s.asc>=o.halt)break;
  }
  if(s.t-gross>720)luecken.push([H(),'A'+s.asc,Math.round((s.t-gross)/60)+'min',grossN+' -> (Ende der Messung)']);
  if(o.dump){s.kampf=null;return JSON.stringify(s);}
  return[`### runen ${o.runen} mine ${o.mine}: ${H()} h, A${s.asc}`,'ASC: '+zeiten.map(x=>x.join(' ')).join('; ')+(s.asc<(o.halt||3)?` | A${s.asc} seit ${((s.t-ascStart)/3600).toFixed(2)} h: ${s.asc<3?ascFordert(s).map(x=>f(x.hat)+'/'+f(x.soll)).join(', '):''}`:''),
-  `Prestiges ${s.winters}, Drücke ${pressN}, Kauf/Fuse/Claim-Klicks ${klicks}`,
+  'ENGPASS: '+engAus.join('; '),`Prestiges ${s.winters}, Drücke ${pressN}, Kauf/Fuse/Claim-Klicks ${klicks}`,
   'LÜCKEN groß >=12: '+(luecken.map(x=>x.join(' ')).join('; ')||'keine'),'LÜCKEN klein >=8: '+(kleinL.map(x=>x.join(' ')).join('; ')||'keine'),o.ev?'EREIGNISSE: '+ev.join('; '):'',o.snap?snaps.join('\n'):''].filter(Boolean).join('\n');
 }

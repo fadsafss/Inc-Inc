@@ -246,6 +246,8 @@ const TIPP={
  speed:()=>liste('Rune Speed',[...quellen(s,'speed')]),
  bulk:()=>liste('Rune Bulk',quellen(s,'bulk')),
  dmg:()=>liste('Mining Damage',quellen(s,'dmg')),
+ over:()=>{const d=s.mine.at,m={},norm=mal(overkill(tileHP(d)));for(const[k]of tileChancen(s,d)){const v=mal(overkill(feldHP(k,d)));if(v!==norm)(m[v]=m[v]||[]).push(FELDNAME[k]||ORES[k].n);}
+  return`<b>Overkill Mining</b><p>Überschüssiger Mining Damage erhöht deinen Tiefenfortschritt. Je stärker du ein Erz mit einem Schlag zerstörst, desto mehr Fortschritt erhältst du.</p>`+[[Object.keys(m).length?'Erze':'Alle Felder',norm],...Object.entries(m).map(([v,n])=>[n.join(', '),v])].map(([n,v])=>`<span>${n}<i>×${v}</i></span>`).join('');},
  credit:()=>liste('Mining Credits',quellen(s,'credit')),
  dust:()=>liste('Rune Dust',quellen(s,'dust')),
  trans:()=>liste('Transcendence',quellen(s,'trans')),

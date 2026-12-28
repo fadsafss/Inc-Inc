@@ -1,12 +1,14 @@
 """python -X utf8 test/run.py            alle Tests in Firefox und Edge plus echtes Neuladen (ca. 30 s)
+python -X utf8 test/run.py datei=neu.html  eine andere Fassung (sonst overkill.html), auch mit nur= und bilder
 python -X utf8 test/run.py nur=Regex  nur Tests, deren Name passt
 python -X utf8 test/run.py bilder     Screenshots aller Menüs nach test/bilder/ (Edge, unsichtbar); dahinter Namensanfänge für eine Auswahl, z. B. bilder dg- mine-
-Vorher bauen: python -X utf8 src/build.py"""
+Vorher bauen: python -X utf8 src/build.py overkill"""
 import http.server, os, subprocess, sys, tempfile, threading
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'src'))
 from browser import EDGE, FF, starte, stoppe
-spiel = open(os.path.join(ROOT, 'neu.html'), encoding='utf8').read().rstrip()
+DATEI = next((a[6:] for a in sys.argv if a.startswith('datei=')), 'overkill.html'); sys.argv = [a for a in sys.argv if not a.startswith('datei=')]
+spiel = open(os.path.join(ROOT, DATEI), encoding='utf8').read().rstrip()
 ende = '</script></body></html>'
 assert spiel.endswith(ende)
 rumpf = spiel[:-len(ende)] + '\n'

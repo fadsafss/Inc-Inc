@@ -1,4 +1,5 @@
 """python -X utf8 src/sim.py [std=40 ev snap logic=pfad patch=js halt=3 runs=n th=1]  misst das Tempo mit dem Bot, parallel in unsichtbarem Edge.
+overkill=1 rechnet mit Overkill Mining (Zahl = OVERKILL.je), dt=.1 rechnet ab Ascension 1 feiner, tiefen=500,2500 meldet diese Tiefen in den Ereignissen.
 Standard: vier Spielweisen (wenig bis viel Runes und Mine).
 builds=1 vergleicht Builds in der Arena, dungeon=1 misst nur den Dungeon (src/dgbot.js), arten=klug,off,def,bal,afk,boss,klug3 (Zahl = permanente Funde je Art am Anfang), start=stand.json beginnt den Bot mit diesem Spielstand."""
 import subprocess, sys, tempfile, os, json, html, re
@@ -8,6 +9,7 @@ HIER=os.path.dirname(os.path.abspath(__file__))
 a=dict((x.split('=')+['1'])[:2] for x in sys.argv[1:])
 logic=open(a.get('logic',os.path.join(HIER,'logic.js')),encoding='utf8').read();bot=''.join(open(os.path.join(HIER,n),encoding='utf8').read()+'\n' for n in('dungeon.js','ausbau.js','bot.js','dgbot.js'))
 patch=open(a['patch'],encoding='utf8').read() if 'patch' in a else ''
+if 'overkill' in a:patch+=';OVERKILL.an=true;OVERKILL.je=%s;'%float(a['overkill'])
 stile=[(.3,.2),(.15,.15),(.5,.15),(.3,.35)]
 if 'stil' in a:stile=[tuple(map(float,a['stil'].split(',')))]
 stile=stile*int(a.get('runs',1))
@@ -19,6 +21,8 @@ def lauf(x):
     if 'th' in a:o['th']=float(a['th'])
     if 'rb' in a:o['rb']=int(a['rb'])
     if 'rbab' in a:o['rbab']=int(a['rbab'])
+    if 'dt' in a:o['dt']=float(a['dt'])
+    if 'tiefen' in a:o['tiefen']=[int(x) for x in a['tiefen'].split(',')]
     if 'cond' in a:o['cond']=float(a['cond'])
     if 'start' in a:o['start']=json.load(open(a['start'],encoding='utf8'))
     if 'dump' in a:o['dump']=True

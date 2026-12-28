@@ -14,10 +14,11 @@ Button Runes: 2D-Incremental im Browser, eine HTML-Datei. Claude arbeitet am sel
 9. Nichts als hochgeladen oder getestet melden, was es nicht ist. Nach dem Push auf GitHub nachsehen.
 
 ## Arbeiten
-Nur in `src/` ändern, `neu.html` wird gebaut.
+Nur in `src/` ändern, `neu.html` und `overkill.html` werden gebaut. `neu.html` ist der Hauptstand, `overkill.html` ist dieselbe Quelle mit Overkill Mining (`OVERKILL.an`) und eigenem Speicher, bis der Nutzer sich entscheidet.
 ```
 python -X utf8 src/build.py          baut neu.html
-python -X utf8 test/run.py           Tests in Firefox und Edge
+python -X utf8 src/build.py overkill baut overkill.html
+python -X utf8 test/run.py           Tests von overkill.html in Firefox und Edge, andere Fassung mit datei=neu.html
 python -X utf8 test/run.py nur=Regex nur passende Tests
 python -X utf8 test/rundgang.py      alle Ansichten und Knöpfe in vier Größen
 python -X utf8 test/run.py bilder    Screenshots nach test/bilder/
