@@ -17,6 +17,9 @@ Alles hier Genannte liegt in `neu.html`. `index.html` folgt erst, wenn der Nutze
 - **Stabilität:** alle Punkte aus dem Audit, Status je Punkt in `DUNGEON-UPDATE-REPORT.md`
 - **Bedienung:** Meldungen einstellbar, Fortschritt bei langer Abwesenheit, kompaktere Handy-Ansicht
 
+## Zum Ausprobieren
+- **Overkill Mining** in `overkill.html`: Überschüssiger Mining Damage bringt mehr Tiefe. Formel und Messwerte in `KONTEXT.md`, Abschnitt 3. Entscheidet der Nutzer, ob es in `neu.html` kommt (`OVERKILL.an` in `logic.js`)
+
 ## Abweichungen vom Auftrag
 | Punkt | Auftrag | jetzt | Grund |
 |---|---|---|---|
@@ -29,6 +32,7 @@ Alles hier Genannte liegt in `neu.html`. `index.html` folgt erst, wenn der Nutze
 Alte Fassung gegen neue (28.12.2026, unsichtbares Edge): in Mine und Arena überall 60 Bilder je Sekunde ohne Aussetzer, beim schnellen Ziehen alle 28 Felder getroffen, 12 h Offline in 3,2 s. Kein messbarer Unterschied.
 
 ## Offen
+- **Ascension 4 bis 5 mit Overkill** dauert im Bot nur rund 0,1 h, dort bremst keine Voraussetzung mehr richtig
 - **Tempo Ascension 3 bis 5:** real gut 4 h statt 8 h bis Ascension 5, der Bot hatte vorher falsch gemessen. Entscheidet der Nutzer
 - **Balancing nach dem ersten Rebirth:** Ein Lauf dauert im Bot nur 1,4 bis 2,4 h (der erste gut 20 h), weil Multi-Stage, Dungeon Runes und Chest-Funde bleiben. Stellschrauben: `RB.plus`, `RB.lohn`
 - **Hauptspiel nach Ascension 6** nur grob gemessen: Die Boni der Enchantments sind im Bot nicht eingerechnet

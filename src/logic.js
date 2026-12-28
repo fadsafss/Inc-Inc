@@ -48,6 +48,9 @@ const CFG={
   neu:5,neuFaktor:.92,neuMin:.2,  // Sekunden bis ein Feld nachwächst, Faktor je Upgrade-Level, Untergrenze
   drill:.35,drillWachstum:1.28
 };
+/* Overkill Mining: Ein Feld zählt für die Tiefe 1 + je x log10(Mining Damage / volles Leben des Feldes) mal, nie unter 1.
+   an: false in neu.html, true in overkill.html (setzt build.py). Aus heißt: alles rechnet wie vor dem Overkill. */
+const OVERKILL={an:false,je:1};
 /* Obergrenze für alle Werte. Unendlich würde als null gespeichert und wäre nach dem Laden 0. */
 const ZMAX=1e300;
 const plus=(a,b)=>{const x=a+b;return x<ZMAX?x:ZMAX;};
@@ -334,7 +337,7 @@ function mergeState(o){
  if(!o.index)n.index={...m.ores.map(Math.floor)}; // vor dem Ore Index: mit dem beginnen, was der Stand noch weiß
  n.index=stufen(n.index,k=>(k==='s'||/^\d+$/.test(k)&&!!ORES[k])&&ZMAX);
  n.dg=dgMerge(n.dg,o.dg);m.broken=zahl(m.broken);
- m.d=ganz(m.d,1,CFG.tiefeMax[CFG.tiefeMax.length-1]);m.at=ganz(m.at,1,m.d);m.q=ganz(m.q,0,quota(m.d));m.grid=wandPruef(m.grid);m.tgt=null;
+ m.d=ganz(m.d,1,CFG.tiefeMax[CFG.tiefeMax.length-1]);m.at=ganz(m.at,1,m.d);m.q=Math.min(zahl(m.q),quota(m.d));m.grid=wandPruef(m.grid);m.tgt=null;
  if(alt){ // Erze werden zu Mining Credits, die Lebenszeit-Werte starten mit dem, was der alte Stand noch weiß
   const c=Math.floor(m.ores.reduce((a,x,i)=>a+x*(ORES[i]?ORES[i].wert:0),0));n.credits=zahl(c);m.ores=ORES.map(()=>0);
   let kopien=0;for(const k in n.runes)kopien+=n.runes[k];
@@ -509,9 +512,13 @@ const TILEHP={g:CFG.geodeHP,x:CFG.kristallHP,s:CFG.steinHP};
 /* Runen je Geode in Sekunden Rollen, samt allem, was die Chance über ihre Obergrenze heben würde */
 const geodeUeber=()=>Math.pow(Math.max(1,CFG.geode*E.geo/CFG.geodeMax),CFG.geodeMehr);
 const geodeWurf=()=>Math.ceil(E.rps*CFG.geodeRolls*geodeUeber());
-const mkFeld=(k,d)=>{const h=tileHP(d)*(TILEHP[k]||ORES[k]?.x?.hp||1);return{k,hp:h,mx:h};},mkGeode=d=>mkFeld('g',d);
+const mkFeld=(k,d)=>{const h=feldHP(k,d);return{k,hp:h,mx:h};},mkGeode=d=>mkFeld('g',d);
 /* Gewicht eines Erzes: steigt von ab bis spitze, fällt danach mit der dritten Potenz */
 const erzGewicht=(s,o,d)=>d<o.ab||(o.asc||0)>s.asc?0:o.gew*Math.min(1,(d-o.ab+1)/(o.spitze-o.ab+1))*(d>o.spitze?Math.pow(o.spitze/d,3):1);
+/* So oft zählt ein Feld mit so viel vollem Leben für die Tiefe. Grundlage ist immer Mining Damage: von Hand, beim Auto Drill, in Ketten und offline gleich,
+   also unabhängig von Schrittlänge, Restleben und Critical Mine. Lohn und Zähler bleiben davon unberührt. */
+const overkill=mx=>OVERKILL.an?1+OVERKILL.je*Math.max(0,Math.log10(E.dmg/mx)):1;
+const feldHP=(k,d)=>tileHP(d)*(TILEHP[k]||ORES[k]?.x?.hp||1),feldTiefe=(k,mx)=>(ORES[k]?.x?.tiefe||1)*overkill(mx);
 /* Chancen je Feld als [[Art, Anteil], ...], Summe 1. Dieselbe Liste würfelt und steht in der Anzeige. */
 let chD,chAsc,chG,chL,chListe=null;
 function tileChancen(s,d){
@@ -535,17 +542,18 @@ let mineUhr=0; // Zeit innerhalb des laufenden Schritts, siehe mineStep()
 function hit(s,i,dmg,hand,out,kette){const m=s.mine,t=m.grid[i];if(!t||t.hp<=0)return;
  if(hand&&E.krit&&Math.random()<E.krit)dmg*=CFG.krit;
  t.hp-=hand&&t.k!=='g'&&t.k!=='x'?t.hp:dmg;if(t.hp>0)return;
- t.hp=0;t.re=mineUhr+E.respawn;m.broken++;let zaehlt=1,mit=!kette&&E.multi&&Math.random()<E.multi?1:0;
+ t.hp=0;t.re=mineUhr+E.respawn;m.broken++;let mit=!kette&&E.multi&&Math.random()<E.multi?1:0;
  if(t.k==='s'){s.st[0]=plus(s.st[0],cashRate(s)*CFG.steinCash);s.index.s=plus(s.index.s||0,1);}
  else if(t.k==='g'){m.geo++;s.life.geo++;const n=geodeWurf();rollRunes(s,n,E.luck*CFG.geodeLuck,out);if(out)out.push({k:'geo',n,hand});}
  else if(t.k==='x'){const g=gibCredits(s,erzSchnitt(s,m.at)*CFG.kristallWert);if(out)out.push({k:'kri',g,hand});}
  else{const x=ORES[t.k].x;m.ores[t.k]++;s.life.ores++;s.index[t.k]=plus(s.index[t.k]||0,E.dbl&&Math.random()<E.dbl?2:1);gibCredits(s,ORES[t.k].wert);
   if(x){if(x.rollen)rollRunes(s,Math.ceil(E.rps*x.rollen),E.luck,out);if(x.cash)s.st[0]=plus(s.st[0],cashRate(s)*x.cash);
-   if(x.frisch)for(const f of m.grid)if(f.hp<=0)f.re=0;if(x.tiefe)zaehlt=x.tiefe;if(x.kette&&!kette)mit+=x.kette;}}
- if(m.at===m.d){m.q=Math.min(quota(m.d),m.q+zaehlt);descend(s);}
+   if(x.frisch)for(const f of m.grid)if(f.hp<=0)f.re=0;if(x.kette&&!kette)mit+=x.kette;}}
+ vertiefe(s,feldTiefe(t.k,t.mx));
  while(mit-->0){const voll=[];m.grid.forEach((f,j)=>{if(f.hp>0)voll.push(j);});if(!voll.length)break;const j=voll[Math.floor(Math.random()*voll.length)];hit(s,j,m.grid[j].hp,false,out,true);}}
-/* Geht von selbst weiter, sobald genug abgebaut ist. Die Wand bleibt stehen, neue Felder kommen aus der neuen Tiefe. */
-function descend(s){const m=s.mine;if(m.at!==m.d||m.q<quota(m.d)||m.d>=tiefeMax(s))return false;m.d++;m.at=m.d;m.q=0;s.life.depth=Math.max(s.life.depth,m.d);return true;}
+/* Geht von selbst weiter, sobald genug abgebaut ist, mit Overkill samt Rest. Die Wand bleibt stehen, neue Felder kommen aus der neuen Tiefe. */
+function vertiefe(s,n){const m=s.mine;if(m.at!==m.d)return;m.q+=n;while(descend(s));m.q=Math.min(quota(m.d),m.q);}
+function descend(s){const m=s.mine;if(m.at!==m.d||m.q<quota(m.d)||m.d>=tiefeMax(s))return false;m.q=OVERKILL.an?m.q-quota(m.d):0;m.d++;m.at=m.d;s.life.depth=Math.max(s.life.depth,m.d);return true;}
 /* Leere Felder behalten ihre Wartezeit, sonst wäre Tiefe wechseln schneller als Nachwachsen. Stehende behalten Wurf und Schadensanteil:
    Eine Geode bleibt in jeder Tiefe eine Geode, hin und her wechseln würfelt also nichts neu. */
 function goDepth(s,d){const m=s.mine;d=Math.max(1,Math.min(m.d,Math.floor(d)||1));if(d!==m.at){m.at=d;m.grid=m.grid.map(t=>{if(t.hp<=0)return t;const f=mkTile(s,d,t.u);f.hp=f.mx*t.hp/t.mx;if(t.kr)f.kr=t.kr;return f;});}}
@@ -595,15 +603,15 @@ function abbauProbe(l,r){
  return v;}
 /* Baut so viele Felder ab, wie in sec Sekunden fallen, und gibt die verbrauchte Zeit zurück. An der Front endet die Menge mit der Tiefe. */
 function abbauMenge(s,sec,out,r=abbauRate(s)){const m=s.mine,l=tileChancen(s,m.at),front=m.at===m.d&&m.d<tiefeMax(s);let n=Math.floor(r*sec+Math.random());
- if(front){const je=l.reduce((a,[k,p])=>a+p*(ORES[k]?.x?.tiefe||1),0);n=Math.min(n,Math.ceil((quota(m.d)-m.q)/je));}
+ if(front){const je=l.reduce((a,[k,p])=>a+p*feldTiefe(k,feldHP(k,m.at)),0);n=Math.min(n,Math.ceil((quota(m.d)-m.q)/je));}
  if(n<1)return sec;let rest=n,p=1,q=0;
- for(const[k,c]of l){if(rest<1)break;const z=c>=p-1e-12?rest:sample(rest,Math.min(1,c/p));rest-=z;p-=c;if(!z)continue;m.broken+=z;q+=z*(ORES[k]?.x?.tiefe||1);
+ for(const[k,c]of l){if(rest<1)break;const z=c>=p-1e-12?rest:sample(rest,Math.min(1,c/p));rest-=z;p-=c;if(!z)continue;m.broken+=z;q+=z*feldTiefe(k,feldHP(k,m.at));
   if(k==='s'){s.st[0]=plus(s.st[0],cashRate(s)*CFG.steinCash*z);s.index.s=plus(s.index.s||0,z);}
   else if(k==='g'){m.geo+=z;s.life.geo+=z;rollRunes(s,geodeWurf()*z,E.luck*CFG.geodeLuck,out);}
   else if(k==='x')gibCredits(s,erzSchnitt(s,m.at)*CFG.kristallWert*z);
   else{const x=ORES[k].x;m.ores[k]+=z;s.life.ores+=z;s.index[k]=plus(s.index[k]||0,z+sample(z,E.dbl));gibCredits(s,ORES[k].wert*z);
    if(x&&x.rollen)rollRunes(s,Math.ceil(E.rps*x.rollen)*z,E.luck,out);if(x&&x.cash)s.st[0]=plus(s.st[0],cashRate(s)*x.cash*z);}}
- if(m.at===m.d){m.q=Math.min(quota(m.d),m.q+q);descend(s);}
+ vertiefe(s,q);
  return front?Math.min(sec,n/r):sec;}
 const forgeOffen=(s,u)=>!!s.mine.up[u.id]||(u.asc||0)<=s.asc&&s.mine.d>=u.ab;
 const forgeKauf=(s,u)=>forgeOffen(s,u)&&(s.mine.up[u.id]||0)<u.max&&s.credits>=lvCost(u,s.mine.up[u.id]||0);

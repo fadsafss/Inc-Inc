@@ -4,6 +4,8 @@ Stand: 28.12.2026, Ascension 1 bis 6 mit Milestones, Condense, Bestiary, Dungeon
 
 **GitHub (`main`) ist die einzige gemeinsame Quelle.** Live spielt der Freund des Nutzers `index.html`, zuletzt freigegeben am 28.12.2026. `neu.html` ist weiter: Alles ab „Ausbau vom 28.12.2026“ (Abschnitt 3) ist noch nicht freigegeben. Neues kommt wieder zuerst in `neu.html`, bis der Nutzer es ausdrücklich freigibt. Regeln: Abschnitt 6 und 7.
 
+**`overkill.html`** ist eine Kopie zum Ausprobieren mit Overkill Mining (Abschnitt 3). `neu.html` bleibt auf Wunsch des Nutzers der Hauptstand und wurde dafür nicht neu gebaut.
+
 ## 1. Was es ist
 2D-Incremental im Browser, nur GUI, zum Nebenbei-Spielen, für den Nutzer selbst und vielleicht Freunde. Eine einzige HTML-Datei, die offline läuft: reines JavaScript ohne Abhängigkeiten, Bilder und Schrift eingebettet. Gespielt wird in Firefox und auf einem iPad. Mit dem Nutzer Deutsch und per Du.
 
@@ -35,6 +37,23 @@ Alle Zahlen stehen oben in `src/logic.js` und `src/dungeon.js` in Tabellen und w
 - `s.index`: Zähler je Erz (`'s'` = Stein, sonst Index in `ORES`), gilt für immer. Tabelle `INDEX`: 7 Meilensteine ×1,02 bis ×1,8, seltene Erze brauchen weniger. Jedes Erz stärkt einen eigenen Wert, nie All Stats.
 - Alte Stände starten mit den Erzen seit ihrer letzten Ascension (mehr wissen sie nicht).
 - Mine hat drei Reiter: Mine, Upgrades, Ore Index. Frühere Tiefen sind frei wählbar.
+
+### Overkill Mining (nur `overkill.html`)
+- Jedes abgebaute Feld zählt für die Tiefe 1 + log10(Mining Damage / volles Leben des Feldes) mal, nie unter 1. Tabelle `OVERKILL` in `logic.js`: `an` (setzt `build.py`), `je` (Faktor vor dem log10).
+- Grundlage ist immer `E.dmg`, auch beim Auto Drill, in Ketten und offline. Restleben, Schrittlänge und Critical Mine ändern nichts. Eternium: 50 mal Overkill.
+- Nur Tiefe: Credits, Erze, Ore Index, Achievements, Geoden und Kristalle bleiben gleich. `m.q` hat jetzt Bruchteile, der Rest geht in die nächste Tiefe, `tiefeMax` bleibt die Grenze.
+- Tempo im Bot (Mittel aus vier Spielweisen, je ein Lauf, in Stunden, Schwankung zwischen Läufen einige Zehntel):
+
+| Ascension | ohne | mit | PP erfüllt ohne / mit | Tiefe erfüllt ohne / mit | nur auf Mine gewartet ohne / mit | Overkill Mittel / Höchstwert |
+|---|---|---|---|---|---|---|
+| 1 | 0,79 | 0,71 | 0,69 / 0,65 | 0,72 / 0,68 | 6 / 3 min | ×1,16 / ×1,88 |
+| 2 | 1,76 | 1,72 | 1,76 / 1,72 | 1,69 / 1,52 | 0 / 0 min | ×2,58 / ×4,31 |
+| 3 | 3,02 | 2,66 | 2,76 / 2,66 | 3,02 / 2,42 | 16 / 0 min | ×3,81 / ×6,74 |
+| 4 | 4,15 | 3,23 | 3,58 / 3,23 | 4,15 / 3,21 | 35 / 0 min | ×5,62 / ×8,50 |
+| 5 | 4,38 | 3,34 | 4,17 / 3,34 | 4,38 / 3,25 | 13 / 0 min | ×8,36 / ×8,80 |
+
+- Tiefe 2.500 ab einem Stand direkt nach Ascension 5 (ein Lauf): 10,6 h ohne, 1,6 h mit. Zählt Eternium nur 7- statt 50-mal, sind es 2,7 h.
+- `je` 0,5 und 0,75 gemessen: Ascension 5 nach 3,5 h, ebenfalls höchstens wenige Minuten Warten auf die Mine ab Ascension 2.
 
 ### Ascension 4: Mining Expansion
 - Sechs Erze mit eigener Wirkung (`x` in `ORES`): Titanium hart, Amethyst rollt Runen, Mythril nimmt 2 Felder mit, Celestium gibt Cash, Aetherium füllt die Wand, Eternium zählt 50-mal für die Tiefe. Mine bis 2.500.
@@ -152,6 +171,7 @@ Alte Messung vom 27.12.2026:
 |---|---|
 | `index.html` | **live, spielt der Freund.** Wird mit `build.py freigabe` gebaut, nur wenn der Nutzer freigibt |
 | `neu.html` | neue Fassung zum Testen, **wird gebaut, nie direkt ändern** |
+| `overkill.html` | Kopie mit Overkill Mining, wird mit `build.py overkill` gebaut |
 | `src/logic.js` | Regeln und Balancing-Tabellen, ohne Oberfläche |
 | `src/dungeon.js`, `src/dungeon-ui.js` | Dungeon: Regeln und Tabellen, Oberfläche |
 | `src/ausbau.js`, `src/ausbau-ui.js` | Milestones, Auto Equip, Loadouts, Auto Sell, Condense, Bestiary, Rebirth, Enchantments: Regeln, Oberfläche |
@@ -173,7 +193,7 @@ Alte Messung vom 27.12.2026:
 - `render()` baut die Menüs alle 120 ms per DOM-Abgleich, `live()` bewegt Leisten und Zahlen pro Bild. Klicks laufen über `data-a` und `ACT`.
 - **Spielstände müssen gültig bleiben:** Schlüssel und IDs nicht umbenennen, neue Felder in `newState()`, Prüfung in `mergeState()`. Firefox speichert je Dateipfad.
 - Eine einzige HTML-Datei, keine Abhängigkeiten.
-- **Zwei Speicher:** `index.html` und `neu.html` liegen auf derselben Adresse. In `src/` stehen die Schlüssel `findling-save`, `-opt`, `-dev`; `build.py` macht daraus für `neu.html` `button-runes-neu-…`. Einen Stand nimmt man mit „Code kopieren“ und „Code laden“ mit.
+- **Zwei Speicher:** `index.html` und `neu.html` liegen auf derselben Adresse. In `src/` stehen die Schlüssel `findling-save`, `-opt`, `-dev`; `build.py` macht daraus für `neu.html` `button-runes-neu-…` und für `overkill.html` `button-runes-overkill-…`. Einen Stand nimmt man mit „Code kopieren“ und „Code laden“ mit.
 - **Freigabe** (nur auf ausdrücklichen Wunsch des Nutzers): `python -X utf8 src/build.py freigabe` schreibt `index.html` mit den alten Schlüsseln, bestehende Stände laufen weiter.
 - Testmodus: F8 oder Settings, Knopf „Testmodus öffnen“ (auch für Geräte ohne Tastatur).
 - Nach jeder Änderung an `s.dg` außerhalb von `dungeon.js` `dgNeu()` rufen, sonst gelten alte Werte.
@@ -185,15 +205,15 @@ Alte Messung vom 27.12.2026:
 - `runeDef()`, `tileChancen()` und `runenEffekt()` nutzen feste Tabellen, weil sich `POOLS` und `ASC` im Lauf nie ändern.
 - Neue Automation: Tree-Eintrag, ID in `AUTOS`, Aufruf in `step()`, Platz in `ORT` (`ui.js`).
 ```
-python -X utf8 src/build.py                       neu.html bauen
-python -X utf8 test/run.py                        alle Tests, nur=Regex für eine Auswahl
+python -X utf8 src/build.py                       neu.html bauen, mit overkill dahinter overkill.html
+python -X utf8 test/run.py                        alle Tests an overkill.html, nur=Regex für eine Auswahl, datei=neu.html für die andere Fassung
 python -X utf8 test/rundgang.py                   alle Ansichten und Knöpfe in vier Größen
 python -X utf8 test/run.py bilder                 Screenshots nach test/bilder/
 python -X utf8 src/sim.py std=17 halt=3 ms=45000  Tempo bis Ascension 3, nach jeder Balancing-Änderung
 python -X utf8 src/sim.py dungeon=1 std=250 ms=40000 bis=1000 arten=klug  Tempo im Dungeon (klug, off, def, bal, afk, boss; klug3 = mit 3 permanenten Funden je Art)
 python -X utf8 src/sim.py builds=1 arten=x        Builds in der Arena vergleichen
 ```
-`patch=datei.js` probiert Werte aus, ohne `logic.js` zu ändern; `snap` und `ev` zeigen Verlauf und Ereignisse.
+`overkill=1` rechnet mit Overkill Mining (Zahl = Faktor), die Zeile ENGPASS zeigt je Ascension, welche Voraussetzung zuletzt fertig war. `patch=datei.js` probiert Werte aus, ohne `logic.js` zu ändern; `snap` und `ev` zeigen Verlauf und Ereignisse.
 
 ## 7. Zusammenarbeit
 - Vor der Arbeit `git pull` und diese Datei lesen, danach Abschnitt 4 und das Protokoll aktualisieren.
@@ -221,3 +241,4 @@ python -X utf8 src/sim.py builds=1 arten=x        Builds in der Arena vergleiche
 | 28.12.2026 | Claude | Gegner wachsen ab Stage 500 langsamer, Ascension 6 (Limit Break) ab Stage 1.000. **Vom Nutzer freigegeben:** `index.html` ist jetzt dieselbe Fassung wie `neu.html`. Die alte Live-Fassung liegt in Commit 1995023 | ja, 112 Tests je in Firefox und Edge, Neuladen, Tempo per Bot, Spielstände der alten `index.html` aus Ascension 0, 1, 3, 4 und 5 in der neuen geladen. Nicht auf echtem iPad |
 | 28.12.2026 | Claude | Ausbau in `neu.html`: Automation läuft im Runes-Menü weiter, Backups, Performance Mode, Stat Breakdown, Milestones, Auto Equip, Loadouts, Auto Sell-Filter, Mining-Automation, Condense, Bestiary, neue Voraussetzung für Ascension 6, Dungeon Rebirth, Enchantments mit Storage. `index.html` unverändert | ja, 162 Tests je in Firefox und Edge, Neuladen, Tempo per Bot, Screenshots 1600x900, 1280x720 und 390x844. Nicht auf echtem Gerät, von keinem Menschen durchgespielt |
 | 28.12.2026 | Claude | Großes Update nach Auftrag des Nutzers in `neu.html`: Speicher, Mine, Dungeon-Fehler, Equipment, Chests, Enchant Stones, Relic Rune, Rebirth-Ende, Arena, Leistung, Meldungen, Handy-Ansicht. Bericht in `DUNGEON-UPDATE-REPORT.md`. `index.html` unverändert | ja, 215 Tests je in Firefox und Edge, Neuladen, Rundgang in vier Größen, Tempo per Bot. Nicht auf echtem Gerät, von keinem Menschen durchgespielt |
+| 28.12.2026 | Claude | Overkill Mining nach Auftrag des Nutzers als eigene Kopie `overkill.html`. `neu.html` und `index.html` unverändert, der Zweig `gui-refined-classic` ist nicht eingebaut | ja, 229 Tests je in Firefox und Edge, Neuladen, Rundgang in vier Größen, Leistung und Tempo gegen `neu.html`. Nicht auf echtem Gerät, von keinem Menschen durchgespielt |
