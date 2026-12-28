@@ -1,0 +1,65 @@
+.yy,.yycard,.yygrid,.yyrows,.yyskills,.yycollection,.yypacks,.yyranks,.yyselect{display:grid;gap:.65rem;min-width:0}
+.yy,.yycard{align-content:start;text-align:center}
+.yygrid,.yypacks,.yyskills{grid-template-columns:repeat(2,minmax(0,1fr))}
+.yybal{grid-template-columns:1fr .87fr 1fr}
+.yyroll{grid-template-columns:1fr 1.28fr}
+.yycard{padding:1rem;background:linear-gradient(145deg,#222239,#181926);border:1px solid #525576;border-radius:1rem;font-size:1.28rem}
+.yycard h2{color:var(--yy,#ffe4a0);font-size:1.85rem;margin:0}
+.yycard h2 span{color:white;margin-left:.5rem}
+.side0{--yy:#c9b4ff}.side1{--yy:#ffda8a}
+.yycard small,.yydetail small{display:block;color:#c3c4dc;font-size:1rem}
+.yygrid strong{color:#7df3ce}.yygrid hr{width:100%;border:0;border-top:1px solid #454963}
+.yybar{border-radius:1rem;overflow:hidden;height:.88rem;background:#0f1120;border:1px solid #5b5e7a}
+.yybar i{display:block;height:100%;border-radius:1rem;background:var(--yy);box-shadow:inset 0 -3px 4px #26194144}
+.yyrow{display:grid;grid-template-columns:2.9rem 1fr auto;align-items:center;text-align:left;gap:.6rem;padding:.52rem .6rem;border:1px solid #46475e;background:#171828;border-radius:.72rem;font-size:1.19rem}
+.yyrow svg,.yyrow .ic{width:2.7rem;height:2.7rem}
+.yyrow .klein{min-width:5.1rem}
+.yycard button,.yyranks button{padding:.58rem .7rem;font-size:1.15rem;min-width:0;line-height:1.2}
+.yytools{text-align:right}.yytools button{padding:.28rem .7rem}
+body .yy button.yybuy:enabled:not([aria-pressed=true]){--face:#204c4c;--base:#143335;--edge:#53bfab;--ink:#94ffdb}
+body .yy button.yyrise:enabled,.yyranks button[aria-pressed=true]:enabled{--face:#493e49;--base:#302939;--edge:#dcb16b;--ink:#ffe29b}
+.yycenter{align-content:center;justify-items:center;gap:1rem}
+.yycenter>.klein{width:100%;font-size:1.38rem}
+.yyselect{width:100%;grid-template-columns:1fr 1.15fr 1fr;gap:.28rem}
+.yycircle{position:relative;width:min(100%,21rem);aspect-ratio:1;display:flex}
+.yycircle svg{position:absolute;width:100%;height:100%;filter:drop-shadow(0 .3rem .24rem #090815aa)}
+.yycircle button{position:relative;flex:1;background:transparent!important;box-shadow:none!important;border:none!important;touch-action:manipulation}
+.yycircle button:hover{outline:none!important}
+.yycenter>.yyStone{width:7rem}
+.yyranks{grid-template-columns:2.6rem repeat(7,1fr) 2.6rem}
+.yyrankbar{color:var(--yy);width:100%;display:grid;grid-template-columns:4rem 1fr 11rem;align-items:center;gap:.65rem}
+.yybadge{background:linear-gradient(150deg,#9471cb,#382957 42%,#201936);box-shadow:0 0 0 .24rem #bb8449,inset 0 0 0 .35rem #35273b;display:grid;align-content:center;width:14rem;aspect-ratio:1;border:solid .38rem #ffda84;border-radius:32%;color:#ffe49e;font:bold 5.2rem Georgia;text-shadow:0 .2rem .25rem #100d18}
+.yybadge svg{width:4rem}.yybadge div{line-height:0}
+.yyStone{width:5rem;filter:drop-shadow(0 2px 2px #0e0e1a)}
+.yypacks .yyStone{width:7.3rem}.yypacks button,.yycollection button{display:grid;justify-items:center;align-content:center;gap:.18rem}
+.yycollection{grid-template-columns:repeat(3,minmax(0,1fr))}.yycollection .klein{font-size:1.1rem;white-space:normal}
+.yydetail,.yynote{padding:.72rem;border:1px solid #78689a;border-radius:.8rem;background:#232037}
+.yyskills .yyrow{grid-template-columns:2.25rem 1fr;gap:.35rem;font-size:1.1rem}
+.yyskills .yyrow svg{width:2.25rem}.yyskills .yyrow button{grid-column:1/-1}
+.yytabs{flex-wrap:wrap}
+@media(min-width:901px){body:has(nav [data-v=yin]) nav{gap:.52rem}body:has(nav [data-v=yin]) nav button{height:min(5.8rem,9.97vh);min-height:0}}
+@media(max-width:900px){
+ .yygrid{grid-template-columns:1fr}.yybal .yycenter{grid-row:1}.yycircle{width:11rem}
+ .yycard{padding:.75rem;gap:.55rem}.yyStone{width:3.8rem}.yypacks .yyStone{width:5rem}
+ .yyranks{display:flex;flex-wrap:wrap;justify-content:center;gap:.25rem}.yyranks button{font-size:1rem;padding:.45rem}
+ .yytabs button.klein{font-size:1rem;padding:.48rem}.yycollection .klein{padding:.4rem .1rem;font-size:.95rem;overflow-wrap:anywhere}
+ .yyrankbar{grid-template-columns:3rem 1fr 9rem}.yybadge{width:10rem;font-size:3.5rem}
+}
+@media(min-width:901px){
+ body:has(nav [data-v=yin]) nav button{height:min(5.35rem,9.5vh);padding:.15rem}
+ .yybal .yyrows{max-height:18rem;overflow:auto;scrollbar-width:thin;scrollbar-color:#686a86 #1b1a2e;padding-right:.15rem}
+ .yybal .yycircle{width:min(90%,16rem)}
+ .yybal .yycenter{gap:.65rem}
+ .yyroll .yycard{padding:.75rem;gap:.45rem}
+ .yycollection .yyStone{width:3.85rem}
+ .yypacks .yyStone{width:5.7rem}
+ .yyroll .yyrow{padding:.34rem}
+ .yyroll .klein{padding:.38rem .55rem}
+ .yybal .yycard{gap:.5rem}
+ .yygrid .yyrow{min-width:0}
+}
+@media(max-width:900px){
+ #kopf .yytabs{display:grid;grid-template-columns:1fr .65fr 1.65fr .85fr;gap:.23rem}
+ #kopf .yytabs button.klein{font-size:clamp(10px,3vw,14px);padding:0 .12rem}
+ .yybal .yyrows{max-height:21rem;overflow:auto}
+}

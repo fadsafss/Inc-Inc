@@ -84,7 +84,7 @@ function dgGear(){if(gSicht==='lo')return dgLoadouts();if(gSicht==='auto')return
  <section class="pane dgdetail">${dgDetail()}</section></div>`;}
 
 /* ---- Upgrades ---- */
-const dgKachel=(a,u,l,c,unit,can,max)=>`<div class="up">${sym(DGSIGN[u.id])}<div><b>${u.n}</b><em>Lv. ${l}</em><small>${u.d}</small></div><button data-a="${a}" data-v="${u.id}"${can?'':' disabled'}>${max?'MAX':kurz(c)+' '+unit}</button></div>`;
+const dgKachel=(a,u,l,c,unit,can,max)=>OPT.yyHide&&max?'':`<div class="up">${sym(DGSIGN[u.id])}<div><b>${u.n}</b><em>Lv. ${l}</em><small>${u.d}</small></div><button data-a="${a}" data-v="${u.id}"${can?'':' disabled'}>${max?'MAX':kurz(c)+' '+unit}</button></div>`;
 const dgUps=()=>`<div class="dgups">${DUPS.map(u=>{const l=s.dg.up[u.id]||0;return dgKachel('dgUp',u,l,lvCost(u,l),'Coins',dgUpKauf(s,u),dgVollUp(s,u));}).join('')}</div>`;
 
 /* ---- Chests ---- */

@@ -159,12 +159,12 @@ const COND={ab:3,start:3e22,exp:.45,boni:[
 const condName=k=>k==='dgcoin'?'Dungeon Coins':KEYTXT[k];
 const condAus=dust=>Math.floor(Math.pow(Math.max(0,dust)/COND.start,COND.exp)*(1+1e-12));
 const condBonus=(cond,b)=>cond>=b.ab?1+b.c*Math.log10(1+9*cond/b.ab):1;
-const condPlus=s=>Math.max(0,condAus(s.condDust+s.dust)-s.cond);
+const condPlus=s=>Math.max(0,condAus(s.condDust+s.dust*yySpezial(s,'cond'))-s.cond);
 /* Dust, der für den nächsten Punkt noch nötig ist (insgesamt in der Hand) */
-const condFehlt=s=>COND.start*Math.pow(s.cond+1,1/COND.exp)-s.condDust;
+const condFehlt=s=>(COND.start*Math.pow(s.cond+1,1/COND.exp)-s.condDust)/yySpezial(s,'cond');
 const condGeht=s=>s.asc>=COND.ab&&condPlus(s)>=1;
 /* Setzt Runen-Kopien und den jetzigen Dust auf 0. Fusionen, Rune Upgrades, Entdeckungen und Statistiken bleiben. */
-function condense(s){if(!condGeht(s))return 0;const g=condPlus(s);s.condDust=plus(s.condDust,s.dust);s.cond=plus(s.cond,g);s.condN++;s.dust=0;s.runes={};E=compute(s);return g;}
+function condense(s){if(!condGeht(s))return 0;const g=condPlus(s);s.condDust=plus(s.condDust,s.dust*yySpezial(s,'cond'));s.cond=plus(s.cond,g);s.condN++;s.dust=0;s.runes={};E=compute(s);return g;}
 let condEffM=[0,1];
 const condEffekt=s=>{if(condEffM[0]!==s.cond)condEffM=[s.cond,condBonus(s.cond,COND.boni.find(b=>b.key==='runeeff'))];return condEffM[1];};
 

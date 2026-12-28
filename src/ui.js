@@ -12,10 +12,10 @@ let s,key=KEY,tab='steine',feed=[],lastT=Date.now(),lastGlyph='0_0',flash=0,dead
 let tempo=1; // Spielgeschwindigkeit, nur der Testmodus ändert sie
 
 /* Einstellungen gelten für das Gerät und liegen getrennt vom Spielstand */
-const OPT_KEY='findling-opt',OPT={zahl:'kurz',ruhig:false,groupDmg:false,perf:false,mItem:'4',mRune:'selten',mChest:true,mEnch:true};
+const OPT_KEY='findling-opt',OPT={yyHide:false,zahl:'kurz',ruhig:false,groupDmg:false,perf:false,mItem:'4',mRune:'selten',mChest:true,mEnch:true};
 /* Meldungen: mItem Mindest-Rarity 0 bis 5, 'besser' oder 'aus'. mRune: neue Runen und Packs. */
 const MITEM=[['0','Alle'],...[2,3,4].map(r=>[String(r),`Ab ${DRAR[r].n}`]),['besser','Nur Verbesserungen'],['5','Nur Mythic und Divine'],['aus','Aus']],MRUNE=[['alle','Alle neuen'],['selten','Nur seltene'],['aus','Aus']];
-function ladeOpt(){try{const o=JSON.parse(localStorage.getItem(OPT_KEY))||{};if(ZAHLFORMAT.some(z=>z[0]===o.zahl))OPT.zahl=o.zahl;OPT.groupDmg=o.groupDmg===true;OPT.ruhig=o.ruhig===true;OPT.perf=o.perf===true;if(MITEM.some(x=>x[0]===o.mItem))OPT.mItem=o.mItem;if(MRUNE.some(x=>x[0]===o.mRune))OPT.mRune=o.mRune;OPT.mChest=o.mChest!==false;OPT.mEnch=o.mEnch!==false;}catch(e){}optKlassen();}
+function ladeOpt(){try{const o=JSON.parse(localStorage.getItem(OPT_KEY))||{};if(ZAHLFORMAT.some(z=>z[0]===o.zahl))OPT.zahl=o.zahl;OPT.yyHide=o.yyHide===true;OPT.groupDmg=o.groupDmg===true;OPT.ruhig=o.ruhig===true;OPT.perf=o.perf===true;if(MITEM.some(x=>x[0]===o.mItem))OPT.mItem=o.mItem;if(MRUNE.some(x=>x[0]===o.mRune))OPT.mRune=o.mRune;OPT.mChest=o.mChest!==false;OPT.mEnch=o.mEnch!==false;}catch(e){}optKlassen();}
 /* Performance Mode spart nur an der Anzeige: weniger Aufbauten, keine Schatten und Bewegungen, Schaden zusammengefasst. Gerechnet wird immer jedes Bild gleich genau. */
 function optKlassen(){const c=document.documentElement.classList;c.toggle('ruhig',ruhig());c.toggle('perf',OPT.perf);}
 const TAKT=()=>OPT.perf?300:120,buendeln=()=>OPT.groupDmg||OPT.perf;
@@ -51,7 +51,7 @@ const rar=id=>'u'+id;
 const feldFarbe=k=>k==='s'?'#70747b':k==='g'?'#b98af0':k==='x'?'#7df0ff':ORES[k].f;
 const FELDNAME={s:'Stein',g:'Geode',x:'Kristall'};
 const pz=p=>komma((p*100).toFixed(p>=.1?1:p>=.001?2:4))+' %';
-const menuBild=n=>sym(n==='Ascension'?'asc':'menu-'+n,'img');
+const menuBild=n=>n==='Yin & Yang'?yyDisc('ic img'):sym(n==='Ascension'?'asc':'menu-'+n,'img');
 const kreis=(x,y,r)=>`M${x-r} ${y}a${r} ${r} 0 1 0 ${2*r} 0a${r} ${r} 0 1 0 ${-2*r} 0`;
 const SYM={
  '1_0':kreis(10,19,7)+kreis(18,8,3.5)+'M6 18Q7 15 10 15',
@@ -272,13 +272,128 @@ document.addEventListener('pointerdown',e=>{zeiger=e.pointerType;if(zeiger!=='to
 document.addEventListener('focusin',e=>{if(!e.target.matches(':focus-visible'))return;const el=e.target.closest('[data-tip]');if(el)tippZeig(el);else tippWeg();});
 document.addEventListener('focusout',e=>{if(tippAn&&tippAn.el===e.target&&!tippAn.touch)tippWeg();});
 
-const TABS=[['steine','Buttons',()=>true,'c1'],['runen','Runes',()=>U.runes(s),'cf'],['winter','Prestige',()=>U.winter(s),'cf'],['grube','Mine',()=>U.mine(s),'cf'],['asc','Ascension',()=>U.asc(s),'cf','E'],['dungeon','Dungeon',()=>U.dungeon(s),'cf'],['funde','Achievements',()=>s.presses>=10||Object.keys(s.ach).length>0,'cf'],['opt','Settings',()=>true,'cf']];
+/* Yin & Yang: nur die Ansicht ist lokal, laufende Produktion und Rollen stehen im Save. */
+let yyPage=0,yyPreview=0,yyPack=0,yyPick=0;
+const yyNames=['Yin','Yang'],yyTabs=['Balance','Dao','Empowerment','Runes'];
+const yyLabel=k=>({yl:'Yin & Yang Luck',ys:'Yin & Yang Speed',yb:'Yin & Yang Bulk',cond:'Condensed Dust',yin:'Yin',yang:'Yang',beide:'Yin & Yang'}[k]||KEYTXT[k]);
+const yyNum=x=>x<100?String(+x.toFixed(3)).replace('.',','):kurz(x);
+const yyIcon=k=>sym(({yl:'klee',ys:'blitz',yb:'steine',cond:'dust'})[k]||signs[k]||k);
+const yyBtn=(v,html,active=false,off=false,c='')=>`<button data-a="yy" data-v="${v}" class="klein ${c}" ${active?'aria-pressed="true"':''} ${off?'disabled':''}>${html}</button>`;
+function yyDisc(cls=''){
+ return `<svg class="yyDisc ${cls}" viewBox="0 0 200 200" aria-hidden="true">
+ <circle cx="100" cy="100" r="98" fill="#946033" stroke="#291d29" stroke-width="2"/>
+ <circle cx="100" cy="100" r="94" fill="#352b45" stroke="#ffda87" stroke-width="5"/>
+ <circle cx="100" cy="100" r="89" fill="#ffebba"/>
+ <path d="M100 11a89 89 0 0 0 0 178a44.5 44.5 0 0 1 0-89a44.5 44.5 0 0 0 0-89" fill="#504982"/>
+ <path d="M15 76L57 73 32 112 71 109 57 73 93 98 131 86 136 42 100 11 57 73 41 34Z" fill="#fff" opacity=".14"/>
+ <path d="M185 116L146 102 139 145 99 189 129 164 152 165Z M11 100L32 112 72 109 57 144 99 189 56 175Z" fill="#241737" opacity=".23"/>
+ <circle cx="100" cy="55" r="14" fill="#fff0ca" stroke="#302448" stroke-width="2"/>
+ <circle cx="100" cy="145" r="14" fill="#353056" stroke="#302448" stroke-width="2"/></svg>`;
+}
+const yyDefs=[
+'M32 11Q16 30 40 33Q26 46 15 33T32 11Z','M9 19H31Q44 19 37 10M8 26H37M14 33H29Q40 33 33 40','M12 25A13 13 0 1 0 38 25A13 13 0 1 0 12 25M8 38L42 12',
+'M25 39Q8 36 9 21L19 26 25 10 31 26 41 21Q42 36 25 39Z M19 26L25 39 31 26','M10 38L17 14 25 9 33 14 40 38 25 32Z M18 22L22 24M32 22L28 24','M30 10Q15 31 40 30Q28 46 15 33T30 10ZM32 15V23M28 19H36',
+'M25 25Q30 19 32 26Q34 34 22 34Q8 32 13 19Q21 4 35 15Q46 29 32 41','M25 25C8 3 2 44 25 25C48 3 42 44 25 25Z','M25 7L30 20 43 25 30 30 25 43 20 30 7 25 20 20Z M25 15V35',
+'M18 25A7 7 0 1 0 32 25A7 7 0 1 0 18 25M25 9V14M25 36V41M9 25H14M36 25H41M14 14L17 17M33 33L36 36M14 36L17 33M33 17L36 14',
+'M30 8L13 28H23L20 42 37 21H27Z','M25 8L29 21 41 25 29 29 25 42 21 29 9 25 21 21Z','M9 31H41M15 31A10 10 0 0 1 35 31M25 11V16M10 16L15 21M40 16L35 21M15 37H35',
+'M25 8Q39 23 35 32Q28 43 17 35Q8 29 16 17L21 23Z M24 36L28 27','M10 30L25 13 40 30M10 37L25 20 40 37','M25 8L38 19 33 36 17 36 12 19Z M12 19L25 30 38 19M25 30V8','M11 25Q25 6 39 25Q25 44 11 25Z M20 25A5 5 0 1 0 30 25A5 5 0 1 0 20 25','M25 8L30 17 40 17 35 26 40 35 30 35 25 43 20 35 10 35 15 26 10 17 20 17Z'];
+function yyStone(j,i,hidden=false){
+ const h=hidden?230:(j?[39,25,48,32,12,43,22,45,34]:[265,228,248,255,271,194,204,233,269])[i],c=l=>'hsl('+h+' '+(hidden?12:65)+'% '+l+'%)';
+ return `<svg viewBox="0 0 50 50" class="yyStone" aria-hidden="true"><path fill="${c(33)}" stroke="#100f20" stroke-width="2" d="M4 28L10 11 26 3 40 10 47 28 37 43 19 47 7 40Z"/><path fill="${c(65)}" d="M4 28L10 11 26 3 40 10 47 28 33 16 18 17 7 40Z"/><path fill="${c(83)}" d="M10 11L26 3 18 17Z M33 16L40 10 47 28Z"/><path fill="${c(51)}" d="M7 40L14 34 36 34 47 28 37 43 19 47Z"/><path fill="${c(23)}" d="M14 34L18 17 33 16 39 31 28 40Z"/>${hidden?'<text x="25" y="34" fill="#cccada" text-anchor="middle" font-size="26">?</text>':`<path d="${yyDefs[j*9+i]}" stroke="${j?'#fff4c4':'#f1eaff'}" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8" fill="none"/>`}</svg>`;
+}
+const yyHead=()=>`<div class="reiter yytabs">${yyTabs.map((t,i)=>yyBtn('page:'+i,t,yyPage===i)).join('')}</div>`;
+const yyHide=()=>yyBtn('hide',OPT.yyHide?'Alle anzeigen':'Max. ausblenden',OPT.yyHide);
+function yyRow(typ,j,i){
+ const y=s.yy,q=yyAngebot(y,typ,j,i);
+ if(q.ab>y.rang||OPT.yyHide&&q.l>=q.cap)return '';
+ let title,info,icon;
+ if(typ==='up'){const u=YIN.lokal[i];title=u[0];info=i<6?'×'+yyNum(u[5]):u[5];icon=yyStone(j,i);}
+ if(typ==='emp'){const [k,v]=YIN.emp[j][i];title=yyLabel(k);info='×'+yyNum(v);icon=yyIcon(k);}
+ if(typ==='skill'){const a=YIN.skills[i];title=a[0];info=a[3];icon=yyIcon(['luck','speed','bulk','menu-Settings'][i]);}
+ return `<div class="yyrow">${icon}<div>${title}<small>Lv. ${q.l} / ${q.cap} · ${info}</small></div>${yyBtn('buy:'+typ+':'+j+':'+i,q.l===q.cap?'MAX':(typ==='skill'?'je ':'')+kurz(q.preis),false,!q.kann,'yybuy')}</div>`;
+}
+function yyBar(j,r){
+ const v=s.yy.geld[j],q=YIN.ziel[r];
+ return `<div class="yybar"><i style="width:${Math.min(100,v/q*100)}%"></i></div><small>${kurz(v)} / ${kurz(q)}</small>`;
+}
+function yyRise(){
+ const y=s.yy;
+ return yyBtn('rise',y.rang===20?'Dao 20 erreicht':'Dao-Aufstieg',false,!yyBereit(y),'yyrise');
+}
+function yySide(j,emp){
+ const y=s.yy,typ=emp?'emp':'up',ls=emp?YIN.emp[j]:YIN.lokal;
+ return `<section class="yycard side${j}"><h2>${yyNames[j]} <span>${kurz(y.geld[j])}</span></h2>
+ ${emp?'':`<div>+${kurz(yyRate(y,j)*(y.seite===2?.5:y.seite===j?1:0))}/s</div>${y.rang<20?yyBar(j,y.rang):''}`}
+ <div class="yyrows">${ls.map((_,i)=>yyRow(typ,j,i)).join('')||'<small>Alle verfügbaren Upgrades maximiert</small>'}</div>
+ ${emp?'':yyBtn('all:'+j,'Alle kaufen',false,!ls.some((_,i)=>yyAngebot(y,typ,j,i).kann))}</section>`;
+}
+function yyBalance(){
+ const y=s.yy;
+ return `<div class="yygrid yybal">${yySide(0,false)}<section class="yycard yycenter">
+ <h2>Dao ${y.rang}</h2><div class="yycircle">${yyDisc()}
+ <button aria-label="Yin produzieren" data-a="yy" data-v="mode:0"></button><button aria-label="Yang produzieren" data-a="yy" data-v="mode:1"></button></div>
+ <div class="yyselect">${yyBtn('mode:0','Yin',y.seite===0)}${yyBtn('mode:2','50 / 50',y.seite===2,y.rang<10)}${yyBtn('mode:1','Yang',y.seite===1)}</div>
+ ${y.rang<10?'<small>50 / 50 ab Dao 10</small>':''}
+ <b>${y.rang<20?'Dao '+(y.rang+1)+' · je '+kurz(YIN.ziel[y.rang]):'Höchster Rang'}</b>${yyRise()}</section>${yySide(1,false)}</div>`;
+}
+function yyRanks(){
+ const y=s.yy,r=yyPreview||Math.min(20,y.rang+1),[f,b,extra]=YIN.rang[r-1],start=Math.min(14,Math.max(1,r-3));
+ const roman=['','I','II','III','IV','V','VI','VII','VIII','IX','X'];
+ const next=r===y.rang+1;
+ return `<div class="yyranks">${yyBtn('rank:'+(r-1),'‹',false,r===1)}
+ ${Array.from({length:7},(_,i)=>yyBtn('rank:'+(start+i),'Dao '+(start+i)+(start+i<=y.rang?' ✓':''),r===start+i,false,start+i<=y.rang?'yybuy':'')).join('')}
+ ${yyBtn('rank:'+(r+1),'›',false,r===20)}</div>
+ <div class="yygrid"><section class="yycard yycenter"><h2>${next?'Dao '+y.rang+' → ':''}Dao ${r}</h2>
+ <div class="yybadge">${'X'.repeat(Math.floor(r/10))+roman[r%10]}<div>${yyStone(1,Math.floor((r-1)/3))}</div></div>
+ ${r<=y.rang?'<b>Bereits erreicht</b>':[0,1].map(j=>`<div class="side${j} yyrankbar">${yyNames[j]}${yyBar(j,r-1)}</div>`).join('')}
+ ${next?yyRise():yyBtn('rank:0','Zum aktuellen Rang')}</section>
+ <section class="yycard"><h2>Permanente Boni</h2>
+ ${Object.entries({beide:f,...b}).map(([k,v])=>`<div class="yyrow">${k==='beide'?yyDisc():yyIcon(k)}${yyLabel(k)}<strong>×${yyNum(v)}</strong></div>`).join('')}
+ ${extra?'<strong>'+extra+'</strong>':''}
+ <hr><b>Beim Aufstieg</b><small>Yin, Yang und alle lokalen Upgrades werden zurückgesetzt.</small><strong>Runen-Kopien bleiben erhalten.</strong></section></div>`;
+}
+function yyRunes(){
+ const y=s.yy,d=yyDaten(y),j=yyPack,id=yyPick,rr=YIN.runen[j],on=y.roll===j,n=y.kopien[j][id]||0;
+ return `<div class="yygrid yyroll"><section class="yycard">
+ <div class="yypacks">${yyNames.map((name,i)=>yyBtn('pack:'+i,yyStone(i,0)+'<div>'+name+' Rune</div><small>'+kurz(d.preis)+' '+name+(y.roll===i?' · aktiv':'')+'</small>',i===j)).join('')}</div>
+ <div class="yystats">Luck ×${yyNum(d.luck)} · Speed ${yyNum(d.speed)}/s · Bulk ×${d.bulk}</div>
+ ${yyBtn('roll',on?'Rollen stoppen':y.roll>=0?'Zu '+yyNames[j]+' wechseln':'Rollen starten',on)}
+ <small>${on&&y.geld[j]<d.preis?'Wartet auf '+yyNames[j]+' · ':''}Bulk ${kurz(d.preis*d.bulk)} · ${kurz(d.preis*d.speed*d.bulk)} ${yyNames[j]}/s</small>
+ <div class="yyskills">${YIN.skills.map((_,i)=>yyRow('skill',0,i)).join('')}</div>
+ <small>Upgrade-Preis jeweils in Yin und Yang</small></section>
+ <section class="yycard side${j}"><h2>${yyNames[j]} Rune <span>${kurz(y.geld[j])} ${yyNames[j]}</span></h2>
+ <div class="yycollection">${rr.map(([name],i)=>yyBtn('pick:'+i,yyStone(j,i,!y.kopien[j][i])+'<div>'+name+'</div><small>×'+kurz(y.kopien[j][i]||0)+'</small>',id===i)).join('')}</div>
+ <div class="yydetail">${rr[id][0]} · <strong>${n?yyLabel(rr[id][1])+' ×'+yyNum(yyFaktor(y,j,id)):'Unentdeckt'}</strong>
+ <small>Chance 1 / ${yyNum(1/yyChance(id,d.luck))} · Kopien ${kurz(n)} · Ab ${kurz(YIN.cap[id])} → Rune Dust</small></div></section></div>`;
+}
+function yyView(){
+ const y=s.yy,lock=[0,0,3,YIN.packs][yyPage];
+ if(y.rang<lock)return `<div class="yycard yycenter">${yyStone(yyPage===3?0:1,0)}<h2>${yyTabs[yyPage]} ab Dao ${lock}</h2>${yyBtn('rank:'+lock,'Rang ansehen')}</div>`;
+ return '<div class="yy">'+(yyPage!==1?'<div class="yytools">'+yyHide()+'</div>':'')+
+ [yyBalance,yyRanks,()=>'<div class="yygrid">'+yySide(0,true)+yySide(1,true)+'</div>'+(y.rang<15?'<div class="yynote">Weitere Upgrades ab Dao '+YIN.empAb.find(a=>a>y.rang)+'</div>':''),yyRunes][yyPage]()+'</div>';
+}
+function yyClick(d){
+ if(s.asc<YIN.ab)return;
+ const [a,v,j,i]=d.v.split(':'),y=s.yy,k=+v;
+ if(a==='page'||a==='rank'){yyPage=a==='rank'?1:k;yyPreview=a==='rank'?k:0;$('#inhalt').scrollTop=0;}
+ if(a==='mode'&&(k!==2||y.rang>=10))y.seite=k;
+ if(a==='all')yyAlle(y,k);
+ if(a==='buy')yyKauf(y,v,+j,+i);
+ if(a==='hide')setzeOpt('yyHide',!OPT.yyHide);
+ if(a==='pack'){yyPack=k;yyPick=0;}
+ if(a==='pick')yyPick=k;
+ if(a==='roll'&&y.rang>=YIN.packs){y.roll=y.roll===yyPack?-1:yyPack;y.rest=0;}
+ if(a==='rise'&&yyBereit(y))dialog({titel:'Aufstieg zu Dao '+(y.rang+1),ja:'Aufsteigen',text:'Yin, Yang und alle Upgrades in diesem Tab werden zurückgesetzt. Runen-Kopien und Dao-Boni bleiben erhalten.',tat(){if(s.yy===y&&yyRang(s)){yyPreview=0;toast('Dao '+s.yy.rang+' erreicht');}}});
+ E=compute(s);
+}
+
+const TABS=[['steine','Buttons',()=>true,'c1'],['runen','Runes',()=>U.runes(s),'cf'],['winter','Prestige',()=>U.winter(s),'cf'],['grube','Mine',()=>U.mine(s),'cf'],['asc','Ascension',()=>U.asc(s),'cf','E'],['dungeon','Dungeon',()=>U.dungeon(s),'cf'],['yin','Yin & Yang',()=>s.asc>=YIN.ab,'cf','Y'],['funde','Achievements',()=>s.presses>=10||Object.keys(s.ach).length>0,'cf'],['opt','Settings',()=>true,'cf']];
 const tabTaste=t=>t[4]||t[1][0]; // fünfter Eintrag: eigene Taste, weil A schon Achievements öffnet
 function hint(){if(!U.runes(s))return s.max[1]<1?'Hol dir erst Multiplier':`Ab ${CFG.runeAt} Rebirth`;if(!U.winter(s))return`Ab ${kurz(CFG.winterAt)} Cash`;if(!U.mine(s))return'Steckt im Prestige Tree';return'';}
 const treeKaufbar=n=>treeKauf(s,n);
 const canTree=()=>TREE.some(treeKaufbar);
 /* Punkt im Menü: Hier gibt es etwas zu tun */
-const PUNKT={winter:canTree,grube:()=>FORGE.some(u=>forgeKauf(s,u)),runen:()=>DUSTUP.some(u=>dustKauf(s,u))||fusBereit(),funde:()=>ACH.some(a=>achFertig(s,a)),asc:()=>ascBereit(s),dungeon:dgKauf};
+const PUNKT={yin:()=>yyBereit(s.yy),winter:canTree,grube:()=>FORGE.some(u=>forgeKauf(s,u)),runen:()=>DUSTUP.some(u=>dustKauf(s,u))||fusBereit(),funde:()=>ACH.some(a=>achFertig(s,a)),asc:()=>ascBereit(s),dungeon:dgKauf};
 function vNav(){const h=hint();return TABS.filter(t=>t[2]()).map(t=>{const dot=!['steine','opt'].includes(t[0])&&!seenTab[t[0]]||!!PUNKT[t[0]]&&PUNKT[t[0]]();return`<button class="${t[3]}" data-a="tab" data-v="${t[0]}" aria-expanded="${tab===t[0]}">${menuBild(t[1])}<span>${t[1]}</span>${dot?'<i title="Hier gibt es etwas zu tun"></i>':''}</button>`;}).join('')+(h?`<div class="zu">???<small>${h}</small></div>`:'');}
 const num=(k,v)=>`<b data-num="${k}">${v}</b>`,bar=k=>`<span class="bar"><i data-bar="${k}"></i></span>`;
 const tip=ref=>`data-tip="${ref}" aria-describedby="tipp"`;
@@ -295,7 +410,7 @@ function vSteine(){let h='';
 let sicht=0,rsicht='samm';const gewaehlt={};
 /* Kachel für Rune Upgrades und Mine Upgrades */
 const coreDust=['speed','luck','bulk','dust'];
-function upKachel(a,u,l,c,unit,can){
+function upKachel(a,u,l,c,unit,can){if(OPT.yyHide&&l>=u.max)return '';
  const icon=sym(signs[u.id]||FORGEBILD[u.id]|| (ICON[u.id]?u.id:'super'));
  const price=l>=u.max?'MAX':kurz(c)+' '+(unit==='Credits'?'MC':unit);
  const btn=cls=>`<button class="${cls}" data-a="${a}" data-v="${u.id}" aria-label="${u.n} · ${price}" ${can?'':'disabled'}>${price}</button>`;
@@ -347,7 +462,7 @@ function vWinter(){const nodes=TREE.filter(n=>treeDa(s,n)),height=Math.max(...no
  return h+`<svg class="aeste" style="height:${height/16}rem" viewBox="0 0 1060 ${height}" aria-hidden="true">${aeste}</svg>${kn}</div></div><div class="zoom"><button data-a="zoom" data-v="-" aria-label="Verkleinern">−</button><button data-a="zoom" data-v="+" aria-label="Vergrößern">+</button>${baumZoom!==1?'<button data-a="zoom" data-v="0" aria-label="Zoom zurücksetzen">1:1</button>':''}</div></div>`;}
 const fusBereit=()=>Object.keys(s.runes).some(id=>fusGeht(s,id));
 /* Rechter Teil der Fensterkopfzeile, je Menü */
-const KOPF={
+const KOPF={yin:yyHead,
  runen:()=>`<div class="reiter">${[['samm','Sammlung'],['up','Upgrades'],...(s.asc>=COND.ab?[['cond','Condense']]:[])].map(([v,n])=>`<button data-a="rsicht" data-v="${v}" aria-pressed="${rsicht===v}">${n}</button>`).join('')}</div>${s.asc>=FUSION.ab?`<button class="klein" data-a="fuseAll"${fusBereit()?'':' disabled'}>${sym('fuse','mini')}Fuse All</button>`:''}<span class="guthaben">${sym('dust')} ${fmt(s.dust,1)} Dust</span>`,
  opt:()=>`<div class="reiter">${[['allg','Allgemein'],['auto','Automation'],['boni','Stats']].map(([v,n])=>`<button data-a="osicht" data-v="${v}" aria-pressed="${osicht===v}">${n}</button>`).join('')}</div>`,
  winter(){const g=frostGain(s),need=CFG.winterAt*Math.pow((g+1)/E.frost,1/CFG.winterExp);return`${s.winters?`<button class="klein" data-a="alleTree"${canTree()?'':' disabled'}>Alle kaufen</button>`:'<p class="matt">Setzt deine Stats zurück.</p>'}<button class="gross pp" data-a="winter"${g<1?' disabled':''}>${g<1?`Prestige ab ${kurz(Math.max(CFG.winterAt,need))} Cash`:`Prestige +${kurz(g)} PP`}</button>`;},
@@ -453,13 +568,13 @@ function vBoni(){const l=BREAKDOWN.filter(k=>bdDa(s,k)),d=U.dungeon(s)?BD_DG.map
 function vOpt(){if(osicht==='auto')return vAutos();if(osicht==='boni')return vBoni();const tasten=TABS.filter(t=>t[2]()).map(t=>`${tabTaste(t)} ${t[1]}`).join(', ');
  return`<p>Spielzeit ${dur(s.t)}, ${fmt(s.rolls,1)} Runen gerollt, ${fmt(s.presses,1)} Buttons gedrückt.</p>
 <h3>${sym('display','mini')}Anzeige</h3><div class="wahl"><small>Zahlen</small>${ZAHLFORMAT.map(z=>wahl('zahl',z[0],`${z[1]} ${z[2]}`)).join('')}</div><div class="wahl"><small>Animationen</small>${wahl('ruhig',false,'An')}${wahl('ruhig',true,'Aus')}</div>
-<div class="wahl"><small>Schaden zusammenfassen</small>${wahl('groupDmg',true,'An')}${wahl('groupDmg',false,'Aus')}</div><div class="wahl"><small>Performance Mode</small>${wahl('perf',true,'An')}${wahl('perf',false,'Aus')}</div>${U.dungeon(s)?`<h3>${sym('display','mini')}Meldungen</h3><div class="wahl"><small>Equipment</small>${MITEM.map(x=>wahl('mItem',x[0],x[1])).join('')}</div>`:''}${U.runes(s)?`<div class="wahl"><small>Neue Runen</small>${MRUNE.map(x=>wahl('mRune',x[0],x[1])).join('')}</div>`:''}${U.dungeon(s)?`<div class="wahl"><small>Permanente Chest-Funde</small>${wahl('mChest',true,'An')}${wahl('mChest',false,'Aus')}</div>${s.asc>=6?`<div class="wahl"><small>Enchantments</small>${wahl('mEnch',true,'An')}${wahl('mEnch',false,'Aus')}</div>`:''}`:''}<h3>${sym('save','mini')}Spielstand</h3><textarea id="code" aria-label="Code des Spielstands" spellcheck="false"></textarea><p class="fehler" role="alert">${codeFehler}</p><div class="wahl"><button data-a="export">Code kopieren</button><button data-a="import">Code laden</button><button data-a="reset">Neu anfangen</button></div><div class="wahl"><button data-a="datei">Datei speichern</button><button data-a="dateiLaden">Datei laden</button></div>
+<div class="wahl"><small>Maximierte Upgrades ausblenden</small>${wahl('yyHide',true,'An')}${wahl('yyHide',false,'Aus')}</div><div class="wahl"><small>Schaden zusammenfassen</small>${wahl('groupDmg',true,'An')}${wahl('groupDmg',false,'Aus')}</div><div class="wahl"><small>Performance Mode</small>${wahl('perf',true,'An')}${wahl('perf',false,'Aus')}</div>${U.dungeon(s)?`<h3>${sym('display','mini')}Meldungen</h3><div class="wahl"><small>Equipment</small>${MITEM.map(x=>wahl('mItem',x[0],x[1])).join('')}</div>`:''}${U.runes(s)?`<div class="wahl"><small>Neue Runen</small>${MRUNE.map(x=>wahl('mRune',x[0],x[1])).join('')}</div>`:''}${U.dungeon(s)?`<div class="wahl"><small>Permanente Chest-Funde</small>${wahl('mChest',true,'An')}${wahl('mChest',false,'Aus')}</div>${s.asc>=6?`<div class="wahl"><small>Enchantments</small>${wahl('mEnch',true,'An')}${wahl('mEnch',false,'Aus')}</div>`:''}`:''}<h3>${sym('save','mini')}Spielstand</h3><textarea id="code" aria-label="Code des Spielstands" spellcheck="false"></textarea><p class="fehler" role="alert">${codeFehler}</p><div class="wahl"><button data-a="export">Code kopieren</button><button data-a="import">Code laden</button><button data-a="reset">Neu anfangen</button></div><div class="wahl"><button data-a="datei">Datei speichern</button><button data-a="dateiLaden">Datei laden</button></div>
 ${alteStaende().map((x,i)=>`${i?'':`<h3>${sym('save','mini')}Frühere Fassungen</h3><div class="sich">`}<div><span>${x.n}${x.o.last>0?' · '+wann(x.o.last):''}<small>${standText(x.o)}</small></span><button data-a="altStand" data-v="${x.k}">Laden</button></div>`).join('')+(alteStaende().length?'</div>':'')}
 ${sicherungen.length?`<h3>${sym('uhr','mini')}Sicherungen</h3><div class="sich">${sicherungen.map((x,i)=>`<div><span>${wann(x.zeit)} · ${x.grund}<small>${standText(x.stand)}</small></span><button data-a="zurueck" data-v="${i}">Laden</button></div>`).join('')}</div>`:''}
 ${backups.length?`<h3>${sym('save','mini')}Automatische Backups</h3><div class="sich zwei">${backups.map(x=>`<div><span>${wann(x.zeit)}${x.grund?' · '+x.grund:''}<small>${standText(x.stand)}</small></span><button data-a="backup" data-v="${x.i}">Laden</button></div>`).join('')}</div>`:''}
 ${DEV?`<h3>${sym('uhr','mini')}Testmodus</h3><div class="wahl"><button data-a="dev">${DEV.an?'Testmenü öffnen':'Testmodus öffnen'}</button></div>`:''}
 <h3>${sym('keys','mini')}Tasten</h3><p class="hin">1 bis ${STATS.length-1} Buttons, ${tasten}, Pfeile und Enter wählen, Esc schließt</p>`;}
-const VIEW={steine:vSteine,runen:vRunen,winter:vWinter,grube:vGrube,asc:vAsc,dungeon:vDungeon,funde:vFunde,opt:vOpt};
+const VIEW={yin:yyView,steine:vSteine,runen:vRunen,winter:vWinter,grube:vGrube,asc:vAsc,dungeon:vDungeon,funde:vFunde,opt:vOpt};
 function vMitte(){return tab||!U.runes(s)?'':`<div class="mitte">${s.pools.map(p=>`<div class="p${p}">${packBild(p)}<p>${POOLS[p].name}</p></div>`).join('')}</div>`;}
 /* Nächstes Ziel: der Reihe nach Runes, Prestige, dann der billigste Kauf im Tree */
 function ziel(){if(!U.runes(s))return s.max[1]<1?['Multiplier',s.st[0],STATS[1].kosten,'Cash']:['???',s.st[2],CFG.runeAt,'Rebirth'];if(!U.winter(s))return['???',s.st[0],CFG.winterAt,'Cash'];
@@ -489,7 +604,7 @@ function modus(){s.mode=tab==='runen'&&U.runes(s)?'runes':'stats';}
 /* renderBald() sammelt mehrere Eingaben zu einem Aufbau im nächsten Bild */
 let renderNeu=false;
 const renderBald=()=>{renderNeu=true;};
-function render(){renderNeu=false;if(document.hidden)return;document.body.classList.toggle('wideAsc',tab==='asc'||tab==='dungeon');put($('#top'),vTop());put($('nav'),vNav());put($('#ruhe'),vMitte());const T=TABS.find(t=>t[0]===tab);$('#fenster').hidden=!T;if(T){$('#fenster').className=T[3];put($('#tsym'),menuBild(T[1]));put($('#titel'),T[1]);put($('#kopf'),KOPF[tab]?KOPF[tab]():'');put($('#inhalt'),VIEW[tab]());wandBild();}put($('#drops'),vDrops());baumSkala();if(offen&&!offen.html)zeigeDialog();zeigeTipp();if(tab==='dungeon')dgBewegt();if(DEV)DEV.render();if(!liveZiele)live(0);}
+function render(){renderNeu=false;if(document.hidden)return;document.body.classList.toggle('wideAsc',tab==='asc'||tab==='dungeon'||tab==='yin');put($('#top'),vTop());put($('nav'),vNav());put($('#ruhe'),vMitte());const T=TABS.find(t=>t[0]===tab);$('#fenster').hidden=!T;if(T){$('#fenster').className=T[3];put($('#tsym'),menuBild(T[1]));put($('#titel'),T[1]);put($('#kopf'),KOPF[tab]?KOPF[tab]():'');put($('#inhalt'),VIEW[tab]());wandBild();}put($('#drops'),vDrops());baumSkala();if(offen&&!offen.html)zeigeDialog();zeigeTipp();if(tab==='dungeon')dgBewegt();if(DEV)DEV.render();if(!liveZiele)live(0);}
 /* Baum an schmale Fenster anpassen; unter 80 % bleibt er lesbar und wird verschiebbar. baumZoom kommt von den Knöpfen dazu,
    baumNeu stellt die Ansicht nach dem Öffnen und Zoomen in die Mitte. */
 function baumSkala(){const w=$('.baumw');if(!w)return;const rem=parseFloat(getComputedStyle(document.documentElement).fontSize),z=String(Math.max(.8,Math.min(1,Math.floor(w.clientWidth/(66.25*rem)*1000)/1000))*baumZoom),f=$('#fenster').style;if(f.getPropertyValue('--z')!==z)f.setProperty('--z',z);
@@ -552,7 +667,7 @@ function autoBackup(now=Date.now()){if(dead||s.t<60||now-backupZeit<30000)return
   // Lange Plätze übernehmen den nächstkürzeren Stand, der kürzeste den jetzigen
   const v=i&&backups.find(b=>b.i===i-1);if(i&&!v)continue;schreibe(backupKey(i),JSON.stringify(v?{zeit:v.zeit,grund:'',stand:v.stand}:{zeit:now,grund:'',stand:s}));ladeBackups();}}
 /* Einziger Weg, den laufenden Spielstand auszutauschen */
-function setzeStand(n){abw=null;ascPage="overview";dgAuswahl=dgLetzteTruhe=drWahl=null;dgZuletzt={};s=n;dgNeu();E=compute(s);seenTab=s.seen&&typeof s.seen==='object'?{...s.seen}:{};feed=[];sicht=0;for(const k in gewaehlt)delete gewaehlt[k];
+function setzeStand(n){yyPage=yyPreview=yyPick=0;yyPack=n.yy?.roll===1?1:0;abw=null;ascPage="overview";dgAuswahl=dgLetzteTruhe=drWahl=null;dgZuletzt={};s=n;dgNeu();E=compute(s);seenTab=s.seen&&typeof s.seen==='object'?{...s.seen}:{};feed=[];sicht=0;for(const k in gewaehlt)delete gewaehlt[k];
  lastGlyph=Object.keys(s.runes).sort((a,b)=>runeDef(b)[1]-runeDef(a)[1])[0]||'0_0';gehalten.clear();minenStopp();lastT=Date.now();
  if(tab&&!TABS.find(t=>t[0]===tab)[2]())tab='steine';modus();}
 const verpacke=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
@@ -597,7 +712,7 @@ function abwEnde(a){const b=a.b,sec=a.ges,out=a.out;s.last=lastT=Date.now();even
  const p=PERM.reduce((x,p)=>x+permZahl(s.dg,p.id),0)-b.p;if(p>0)L.push(`${p} permanente ${p>1?'Chest-Funde':'Chest-Fund'}.`);
  modal(`${a.extra}<h2>Du warst ${dur(sec)} weg</h2>${L.map(l=>`<p>${l}</p>`).join('')}<button class="gross" data-a="zu">Weiter</button>`);}
 function druck(i,k){if(!press(s,i,k)||ruhig())return;const e=$(`[data-num="${i}"]`);if(e)e.animate([{transform:'scale(1.16)'},{transform:'none'}],170);}
-const ACT={
+const ACT={yy:yyClick,
  ...DGACT,...AUSBAUACT,msicht(d){msicht=d.v;$('#inhalt').scrollTop=0;},
  asPage(d){ascPage=d.v;$('#inhalt').scrollTop=0;},
  
