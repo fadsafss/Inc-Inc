@@ -224,7 +224,7 @@ function dialog(d){offen={...d,seit:Date.now(),vorher:offen?offen.vorher:documen
 const modal=(html,fest)=>dialog({html,fest});
 function zeigeDialog(){const d=offen,decke=$('#decke');decke.hidden=!d;for(const q of HINTEN){const e=$(q);if(e)e.inert=!!d;}
  if(!d){put(decke,'');return;}
- const innen=d.html||`<h2>${d.titel}</h2>${typeof d.text==='function'?d.text():d.text}<div class="dwahl"><button class="gross${d.gefahr?' rot':' pp'}" data-a="ja"${d.gefahr?'':' autofocus'}>${d.ja}</button><button class="gross grau" data-a="zu"${d.gefahr?' autofocus':''}>Abbrechen</button></div>`;
+ const innen=d.html||`<h2>${d.titel}</h2>${typeof d.text==='function'?d.text():d.text}<div class="dwahl"><button class="gross${d.gefahr?' rot':' pp'}" data-a="ja"${d.gefahr?'':' autofocus'}>${d.ja}</button><button class="gross grau" data-a="zu"${d.gefahr?' autofocus':''}>Abbrechen</button>${d.mehr||''}</div>`;
  put(decke,`<div role="dialog" aria-modal="true" aria-label="${d.titel||'Hinweis'}">${innen}</div>`);}
 function dialogZu(){const v=offen&&offen.vorher;offen=null;zeigeDialog();if(v&&v.isConnected&&v!==document.body)v.focus();}
 
@@ -425,7 +425,7 @@ function vFunde(){if(fSicht==='miles')return vMiles();return '<div class="fund">
 const wahl=(k,v,name)=>`<button data-a="opt" data-k="${k}" data-v="${v}" aria-pressed="${String(OPT[k])===String(v)}">${name}</button>`;
 let codeFehler='';
 const wann=t=>new Date(t).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-const standText=o=>`${dur(o.t||0)} gespielt, ${o.asc?`Ascension ${o.asc}, `:''}${fmt(o.winters||0,1)} Prestiges, ${fmt(o.frost||0,1)} PP`;
+const standText=o=>{const g=o.dg||{};return`${dur(o.t||0)} gespielt, ${o.asc?`Ascension ${o.asc}, `:''}${o.asc>=5?`Stage ${g.max||1}, `:''}${g.rb?`Dungeon Rebirth ${g.rb}, `:''}${fmt(o.winters||0,1)} Prestiges, ${fmt(o.frost||0,1)} PP`;};
 let osicht='allg';
 /* Automation: ein Schalter je gekauftem Auto */
 function vAutos(){
@@ -446,7 +446,7 @@ function vBoni(){const l=BREAKDOWN.filter(k=>bdDa(s,k)),d=U.dungeon(s)?BD_DG.map
 function vOpt(){if(osicht==='auto')return vAutos();if(osicht==='boni')return vBoni();const tasten=TABS.filter(t=>t[2]()).map(t=>`${tabTaste(t)} ${t[1]}`).join(', ');
  return`<p>Spielzeit ${dur(s.t)}, ${fmt(s.rolls,1)} Runen gerollt, ${fmt(s.presses,1)} Buttons gedrückt.</p>
 <h3>${sym('display','mini')}Anzeige</h3><div class="wahl"><small>Zahlen</small>${ZAHLFORMAT.map(z=>wahl('zahl',z[0],`${z[1]} ${z[2]}`)).join('')}</div><div class="wahl"><small>Animationen</small>${wahl('ruhig',false,'An')}${wahl('ruhig',true,'Aus')}</div>
-<div class="wahl"><small>Schaden zusammenfassen</small>${wahl('groupDmg',true,'An')}${wahl('groupDmg',false,'Aus')}</div><div class="wahl"><small>Performance Mode</small>${wahl('perf',true,'An')}${wahl('perf',false,'Aus')}</div><h3>${sym('save','mini')}Spielstand</h3><textarea id="code" aria-label="Code des Spielstands" spellcheck="false"></textarea><p class="fehler" role="alert">${codeFehler}</p><div class="wahl"><button data-a="export">Code kopieren</button><button data-a="import">Code laden</button><button data-a="reset">Neu anfangen</button></div>
+<div class="wahl"><small>Schaden zusammenfassen</small>${wahl('groupDmg',true,'An')}${wahl('groupDmg',false,'Aus')}</div><div class="wahl"><small>Performance Mode</small>${wahl('perf',true,'An')}${wahl('perf',false,'Aus')}</div><h3>${sym('save','mini')}Spielstand</h3><textarea id="code" aria-label="Code des Spielstands" spellcheck="false"></textarea><p class="fehler" role="alert">${codeFehler}</p><div class="wahl"><button data-a="export">Code kopieren</button><button data-a="import">Code laden</button><button data-a="reset">Neu anfangen</button></div><div class="wahl"><button data-a="datei">Datei speichern</button><button data-a="dateiLaden">Datei laden</button></div>
 ${sicherungen.length?`<h3>${sym('uhr','mini')}Sicherungen</h3><div class="sich">${sicherungen.map((x,i)=>`<div><span>${wann(x.zeit)} · ${x.grund}<small>${standText(x.stand)}</small></span><button data-a="zurueck" data-v="${i}">Laden</button></div>`).join('')}</div>`:''}
 ${backups.length?`<h3>${sym('save','mini')}Automatische Backups</h3><div class="sich zwei">${backups.map(x=>`<div><span>${wann(x.zeit)}${x.grund?' · '+x.grund:''}<small>${standText(x.stand)}</small></span><button data-a="backup" data-v="${x.i}">Laden</button></div>`).join('')}</div>`:''}
 ${DEV?`<h3>${sym('uhr','mini')}Testmodus</h3><div class="wahl"><button data-a="dev">${DEV.an?'Testmenü öffnen':'Testmodus öffnen'}</button></div>`:''}
@@ -507,14 +507,34 @@ function events(out){for(const e of out){
 let speicherFehler=false,sicherungen=[];
 function schreibe(k,v){try{localStorage.setItem(k,v);speicherFehler=false;return true;}catch(e){if(!speicherFehler)toast('Speichern klappt gerade nicht. Kopier dir den Code in den Settings.');speicherFehler=true;return false;}}
 function save(){if(dead)return;s.last=Date.now();schreibe(key,JSON.stringify(s));}
-/* Die letzten 5 Spielstände vor Import, Neuanfang und Wiederherstellung, je Speicherschlüssel getrennt */
-function ladeSicherungen(){try{const l=JSON.parse(localStorage.getItem(key+'-sicherungen'));sicherungen=Array.isArray(l)?l.filter(x=>x&&istStand(x.stand)):[];}catch(e){sicherungen=[];}}
-function sichere(grund){sicherungen=[{zeit:Date.now(),grund,stand:JSON.parse(JSON.stringify(s))},...sicherungen].slice(0,5);return schreibe(key+'-sicherungen',JSON.stringify(sicherungen));}
+/* Sicherungen vor großen Eingriffen. Jeder Anlass hat eigene Plätze: Viele Condenses verdrängen also nie den Stand vor einer Ascension.
+   Kennung: [Anlass, Plätze]. Speicherort ist key-sich-Kennung. */
+const SICHER={asc:['vor Ascension',3],rb:['vor Dungeon Rebirth',3],cond:['vor Condense',2],imp:['vor Import',2],wieder:['vor Wiederherstellung',2],neu:['vor Neuanfang',2]};
+const lesbar=k=>{try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}};
+/* Schreibt und liest zur Probe zurück */
+function schreibeSicher(k,v){try{localStorage.setItem(k,v);return localStorage.getItem(k)===v;}catch(e){return false;}}
+function ladeSicherungen(){
+ const alt=lesbar(key+'-sicherungen'); // bis SV 3 eine gemeinsame Liste
+ if(Array.isArray(alt)){let gut=true;for(const k in SICHER){const l=alt.filter(x=>x&&istStand(x.stand)&&(Object.keys(SICHER).find(k=>String(x.grund).startsWith(SICHER[k][0]))||'neu')===k).map(x=>({...x,kat:k}));
+   if(l.length){const da=lesbar(key+'-sich-'+k);gut=schreibeSicher(key+'-sich-'+k,JSON.stringify([...(Array.isArray(da)?da:[]),...l].slice(0,SICHER[k][1])))&&gut;}}
+  if(gut)try{localStorage.removeItem(key+'-sicherungen');}catch(e){}}
+ sicherungen=[];for(const k in SICHER){const l=lesbar(key+'-sich-'+k);if(Array.isArray(l))sicherungen.push(...l.filter(x=>x&&istStand(x.stand)&&x.zeit>0).slice(0,SICHER[k][1]).map(x=>({...x,kat:k,grund:String(x.grund||SICHER[k][0]).replace(/[<>&"]/g,'')})));}
+ sicherungen.sort((a,b)=>b.zeit-a.zeit);}
+/* true nur, wenn die Sicherung nachweislich im Speicher liegt. Reicht der Platz nicht, weichen ältere desselben Anlasses. */
+function sichere(kat,grund=SICHER[kat][0]){
+ const l=[{zeit:Date.now(),kat,grund,stand:JSON.parse(JSON.stringify(s))},...sicherungen.filter(x=>x.kat===kat)];
+ for(let n=SICHER[kat][1];n>0;n--)if(schreibeSicher(key+'-sich-'+kat,JSON.stringify(l.slice(0,n)))){ladeSicherungen();return sicherungen.some(x=>x.kat===kat&&x.zeit===l[0].zeit);}
+ return false;}
+/* Führt einen großen Eingriff erst aus, wenn der Stand gesichert ist. Klappt das nicht, bleibt alles, wie es ist, bis der Spieler bewusst weitermacht. */
+function gesichert(kat,grund,tat){
+ if(sichere(kat,grund))return tat();
+ dialog({titel:'Sicherung fehlgeschlagen',ja:'Ohne Sicherung weiter',gefahr:true,tat,mehr:'<button class="gross pp" data-a="datei">Datei speichern</button>',
+  text:'<p>Der Browser konnte deinen Stand nicht sichern, wahrscheinlich ist sein Speicher voll. Es wurde nichts verändert.</p><p>Speicher ihn zuerst als Datei.</p>'});}
 /* Automatische Backups: Platz i wird frühestens alle BACKUP[i] Sekunden überschrieben. So liegen immer ein frischer und mehrere ältere Stände bereit.
    Der letzte Platz gehört dem Stand vor einem Update des Spiels. Geschrieben wird höchstens alle 10 Minuten ein Platz. */
 const BACKUP=[600,3600,6*3600,24*3600],backupKey=i=>key+'-auto'+i;let backups=[],backupZeit=0;
-function ladeBackups(){backups=[];for(let i=0;i<=BACKUP.length;i++)try{const x=JSON.parse(localStorage.getItem(backupKey(i)));if(x&&istStand(x.stand)&&x.zeit>0)backups.push({...x,i});}catch(e){}backups.sort((a,b)=>b.zeit-a.zeit);}
-function schreibeBackup(i,stand,grund=''){const ok=schreibe(backupKey(i),JSON.stringify({zeit:Date.now(),grund,stand}));ladeBackups();return ok;}
+function ladeBackups(){backups=[];for(let i=0;i<=BACKUP.length;i++)try{const x=lesbar(backupKey(i));if(x&&istStand(x.stand)&&x.zeit>0)backups.push({...x,i,grund:String(x.grund||'').replace(/[<>&"]/g,'')});}catch(e){}backups.sort((a,b)=>b.zeit-a.zeit);}
+function schreibeBackup(i,stand,grund=''){const ok=schreibeSicher(backupKey(i),JSON.stringify({zeit:Date.now(),grund,stand}));ladeBackups();return ok;}
 function autoBackup(now=Date.now()){if(dead||s.t<60||now-backupZeit<30000)return;backupZeit=now;
  for(let i=BACKUP.length-1;i>=0;i--){const x=backups.find(b=>b.i===i);if(x&&now-x.zeit<BACKUP[i]*1000&&now>=x.zeit)continue;
   // Lange Plätze übernehmen den nächstkürzeren Stand, der kürzeste den jetzigen
@@ -524,17 +544,29 @@ function setzeStand(n){ascPage="overview";dgAuswahl=dgLetzteTruhe=drWahl=null;dg
  lastGlyph=Object.keys(s.runes).sort((a,b)=>runeDef(b)[1]-runeDef(a)[1])[0]||'0_0';gehalten.clear();minenStopp();lastT=Date.now();
  if(tab&&!TABS.find(t=>t[0]===tab)[2]())tab='steine';modus();}
 const verpacke=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
-/* Liest einen Code. Wirft einen Error mit verständlicher Meldung. */
+/* Datei: {spiel, format, schema, zeit, stand}. Lesen lassen sich Datei, nackter Spielstand und Code. */
+const SPIEL='button-runes';
+const alsDatei=(o,t=new Date())=>JSON.stringify({spiel:SPIEL,format:FV,schema:SV,zeit:t.toISOString(),stand:o});
+const dateiName=(t=new Date())=>{const z=x=>String(x).padStart(2,'0');return`ButtonRunes-Save-${t.getFullYear()}-${z(t.getMonth()+1)}-${z(t.getDate())}-${z(t.getHours())}-${z(t.getMinutes())}.json`;};
+function herunter(text,name=dateiName()){const u=URL.createObjectURL(new Blob([text],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),6e4);}
+/* Wirft einen Error mit verständlicher Meldung. */
 function entpacke(code){
- code=code.replace(/\s+/g,'');
+ code=code.replace(/^\uFEFF/,'').trim();
  if(!code)throw Error('Füg zuerst einen Code in das Feld ein.');
- let text,o;
- try{text=decodeURIComponent(escape(atob(code)));}catch(e){throw Error('Das ist kein Spielstand-Code, oder es fehlt ein Teil. Kopier ihn noch einmal komplett.');}
- try{o=JSON.parse(text);}catch(e){throw Error('Der Code ist unvollständig. Kopier ihn noch einmal komplett.');}
- if(o&&(o.v>1||o.sv>SV))throw Error('Der Code stammt aus einer neueren Version des Spiels.');
- if(!istStand(o))throw Error('Der Code enthält keinen Button-Runes-Spielstand.');
+ let text=code,o;
+ if(code[0]!=='{')try{text=decodeURIComponent(escape(atob(code.replace(/\s+/g,''))));}catch(e){throw Error('Das ist kein Button-Runes-Spielstand, oder es fehlt ein Teil. Kopier ihn noch einmal komplett.');}
+ try{o=JSON.parse(text);}catch(e){throw Error('Der Spielstand ist unvollständig. Kopier ihn noch einmal komplett.');}
+ if(o&&o.spiel===SPIEL){if(o.format>FV||o.schema>SV)o={v:o.format,sv:o.schema};else o=o.stand;}
+ if(zuNeu(o))throw Error('Der Spielstand stammt aus einer neueren Version des Spiels. Dein jetziger Stand bleibt unverändert.');
+ if(!istStand(o))throw Error('Darin steckt kein Button-Runes-Spielstand.');
  return o;
 }
+/* Prüft einen fremden Stand vollständig und fragt dann nach. Bis zum Ja bleibt der laufende Stand unberührt. */
+function importiere(text,zeit){let n;codeFehler='';try{n=mergeState(entpacke(text));compute(n);}catch(e){codeFehler=e.message;return;}
+ const test=n.dev,weg=notizText();delete n.dev;
+ dialog({titel:'Spielstand laden?',ja:'Laden',gefahr:true,text:`<p>Neu: ${standText(n)}</p><p>Jetzt: ${standText(s)}</p>${weg?`<p class="fehler">${weg}</p>`:''}${test&&!(DEV&&DEV.an)?'<p class="fehler">Dieser Stand stammt aus dem Testmodus.</p>':''}<p class="matt">Dein jetziger Stand kommt vorher in die Sicherungen.</p>`,
+  tat(){gesichert('imp',undefined,()=>{setzeStand(n);save();const f=$('#code');if(f)f.value='';toast('Spielstand geladen');});}});}
+const notizText=()=>pruefNotiz.length?`${pruefNotiz.length===1?'1 beschädigtes Item lässt':pruefNotiz.length+' beschädigte Items lassen'} sich nicht retten.`:'';
 function offline(sec){const b={r:s.rolls,o:s.life.credits,d:s.life.dust,n:Object.keys(s.disc).length,k:s.dg.life.kills,c:s.dg.life.coins,st:s.dg.max};sec=Math.min(sec,CFG.offlineMax);const out=[];advance(s,sec,out);events(out.filter(e=>e.k==='rune'));$('#toast').innerHTML='';
  const L=[`${fmt(s.st[0])} Cash liegen bereit.`];if(s.rolls>b.r)L.push(`${fmt(s.rolls-b.r,1)} Runen gerollt${Object.keys(s.disc).length>b.n?`, ${Object.keys(s.disc).length-b.n} davon neu entdeckt`:''}.`);if(s.life.dust-b.d>=1)L.push(`${fmt(s.life.dust-b.d,1)} Rune Dust verdient.`);const o=s.life.credits-b.o;if(o>0)L.push(`Der Auto Drill hat ${fmt(o)} Mining Credits verdient.`);
  if(s.dg.life.kills>b.k)L.push(`Dungeon: ${fmt(s.dg.life.kills-b.k,1)} Siege, +${kurz(s.dg.life.coins-b.c)} Coins${s.dg.max>b.st?`, Stage ${s.dg.max}`:''}.`);
@@ -569,8 +601,8 @@ const ACT={
  ascend(){if(!ascBereit(s))return;const a=ASC[s.asc],n=s.asc+1;
   dialog({titel:`Ascension ${n} · ${a.n}`,ja:`Ascension ${n}`,gefahr:true,
    text:()=>`<p class="matt">Jetzt: Ascension ${s.asc}. Danach: Ascension ${n}</p>${ascFordert(s).map(f=>`<p class="c0 afarbe">${f.n}: ${kurz(Math.floor(f.hat))} / ${kurz(f.soll)}</p>`).join('')}${ascText()}<p class="matt">Dein jetziger Stand kommt vorher in die Sicherungen.</p>`,
-   tat(){sichere(`vor Ascension ${n}`);if(!ascend(s))return;setzeStand(s);save();
-    modal(`<h2>Ascension ${n} · ${a.n}</h2><p>${boniText(a.boni)}</p>${ulist(a.neu)}<button class="gross" data-a="zu">Weiter</button>`);}});},
+   tat(){gesichert('asc',`vor Ascension ${n}`,()=>{if(!ascend(s))return;setzeStand(s);save();
+    modal(`<h2>Ascension ${n} · ${a.n}</h2><p>${boniText(a.boni)}</p>${ulist(a.neu)}<button class="gross" data-a="zu">Weiter</button>`);});}});},
  tiefe(d){s.mineAuto.ziel='';s.mineAuto.idx=0;goDepth(s,+d.v);},forge(d){buyForge(s,d.v);},zu(){if(!offen||!offen.fest)dialogZu();},
  ja(){if(!offen||Date.now()-offen.seit<SPERRE)return;const t=offen.tat;dialogZu();t();},
  opt(d){setzeOpt(d.k,d.v==='true'?true:d.v==='false'?false:d.v);},
@@ -578,20 +610,23 @@ const ACT={
  export(){save();const c=verpacke(s),f=$('#code');f.value=c;f.select();codeFehler='';
   const alt=()=>{f.focus();f.select();toast(document.execCommand('copy')?'Code kopiert':'Code ist markiert: jetzt Strg+C drücken');};
   if(navigator.clipboard)navigator.clipboard.writeText(c).then(()=>toast('Code kopiert'),alt);else alt();},
- import(){let n;codeFehler='';try{const o=entpacke($('#code').value);n=mergeState(o);compute(n);}catch(e){codeFehler=e.message;return;}
-  const test=n.dev;delete n.dev;
-  dialog({titel:'Spielstand laden?',ja:'Laden',gefahr:true,text:`<p>Neu: ${standText(n)}</p><p>Jetzt: ${standText(s)}</p>${test&&!(DEV&&DEV.an)?'<p class="fehler">Dieser Code stammt aus dem Testmodus.</p>':''}<p class="matt">Dein jetziger Stand kommt vorher in die Sicherungen.</p>`,
-   tat(){sichere('vor Import');setzeStand(n);save();const f=$('#code');if(f)f.value='';toast('Spielstand geladen');}});},
+ import(){importiere($('#code').value);},
+ datei(){save();herunter(alsDatei(s));toast('Datei gespeichert');},
+ dateiLaden(){const f=document.createElement('input');f.type='file';f.accept='.json,.txt,application/json,text/plain';f.hidden=true;document.body.append(f);
+  f.onchange=async()=>{const d=f.files[0];f.remove();if(!d)return;try{if(d.size>2e7)throw 0;importiere(await d.text());}catch(e){codeFehler='Die Datei ließ sich nicht lesen.';}render();};f.oncancel=()=>f.remove();f.click();},
+ /* Der gespeicherte Stand ist neuer als dieses Spiel (siehe start) */
+ neuerDatei(){herunter(localStorage.getItem(KEY)||'');},
+ neuerWeg(){if(!confirm('Der neuere Stand bleibt als Kopie im Browser. Hier neu anfangen?'))return;if(schreibeSicher(KEY+'-neuer',localStorage.getItem(KEY)||'')){localStorage.removeItem(KEY);location.reload();}},
  backup(d){ACT.zurueck(d,backups.find(b=>b.i===+d.v));},
- zurueck(d,x=sicherungen[+d.v]){if(!x||!istStand(x.stand))return;const n=mergeState(x.stand);
+ zurueck(d,x=sicherungen[+d.v]){if(!x||!istStand(x.stand))return;let n;try{n=mergeState(x.stand);compute(n);}catch(e){toast('Diese Sicherung ist beschädigt.');return;}
   dialog({titel:'Sicherung laden?',ja:'Laden',gefahr:true,text:`<p>${wann(x.zeit)}: ${standText(n)}</p><p>Jetzt: ${standText(s)}</p><p class="matt">Dein jetziger Stand kommt vorher in die Sicherungen.</p>`,
-   tat(){sichere('vor Wiederherstellung');setzeStand(n);save();toast('Sicherung geladen');}});},
+   tat(){gesichert('wieder',undefined,()=>{setzeStand(n);save();toast('Sicherung geladen');});}});},
  reset(){dialog({titel:'Neu anfangen?',ja:'Alles löschen',gefahr:true,text:`<p>Dein ganzer Fortschritt beginnt bei 0, auch Runen, Upgrades, Achievements und Ascensions.</p><p>${standText(s)}</p><p class="matt">Dein jetziger Stand kommt vorher in die Sicherungen.</p>`,
-   tat(){sichere('vor Neuanfang');tab='steine';setzeStand(newState());save();}});}
+   tat(){gesichert('neu',undefined,()=>{tab='steine';setzeStand(newState());save();});}});}
 };
 /* Läuft im Testmodus; dev.js setzt das Objekt, wenn DEV_CFG.aktiv ist */
 let DEV=null;
-document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled||dead)return;if(b.dataset.a==='press'&&e.detail===0)mausDruck=false;ACT[b.dataset.a](b.dataset,b);render();});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled||dead&&!('tot' in b.dataset))return;if(b.dataset.a==='press'&&e.detail===0)mausDruck=false;ACT[b.dataset.a](b.dataset,b);render();});
 /* Gehaltenes Enter würde einen Button sonst etwa 30-mal pro Sekunde auslösen: Rückfragen bestätigen,
    mehrfach kaufen und das Haltetempo umgehen. Jede Auslösung braucht deshalb einen neuen Druck. */
 document.addEventListener('keydown',e=>{if(e.repeat&&e.key==='Enter'&&e.target.closest('[data-a],[data-d]'))e.preventDefault();});
@@ -634,13 +669,17 @@ function start(){
  ladeOpt();ladeSicherungen();ladeBackups();
  let roh=null,o=null,kaputt=false;
  try{roh=localStorage.getItem(KEY);o=JSON.parse(roh);}catch(e){kaputt=!!roh;}
- if(o&&!Array.isArray(o.st)){kaputt=true;o=null;}
+ if(zuNeu(o)){dead=true;s=newState();setzeStand(s);render(); // nie anrühren: weder herunterstufen noch überschreiben
+  modal('<h2>Neuerer Spielstand</h2><p>Dein Spielstand stammt aus einer neueren Version des Spiels. Diese Version verändert ihn nicht.</p><div class="dwahl"><button class="gross pp" data-a="neuerDatei" data-tot>Datei speichern</button><button class="gross grau" data-a="neuerWeg" data-tot>Neu anfangen</button></div>',true);return;}
+ if(o&&!istStand(o)){kaputt=true;o=null;}
  try{s=o?mergeState(o):newState();E=compute(s);}catch(e){kaputt=true;o=null;s=newState();E=compute(s);}
- if(o&&!(o.sv>=SV))schreibeBackup(BACKUP.length,o,'vor Update');
- if(kaputt)try{localStorage.setItem(KEY+'-defekt',roh);}catch(e){} // nie stillschweigend überschreiben
+ const notiz=notizText(),ungesichert=o&&!(o.sv>=SV)&&!schreibeBackup(BACKUP.length,o,'vor Update');
+ if(kaputt||notiz)try{localStorage.setItem(KEY+'-defekt',roh);}catch(e){} // nie stillschweigend überschreiben
  const last=s.last;if(s.mode==='runes')tab='runen';setzeStand(s);
  const away=(Date.now()-last)/1000;if(o&&away>0){if(away>300)offline(away);else advance(s,away,null);}
  if(kaputt)modal(`<h2>Spielstand beschädigt</h2><p>Der gespeicherte Stand ließ sich nicht lesen. Das Spiel beginnt neu, der alte Text bleibt im Browser unter „${KEY}-defekt“ erhalten.</p>${sicherungen.length||backups.length?'<p>In den Settings liegen Sicherungen, die du laden kannst.</p>':''}<button class="gross" data-a="zu">Weiter</button>`);
+ else if(notiz)toast(notiz);
+ if(ungesichert)modal('<h2>Sicherung fehlgeschlagen</h2><p>Dein Spielstand passt jetzt zur neuen Version, aber der Browser konnte die alte Fassung nicht sichern.</p><button class="gross pp" data-a="datei">Datei speichern</button><button class="gross grau" data-a="zu">Weiter</button>');
  save();render();
 }
 function tick(){

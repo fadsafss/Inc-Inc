@@ -215,7 +215,7 @@ if(DEV_CFG.aktiv)DEV=(()=>{
   dgPermPlus(id){const l=s.dg.perm[id]||(s.dg.perm[id]=CHEST.map(()=>0)),i=l.indexOf(0);if(i>=0)l[i]=1;},dgPermMinus(id){const l=s.dg.perm[id],i=l?l.lastIndexOf(1):-1;if(i>=0)l[i]=0;},
   dgRuneGib(){const id=$('#dv-dgrune').value;s.dg.runen[id]=plus(s.dg.runen[id]||0,Math.floor(wert('dgrn')));},dgRunenVoll(){for(const x of DRUNE)s.dg.runen[x.id]=Math.max(x.cap,s.dg.runen[x.id]||0);},dgRunenWeg(){s.dg.runen={};},
   dgRolls(){const v={...s.dg.runen},n=Math.floor(wert('dgrolls')),p=drChancen(s.dg),vor=s.dg.life.rolls;drRoll(s,n);const g=s.dg.life.rolls-vor;vertDR='<p>Gewürfelt / angezeigt</p>'+DRUNE.map((x,i)=>zeile(x.n,`${pz(((s.dg.runen[x.id]||0)-(v[x.id]||0))/g)} / ${pz(p[i])}`)).join('');},
-  dgTok(){s.dg.tok=plus(s.dg.tok,wert('rbn'));},dgRb(){const g=s.dg;g.rb=Math.min(1000,Math.floor(wert('rbn')));g.rek=Math.max(g.rek,g.max);dgNeu();},dgRbReif(){if(s.asc<6)setzeAsc(6);s.dg.max=Math.max(s.dg.max,rbStage(s.dg));dgNeu();},
+  dgTok(){s.dg.tok=plus(s.dg.tok,wert('rbn'));},dgRb(){const g=s.dg;g.rb=Math.min(RB.max,Math.floor(wert('rbn')));g.rek=Math.max(g.rek,g.max);dgNeu();},dgRbReif(){if(s.asc<6)setzeAsc(6);s.dg.max=Math.max(s.dg.max,rbStage(s.dg));dgNeu();},
   dgBesti(){const b=s.dg.best;b.c=b.c.map((n,i)=>Math.max(n,i%6===5?250:1e4));b.v=b.v.map((n,i)=>i?Math.max(n,1e3):0);bestRechne(b);dgNeu();},dgSto(){for(const t in ENCH)for(const r of[5,6,7])eLager(s.dg,t,r);},
   dgKills(){s.dg.life.kills=wert('mkills');},mOres(){s.life.ores=wert('mkills');},
   dgScore(){s.dg.arena.best=wert('dgscore');},dgArenaNun(){const out=[];if(s.dg.ar)arenaEnde(s,out);arenaStart(s,wert('dgdiff'));arenaStep(s,31,out);melde(out);},dgVoll,

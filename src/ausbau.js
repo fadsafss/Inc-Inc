@@ -129,7 +129,7 @@ function ausbauMerge(n,g,roh){
  const v=roh&&roh.vf;if(v)n.vf={typ:an(v.typ,DTYP),q:VFQ.includes(v.q)?v.q:0,sc:VFS.includes(v.sc)?v.sc:0,besser:v.besser?1:0,st:an(v.st,DSTAT)};else if(n.frei.verk)n.vf.besser=0;
  const z=(v,d=0)=>typeof v==='number'&&v>=0?Math.min(Math.floor(v),1e15):d;
  if(roh&&roh.best){for(const k of['c','v'])n.best[k]=n.best[k].map((_,i)=>z(g.best&&g.best[k]&&g.best[k][i]));}else bestSchaetzen(n);bestRechne(n.best);
- n.rb=z(g.rb);n.rek=Math.min(DCFG.stMax,z(g.rek));n.tok=z(g.tok);n.tokG=z(g.tokG);n.eN=z(g.eN);n.eStat=n.eStat.map((_,i)=>z(g.eStat&&g.eStat[i]));
+ n.rb=Math.min(RB.max,z(g.rb));n.rek=Math.min(DCFG.stMax,z(g.rek));n.tok=z(g.tok);n.tokG=z(g.tokG);n.eN=z(g.eN);n.eStat=n.eStat.map((_,i)=>z(g.eStat&&g.eStat[i]));
  for(const t in ENCH)for(let r=ENCH_WEG+1;r<=ERAR.length;r++){const x=z(g.sto&&g.sto[t+':'+r]);if(x)n.sto[t+':'+r]=x;}
  if(g.ea)n.ea={an:0,id:0,ziel:Math.min(7,Math.max(2,z(g.ea.ziel,5))),lim:z(g.ea.lim,100),n:0};}
 
@@ -168,11 +168,11 @@ function bestSchaetzen(n){if(!(n.life.kills>0))return;const w=n.best.c.map(()=>0
 /* ---- Dungeon Rebirth (ab Ascension 6) ----
    lohn[i]: Belohnung des (i+1)-ten Rebirths, bleibt für immer. Danach gibt jeder weitere noch einmal weiter. start gilt der höchste Wert, der Rest multipliziert sich.
    sieg: Anteil der nötigen Siege auf Stufen, die schon einmal geschafft sind. qual: hebt jeden Wurf auf neuen Items. */
-const RB={ab:1000,plus:100,lohn:[{start:25,dmg:1.5,hp:1.5},{start:50,coin:2,tok:1.25},{dmg:1.5,hp:1.5,qual:.1,dust:1.5},{start:100,coin:2,credit:1.5},{sieg:.8,dmg:1.5,hp:1.5,tok:1.25},{start:150,qual:.1,coin:2}],weiter:{dmg:1.2,hp:1.2,coin:1.2}};
+const RB={max:41,ab:1000,plus:100,lohn:[{start:25,dmg:1.5,hp:1.5},{start:50,coin:2,tok:1.25},{dmg:1.5,hp:1.5,qual:.1,dust:1.5},{start:100,coin:2,credit:1.5},{sieg:.8,dmg:1.5,hp:1.5,tok:1.25},{start:150,qual:.1,coin:2}],weiter:{dmg:1.2,hp:1.2,coin:1.2}};
 const rbLohn=n=>RB.lohn[n-1]||RB.weiter;
 let rbM={n:-1};
 function rbBoni(n){if(rbM.n===n)return rbM.v;const v={dmg:1,hp:1,coin:1,tok:1,dust:1,credit:1,sieg:1,start:1,qual:0};for(let i=1;i<=n;i++){const l=rbLohn(i);for(const k in l)if(k==='start')v.start=Math.max(v.start,l.start);else if(k==='qual')v.qual+=l.qual;else v[k]=Math.min(1e100,v[k]*l[k]);}rbM={n,v};return v;}
-const dgRek=g=>Math.max(g.rek,g.max),rbStage=g=>RB.ab+RB.plus*g.rb,rbGeht=s=>s.asc>=6&&!s.dg.ar&&s.dg.max>=rbStage(s.dg);
+const dgRek=g=>Math.max(g.rek,g.max),rbStage=g=>RB.ab+RB.plus*g.rb,rbGeht=s=>s.asc>=6&&!s.dg.ar&&s.dg.rb<RB.max&&s.dg.max>=rbStage(s.dg);
 /* Nötige Siege auf einer Stufe. dgSiege() ist der Grundwert. */
 const siegeSoll=(g,st)=>istBoss(st)?1:Math.max(1,Math.ceil(dgSiege(st)*(g.rb&&st<=g.rek?rbBoni(g.rb).sieg:1)));
 /* Setzt den Lauf zurück. Übertragbare Enchantments kommen vorher ins Storage, auch von abgelegten Items. */

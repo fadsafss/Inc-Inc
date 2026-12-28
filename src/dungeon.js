@@ -111,7 +111,7 @@ function dgMerge(g,roh=g){ // roh: Stand vor dem Auffüllen mit Standardwerten
  n.ein=!roh||roh.ein===undefined?(n.sieg?0:1):g.ein?1:0;n.paid=z(g.paid);n.rolls=z(g.rolls);n.pack=ganz(g.pack,0,DPACK.length-1);if(g.spawn)n.spawn={mob:ganz(g.spawn.mob,0,4),v:ganz(g.spawn.v,0,5)};n.up=lv(g.up,DUPS);n.rup=lv(g.rup,DRUP);n.runen=lv(g.runen,DRALLE);n.rollt=g.rollt?1:0;n.racc=z(g.racc)%1;
  n.platz=DCFG.platz.includes(g.platz)?g.platz:n.platz;n.verk=n.verk.map((_,i)=>g.verk&&g.verk[i]?1:0);n.prio=DPRIO[g.prio]?g.prio:'bal';
  n.chests=n.chests.map((_,i)=>ganz(g.chests&&g.chests[i],0,1e15));for(const p of PERM){const l=g.perm&&g.perm[p.id];if(Array.isArray(l))n.perm[p.id]=CHEST.map((_,i)=>l[i]?1:0);}
- const ids=new Set();for(const it of Array.isArray(g.inv)?g.inv:[]){const x=itemPruef(it);if(!x)continue;while(!x.id||ids.has(x.id))x.id=Math.max(z(g.nid,1),...ids,0)+1;ids.add(x.id);n.inv.push(x);}
+ const ids=new Set();for(const it of Array.isArray(g.inv)?g.inv:[]){const x=itemPruef(it);if(!x){pruefNotiz.push('Ein beschädigtes Item');continue;}while(!x.id||ids.has(x.id))x.id=Math.max(z(g.nid,1),...ids,0)+1;ids.add(x.id);n.inv.push(x);}
  n.nid=Math.max(ganz(g.nid,1,1e15),...[...ids].map(i=>i+1),1);
  for(const[sl]of SLOTS){const it=n.inv.find(i=>i.id===(g.eq&&g.eq[sl]));if(it&&DTYP[it.t].slot===sl)n.eq[sl]=it.id;}
  if(n.eq.neben&&n.inv.find(i=>i.id===n.eq.haupt)?.t==='sw2')delete n.eq.neben;
@@ -120,7 +120,7 @@ function dgMerge(g,roh=g){ // roh: Stand vor dem Auffüllen mit Standardwerten
  ausbauMerge(n,g,roh);
  if(g.vorAr&&typeof g.vorAr==='object'){n.eq={};for(const[sl]of SLOTS){const it=n.inv.find(i=>i.id===g.vorAr[sl]);if(it&&DTYP[it.t].slot===sl)n.eq[sl]=it.id;}} // mitten in der Arena geschlossen
  return n;}
-function itemPruef(it){const T=it&&DTYP[it.t];if(!T||!DRAR[it.r]||!(it.l0>=1)||!Array.isArray(it.s))return null;const k=new Set(),st=it.s.filter(x=>Array.isArray(x)&&T.st[x[0]]&&!k.has(x[0])&&k.add(x[0])&&x[1]>=0&&x[1]<=1).slice(0,4).map(x=>[x[0],x[1]]);
+function itemPruef(it){const T=it&&DTYP[it.t];if(!T||!Object.hasOwn(DTYP,it.t)||!Number.isInteger(it.r)||!DRAR[it.r]||!(it.l0>=1)||!Array.isArray(it.s))return null;const k=new Set(),st=it.s.filter(x=>Array.isArray(x)&&T.st[x[0]]&&!k.has(x[0])&&k.add(x[0])&&x[1]>=0&&x[1]<=1).slice(0,4).map(x=>[x[0],x[1]]);
  return st.length?{id:Math.floor(it.id)||0,t:it.t,r:it.r,l0:Math.min(1e5,Math.floor(it.l0)),u:Math.min(DRAR[it.r].up,Math.max(0,Math.floor(it.u)||0)),s:st,lock:it.lock?1:0,...(it.e>=1&&it.e<=7?{e:Math.floor(it.e)}:{})}:null;}
 
 /* ---- Items ----

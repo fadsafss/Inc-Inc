@@ -1,4 +1,5 @@
 """python -X utf8 test/run.py            alle Tests in Firefox und Edge plus echtes Neuladen (ca. 30 s)
+python -X utf8 test/run.py nur=Regex  nur Tests, deren Name passt
 python -X utf8 test/run.py bilder     Screenshots aller Menüs nach test/bilder/ (Edge, unsichtbar); dahinter Namensanfänge für eine Auswahl, z. B. bilder dg- mine-
 Vorher bauen: python -X utf8 src/build.py"""
 import http.server, os, subprocess, sys, tempfile, threading
@@ -24,22 +25,25 @@ def browser(name, js):
     return t or 'FEHLER keine Antwort'
 
 def versuch(name, js, frist):
-    fertig, text = threading.Event(), []
+    fertig, da, text, letzter = threading.Event(), threading.Event(), [], ['']
     seite = (rumpf + js + ende).encode()
     class H(http.server.BaseHTTPRequestHandler):
         def do_GET(self):
-            self.send_response(200); self.send_header('Content-Type', 'text/html; charset=utf-8'); self.end_headers(); self.wfile.write(seite)
+            da.set(); self.send_response(200); self.send_header('Content-Type', 'text/html; charset=utf-8'); self.end_headers(); self.wfile.write(seite)
         def do_POST(self):
-            text.append(self.rfile.read(int(self.headers['Content-Length'])).decode()); self.send_response(200); self.end_headers(); fertig.set()
+            t = self.rfile.read(int(self.headers['Content-Length'])).decode()
+            if self.path == '/p': letzter[0] = t; self.send_response(200); self.end_headers(); return
+            text.append(t); self.send_response(200); self.end_headers(); fertig.set()
         def log_message(self, *a): pass
     srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as p:
         url = f'http://127.0.0.1:{srv.server_port}/'
         cmd = [FF, '--headless', '--no-remote', '--profile', p, url] if name == 'Firefox' else [EDGE, '--headless', '--disable-gpu', '--window-size=1600,900', '--user-data-dir=' + p, url]
         proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        fertig.wait(frist)
+        if da.wait(12): fertig.wait(frist) # wer nach 12 s nicht einmal die Seite holt, ist nicht richtig gestartet
         subprocess.run(['taskkill', '/F', '/T', '/PID', str(proc.pid)], capture_output=True)
     srv.shutdown()
+    if not text and letzter[0]: return 'FEHLER hängt in: ' + letzter[0] # die Tests liefen, das Spiel steht
     return text[0] if text else None
 
 def bild(name, zustand, tab, groesse='1600,900'):
@@ -77,7 +81,8 @@ if sys.argv[1:2] == ['bilder']:
     with ThreadPoolExecutor(4) as e: list(e.map(lambda j: bild(*j), jobs + ([] if len(sys.argv) > 2 else [('fuse', VOLL, "'runen'"), ('trans', VOLL + "ascPage='trans';", "'asc'"), ('trials', VOLL + "ascPage='trials';", "'asc'"), ('sing', VOLL + "ascPage='sing';", "'asc'"), ('handy', VOLL, "'runen'", '500,844'), ('neu-runen', "s=newState();s.max[2]=9;s.st=[5e4,900,9,0,0];", "'runen'")])))
     print('test/bilder:', ', '.join(sorted(os.listdir(os.path.join(ROOT, 'test', 'bilder')))))
 else:
-    tests = open(os.path.join(ROOT, 'test', 'tests.js'), encoding='utf8').read()
+    nur = next((a[4:] for a in sys.argv[1:] if a.startswith('nur=')), '')
+    tests = 'const NUR=' + (f'/{nur}/' if nur else 'null') + ',ALT=' + open(os.path.join(ROOT, 'test', 'staende.json'), encoding='utf8').read() + ';\n' + open(os.path.join(ROOT, 'test', 'tests.js'), encoding='utf8').read()
     aus = {}
     jobs = {'Firefox': ('Firefox', tests), 'Edge': ('Edge', tests), 'Neuladen': ('Firefox', NEULADEN)}
     th = [threading.Thread(target=lambda k=k, a=a: aus.__setitem__(k, browser(*a))) for k, a in jobs.items()]; [t.start() for t in th]; [t.join() for t in th]

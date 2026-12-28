@@ -269,8 +269,10 @@ const U={
 };
 /* sv: Fassung des Spielstands. Ohne sv stammt er aus der Zeit vor Mining Credits, Rune Dust und Ascension.
    max, presses, rolls, winters, frostTot, wcaught, life, index, dg, disc, ach und chalDone gelten für immer, alles andere setzt eine Ascension zurück. */
-const SV=3;
-function newState(){return{v:1,sv:SV,mode:'stats',t:0,last:Date.now(),st:STATS.map(()=>0),max:STATS.map(()=>0),presses:0,runT:0,fastWinter:1e9,
+/* FV: Format von Spielstand, Code und Datei. SV: innerer Aufbau. Beide steigen, sobald eine ältere Fassung den Stand nicht mehr vollständig versteht:
+   Fassungen bis SV 3 lehnen v 2 beim Import ab, statt neue Teile still wegzuwerfen. */
+const FV=2,SV=4;
+function newState(){return{v:FV,sv:SV,mode:'stats',t:0,last:Date.now(),st:STATS.map(()=>0),max:STATS.map(()=>0),presses:0,runT:0,fastWinter:1e9,
  winters:0,frost:0,frostTot:0,tree:{},runes:{},pools:[0],rolls:0,acc:0,
  mine:{d:1,at:1,q:0,ores:ORES.map(()=>0),up:{},grid:[],geo:0,broken:0,tgt:null},credits:0,index:{},dg:dgNeuStand(),
  dust:0,dustUp:{},disc:{},ach:{},life:{copies:0,ores:0,geo:0,credits:0,dust:0,depth:0,maxed:0},
@@ -278,7 +280,10 @@ function newState(){return{v:1,sv:SV,mode:'stats',t:0,last:Date.now(),st:STATS.m
  wth:null,wNext:CFG.weatherFirst,wcaught:0};}
 
 /* Sieht das nach einem Spielstand aus? (Import und Start) */
-const istStand=o=>!!o&&typeof o==='object'&&o.v===1&&Array.isArray(o.st);
+const zuNeu=o=>!!o&&typeof o==='object'&&(o.v>FV||o.sv>SV);
+const istStand=o=>!!o&&typeof o==='object'&&!zuNeu(o)&&o.v>=1&&Array.isArray(o.st);
+/* Was beim letzten mergeState() nicht zu retten war, in Worten */
+let pruefNotiz=[];
 /* Übernimmt v, wo es zum Typ der Vorgabe d passt. Unbekannte Felder bleiben erhalten. */
 function uebernimm(d,v){
  if(v===undefined||v===null)return d;
@@ -295,6 +300,8 @@ function uebernimm(d,v){
 /* Macht aus einem alten, fremden oder beschädigten Spielstand einen gültigen: neue Felder kommen dazu,
    negative, unendliche und unbekannte Einträge fliegen raus. */
 function mergeState(o){
+ if(zuNeu(o))throw Error('Der Spielstand stammt aus einer neueren Version des Spiels.');
+ pruefNotiz=[];
  const n=uebernimm(newState(),o),neu=newState(),alt=!(o.sv>=2);
  const zahl=(v,d=0)=>typeof v==='number'&&v>=0?Math.min(v,ZMAX):d;
  const ganz=(v,min,max)=>Math.min(max,Math.max(min,Math.floor(zahl(v,min))));
@@ -302,7 +309,7 @@ function mergeState(o){
  for(const k of['t','presses','runT','fastWinter','winters','frost','frostTot','rolls','wNext','wcaught','credits','dust','ascPP','ascT','trans','sing','cond','condDust','condN'])n[k]=zahl(n[k],neu[k]);
  for(const k in neu.life)n.life[k]=zahl(n.life[k]);
  n.asc=ganz(n.asc,0,ASC.length);
- n.st=n.st.map(v=>zahl(v));n.max=n.max.map(v=>zahl(v));n.acc=zahl(n.acc)%1;n.wNext=Math.min(n.wNext,CFG.weatherMax);
+ n.st=neu.st.map((_,i)=>zahl(n.st[i]));n.max=neu.max.map((_,i)=>zahl(n.max[i]));n.acc=zahl(n.acc)%1;n.wNext=Math.min(n.wNext,CFG.weatherMax);
  n.runes=stufen(n.runes,k=>runeOk(k)&&ZMAX); // zählt über den Cap hinaus weiter
  n.disc=stufen(n.disc,k=>runeOk(k)&&1);for(const k in n.runes)n.disc[k]=1;
  if(alt){ // Stand von früher: das gekaufte alte Upgrade "Ascension" erfüllt die Voraussetzungen für Ascension 1
@@ -320,7 +327,7 @@ function mergeState(o){
  n.pools=[...new Set(n.pools)].filter(p=>Number.isInteger(p)&&POOLS[p]&&U.pool(n,p)).slice(0,U.hands(n));if(!n.pools.length)n.pools=[0];
  if(n.mode!=='runes'||!U.runes(n))n.mode='stats';
  const m=n.mine;m.up=stufen(m.up,k=>{const u=FORGE.find(u=>u.id===k);return u&&u.max;});
- m.ores=m.ores.map(v=>zahl(v));m.geo=zahl(m.geo);
+ m.ores=ORES.map((_,i)=>zahl(m.ores[i]));m.geo=zahl(m.geo);
  if(!o.index)n.index={...m.ores.map(Math.floor)}; // vor dem Ore Index: mit dem beginnen, was der Stand noch weiß
  n.index=stufen(n.index,k=>(k==='s'||/^\d+$/.test(k)&&!!ORES[k])&&ZMAX);
  n.dg=dgMerge(n.dg,o.dg);m.broken=zahl(m.broken);
@@ -330,7 +337,7 @@ function mergeState(o){
   let kopien=0;for(const k in n.runes)kopien+=n.runes[k];
   Object.assign(n.life,{copies:kopien,ores:m.broken,geo:m.geo,credits:n.credits,depth:n.tree.f6?m.d:0,maxed:cappedCount(n)});
  }
- n.sv=SV;{const a=o.mineAuto||{};n.mineAuto={ziel:a.ziel==='s'||/^\d+$/.test(a.ziel)&&ORES[a.ziel]?String(a.ziel):'',idx:a.idx?1:0};}const w=n.wth;n.wth=w&&WEATHER.some(x=>x.id===w.id)&&zahl(w.left)>0?{id:w.id,left:Math.min(w.left,CFG.weatherDur),hit:!!w.hit}:null;
+ n.v=FV;n.sv=SV;{const a=o.mineAuto||{};n.mineAuto={ziel:a.ziel==='s'||/^\d+$/.test(a.ziel)&&ORES[a.ziel]?String(a.ziel):'',idx:a.idx?1:0};}const w=n.wth;n.wth=w&&WEATHER.some(x=>x.id===w.id)&&zahl(w.left)>0?{id:w.id,left:Math.min(w.left,CFG.weatherDur),hit:!!w.hit}:null;
  return n;
 }
 const runeOk=k=>k==='secret'||/^\d+_\d+$/.test(k)&&!!POOLS[k.split('_')[0]]?.runes[k.split('_')[1]];
