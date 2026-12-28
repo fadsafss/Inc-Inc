@@ -1101,7 +1101,9 @@ const ASC=[
  {n:'Mining Expansion',weich:true,pp:1e20,tiefe:136,boni:{dmg:2,credit:2,resp:1.5,oreluck:1.5,dust:1.25},
   neu:['Sechs neue Erze','Mine bis Tiefe 2.500','Ore Luck, Multi Mine, Double Ore, Critical Mine, Ore Magnet, Index Power','Stats, Runen, Mine und Upgrades bleiben']},
  {n:'Dungeon',weich:true,pp:5e20,tiefe:170,boni:{luck:2,speed:1.5,bulk:1.5,dust:2,runeeff:1.1},
-  neu:['Dungeon mit Bossen','Equipment und Chests','Dungeon Runes','Arena','Stats, Runen, Mine und Upgrades bleiben']}
+  neu:['Dungeon mit Bossen','Equipment und Chests','Dungeon Runes','Arena','Stats, Runen, Mine und Upgrades bleiben']},
+ {n:'Limit Break',weich:true,stage:1000,boni:{}, // Wirkung in dungeon.js, siehe LIMIT
+  neu:['Attack Speed über 5/s wird zu Damage','Crit Chance über 100 % wird zu Damage','Base Damage, Health und Defense ohne Level-Grenze','Stats, Runen, Mine und Upgrades bleiben']}
 ];
 /* Ab dieser Ascension behält ein Ascension-Reset seltene Runen. Welche: POOLS[].halten oder h:true/false an der Rune */
 const RETENTION={ab:3};
@@ -1314,15 +1316,15 @@ const treeDa=(s,n)=>(n.asc||0)<=s.asc,treeOffen=(s,n)=>treeDa(s,n)&&(!n.r||!!s.t
 const treeKauf=(s,n)=>treeOffen(s,n)&&(s.tree[n.id]||0)<(n.max||1)&&s.frost>=lvCost(n,s.tree[n.id]||0);
 function buyTree(s,id){const n=TREE.find(n=>n.id===id),l=s.tree[id]||0;if(!n||!treeKauf(s,n))return false;s.frost-=lvCost(n,l);s.tree[id]=l+1;E=compute(s);return true;}
 /* Ascension */
-function ascFordert(s){const a=ASC[s.asc];if(!a)return[];const frei=s.asc===0&&s.ascFrei;
- return[['Prestige Points in dieser Ascension',s.ascPP,a.pp],['Tiefe der Mine',U.mine(s)?s.mine.d:0,a.tiefe]].map(([n,hat,soll])=>({n,hat,soll,ok:!!frei||hat>=soll}));}
+function ascFordert(s){const a=ASC[s.asc];if(!a)return[];if(a.stage)return[{n:'Stage im Dungeon',k:'Stage',hat:s.dg.max,soll:a.stage,ok:s.dg.max>=a.stage}];const frei=s.asc===0&&s.ascFrei;
+ return[['Prestige Points in dieser Ascension',s.ascPP,a.pp,'PP verdient'],['Tiefe der Mine',U.mine(s)?s.mine.d:0,a.tiefe,'Minentiefe']].map(([n,hat,soll,k])=>({n,k,hat,soll,ok:!!frei||hat>=soll}));}
 const ascBereit=s=>!!ASC[s.asc]&&ascFordert(s).every(f=>f.ok);
 /* Setzt alles unterhalb der Ascension zurück. Nur was hier steht, geht verloren. Behaltene Runen geben keinen Dust. */
 const ASC_RESET=['st','runT','frost','tree','pools','acc','mine','credits','dust','dustUp','trans','transAn','sing','chal','ascPP','ascT','ascFrei','wth','wNext'];
 function ascReset(s){const n=newState(),runen={},fusion={};
  for(const id in s.runes)if(bleibt(s,id)){runen[id]=s.runes[id];if(s.fusion[id])fusion[id]=s.fusion[id];}
  for(const k of ASC_RESET)s[k]=n[k];s.runes=runen;s.fusion=fusion;E=compute(s);}
-function ascend(s){if(!ascBereit(s))return false;if(ASC[s.asc].weich){s.ascPP=0;s.ascT=0;}else ascReset(s);s.asc++;E=compute(s);return true;}
+function ascend(s){if(!ascBereit(s))return false;if(ASC[s.asc].weich){s.ascPP=0;s.ascT=0;}else ascReset(s);s.asc++;dgNeu();E=compute(s);return true;}
 /* Runen */
 /* Wie viele von n Würfen mit Chance p treffen? Kleine Fälle genau, seltene über Poisson, viele über die Normalverteilung. */
 function sample(n,p){
@@ -1459,7 +1461,7 @@ const DCFG={ab:5,
  respawn:1.5,respawnMin:.25,               // Sekunden bis zum nächsten Gegner
  coins:2.2,gear:.06,chest:.04,  // Coins je Gegner auf Stufe 1, Chancen je Gegner
  dmg:6,hp:100,def:8,as:1,cc:.05,cd:1.5,     // Startwerte der Figur
- asMax:5,ccMax:1,                          // harte Grenzen; überschüssiges Attack Speed verfällt (Umwandlung wäre hier einzubauen)
+ asMax:5,ccMax:1,                          // harte Grenzen; was darüber liegt, verfällt bis LIMIT
  heil:.3,regen:.02,                        // Heilung je Sieg und je Sekunde, Anteil der Health
  erneut:15,                                // nach einer Niederlage so viele Siege, bis Auto Progress es wieder versucht
  itemW:1.065,scoreW:1.05,
@@ -1470,7 +1472,7 @@ const DCFG={ab:5,
  skipMax:10};                              // Multi-Stage überspringt nie mehr als so viele Stufen auf einmal
 /* Wachstum je Stufe als Faktor, gültig ab der genannten Stufe. Items wachsen mit itemW (6,5 %) je Level:
    Gegner müssen auf Dauer nah daran bleiben, sonst entsteht eine Wand. Hinter der letzten Zeile geht es endlos so weiter. */
-const WEG={hp:[[1,1.115],[100,1.112],[250,1.087],[350,1.0768]],sd:[[1,1.085],[100,1.101],[250,1.088],[350,1.0768]],kraft:[[1,1.075],[100,1.099],[250,1.084],[350,1.0768]],coins:[[1,1.08],[350,1.0765]]};
+const WEG={hp:[[1,1.115],[100,1.112],[250,1.087],[350,1.0768],[500,1.0758]],sd:[[1,1.085],[100,1.101],[250,1.088],[350,1.0768],[500,1.0758]],kraft:[[1,1.075],[100,1.099],[250,1.084],[350,1.0768],[500,1.0758]],coins:[[1,1.08],[350,1.0765]]};
 function wuchs(k,st){const t=WEG[k];let x=0;for(let i=0;i<t.length&&st>t[i][0];i++)x+=(Math.min(st,t[i+1]?t[i+1][0]:Infinity)-t[i][0])*Math.log(t[i][1]);return Math.exp(Math.min(x,600));}
 /* Werte auf Items. g: Wert auf Level 1 bei Faktor 1, w: 'flach' wächst mit itemW, sonst Zuschlag je Level bis max,
    s: Gewicht im Equipment Score, p: Anzeige in Prozent */
@@ -1506,9 +1508,9 @@ function mischung(tab,st){let i=0;while(i<tab.length-2&&st>tab[i+1][0])i++;const
 function ziehe(w){let r=Math.random();for(let i=0;i<w.length;i++){r-=w[i];if(r<0)return i;}return w.reduce((b,v,i)=>v>0?i:b,0);}
 /* Upgrades für Dungeon Coins. p: Zuschlag je Level, f: Faktor je Level, hart: nicht mehr kaufbar, sobald dieser Wert am Limit ist */
 const DUPS=[
- {id:'dmg',n:'Base Damage',d:'Base Damage ×1,08, Damage ×1,025',c:15,g:1.22,max:500,f:1.08,alle:1.025},
- {id:'hp',n:'Base Health',d:'Base Health ×1,08, Health ×1,025',c:15,g:1.22,max:500,f:1.08,alle:1.025},
- {id:'def',n:'Base Defense',d:'Base Defense ×1,08, Defense ×1,025',c:15,g:1.22,max:500,f:1.08,alle:1.025},
+ {id:'dmg',n:'Base Damage',d:'Base Damage ×1,08, Damage ×1,025',c:15,g:1.22,max:500,frei:1,f:1.08,alle:1.025},
+ {id:'hp',n:'Base Health',d:'Base Health ×1,08, Health ×1,025',c:15,g:1.22,max:500,frei:1,f:1.08,alle:1.025},
+ {id:'def',n:'Base Defense',d:'Base Defense ×1,08, Defense ×1,025',c:15,g:1.22,max:500,frei:1,f:1.08,alle:1.025},
  {id:'as',n:'Attack Speed',d:'+0,03 Angriffe/s',c:60,g:1.5,max:40,p:.03,hart:'as'},
  {id:'cc',n:'Crit Chance',d:'+1 %',c:80,g:1.45,max:50,p:.01,hart:'cc'},
  {id:'cd',n:'Crit Damage',d:'+5 %',c:80,g:1.35,max:100,p:.05},
@@ -1552,7 +1554,7 @@ const ARENA={dauer:30,takt:1,schritt:5,vor:50,hoch:2000,malE:.8,maxTreffer:.25,v
 function dgNeuStand(){return{stufe:1,max:1,sieg:0,farm:0,zurueck:0,coins:0,gems:0,up:{},inv:[],eq:{},nid:1,platz:100,verk:DRAR.map(()=>0),prio:'bal',voll:0,ein:1,paid:0,rolls:0,pack:0,
  chests:CHEST.map(()=>0),perm:{},runen:{},rup:{},rollt:0,racc:0,arena:{best:0,versuche:0,wahl:0},letzte:null,life:{kills:0,boss:0,coins:0,gems:0,items:0,chests:0,rolls:0,tode:0},kampf:null,ar:null};}
 function dgMerge(g,roh=g){ // roh: Stand vor dem Auffüllen mit Standardwerten
- const n=dgNeuStand(),z=(v,d=0)=>typeof v==='number'&&v>=0?Math.min(v,ZMAX):d,ganz=(v,a,b)=>Math.min(b,Math.max(a,Math.floor(z(v,a)))),lv=(m,l)=>{const r={};for(const u of l){const v=ganz(m&&m[u.id],0,u.max||ZMAX);if(v)r[u.id]=v;}return r;};
+ const n=dgNeuStand(),z=(v,d=0)=>typeof v==='number'&&v>=0?Math.min(v,ZMAX):d,ganz=(v,a,b)=>Math.min(b,Math.max(a,Math.floor(z(v,a)))),lv=(m,l)=>{const r={};for(const u of l){const v=ganz(m&&m[u.id],0,u.frei?LIMIT.lv:u.max||ZMAX);if(v)r[u.id]=v;}return r;};
  if(!g||typeof g!=='object')return n;
  n.max=ganz(g.max,1,DCFG.stMax);n.stufe=ganz(g.stufe,1,n.max);n.sieg=ganz(g.sieg,0,dgSiege(n.max)-1);n.farm=g.farm?1:0;n.zurueck=ganz(g.zurueck,0,DCFG.erneut);n.coins=z(g.coins);n.gems=z(g.gems);
  n.ein=!roh||roh.ein===undefined?(n.sieg?0:1):g.ein?1:0;n.paid=z(g.paid);n.rolls=z(g.rolls);n.pack=ganz(g.pack,0,DPACK.length-1);if(g.spawn)n.spawn={mob:ganz(g.spawn.mob,0,4),v:ganz(g.spawn.v,0,5)};n.up=lv(g.up,DUPS);n.rup=lv(g.rup,DRUP);n.runen=lv(g.runen,DRALLE);n.rollt=g.rollt?1:0;n.racc=z(g.racc)%1;
@@ -1619,6 +1621,9 @@ function dgUpItem(s,id){const it=dgHat(s,id);if(!it||!dgItemUp(s,it))return fals
 const permZahl=(g,id)=>(g.perm[id]||[]).reduce((a,b)=>a+b,0),permWert=(g,id)=>PERM.find(p=>p.id===id).w*permZahl(g,id);
 const DUPI=Object.fromEntries([...DUPS].map(u=>[u.id,u])),DRUPI=Object.fromEntries(DRUP.map(u=>[u.id,u]));
 const runeWirkt=(g,r)=>Math.min(r.cap,g.runen[r.id]||0);
+/* Ab dieser Ascension wird Überschuss 1:1 zu Damage (10 Angriffe/s wie 5/s mit ×2, 130 % Crit Chance wie 100 % mit ×1,3)
+   und Upgrades mit frei:1 gehen über ihr max hinaus. lv ist nur Schutz vor Überlauf. */
+const LIMIT={ab:6,lv:3000};
 function dgWerte(s,eq=s.dg.eq){const g=s.dg,i={},r={},u=k=>(DUPI[k].p||0)*(g.up[k]||0),f=k=>Math.pow(DUPI[k].f,g.up[k]||0),al=k=>Math.pow(DUPI[k].alle,g.up[k]||0);
  for(const k in DSTAT)i[k]=0;for(const k of['dmg','hp','def','as','coin','cc','cd','chest'])r[k]=k==='cc'||k==='cd'?0:1;
  for(const sl in eq){const it=dgHat(s,eq[sl]);if(it)it.s.forEach((x,j)=>{i[x[0]]+=iWert(it,j);});}
@@ -1626,7 +1631,7 @@ function dgWerte(s,eq=s.dg.eq){const g=s.dg,i={},r={},u=k=>(DUPI[k].p||0)*(g.up[
  const w={dmg:(DCFG.dmg*f('dmg')+i.fd)*(1+i.md)*al('dmg')*r.dmg,hp:(DCFG.hp*f('hp')+i.fh)*(1+i.mh)*al('hp')*r.hp,def:(DCFG.def*f('def')+i.ff)*(1+i.mf)*al('def')*r.def,
   asRoh:(DCFG.as+u('as')+i.as)*(1+i.am)*r.as,ccRoh:DCFG.cc+u('cc')+i.cc+r.cc,cd:DCFG.cd+u('cd')+i.cd+r.cd,rs:1+u('rs')+i.rs,
   coin:(1+u('coin')+i.co)*r.coin*(1+permWert(g,'coin')),gear:(1+u('gear'))*(1+permWert(g,'gear')),chest:(1+u('chest'))*r.chest*(1+permWert(g,'chest')),hits:1+permWert(g,'hits'),kills:1+permWert(g,'kills'),skip:Math.min(DCFG.skipMax,permWert(g,'stage'))};
- w.as=Math.min(DCFG.asMax,w.asRoh);w.cc=Math.min(DCFG.ccMax,w.ccRoh);w.dps=w.dmg*w.as*w.hits*(1+w.cc*(w.cd-1));w.respawn=Math.max(DCFG.respawnMin,DCFG.respawn/w.rs);return w;}
+ w.as=Math.min(DCFG.asMax,w.asRoh);w.cc=Math.min(DCFG.ccMax,w.ccRoh);if(s.asc>=LIMIT.ab)w.dmg*=Math.max(1,w.asRoh/DCFG.asMax)*(1+Math.max(0,w.ccRoh-DCFG.ccMax));w.dps=w.dmg*w.as*w.hits*(1+w.cc*(w.cd-1));w.respawn=Math.max(DCFG.respawnMin,DCFG.respawn/w.rs);return w;}
 const dgW=s=>{if(!dW||dWs!==s.dg){dW=dgWerte(s);dWs=s.dg;}return dW;};
 const gearScore=s=>Object.values(s.dg.eq).reduce((a,id)=>{const it=dgHat(s,id);return a+(it?iScore(it):0);},0);
 /* Equip Best: probiert echte Werte durch, einmal mit Einhänder und Schild, einmal mit Zweihänder. a: Anteil Offense */
@@ -1640,7 +1645,7 @@ function dgBest(s){const g=s.dg,a=DPRIO[g.prio][1],p=stufeKraft(g.stufe),wert=eq
  return best;}
 function dgEquipBest(s){if(s.dg.ar)return false;const vor=JSON.stringify(s.dg.eq);s.dg.eq=dgBest(s);dgNeu();return SLOTS.some(([k])=>JSON.parse(vor)[k]!==s.dg.eq[k]);}
 /* Coin- und Gem-Upgrades */
-const dgVollUp=(s,u)=>(s.dg.up[u.id]||0)>=u.max||u.hart==='as'&&dgW(s).asRoh>=DCFG.asMax||u.hart==='cc'&&dgW(s).ccRoh>=DCFG.ccMax;
+const dgVollUp=(s,u)=>(s.dg.up[u.id]||0)>=(u.frei&&s.asc>=LIMIT.ab?LIMIT.lv:u.max)||s.asc<LIMIT.ab&&(u.hart==='as'&&dgW(s).asRoh>=DCFG.asMax||u.hart==='cc'&&dgW(s).ccRoh>=DCFG.ccMax);
 const dgUpKauf=(s,u)=>!dgVollUp(s,u)&&s.dg.coins>=lvCost(u,s.dg.up[u.id]||0);
 function dgBuy(s,id){const u=DUPI[id];if(!u||!dgUpKauf(s,u))return false;const l=s.dg.up[id]||0;s.dg.coins-=lvCost(u,l);s.dg.up[id]=l+1;dgNeu();return true;}
 const dgRupKauf=(s,u)=>(s.dg.rup[u.id]||0)<u.max&&s.dg.gems>=lvCost(u,s.dg.rup[u.id]||0);
@@ -2393,14 +2398,14 @@ const KOPF={
  dungeon:kopfDungeon,
  grube:()=>`<div class="reiter">${[['mine','Mine'],['up','Upgrades'],['index','Ore Index']].map(([v,n])=>`<button data-a="msicht" data-v="${v}" aria-pressed="${msicht===v}">${n}</button>`).join('')}</div><span class="guthaben" tabindex="0" ${tip('credit')}>${sym('credit')}${fmt(s.credits,1)} MC</span>`,
  funde:()=>`<span class="guthaben">${sym('ok')}${ACH.filter(a=>(!a.u||a.u(s)||s.ach[a.id])&&achFertig(s,a)).length} bereit</span>${ACH.some(a=>achFertig(s,a))?'<button class="gross pp" data-a="alleHolen">Alle abholen</button>':''}`,
- asc:()=>`<span class="guthaben">${ASC[s.asc]?.n||'Singularity'} · Stufe ${s.asc}${ASC[s.asc]?' → '+(s.asc+1):''}</span>`
+ asc:()=>`<span class="guthaben">${(ASC[s.asc]||ASC[ASC.length-1]).n} · Stufe ${s.asc}${ASC[s.asc]?' → '+(s.asc+1):''}</span>`
 
 };
 /* Ascension, Transcendence, Challenges */
 const boniText=m=>Object.entries(m).map(([k,f])=>`${KEYTXT[k]} ×${mal(f)}`).join(', ');
 const ulist=l=>`<ul class="alist">${l.map(x=>`<li>${x}</li>`).join('')}</ul>`;
 function ascText(){const a=ASC[s.asc],halt=Object.keys(s.runes).filter(id=>bleibt(s,id));
- return`<h3>Dauerhafte Boni</h3><p>${boniText(a.boni)}</p><h3>Neu</h3>${ulist(a.neu)}${a.weich?'<h3>Bleibt</h3><p class="matt">Alles. Nur der Zähler für die nächste Ascension beginnt bei 0.</p>':`<h3>Wird zurückgesetzt</h3><p class="matt">${STATS.filter((_,i)=>U.stat(s,i)).map(x=>x.n).join(', ')}, Prestige Points, Prestige Tree, Runen-Kopien und ihre Buffs, Rune Dust und Rune Upgrades, Mining Credits, Tiefe und Mine Upgrades${s.asc>=TRANS.ab?', Transcendence':''}${s.asc>=FUSION.ab?', Singularity und Fusionen':''}</p>
+ return`${Object.keys(a.boni).length?`<h3>Dauerhafte Boni</h3><p>${boniText(a.boni)}</p>`:''}<h3>Neu</h3>${ulist(a.neu)}${a.weich?'<h3>Bleibt</h3><p class="matt">Alles. Nur der Zähler für die nächste Ascension beginnt bei 0.</p>':`<h3>Wird zurückgesetzt</h3><p class="matt">${STATS.filter((_,i)=>U.stat(s,i)).map(x=>x.n).join(', ')}, Prestige Points, Prestige Tree, Runen-Kopien und ihre Buffs, Rune Dust und Rune Upgrades, Mining Credits, Tiefe und Mine Upgrades${s.asc>=TRANS.ab?', Transcendence':''}${s.asc>=FUSION.ab?', Singularity und Fusionen':''}</p>
 <h3>Bleibt</h3><p class="matt">Ascension und ihre Boni, Achievements und Belohnungen, ${s.asc>=2?'geschaffte Challenges, ':''}Statistiken, entdeckte Runen, Einstellungen</p>${s.asc>=RETENTION.ab?`<p>Rune Retention: ${halt.length?halt.map(id=>runeDef(id)[0]).join(', '):'noch keine seltene Rune'}</p>`:''}`}`;}
 /* Nur Ansichtsstatus. Spielstände enthalten keine UI-Reiter. */
 let ascPage='overview';
@@ -2409,12 +2414,12 @@ const bonusTiles=m=>`<div class="bonuses">${Object.entries(m).map(([k,v])=>`<div
 const scaleBoni=(table,n)=>bonusTiles(Object.fromEntries(Object.entries(table).map(([k,v])=>[k,1+v*Math.log10(1+n)])));
 const currentAscBoni=()=>ASC.slice(0,s.asc).reduce((m,a)=>{for(const [k,v] of Object.entries(a.boni))m[k]=(m[k]||1)*v;return m},{});
 function ascOverview(){
- const a=ASC[s.asc],tiers=ASC.map((x,i)=>`<div class="${i<s.asc?'owned':i===s.asc?'upcoming':''}">${sym(['evo','trans','sing','index','menu-Dungeon'][i])}<span>${i+1} · ${i<=s.asc?x.n:'???'}</span>${i<s.asc?sym('ok','mini'):''}</div>`).join('');
+ const a=ASC[s.asc],tiers=ASC.map((x,i)=>`<div class="${i<s.asc?'owned':i===s.asc?'upcoming':''}">${sym(['evo','trans','sing','index','menu-Dungeon','dr_overlord'][i])}<span>${i+1} · ${i<=s.asc?x.n:'???'}</span>${i<s.asc?sym('ok','mini'):''}</div>`).join('');
  const header=`<div class="ladder">${tiers}</div>`;
  if(!a)return header+`<div class="finalStage">${sym('asc')}<div><h3>Alle Ascensions erreicht</h3><p>Aktive permanente Boni</p></div></div>${bonusTiles(currentAscBoni())}`;
- const unlocks=[['evo','pack2','menu-Mine','krone','steine'],['trans','pack3','challenge','automation','menu-Mine'],['sing','pack4','challenge','k1','menu-Mine','maxed'],['ores','menu-Mine','index','ok'],['menu-Dungeon','brust_2','dr_monarch','menu-Achievements','ok']][s.asc];
- return header+`<div class="requirements">${ascFordert(s).map((f,i)=>`<section>${i?'Minentiefe':'PP verdient'} <strong>${kurz(f.hat)} / ${kurz(f.soll)} ${f.ok?'✓':''}</strong>${f.ok?'<div class="bar"><i style="transform:scaleX(1)"></i></div>':bar('a:'+i)}</section>`).join('')}</div>
- <div class="ascbody"><section><h3>Permanente Boni</h3>${bonusTiles(a.boni)}</section>
+ const unlocks=[['evo','pack2','menu-Mine','krone','steine'],['trans','pack3','challenge','automation','menu-Mine'],['sing','pack4','challenge','k1','menu-Mine','maxed'],['ores','menu-Mine','index','ok'],['menu-Dungeon','brust_2','dr_monarch','menu-Achievements','ok'],['sw1','dr_assassin','brust_2','ok']][s.asc];
+ return header+`<div class="requirements">${ascFordert(s).map((f,i,l)=>`<section${l.length<2?' style="grid-column:1/-1"':''}>${f.k} <strong>${kurz(f.hat)} / ${kurz(f.soll)} ${f.ok?'✓':''}</strong>${f.ok?'<div class="bar"><i style="transform:scaleX(1)"></i></div>':bar('a:'+i)}</section>`).join('')}</div>
+ <div class="ascbody">${Object.keys(a.boni).length?`<section><h3>Permanente Boni</h3>${bonusTiles(a.boni)}</section>`:''}
  <section><h3>Freischaltungen</h3>${a.neu.map((n,i)=>`<p>${sym(unlocks[i])}${n}</p>`).join('')}</section></div>
  <button class="gross" data-a="ascend" ${ascBereit(s)?'':'disabled'}>Ascension prüfen ›</button>
  <details><summary>${a.weich?'Details':'Reset und bleibende Fortschritte'}</summary>${ascText()}</details>
@@ -2493,7 +2498,7 @@ function vMitte(){return tab||!U.runes(s)?'':`<div class="mitte">${s.pools.map(p
 /* Nächstes Ziel: der Reihe nach Runes, Prestige, dann der billigste Kauf im Tree */
 function ziel(){if(!U.runes(s))return s.max[1]<1?['Multiplier',s.st[0],STATS[1].kosten,'Cash']:['???',s.st[2],CFG.runeAt,'Rebirth'];if(!U.winter(s))return['???',s.st[0],CFG.winterAt,'Cash'];
  let b=null;for(const n of TREE){const l=s.tree[n.id]||0;if(l>=(n.max||1)||!treeOffen(s,n))continue;const c=lvCost(n,l);if(!b||c<b[2])b=[n.n,s.frost+frostGain(s),c,'PP'];}
- if(!b&&ASC[s.asc]){const f=ascFordert(s),x=f.find(x=>!x.ok)||f[0];b=['Ascension '+(s.asc+1),x.hat,x.soll,x===f[0]?'PP verdient':'Tiefe'];}return b;}
+ if(!b&&ASC[s.asc]){const f=ascFordert(s),x=f.find(x=>!x.ok)||f[0];b=['Ascension '+(s.asc+1),x.hat,x.soll,x.k];}return b;}
 function vZiel(){const z=ziel();if(!z)return'';const frei=z[3]==='PP'&&s.frost>=z[2];return`<div class="ziel${frei?' frei':''}"><h3>Nächstes Ziel</h3><b>${z[0]}</b>${bar('ziel')}<p>${frei?`${kurz(z[2])} PP · Kaufbar`:`${kurz(Math.floor(z[1]))} / ${kurz(z[2])} ${z[3]}`}</p></div>`;}
 function vRolle(){return`<div class="rolle${s.pools.length>2?' zwei drei':s.pools.length>1?' zwei':''}">${tab?`<div class="steine">${s.pools.map(p=>`<div class="p${p}">${packBild(p,flash>Date.now()?'neu':'')}<b>${POOLS[p].name}</b></div>`).join('')}</div>`:''}${bar('roll')}<p>${rollt()?`${mal(E.rps)} Runen/s`:'Pausiert'}</p></div>`;}
 function vDrops(){if(!U.runes(s))return vZiel();return vZiel()+vRolle()+`<div class="drops"><h3>Letzte Drops</h3><ul id="feed">${feed.slice(0,4).map(f=>`<li class="r${rar(f.id)}">${gem(f.id)}<b>${runeDef(f.id)[0]}</b><small>${f.t}</small></li>`).join('')}</ul></div>`;}
@@ -2744,7 +2749,7 @@ if(DEV_CFG.aktiv)DEV=(()=>{
  /* Einzelne Systeme zurücksetzen: [Name, Felder aus newState()] */
  const SYSTEME={baum:['Prestige Tree',['tree','frost','pools']],runen:['Runen',['runes','fusion']],disc:['Runen-Index',['disc']],dust:['Rune Dust',['dust','dustUp']],mine:['Mine',['mine','credits']],
   trans:['Transcendence',['trans','transAn']],sing:['Singularity und Fusion',['sing','fusion']],chal:['Challenges',['chal','chalDone']],ach:['Achievements',['ach']],index:['Ore Index',['index']],dungeon:['Dungeon',['dg']],life:['Lebenszeit-Werte',['life','max','presses','rolls','wcaught']]};
- const setzeAsc=v=>{s.asc=Math.max(0,Math.min(ASC.length,Math.floor(v)));if(s.chal&&s.asc<2)s.chal=null;s.pools=s.pools.filter(p=>U.pool(s,p)).slice(0,U.hands(s));if(!s.pools.length)s.pools=[0];};
+ const setzeAsc=v=>{s.asc=Math.max(0,Math.min(ASC.length,Math.floor(v)));dgNeu();if(s.chal&&s.asc<2)s.chal=null;s.pools=s.pools.filter(p=>U.pool(s,p)).slice(0,U.hands(s));if(!s.pools.length)s.pools=[0];};
  const FREI=[
   ['runen','Runes',()=>U.runes(s),an=>{if(an)s.max[2]=Math.max(s.max[2],CFG.runeAt);else{s.max[2]=s.st[2]=0;s.winters=0;}}],
   ['prestige','Prestige',()=>U.winter(s),an=>{if(an)s.max[0]=Math.max(s.max[0],CFG.winterAt);else{s.max[0]=s.st[0]=0;s.winters=0;}}],
@@ -2866,7 +2871,7 @@ if(DEV_CFG.aktiv)DEV=(()=>{
   stat(v){stat=v;},plus(v){setze(stat,plus(lies(stat),+v));},setzen(){setze(stat,wert('wert'));},addieren(){setze(stat,plus(lies(stat),wert('wert')));},malnehmen(){setze(stat,lies(stat)*wert('wert'));},null(){setze(stat,0);},alleNull(){for(const k of[...STATS.keys(),...EXTRA.map(x=>x[0])])setze(k,0);},
   alleMenues(){for(const f of FREI.slice(0,2))f[3](true);gibTree('f6');gibTree('f10');s.presses=Math.max(s.presses,10);},
   pools(){TEST.pools=!TEST.pools;s.pools=s.pools.filter(p=>U.pool(s,p));if(!s.pools.length)s.pools=[0];},
-  ascLevel(v){setzeAsc(+v);},ascFrei(){const a=ASC[s.asc];if(!a)throw Error('Höchste Ascension erreicht.');gibTree('f6');s.ascPP=Math.max(s.ascPP,a.pp);s.mine.d=Math.max(s.mine.d,a.tiefe);},
+  ascLevel(v){setzeAsc(+v);},ascFrei(){const a=ASC[s.asc];if(!a)throw Error('Höchste Ascension erreicht.');gibTree('f6');if(a.stage){s.dg.max=Math.max(s.dg.max,a.stage);return;}s.ascPP=Math.max(s.ascPP,a.pp);s.mine.d=Math.max(s.mine.d,a.tiefe);},
   ascGeht(){if(!ascend(s))throw Error('Die Voraussetzungen fehlen noch.');setzeStand(s);toast(`Ascension ${s.asc}`);},ascReset(){ascReset(s);setzeStand(s);},
   retTest(){s.asc=Math.max(s.asc,RETENTION.ab);const probe=['0_0','0_6','2_6','4_6'],vor=s.dust;for(const id of probe)s.runes[id]=runeCap(s,id)+5;const soll=probe.filter(id=>bleibt(s,id));ascReset(s);setzeStand(s);
    const ok=probe.every(id=>!!s.runes[id]===soll.includes(id))&&s.dust===0;toast(`${ok?'OK':'FEHLER'}: behalten ${soll.map(id=>runeDef(id)[0]).join(', ')}; Dust ${kurz(vor)} zu ${kurz(s.dust)}`);},

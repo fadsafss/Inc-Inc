@@ -5,7 +5,7 @@ Button Runes: 2D-Incremental im Browser, eine HTML-Datei. Claude arbeitet am sel
 ## Immer
 1. **Vor der Arbeit synchronisieren:** `git pull --ff-only`. GitHub (`main`) ist die einzige gemeinsame Quelle.
 2. **`KONTEXT.md` zuerst lesen** (mit Spoilern), nach größeren Änderungen Stand und Protokoll dort aktualisieren.
-3. **`index.html` nie ändern.** Ein Freund des Nutzers spielt sie live. Neues kommt in `neu.html` mit eigenem Speicher, bis der Nutzer die Fassung ausdrücklich freigibt.
+3. **`index.html` nie ohne Freigabe ändern** (zuletzt freigegeben am 28.12.2026). Ein Freund des Nutzers spielt sie live. Neues kommt in `neu.html` mit eigenem Speicher, bis der Nutzer die Fassung ausdrücklich freigibt.
 4. Entscheidungen zu Spiel und GUI erhalten, Pixel-Art und Aussehen nicht ungefragt umbauen.
 5. **Fremde Arbeit nie überschreiben.** Vor dem Push `git fetch`; hat sich etwas geändert, zusammenführen und neu testen. Nie force-push. Geht kein direkter Push: Branch und Pull Request.
 6. Erhalten bleiben: eine einzige HTML-Datei, die offline läuft, gültige alte Spielstände, Testmodus (F8).

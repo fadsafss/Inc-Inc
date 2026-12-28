@@ -344,14 +344,14 @@ const KOPF={
  dungeon:kopfDungeon,
  grube:()=>`<div class="reiter">${[['mine','Mine'],['up','Upgrades'],['index','Ore Index']].map(([v,n])=>`<button data-a="msicht" data-v="${v}" aria-pressed="${msicht===v}">${n}</button>`).join('')}</div><span class="guthaben" tabindex="0" ${tip('credit')}>${sym('credit')}${fmt(s.credits,1)} MC</span>`,
  funde:()=>`<span class="guthaben">${sym('ok')}${ACH.filter(a=>(!a.u||a.u(s)||s.ach[a.id])&&achFertig(s,a)).length} bereit</span>${ACH.some(a=>achFertig(s,a))?'<button class="gross pp" data-a="alleHolen">Alle abholen</button>':''}`,
- asc:()=>`<span class="guthaben">${ASC[s.asc]?.n||'Singularity'} · Stufe ${s.asc}${ASC[s.asc]?' → '+(s.asc+1):''}</span>`
+ asc:()=>`<span class="guthaben">${(ASC[s.asc]||ASC[ASC.length-1]).n} · Stufe ${s.asc}${ASC[s.asc]?' → '+(s.asc+1):''}</span>`
 
 };
 /* Ascension, Transcendence, Challenges */
 const boniText=m=>Object.entries(m).map(([k,f])=>`${KEYTXT[k]} ×${mal(f)}`).join(', ');
 const ulist=l=>`<ul class="alist">${l.map(x=>`<li>${x}</li>`).join('')}</ul>`;
 function ascText(){const a=ASC[s.asc],halt=Object.keys(s.runes).filter(id=>bleibt(s,id));
- return`<h3>Dauerhafte Boni</h3><p>${boniText(a.boni)}</p><h3>Neu</h3>${ulist(a.neu)}${a.weich?'<h3>Bleibt</h3><p class="matt">Alles. Nur der Zähler für die nächste Ascension beginnt bei 0.</p>':`<h3>Wird zurückgesetzt</h3><p class="matt">${STATS.filter((_,i)=>U.stat(s,i)).map(x=>x.n).join(', ')}, Prestige Points, Prestige Tree, Runen-Kopien und ihre Buffs, Rune Dust und Rune Upgrades, Mining Credits, Tiefe und Mine Upgrades${s.asc>=TRANS.ab?', Transcendence':''}${s.asc>=FUSION.ab?', Singularity und Fusionen':''}</p>
+ return`${Object.keys(a.boni).length?`<h3>Dauerhafte Boni</h3><p>${boniText(a.boni)}</p>`:''}<h3>Neu</h3>${ulist(a.neu)}${a.weich?'<h3>Bleibt</h3><p class="matt">Alles. Nur der Zähler für die nächste Ascension beginnt bei 0.</p>':`<h3>Wird zurückgesetzt</h3><p class="matt">${STATS.filter((_,i)=>U.stat(s,i)).map(x=>x.n).join(', ')}, Prestige Points, Prestige Tree, Runen-Kopien und ihre Buffs, Rune Dust und Rune Upgrades, Mining Credits, Tiefe und Mine Upgrades${s.asc>=TRANS.ab?', Transcendence':''}${s.asc>=FUSION.ab?', Singularity und Fusionen':''}</p>
 <h3>Bleibt</h3><p class="matt">Ascension und ihre Boni, Achievements und Belohnungen, ${s.asc>=2?'geschaffte Challenges, ':''}Statistiken, entdeckte Runen, Einstellungen</p>${s.asc>=RETENTION.ab?`<p>Rune Retention: ${halt.length?halt.map(id=>runeDef(id)[0]).join(', '):'noch keine seltene Rune'}</p>`:''}`}`;}
 /* Nur Ansichtsstatus. Spielstände enthalten keine UI-Reiter. */
 let ascPage='overview';
@@ -360,12 +360,12 @@ const bonusTiles=m=>`<div class="bonuses">${Object.entries(m).map(([k,v])=>`<div
 const scaleBoni=(table,n)=>bonusTiles(Object.fromEntries(Object.entries(table).map(([k,v])=>[k,1+v*Math.log10(1+n)])));
 const currentAscBoni=()=>ASC.slice(0,s.asc).reduce((m,a)=>{for(const [k,v] of Object.entries(a.boni))m[k]=(m[k]||1)*v;return m},{});
 function ascOverview(){
- const a=ASC[s.asc],tiers=ASC.map((x,i)=>`<div class="${i<s.asc?'owned':i===s.asc?'upcoming':''}">${sym(['evo','trans','sing','index','menu-Dungeon'][i])}<span>${i+1} · ${i<=s.asc?x.n:'???'}</span>${i<s.asc?sym('ok','mini'):''}</div>`).join('');
+ const a=ASC[s.asc],tiers=ASC.map((x,i)=>`<div class="${i<s.asc?'owned':i===s.asc?'upcoming':''}">${sym(['evo','trans','sing','index','menu-Dungeon','dr_overlord'][i])}<span>${i+1} · ${i<=s.asc?x.n:'???'}</span>${i<s.asc?sym('ok','mini'):''}</div>`).join('');
  const header=`<div class="ladder">${tiers}</div>`;
  if(!a)return header+`<div class="finalStage">${sym('asc')}<div><h3>Alle Ascensions erreicht</h3><p>Aktive permanente Boni</p></div></div>${bonusTiles(currentAscBoni())}`;
- const unlocks=[['evo','pack2','menu-Mine','krone','steine'],['trans','pack3','challenge','automation','menu-Mine'],['sing','pack4','challenge','k1','menu-Mine','maxed'],['ores','menu-Mine','index','ok'],['menu-Dungeon','brust_2','dr_monarch','menu-Achievements','ok']][s.asc];
- return header+`<div class="requirements">${ascFordert(s).map((f,i)=>`<section>${i?'Minentiefe':'PP verdient'} <strong>${kurz(f.hat)} / ${kurz(f.soll)} ${f.ok?'✓':''}</strong>${f.ok?'<div class="bar"><i style="transform:scaleX(1)"></i></div>':bar('a:'+i)}</section>`).join('')}</div>
- <div class="ascbody"><section><h3>Permanente Boni</h3>${bonusTiles(a.boni)}</section>
+ const unlocks=[['evo','pack2','menu-Mine','krone','steine'],['trans','pack3','challenge','automation','menu-Mine'],['sing','pack4','challenge','k1','menu-Mine','maxed'],['ores','menu-Mine','index','ok'],['menu-Dungeon','brust_2','dr_monarch','menu-Achievements','ok'],['sw1','dr_assassin','brust_2','ok']][s.asc];
+ return header+`<div class="requirements">${ascFordert(s).map((f,i,l)=>`<section${l.length<2?' style="grid-column:1/-1"':''}>${f.k} <strong>${kurz(f.hat)} / ${kurz(f.soll)} ${f.ok?'✓':''}</strong>${f.ok?'<div class="bar"><i style="transform:scaleX(1)"></i></div>':bar('a:'+i)}</section>`).join('')}</div>
+ <div class="ascbody">${Object.keys(a.boni).length?`<section><h3>Permanente Boni</h3>${bonusTiles(a.boni)}</section>`:''}
  <section><h3>Freischaltungen</h3>${a.neu.map((n,i)=>`<p>${sym(unlocks[i])}${n}</p>`).join('')}</section></div>
  <button class="gross" data-a="ascend" ${ascBereit(s)?'':'disabled'}>Ascension prüfen ›</button>
  <details><summary>${a.weich?'Details':'Reset und bleibende Fortschritte'}</summary>${ascText()}</details>
@@ -444,7 +444,7 @@ function vMitte(){return tab||!U.runes(s)?'':`<div class="mitte">${s.pools.map(p
 /* Nächstes Ziel: der Reihe nach Runes, Prestige, dann der billigste Kauf im Tree */
 function ziel(){if(!U.runes(s))return s.max[1]<1?['Multiplier',s.st[0],STATS[1].kosten,'Cash']:['???',s.st[2],CFG.runeAt,'Rebirth'];if(!U.winter(s))return['???',s.st[0],CFG.winterAt,'Cash'];
  let b=null;for(const n of TREE){const l=s.tree[n.id]||0;if(l>=(n.max||1)||!treeOffen(s,n))continue;const c=lvCost(n,l);if(!b||c<b[2])b=[n.n,s.frost+frostGain(s),c,'PP'];}
- if(!b&&ASC[s.asc]){const f=ascFordert(s),x=f.find(x=>!x.ok)||f[0];b=['Ascension '+(s.asc+1),x.hat,x.soll,x===f[0]?'PP verdient':'Tiefe'];}return b;}
+ if(!b&&ASC[s.asc]){const f=ascFordert(s),x=f.find(x=>!x.ok)||f[0];b=['Ascension '+(s.asc+1),x.hat,x.soll,x.k];}return b;}
 function vZiel(){const z=ziel();if(!z)return'';const frei=z[3]==='PP'&&s.frost>=z[2];return`<div class="ziel${frei?' frei':''}"><h3>Nächstes Ziel</h3><b>${z[0]}</b>${bar('ziel')}<p>${frei?`${kurz(z[2])} PP · Kaufbar`:`${kurz(Math.floor(z[1]))} / ${kurz(z[2])} ${z[3]}`}</p></div>`;}
 function vRolle(){return`<div class="rolle${s.pools.length>2?' zwei drei':s.pools.length>1?' zwei':''}">${tab?`<div class="steine">${s.pools.map(p=>`<div class="p${p}">${packBild(p,flash>Date.now()?'neu':'')}<b>${POOLS[p].name}</b></div>`).join('')}</div>`:''}${bar('roll')}<p>${rollt()?`${mal(E.rps)} Runen/s`:'Pausiert'}</p></div>`;}
 function vDrops(){if(!U.runes(s))return vZiel();return vZiel()+vRolle()+`<div class="drops"><h3>Letzte Drops</h3><ul id="feed">${feed.slice(0,4).map(f=>`<li class="r${rar(f.id)}">${gem(f.id)}<b>${runeDef(f.id)[0]}</b><small>${f.t}</small></li>`).join('')}</ul></div>`;}

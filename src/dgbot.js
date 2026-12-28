@@ -5,7 +5,7 @@ function arenaProbe(w,i){const a={i,t:0,hp:w.hp,dmg:0,w};for(let t=1;t<=ARENA.da
 /* Beste Schwierigkeit für diese Werte und die höchste, die man ganz übersteht */
 function arenaBeste(w,bis){let b=null,voll=0;for(let st=5;st<=bis;st+=5){const v=arenaProbe(w,st);if(v.t>=30)voll=st;if(!b||v.p>b.p)b={...v,st};}return{...b,voll};}
 function runDungeon(o){
- const s=newState();s.asc=5;E=compute(s);const g=s.dg,art=o.art||'klug',ende=performance.now()+(o.ms||40000),aus=[`== ${art}${o.perm?' perm '+o.perm:''}`],ziele=[10,25,50,100,150,200,250,350,400,450,500,650,750,850,1000,1100],f=x=>x<1e4?x.toFixed(1):x.toExponential(1).replace('e+','e');let zi=0,t=0,wand=0,vm=1,skips=0,kampfN=[0,0],kampfB=[0,0],kc=0,cm=0;const waende=[];
+ const s=newState();s.asc=5;E=compute(s);const g=s.dg,art=o.art||'klug',ende=performance.now()+(o.ms||40000),aus=[`== ${art}${o.perm?' perm '+o.perm:''}`],ziele=[10,25,50,100,150,200,250,350,400,450,500,650,750,850,1000,1100,1250,1500,1750,2000],f=x=>x<1e4?x.toFixed(1):x.toExponential(1).replace('e+','e');let zi=0,t=0,wand=0,vm=1,skips=0,kampfN=[0,0],kampfB=[0,0],kc=0,cm=0;const waende=[];
  for(const p of PERM)if(o.perm)g.perm[p.id]=CHEST.map((_,i)=>i<o.perm?1:0);
  const dt=.5,schau=art==='afk'?1800:30;
  const kaufe=()=>{for(let n=0;n<400;n++){const l=[...DUPS.filter(u=>dgUpKauf(s,u)).map(u=>[lvCost(u,g.up[u.id]||0),()=>dgBuy(s,u.id)]),...Object.values(g.eq).map(id=>dgHat(s,id)).filter(it=>dgItemUp(s,it)&&it.l0>=g.max-20).map(it=>[iPreis(it),()=>dgUpItem(s,it.id)])].sort((a,b)=>a[0]-b[0]);if(!l.length)break;l[0][1]();}
@@ -13,6 +13,7 @@ function runDungeon(o){
  while(t<o.std*3600&&performance.now()<ende&&g.max<(o.bis||1100)){const k0=g.life.kills,b0=g.life.boss;dgStep(s,dt,null);t+=dt;
   if(g.life.boss>b0)kampfB[0]+=g.life.boss-b0;kampfN[0]+=g.life.kills-k0;
   if(g.skip){skips+=g.skip.n;g.skip=null;}
+  if(ascBereit(s))ascend(s);
   if(g.max>vm){if(t-wand>3600)waende.push(`${vm}: ${((t-wand)/3600).toFixed(1)} h`);vm=g.max;wand=t;if(g.farm){g.farm=0;dgStufe(s,g.max);}}
   if(art==='boss'){if(t-wand>600&&!g.farm&&g.max>10){dgStufe(s,Math.floor((g.max-1)/10)*10);g.farm=1;}else if(g.farm&&t%1200===0){g.farm=0;dgStufe(s,g.max);}}
   if(t%schau===0)kaufe();

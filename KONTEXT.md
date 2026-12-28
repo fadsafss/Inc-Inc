@@ -1,8 +1,8 @@
 # Button Runes: gemeinsamer Kontext für Claude und ChatGPT
 
-Stand: 27.12.2026, Ascension 1 bis 5. **Enthält Spoiler.** Bei Widersprüchen gilt der Code in `src/`.
+Stand: 28.12.2026, Ascension 1 bis 6. **Enthält Spoiler.** Bei Widersprüchen gilt der Code in `src/`.
 
-**GitHub (`main`) ist die einzige gemeinsame Quelle.** Live spielt der Freund des Nutzers `index.html`. Neues kommt in `neu.html`, bis der Nutzer es ausdrücklich freigibt. Regeln: Abschnitt 6 und 7.
+**GitHub (`main`) ist die einzige gemeinsame Quelle.** Live spielt der Freund des Nutzers `index.html`, zuletzt freigegeben am 28.12.2026 (gleicher Stand wie `neu.html`). Neues kommt wieder zuerst in `neu.html`, bis der Nutzer es ausdrücklich freigibt. Regeln: Abschnitt 6 und 7.
 
 ## 1. Was es ist
 2D-Incremental im Browser, nur GUI, zum Nebenbei-Spielen, für den Nutzer selbst und vielleicht Freunde. Eine einzige HTML-Datei, die offline läuft: reines JavaScript ohne Abhängigkeiten, Bilder und Schrift eingebettet. Gespielt wird in Firefox und auf einem iPad. Mit dem Nutzer Deutsch und per Du.
@@ -17,7 +17,7 @@ Stand: 27.12.2026, Ascension 1 bis 5. **Enthält Spoiler.** Bei Widersprüchen g
 - **Namen:** Standard-Begriffe (Cash, Multiplier, Rebirth, Prestige, Achievements). Kein Pay-to-Win.
 - **Look:** dunkel und ruhig, Richtung Roblox-Simulator und Rune-GUI, nicht grell.
 - **Umfang:** nicht alle Features auf einmal, lieber wenige gute und später ausbauen.
-- **Tempo:** rund 15 Stunden bis Ascension 3 (etwa 3 / 5 / 7). Wände von 20 bis 30 Minuten sind okay, länger nicht. Immer ein bisschen Fortschritt, kein Zwang zu AFK.
+- **Tempo:** Gesamtzeit etwa 4 h bis Ascension 3, 8 h bis Ascension 5, 30 h bis Stage 1.000, dort Ascension 6. Wände von 20 bis 30 Minuten sind okay, länger nicht. Immer ein bisschen Fortschritt, kein Zwang zu AFK.
 - **Automation:** fast alles, die letzte kommt mit Ascension 3. Was Ascension 3 selbst freischaltet (Fusion, neue Challenges), wird nie automatisch. Auch nicht automatisch: Runes und Stats gleichzeitig, Events anklicken, Achievements abholen, Prestige auslösen.
 - **Im Chat mit dem Nutzer nicht ungefragt spoilern** (spätere Runen, zweites Pack, tiefe Mine, geheime Rune). In dieser Datei sind Spoiler erlaubt.
 
@@ -43,9 +43,9 @@ Alle Zahlen stehen oben in `src/logic.js` und `src/dungeon.js` in Tabellen und w
 ### Ascension 5: Dungeon (`src/dungeon.js`, Stand in `s.dg`)
 - Läuft in jedem Menü mit, `dgStep()` hängt in `step()`. Sechs Reiter: Battle, Equipment, Upgrades, Chests, Runes, Arena.
 - 3 bis 240 Siege je Stage (steigend, Tabelle `SIEGE`; ihre dritte Spalte sind die Loot-Rolls des Bosses, bewusst viel weniger als die Siege, sonst ist Boss-Farmen am schnellsten), jede 10. ein einzelner Boss. Wer verliert oder nach 45 s nicht fertig ist, fällt eine Stage zurück und versucht es nach 15 Siegen wieder. Nichts geht verloren. Acht Umgebungen (`zone()`), kein Ende bei 1.000: Es geht bis 5.000 weiter (`DCFG.stMax`).
-- **Wachstum je Stage** steht zentral in `WEG` (`wuchs(k, stage)`): Leben ×1,115 → 1,112 (ab 100) → 1,087 (ab 250) → 1,0768 (ab 350). Schaden ×1,085 → 1,101 → 1,088 → 1,0768. Stage Power ×1,075 → 1,099 → 1,084 → 1,0768. Coins ×1,08 → 1,0765 (ab 350). Items ×1,065 je Level.
-- Reduktion = Defense / (Defense + Stage Power). Attack Speed höchstens 5/s, Crit Chance 100 %. Überschuss verfällt.
-- Base Damage/Health/Defense: bis Level 500, je Level Grundwert ×1,08 und der ganze Wert ×1,025.
+- **Wachstum je Stage** steht zentral in `WEG` (`wuchs(k, stage)`): Leben ×1,115 → 1,112 (ab 100) → 1,087 (ab 250) → 1,0768 (ab 350) → 1,0758 (ab 500). Schaden ×1,085 → 1,101 → 1,088 → 1,0768 → 1,0758. Stage Power ×1,075 → 1,099 → 1,084 → 1,0768 → 1,0758. Coins ×1,08 → 1,0765 (ab 350). Items ×1,065 je Level.
+- Reduktion = Defense / (Defense + Stage Power). Attack Speed höchstens 5/s, Crit Chance 100 %. Überschuss verfällt bis Ascension 6.
+- Base Damage/Health/Defense: bis Level 500 (ab Ascension 6 weiter), je Level Grundwert ×1,08 und der ganze Wert ×1,025.
 - **Acht Slots:** links Helmet, Chestplate, Leggings, Boots, rechts Amulet, Main Hand, Off Hand, Ring. Leggings (`hose`) haben nur Health und Defense. Ohne Leggings zeigt die Figur ihre eigene Stoffhose.
 - Items speichern nur Würfe (0 bis 1), der Wert folgt aus Level, Rarity und Art. Der Score ist ein Schätzwert; Equip Best rechnet mit echten Werten und vergleicht Zweihänder mit Einhänder plus Schild.
 - Inventar voll: Das schwächste ungesperrte Item unter Legendary wird verkauft. Legendary und höher dürfen 50 Plätze über das Limit, danach fällt nichts mehr. Auto Sell gilt nur für neue Funde.
@@ -58,8 +58,13 @@ Alle Zahlen stehen oben in `src/logic.js` und `src/dungeon.js` in Tabellen und w
   - Score = Schaden × (Zeit / 30) × Score-Faktor^((Zeit / 30)²), bei vollen 30 s × 1,25. Score-Faktor = (Gegnerschaden dieser Stage / der auf Stage 5)^0,8. Früh sterben lohnt nie, die beste Wahl ist die höchste Schwierigkeit, die man ganz übersteht.
   - Belohnungen (`ARENA.lohn`): zwölf wachsen mit jeder Zehnerpotenz, neun einmalige Meilensteine bis 1e55. Nie All Stats, nie weniger als in der alten Fassung.
 - Nur der Arena-Highscore wirkt auf das restliche Spiel (`dgBoni`), umgekehrt wirkt nichts auf den Dungeon.
+
+### Ascension 6: Limit Break (`LIMIT` in `src/dungeon.js`)
+- Voraussetzung ist nur Stage 1.000 (`stage` in `ASC`), setzt nichts zurück, keine direkten Boni.
+- Überschuss wird 1:1 zu Damage: Damage × (Attack Speed / 5) × (1 + Crit Chance über 100 %). Attack Speed und Crit Chance bleiben dafür kaufbar.
+- Upgrades mit `frei:1` gehen über Level 500 hinaus. Ohne das endet der Dungeon um Stage 1.520, egal wie lange man spielt.
 - Rune Effect ×1,1 stärkt nur den Teil über ×1 und nicht All-Stats-Runen, wie Rune Power.
-- Bewusst nicht drin: Enchantments, Sets, Pets, Crafting, Item-Fusion, Ascension 6, Dungeon Rune Dust, Gear Luck, weitere Währungen.
+- Bewusst nicht drin: Enchantments, Sets, Pets, Crafting, Item-Fusion, Dungeon Rune Dust, Gear Luck, weitere Währungen.
 
 ### Automation (Schalter: Settings, Reiter Automation; Liste `AUTOS`, ausgeschaltete in `s.autoAus`)
 | Ascension | automatisch |
@@ -90,6 +95,8 @@ Von Hand: Runes oder Stats wählen, Prestige, Ascension, Challenges, Events, Ach
 | Bosse farmen | 2 | 13,2 und 19,9 h |
 | nur defensiv (vor der letzten Senkung des Boss-Loots) | 2 | 35,5 und 40,4 h |
 
+- Von Stage 1.000 bis 2.000 mit Ascension 6: 6 Läufe, 6,4 bis 9,3 h, Mittel 7,5 h.
+- Nachmessung vom 28.12. mit dem langsameren Wachstum ab Stage 500: 11 Läufe bis Stage 1.000, 14,2 bis 38,2 h, Mittel 22,7 h. Es macht bis 1.000 keinen messbaren Unterschied, weil dort Siege und Funde bremsen.
 - Bis Stage 100 rund 3 h, 250 rund 11 h, 500 rund 18 h. Glück bei den Funden macht viele Stunden aus, einzelne Läufe sagen wenig: immer mehrere messen. AFK ist mit den neuen Werten nicht gemessen.
 - Der Bot kauft und tauscht ohne Pausen perfekt. Menschen brauchen spürbar länger. Kein Mensch hat die Fassung bisher ganz durchgespielt.
 
@@ -98,7 +105,7 @@ Von Hand: Runes oder Stats wählen, Prestige, Ascension, Challenges, Events, Ach
 - Nur aufgefallen, nicht geändert: Haken an gekauften Tree-Knoten unsichtbar (Grün auf Grün); unentdeckte Rune ist im Detailfeld ein schwarzer Kreis.
 - Tempo mit echtem Spielen vergleichen. Alle Zahlen ab Ascension 4 sind erste Schätzungen.
 - In 3 von 8 normalen Dungeon-Läufen gab es eine Wand über 1 h (meist gut 1 h, einmal 2,9 h, um Stage 170 bis 190). Stellschraube: `WEG.hp` ab Stage 100.
-- Ascension 6 soll ab Stage 1.000 kommen. Inhalt und Boni hat der Nutzer noch nicht festgelegt, deshalb ist nichts davon gebaut.
+- Für Ascension 6 waren auch höhere Rune-Caps und spätere Softcaps bei den Buttons im Gespräch. Nicht gebaut: Doppelte Rune-Caps machten den Dungeon in der Simulation viel zu schnell.
 - In der Arena liegen offensiv, ausgewogen und defensiv im Score eng beieinander (offensiv leicht vorn, defensiv schafft höhere Schwierigkeiten).
 - Sehr hohe Highscores (ab etwa 1e40) geben große Boni. Wirkung auf das Spiel nach Ascension 5 ist nicht gemessen.
 - GUI für Dungeon, Ore Index und Mine-Reiter ist funktional, das Design macht der Nutzer. Figuren: `FIG`, `figurSvg()`, `feindSvg()`, Icons: `dungeonArt()` in `src/dungeon-ui.js`, CSS am Ende von `rahmen.html`.
@@ -109,7 +116,7 @@ Von Hand: Runes oder Stats wählen, Prestige, Ascension, Challenges, Events, Ach
 ## 5. Dateien
 | Pfad | Inhalt |
 |---|---|
-| `index.html` | **live, spielt der Freund. Nicht ändern**, bis der Nutzer freigibt |
+| `index.html` | **live, spielt der Freund.** Wird mit `build.py freigabe` gebaut, nur wenn der Nutzer freigibt |
 | `neu.html` | neue Fassung zum Testen, **wird gebaut, nie direkt ändern** |
 | `src/logic.js` | Regeln und Balancing-Tabellen, ohne Oberfläche |
 | `src/dungeon.js`, `src/dungeon-ui.js` | Dungeon: Regeln und Tabellen, Oberfläche |
@@ -170,3 +177,4 @@ python -X utf8 src/sim.py builds=1 arten=x        Builds in der Arena vergleiche
 | 27.12.2026 | Claude | Balancing nach Vorgabe: Ascension 3 nach 4 h, Ascension 5 nach 8 h, Stage 1.000 nach 30 h (Variante C und 3). Boss-Loot von den Siegen je Stage getrennt | ja, 107 Tests je in Firefox und Edge, Neuladen, Tempo per Bot |
 | 28.12.2026 | ChatGPT | Pixel-Art für alle 63 Ausrüstungsicons und austauschbare Rüstungsteile, Zweihänder mit kürzerer Klinge und beiden Händen am Griff. Atlas in src/rahmen.html, Darstellung in src/dungeon-ui.js. Spielregeln und index.html unverändert. | Chromium, 108 Tests zweimal bestanden, Ansichten bei 1600×900, 1280×720, 1180×820 und 390×844 geprüft. Kein echtes Mobilgerät. |
 | 28.12.2026 | ChatGPT | Zweihandpose mit angewinkelten Armen und versetzten Panzerhandschuhen am Griff. Nur Darstellung. | 108 Tests bestanden, sieben Seltenheiten in Chromium geprüft. |
+| 28.12.2026 | Claude | Gegner wachsen ab Stage 500 langsamer, Ascension 6 (Limit Break) ab Stage 1.000. **Vom Nutzer freigegeben:** `index.html` ist jetzt dieselbe Fassung wie `neu.html`. Die alte Live-Fassung liegt in Commit 1995023 | ja, 112 Tests je in Firefox und Edge, Neuladen, Tempo per Bot, Spielstände der alten `index.html` aus Ascension 0, 1, 3, 4 und 5 in der neuen geladen. Nicht auf echtem iPad |

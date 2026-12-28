@@ -213,7 +213,9 @@ const ASC=[
  {n:'Mining Expansion',weich:true,pp:1e20,tiefe:136,boni:{dmg:2,credit:2,resp:1.5,oreluck:1.5,dust:1.25},
   neu:['Sechs neue Erze','Mine bis Tiefe 2.500','Ore Luck, Multi Mine, Double Ore, Critical Mine, Ore Magnet, Index Power','Stats, Runen, Mine und Upgrades bleiben']},
  {n:'Dungeon',weich:true,pp:5e20,tiefe:170,boni:{luck:2,speed:1.5,bulk:1.5,dust:2,runeeff:1.1},
-  neu:['Dungeon mit Bossen','Equipment und Chests','Dungeon Runes','Arena','Stats, Runen, Mine und Upgrades bleiben']}
+  neu:['Dungeon mit Bossen','Equipment und Chests','Dungeon Runes','Arena','Stats, Runen, Mine und Upgrades bleiben']},
+ {n:'Limit Break',weich:true,stage:1000,boni:{}, // Wirkung in dungeon.js, siehe LIMIT
+  neu:['Attack Speed über 5/s wird zu Damage','Crit Chance über 100 % wird zu Damage','Base Damage, Health und Defense ohne Level-Grenze','Stats, Runen, Mine und Upgrades bleiben']}
 ];
 /* Ab dieser Ascension behält ein Ascension-Reset seltene Runen. Welche: POOLS[].halten oder h:true/false an der Rune */
 const RETENTION={ab:3};
@@ -426,15 +428,15 @@ const treeDa=(s,n)=>(n.asc||0)<=s.asc,treeOffen=(s,n)=>treeDa(s,n)&&(!n.r||!!s.t
 const treeKauf=(s,n)=>treeOffen(s,n)&&(s.tree[n.id]||0)<(n.max||1)&&s.frost>=lvCost(n,s.tree[n.id]||0);
 function buyTree(s,id){const n=TREE.find(n=>n.id===id),l=s.tree[id]||0;if(!n||!treeKauf(s,n))return false;s.frost-=lvCost(n,l);s.tree[id]=l+1;E=compute(s);return true;}
 /* Ascension */
-function ascFordert(s){const a=ASC[s.asc];if(!a)return[];const frei=s.asc===0&&s.ascFrei;
- return[['Prestige Points in dieser Ascension',s.ascPP,a.pp],['Tiefe der Mine',U.mine(s)?s.mine.d:0,a.tiefe]].map(([n,hat,soll])=>({n,hat,soll,ok:!!frei||hat>=soll}));}
+function ascFordert(s){const a=ASC[s.asc];if(!a)return[];if(a.stage)return[{n:'Stage im Dungeon',k:'Stage',hat:s.dg.max,soll:a.stage,ok:s.dg.max>=a.stage}];const frei=s.asc===0&&s.ascFrei;
+ return[['Prestige Points in dieser Ascension',s.ascPP,a.pp,'PP verdient'],['Tiefe der Mine',U.mine(s)?s.mine.d:0,a.tiefe,'Minentiefe']].map(([n,hat,soll,k])=>({n,k,hat,soll,ok:!!frei||hat>=soll}));}
 const ascBereit=s=>!!ASC[s.asc]&&ascFordert(s).every(f=>f.ok);
 /* Setzt alles unterhalb der Ascension zurück. Nur was hier steht, geht verloren. Behaltene Runen geben keinen Dust. */
 const ASC_RESET=['st','runT','frost','tree','pools','acc','mine','credits','dust','dustUp','trans','transAn','sing','chal','ascPP','ascT','ascFrei','wth','wNext'];
 function ascReset(s){const n=newState(),runen={},fusion={};
  for(const id in s.runes)if(bleibt(s,id)){runen[id]=s.runes[id];if(s.fusion[id])fusion[id]=s.fusion[id];}
  for(const k of ASC_RESET)s[k]=n[k];s.runes=runen;s.fusion=fusion;E=compute(s);}
-function ascend(s){if(!ascBereit(s))return false;if(ASC[s.asc].weich){s.ascPP=0;s.ascT=0;}else ascReset(s);s.asc++;E=compute(s);return true;}
+function ascend(s){if(!ascBereit(s))return false;if(ASC[s.asc].weich){s.ascPP=0;s.ascT=0;}else ascReset(s);s.asc++;dgNeu();E=compute(s);return true;}
 /* Runen */
 /* Wie viele von n Würfen mit Chance p treffen? Kleine Fälle genau, seltene über Poisson, viele über die Normalverteilung. */
 function sample(n,p){
