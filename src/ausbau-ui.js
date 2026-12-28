@@ -108,6 +108,6 @@ const AUSBAUACT={
  aeAn(d){s.dg.ae.an=d.v?1:0;aeAlles(s);},aeArt(d){if(AEQ[d.v]){s.dg.ae.art=d.v;aeAlles(s);}},aeW(d){const[k,x]=d.v.split(':');s.dg.ae.w[k]=+x;aeAlles(s);},
  vfB(d){s.dg.vf.besser=d.v?1:0;},vfT(d){const t=s.dg.vf.typ;if(t[d.v])delete t[d.v];else t[d.v]=1;},vfQ(d){s.dg.vf.q=+d.v;},vfS(d){s.dg.vf.sc=+d.v;},vfW(d){const t=s.dg.vf.st;if(t[d.v])delete t[d.v];else t[d.v]=1;},
  /* Mine */
- mHin(d){const v=besteTiefen(s)[d.v];if(v&&mi(s,'mhin'))goDepth(s,v.d);},mFarm(d){const a=s.mineAuto;a.idx=0;a.ziel=a.ziel===d.v?'':d.v;mineAutoZ=1;},mIdx(){const a=s.mineAuto;a.idx=a.idx?0:1;a.ziel='';mineAutoZ=1;}
+ mHin(d){const v=besteTiefen(s)[d.v];if(v&&mi(s,'mhin'))handTiefe(v.d);},mFarm(d){const a=s.mineAuto;a.idx=0;a.ziel=a.ziel===d.v?'':d.v;mineAutoZ=1;},mIdx(){const a=s.mineAuto;a.idx=a.idx?0:1;a.ziel='';mineAutoZ=1;}
 };
-document.addEventListener('change',e=>{const t=e.target,c=t.dataset&&t.dataset.c;if(c==='loName')s.dg.lo[+t.dataset.i].n=t.value.trim().slice(0,16)||LONAME[+t.dataset.i];else if(c==='mTief'){const v=Math.floor(+t.value);if(v>=1){s.mineAuto.ziel='';s.mineAuto.idx=0;goDepth(s,v);}t.value=s.mine.at;}else return;render();});
+document.addEventListener('change',e=>{const t=e.target,c=t.dataset&&t.dataset.c;if(c==='loName')s.dg.lo[+t.dataset.i].n=t.value.trim().slice(0,16)||LONAME[+t.dataset.i];else if(c==='mTief'){const v=Math.floor(+t.value);if(v>=1)handTiefe(v);t.value=s.mine.at;}else return;render();});

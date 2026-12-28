@@ -603,7 +603,7 @@ const ACT={
    text:()=>`<p class="matt">Jetzt: Ascension ${s.asc}. Danach: Ascension ${n}</p>${ascFordert(s).map(f=>`<p class="c0 afarbe">${f.n}: ${kurz(Math.floor(f.hat))} / ${kurz(f.soll)}</p>`).join('')}${ascText()}<p class="matt">Dein jetziger Stand kommt vorher in die Sicherungen.</p>`,
    tat(){gesichert('asc',`vor Ascension ${n}`,()=>{if(!ascend(s))return;setzeStand(s);save();
     modal(`<h2>Ascension ${n} · ${a.n}</h2><p>${boniText(a.boni)}</p>${ulist(a.neu)}<button class="gross" data-a="zu">Weiter</button>`);});}});},
- tiefe(d){s.mineAuto.ziel='';s.mineAuto.idx=0;goDepth(s,+d.v);},forge(d){buyForge(s,d.v);},zu(){if(!offen||!offen.fest)dialogZu();},
+ tiefe(d){handTiefe(+d.v);},forge(d){buyForge(s,d.v);},zu(){if(!offen||!offen.fest)dialogZu();},
  ja(){if(!offen||Date.now()-offen.seit<SPERRE)return;const t=offen.tat;dialogZu();t();},
  opt(d){setzeOpt(d.k,d.v==='true'?true:d.v==='false'?false:d.v);},
  dev(){if(DEV)DEV.auf();},

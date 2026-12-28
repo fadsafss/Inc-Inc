@@ -84,10 +84,14 @@ else:
     nur = next((a[4:] for a in sys.argv[1:] if a.startswith('nur=')), '')
     tests = 'const NUR=' + (f'/{nur}/' if nur else 'null') + ',ALT=' + open(os.path.join(ROOT, 'test', 'staende.json'), encoding='utf8').read() + ';\n' + open(os.path.join(ROOT, 'test', 'tests.js'), encoding='utf8').read()
     aus = {}
-    jobs = {'Firefox': ('Firefox', tests), 'Edge': ('Edge', tests), 'Neuladen': ('Firefox', NEULADEN)}
-    th = [threading.Thread(target=lambda k=k, a=a: aus.__setitem__(k, browser(*a))) for k, a in jobs.items()]; [t.start() for t in th]; [t.join() for t in th]
+    # Jeder Browser bekommt die Tests in Blöcken zu 10 auf mehrere Fenster verteilt
+    n = 1 if nur else 3; teil = lambda i: f'const TEIL=i=>Math.floor(i/10)%{n}==={i};\n' + tests
+    jobs = {f'{b} {i + 1}': (b, teil(i)) for b in ('Firefox', 'Edge') for i in range(n)}; jobs['Neuladen'] = ('Firefox', NEULADEN)
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(min(4, os.cpu_count() or 4)) as e: aus = dict(zip(jobs, e.map(lambda k: browser(*jobs[k]), jobs)))
     schlecht = 0
-    for k in jobs:
-        z = aus[k].splitlines(); gut = sum(x.startswith('OK') for x in z); mies = [x for x in z if not x.startswith('OK')]; schlecht += len(mies)
-        print(f'{k}: {gut} OK', *[x[3:] for x in z if x.startswith('OK Zeit')], *mies, sep='\n  ' if mies else '')
+    for b in ('Firefox', 'Edge', 'Neuladen'):
+        z = [x for k in jobs if k.startswith(b) for x in aus[k].splitlines()]; zeit = [x[3:] for x in z if x.startswith('OK Zeit')]
+        gut = sum(x.startswith('OK') for x in z) - len(zeit); mies = [x for x in z if not x.startswith('OK')]; schlecht += len(mies)
+        print(f'{b}: {gut} OK', *zeit, *mies, sep='\n  ')
     sys.exit(bool(schlecht))

@@ -40,7 +40,7 @@ const CFG={
   tiefeMax:[50,100,250,1000,2500], // tiefste Ebene je Ascension (0 bis 4), der letzte Wert gilt auch danach
   krit:5,                         // Critical Mine: so viel Schaden macht ein Treffer
   blockHP:3,blockBreite:5,blockExp:3, // Leben = blockHP x (1 + (Tiefe-1)/blockBreite)^blockExp; zählt für Drill, Geoden, Kristalle
-  geode:.025,geodeMax:.15,kristall:.01,kristallAb:5, // Anteile an der Wand
+  geode:.025,geodeMax:.15,geodeMehr:.5,kristall:.01,kristallAb:5, // Anteile an der Wand. Was über geodeMax hinausgeht, hoch geodeMehr, erhöht die Runen je Geode
   stein:.35,steinBis:10,          // Stein nimmt bis zu dieser Tiefe gleichmäßig auf 0 ab
   geodeHP:3,kristallHP:6,steinHP:.6, // Leben im Vergleich zum Erz
   steinCash:1,geodeRolls:45,geodeLuck:4, // Stein: Sekunden Cash. Geode: Sekunden Runen mit so viel Luck
@@ -184,7 +184,7 @@ const FORGE=[
  {id:'anvil',n:'All Stats',d:'All Stats ×1,05',ab:21,c:30000,g:6,max:5,lv:{all:1.05}},
  {id:'sift',n:'Dust Sifter',d:'Rune Dust ×1,1',asc:1,ab:30,c:1e6,g:3,max:25,lv:{dust:1.1}},
  {id:'star',n:'Star Drill',d:'Auto Drill ×1,25',asc:2,ab:50,c:1e8,g:2.4,max:35,lv:{auto:1.25}},
- {id:'finder',n:'Geode Finder',d:'Geoden ×1,1',asc:2,ab:70,c:3e8,g:3,max:20,lv:{geo:1.1}},
+ {id:'finder',n:'Geode Finder',d:'Geoden ×1,1. Ab 15 % Chance: Runen je Geode ×1,05',asc:2,ab:70,c:3e8,g:3,max:20,lv:{geo:1.1}},
  {id:'grav',n:'Gravity Pick',d:'Mining Credits ×1,1',asc:3,ab:100,c:1e11,g:3,max:25,lv:{credit:1.1}},
  {id:'oluck',n:'Ore Luck',d:'Seltene Erze ×1,05',asc:4,ab:1,c:2e11,g:2.4,max:30,lv:{oreluck:1.05}},
  {id:'multi',n:'Multi Mine',d:'+2 % Chance auf ein zweites Feld',asc:4,ab:1,c:5e11,g:2.4,max:25,p:.02},
@@ -331,7 +331,7 @@ function mergeState(o){
  if(!o.index)n.index={...m.ores.map(Math.floor)}; // vor dem Ore Index: mit dem beginnen, was der Stand noch weiß
  n.index=stufen(n.index,k=>(k==='s'||/^\d+$/.test(k)&&!!ORES[k])&&ZMAX);
  n.dg=dgMerge(n.dg,o.dg);m.broken=zahl(m.broken);
- m.d=ganz(m.d,1,CFG.tiefeMax[CFG.tiefeMax.length-1]);m.at=ganz(m.at,1,m.d);m.q=ganz(m.q,0,quota(m.d));m.grid=[];m.tgt=null;
+ m.d=ganz(m.d,1,CFG.tiefeMax[CFG.tiefeMax.length-1]);m.at=ganz(m.at,1,m.d);m.q=ganz(m.q,0,quota(m.d));m.grid=wandPruef(m.grid);m.tgt=null;
  if(alt){ // Erze werden zu Mining Credits, die Lebenszeit-Werte starten mit dem, was der alte Stand noch weiß
   const c=Math.floor(m.ores.reduce((a,x,i)=>a+x*(ORES[i]?ORES[i].wert:0),0));n.credits=zahl(c);m.ores=ORES.map(()=>0);
   let kopien=0;for(const k in n.runes)kopien+=n.runes[k];
@@ -340,6 +340,10 @@ function mergeState(o){
  n.v=FV;n.sv=SV;{const a=o.mineAuto||{};n.mineAuto={ziel:a.ziel==='s'||/^\d+$/.test(a.ziel)&&ORES[a.ziel]?String(a.ziel):'',idx:a.idx?1:0};}const w=n.wth;n.wth=w&&WEATHER.some(x=>x.id===w.id)&&zahl(w.left)>0?{id:w.id,left:Math.min(w.left,CFG.weatherDur),hit:!!w.hit}:null;
  return n;
 }
+/* Die Wand bleibt beim Laden stehen, sonst würfelt Neuladen sie neu. Ist etwas daran ungültig, wächst sie neu. */
+function wandPruef(g){const zahl=(v,b)=>typeof v==='number'&&v>=0&&v<=b;if(!Array.isArray(g)||g.length!==CFG.felder)return[];
+ const n=g.map(t=>t&&(t.k===undefined&&t.hp===0||TILEHP[t.k]||Number.isInteger(t.k)&&ORES[t.k])&&zahl(t.hp,t.hp?t.mx*1.001:0)&&(t.hp?zahl(t.mx,ZMAX):zahl(t.re,60))?{k:t.k,hp:Math.min(t.hp,t.mx||1),mx:t.mx||1,...(t.hp?{}:{re:t.re}),...(zahl(t.u,1)&&t.u<1?{u:t.u}:{}),...(t.kr===1||t.kr===CFG.krit?{kr:t.kr}:{})}:null);
+ return n.includes(null)?[]:n;}
 const runeOk=k=>k==='secret'||/^\d+_\d+$/.test(k)&&!!POOLS[k.split('_')[0]]?.runes[k.split('_')[1]];
 const rid=(p,i)=>p+'_'+i;
 /* Die Tabellen ändern sich nie, deshalb wird jede Id nur einmal zerlegt. Offline fragt das Spiel hier millionenfach nach. */
@@ -499,6 +503,9 @@ const tileHP=d=>CFG.blockHP*Math.pow(1+(d-1)/CFG.blockBreite,CFG.blockExp);
 const quota=d=>Math.min(CFG.quotaMax,Math.floor(CFG.quota+(d-1)*CFG.quotaPlus+(d-1)*(d-1)*CFG.quotaQuad)),tiefeMax=s=>CFG.tiefeMax[Math.min(s.asc,CFG.tiefeMax.length-1)];
 /* Felder: Zahl = Erz, 's' Stein, 'g' Geode, 'x' Kristall */
 const TILEHP={g:CFG.geodeHP,x:CFG.kristallHP,s:CFG.steinHP};
+/* Runen je Geode in Sekunden Rollen, samt allem, was die Chance über ihre Obergrenze heben würde */
+const geodeUeber=()=>Math.pow(Math.max(1,CFG.geode*E.geo/CFG.geodeMax),CFG.geodeMehr);
+const geodeWurf=()=>Math.ceil(E.rps*CFG.geodeRolls*geodeUeber());
 const mkFeld=(k,d)=>{const h=tileHP(d)*(TILEHP[k]||ORES[k]?.x?.hp||1);return{k,hp:h,mx:h};},mkGeode=d=>mkFeld('g',d);
 /* Gewicht eines Erzes: steigt von ab bis spitze, fällt danach mit der dritten Potenz */
 const erzGewicht=(s,o,d)=>d<o.ab||(o.asc||0)>s.asc?0:o.gew*Math.min(1,(d-o.ab+1)/(o.spitze-o.ab+1))*(d>o.spitze?Math.pow(o.spitze/d,3):1);
@@ -512,19 +519,22 @@ function tileChancen(s,d){
  const sum=w.reduce((a,b)=>a+b,0),l=[['g',g],['x',x],['s',rest*st],...w.map((v,i)=>[i,rest*(1-st)*v/sum])].filter(e=>e[1]>0);
  chD=d;chAsc=s.asc;chG=g;chL=L;chListe=l;return l;}
 const erzSchnitt=(s,d)=>{let a=0,b=0;for(const[k,p]of tileChancen(s,d))if(typeof k==='number'){a+=p*ORES[k].wert;b+=p;}return a/b;};
-function mkTile(s,d){let r=Math.random();const l=tileChancen(s,d);for(let i=0;i<l.length;i++){r-=l[i][1];if(r<0)return mkFeld(l[i][0],d);}return mkFeld(l[l.length-1][0],d);}
+/* u: der Wurf dieses Feldes. Er bleibt, bis das Feld abgebaut ist, und bestimmt in jeder Tiefe, was dort steht. */
+function mkTile(s,d,u=Math.random()){const t=feldAus(s,d,u);t.u=u;return t;}
+function feldAus(s,d,r){const l=tileChancen(s,d);for(let i=0;i<l.length;i++){r-=l[i][1];if(r<0)return mkFeld(l[i][0],d);}return mkFeld(l[l.length-1][0],d);}
 function fillGrid(s){s.mine.grid=Array.from({length:CFG.felder},()=>mkTile(s,s.mine.at));}
 /* Mining Credits samt Boni. Ab Ascension 2 fließt der eingestellte Teil in Transcendence. */
 function gibCredits(s,w){const g=w*E.credit,t=s.asc>=TRANS.ab?s.transAn:0;s.life.credits=plus(s.life.credits,g);
  s.credits=plus(s.credits,g*(1-t));if(t)s.trans=plus(s.trans,g*t*TRANS.kurs*E.trans);return g*(1-t);}
 /* Erze und Stein fallen von Hand mit einem Schlag. Damage zählt für Geoden, Kristalle und den Auto Drill.
    kette: Dieses Feld wurde von Multi Mine oder Mythril mitgenommen und löst selbst nichts davon aus. */
+let mineUhr=0; // Zeit innerhalb des laufenden Schritts, siehe mineStep()
 function hit(s,i,dmg,hand,out,kette){const m=s.mine,t=m.grid[i];if(!t||t.hp<=0)return;
  if(hand&&E.krit&&Math.random()<E.krit)dmg*=CFG.krit;
  t.hp-=hand&&t.k!=='g'&&t.k!=='x'?t.hp:dmg;if(t.hp>0)return;
- t.hp=0;t.re=E.respawn;m.broken++;let zaehlt=1,mit=!kette&&E.multi&&Math.random()<E.multi?1:0;
+ t.hp=0;t.re=mineUhr+E.respawn;m.broken++;let zaehlt=1,mit=!kette&&E.multi&&Math.random()<E.multi?1:0;
  if(t.k==='s'){s.st[0]=plus(s.st[0],cashRate(s)*CFG.steinCash);s.index.s=plus(s.index.s||0,1);}
- else if(t.k==='g'){m.geo++;s.life.geo++;const n=Math.ceil(E.rps*CFG.geodeRolls);rollRunes(s,n,E.luck*CFG.geodeLuck,out);if(out)out.push({k:'geo',n,hand});}
+ else if(t.k==='g'){m.geo++;s.life.geo++;const n=geodeWurf();rollRunes(s,n,E.luck*CFG.geodeLuck,out);if(out)out.push({k:'geo',n,hand});}
  else if(t.k==='x'){const g=gibCredits(s,erzSchnitt(s,m.at)*CFG.kristallWert);if(out)out.push({k:'kri',g,hand});}
  else{const x=ORES[t.k].x;m.ores[t.k]++;s.life.ores++;s.index[t.k]=plus(s.index[t.k]||0,E.dbl&&Math.random()<E.dbl?2:1);gibCredits(s,ORES[t.k].wert);
   if(x){if(x.rollen)rollRunes(s,Math.ceil(E.rps*x.rollen),E.luck,out);if(x.cash)s.st[0]=plus(s.st[0],cashRate(s)*x.cash);
@@ -533,12 +543,70 @@ function hit(s,i,dmg,hand,out,kette){const m=s.mine,t=m.grid[i];if(!t||t.hp<=0)r
  while(mit-->0){const voll=[];m.grid.forEach((f,j)=>{if(f.hp>0)voll.push(j);});if(!voll.length)break;const j=voll[Math.floor(Math.random()*voll.length)];hit(s,j,m.grid[j].hp,false,out,true);}}
 /* Geht von selbst weiter, sobald genug abgebaut ist. Die Wand bleibt stehen, neue Felder kommen aus der neuen Tiefe. */
 function descend(s){const m=s.mine;if(m.at!==m.d||m.q<quota(m.d)||m.d>=tiefeMax(s))return false;m.d++;m.at=m.d;m.q=0;s.life.depth=Math.max(s.life.depth,m.d);return true;}
-/* Leere Felder behalten ihre Wartezeit, sonst wäre Tiefe wechseln schneller als Nachwachsen */
-function goDepth(s,d){const m=s.mine;d=Math.max(1,Math.min(m.d,d));if(d!==m.at){m.at=d;m.grid=m.grid.map(t=>t.hp>0?mkTile(s,d):t);}}
+/* Leere Felder behalten ihre Wartezeit, sonst wäre Tiefe wechseln schneller als Nachwachsen. Stehende behalten Wurf und Schadensanteil:
+   Eine Geode bleibt in jeder Tiefe eine Geode, hin und her wechseln würfelt also nichts neu. */
+function goDepth(s,d){const m=s.mine;d=Math.max(1,Math.min(m.d,Math.floor(d)||1));if(d!==m.at){m.at=d;m.grid=m.grid.map(t=>{if(t.hp<=0)return t;const f=mkTile(s,d,t.u);f.hp=f.mx*t.hp/t.mx;if(t.kr)f.kr=t.kr;return f;});}}
+/* Tiefe von Hand gewählt: Ein automatisches Ziel würde sofort zurückspringen und geht deshalb aus. Der Auto Drill läuft weiter. */
+function tiefeHand(s,d){const a=s.mineAuto,war=a.idx||a.ziel!=='';a.ziel='';a.idx=0;goDepth(s,d);return!!war;}
+
+/* ---- Auto Drill ----
+   Der Drill arbeitet mit E.drill Schaden je Sekunde immer am ersten stehenden Feld. mineStep() rechnet das auf die genaue Zeit jedes Ereignisses,
+   egal wie lang der Schritt ist. Nur bei sehr vielen Feldern in einem Schritt (offline mit schnellem Respawn) werden die ersten GENAU einzeln
+   abgebaut und der Rest als Menge: gleiche Felder je Sekunde (abbauRate), gleiche Chancen je Feld (abbauMenge). */
+const GENAU=24;
+function mineStep(s,dt,out){const m=s.mine;if(m.grid.length!==CFG.felder)fillGrid(s);mineAutoStep(s,dt);
+ const g=m.grid,wachse=t=>{for(let i=0;i<g.length;i++)if(g[i].hp<=0&&g[i].re<=t)g[i]=mkTile(s,m.at);};
+ let t=0,n=0;wachse(0);
+ if(E.drill>0)while(t<dt){wachse(t);let i=m.tgt!=null&&g[m.tgt]&&g[m.tgt].hp>0?m.tgt:g.findIndex(f=>f.hp>0);
+  if(i<0){t=Math.min(...g.map(f=>f.re));continue;}
+  if(n++>=GENAU){const r=dt-t,v=abbauRate(s);if(v*r>GENAU){const z=abbauMenge(s,r,out,v);t+=z;for(const f of g)if(f.hp<=0)f.re+=z;continue;}n=0;} // die Wand steht nach der Menge wie davor
+  m.tgt=i;const f=g[i];if(!f.kr)f.kr=Math.random()<E.krit?CFG.krit:1; // Critical Mine gilt für das ganze Feld
+  const z=f.hp/(E.drill*f.kr);if(t+z>dt){f.hp-=(dt-t)*E.drill*f.kr;t=dt;if(f.hp>0)break;f.hp=1e-9;}else t+=z;
+  mineUhr=t;hit(s,i,f.hp*(1+1e-9),false,out);mineUhr=0;}
+ for(const f of g)if(f.hp<=0)f.re=Math.max(0,f.re-dt);wachse(0);}
+/* Felder je Sekunde im Dauerbetrieb: 1 / (mittlere Arbeit je Feld + Leerlauf je Feld). Die Arbeit ist exakt, nur der Leerlauf und die von
+   Multi Mine und Mythril mitgenommenen Felder kommen aus einer kurzen Probe ohne Lohn. */
+let rateMemo=new Map(),artD=null,artL=[];
+/* Für das Tempo zählen von einem Feld nur Leben, Mythril-Kette und sofortiges Nachwachsen: gleiche Arten zusammengefasst als [Anteil, Leben, Kette, frisch] */
+function abbauArten(s){const l=tileChancen(s,s.mine.at);if(l===artD)return artL;const m={};for(const[k,p]of l){const x=ORES[k]?.x||{},a=[p,TILEHP[k]||x.hp||1,x.kette||0,x.frisch?1:0],id=a.slice(1).join();if(m[id])m[id][0]+=p;else m[id]=a;}artD=l;return artL=Object.values(m);}
+function abbauRate(s){
+ const l=abbauArten(s),kr=1-E.krit*(1-1/CFG.krit);let S=0;for(const a of l)S+=a[0]*a[1];S*=tileHP(s.mine.at)/E.drill*kr;
+ const r=E.respawn/S,y=Math.log(r)*20,x=y<100?Math.round(y):Math.min(260,Math.round(y/5)*5),key=x+','+Math.round(E.multi*50)+','+Math.round(E.krit*20)+','+l.map(a=>Math.round(a[0]*(a[2]||a[3]?100:40))+':'+a[1]);let v=rateMemo.get(key);
+ if(!v){if(rateMemo.size>300)rateMemo.clear();rateMemo.set(key,v=abbauProbe(l,Math.exp(x/20)));}
+ if(!v.n)v.lauf(8e3);else if(v.n<4e5&&++v.mal%(v.n<4e4?4:60)===0)v.lauf(4e3); // wird mit der Benutzung genauer
+ // Ab x = 100 ist die Arbeit verschwindend klein, die Zeit je Feld wächst dann nur noch mit dem Respawn
+ return v.weg/v.dran/(S*(1+v.leer/v.dran)*(x<100?1:r/Math.exp(x/20)));}
+/* Probe in Einheiten der mittleren Arbeit, also unabhängig von der Tiefe. r: Respawn in diesen Einheiten */
+function abbauProbe(l,r){
+ const F=CFG.felder,kr=E.krit,mit=E.multi,sk=l.reduce((a,e)=>a+e[0]*e[1],0)*(1-kr*(1-1/CFG.krit)),frei=new Float64Array(F),art=new Int8Array(F).fill(-1),v={n:0,mal:0,weg:0,dran:0,leer:0};let t=0,j=-1,a3=false;
+ const zieh=()=>{let u=Math.random();for(let i=0;i<l.length;i++){u-=l[i][0];if(u<0)return i;}return l.length-1;};
+ const brich=(i,kette)=>{const a=l[art[i]];art[i]=-1;frei[i]=t+r;v.weg++;if(a[3]){a3=true;for(let q=0;q<F;q++)if(art[q]<0)frei[q]=t;}if(kette)return;
+  let n=(mit&&Math.random()<mit?1:0)+a[2];while(n-->0){let c=0,z=-1;for(let q=0;q<F;q++)if(art[q]>=0&&Math.random()*++c<1)z=q;if(z<0)break;brich(z,true);}};
+ let min=0; // frühestens dann wächst wieder ein Feld
+ v.lauf=N=>{while(N>0){
+   if(t>=min){min=Infinity;for(let q=0;q<F;q++)if(art[q]<0){if(frei[q]<=t)art[q]=zieh();else if(frei[q]<min)min=frei[q];}}
+   if(j<0||art[j]<0){j=-1;for(let q=0;q<F;q++)if(art[q]>=0){j=q;break;}}
+   if(j<0){v.leer+=min-t;t=min;continue;}
+   N--;if(++v.n===1000)v.leer=v.dran=v.weg=0; // eingeschwungen
+   t+=l[art[j]][1]/sk/(Math.random()<kr?CFG.krit:1);v.dran++;brich(j,false);min=a3?t:Math.min(min,t+r);a3=false;}};
+ return v;}
+/* Baut so viele Felder ab, wie in sec Sekunden fallen, und gibt die verbrauchte Zeit zurück. An der Front endet die Menge mit der Tiefe. */
+function abbauMenge(s,sec,out,r=abbauRate(s)){const m=s.mine,l=tileChancen(s,m.at),front=m.at===m.d&&m.d<tiefeMax(s);let n=Math.floor(r*sec+Math.random());
+ if(front){const je=l.reduce((a,[k,p])=>a+p*(ORES[k]?.x?.tiefe||1),0);n=Math.min(n,Math.ceil((quota(m.d)-m.q)/je));}
+ if(n<1)return sec;let rest=n,p=1,q=0;
+ for(const[k,c]of l){if(rest<1)break;const z=c>=p-1e-12?rest:sample(rest,Math.min(1,c/p));rest-=z;p-=c;if(!z)continue;m.broken+=z;q+=z*(ORES[k]?.x?.tiefe||1);
+  if(k==='s'){s.st[0]=plus(s.st[0],cashRate(s)*CFG.steinCash*z);s.index.s=plus(s.index.s||0,z);}
+  else if(k==='g'){m.geo+=z;s.life.geo+=z;rollRunes(s,geodeWurf()*z,E.luck*CFG.geodeLuck,out);}
+  else if(k==='x')gibCredits(s,erzSchnitt(s,m.at)*CFG.kristallWert*z);
+  else{const x=ORES[k].x;m.ores[k]+=z;s.life.ores+=z;s.index[k]=plus(s.index[k]||0,z+sample(z,E.dbl));gibCredits(s,ORES[k].wert*z);
+   if(x&&x.rollen)rollRunes(s,Math.ceil(E.rps*x.rollen)*z,E.luck,out);if(x&&x.cash)s.st[0]=plus(s.st[0],cashRate(s)*x.cash*z);}}
+ if(m.at===m.d){m.q=Math.min(quota(m.d),m.q+q);descend(s);}
+ return front?Math.min(sec,n/r):sec;}
 const forgeOffen=(s,u)=>!!s.mine.up[u.id]||(u.asc||0)<=s.asc&&s.mine.d>=u.ab;
 const forgeKauf=(s,u)=>forgeOffen(s,u)&&(s.mine.up[u.id]||0)<u.max&&s.credits>=lvCost(u,s.mine.up[u.id]||0);
 function buyForge(s,id){const u=FORGE.find(u=>u.id===id),l=s.mine.up[id]||0;if(!u||!forgeKauf(s,u))return false;s.credits-=lvCost(u,l);s.mine.up[id]=l+1;E=compute(s);return true;}
-/* Auto Dust, Auto Mine und Auto Tree: höchstens ein Kauf je Schritt, immer der billigste */
+/* Auto Dust, Auto Mine und Auto Tree: immer der billigste, bis zu 60 Käufe je Sekunde, egal wie lang der Schritt ist */
+function autoKaeufe(dt,...a){for(let n=Math.max(1,Math.round(dt*60));n-->0&&autoKauf(...a););}
 function autoKauf(s,liste,lv,geht,kauf){let b=null,c=Infinity;for(const u of liste)if(geht(s,u)){const x=lvCost(u,lv[u.id]||0);if(x<c){c=x;b=u;}}return!!b&&kauf(s,b.id);}
 /* "Alle kaufen": billigstes zuerst, bis nichts mehr geht. Gibt die Zahl der Käufe zurück. */
 function kaufAlle(s,...a){let n=0;while(n<5000&&autoKauf(s,...a))n++;return n;}
@@ -553,19 +621,15 @@ function step(s,dt,out){
  for(let i=1;i<STATS.length;i++)if(U.stat(s,i)&&U.auto(s,i)){const k=tierMax(s,i);if(k>=0)s.st[i]=plus(s.st[i],CFG.autoRate*btnGain(s,i,k)*dt);}
  for(let i=0;i<STATS.length;i++)if(s.st[i]>s.max[i])s.max[i]=s.st[i];
  if(autoAn(s,'k1'))gibPP(s,frostGain(s)*CFG.autoPP*dt); // Passive Prestige
- if(autoAn(s,'h2'))autoKauf(s,DUSTUP,s.dustUp,dustKauf,buyDust);
- if(autoAn(s,'k2'))autoKauf(s,FORGE,s.mine.up,forgeKauf,buyForge);
- if(autoAn(s,'h4'))autoKauf(s,TREE,s.tree,treeKauf,buyTree);
+ if(autoAn(s,'h2'))autoKaeufe(dt,s,DUSTUP,s.dustUp,dustKauf,buyDust);
+ if(autoAn(s,'k2'))autoKaeufe(dt,s,FORGE,s.mine.up,forgeKauf,buyForge);
+ if(autoAn(s,'h4'))autoKaeufe(dt,s,TREE,s.tree,treeKauf,buyTree);
  if(s.chal){const c=CHAL.find(c=>c.id===s.chal.id);if(s.st[0]>=chalZiel(s,c)){s.chalDone[c.id]=(s.chalDone[c.id]||0)+1;chalEnde(s);if(out)out.push({k:'chal',id:c.id});}}
  if(rollt){s.acc+=E.rps*dt;const n=Math.floor(s.acc);s.acc-=n;rollRunes(s,n,E.luck,out);}
- if(U.mine(s)){const m=s.mine;s.life.depth=Math.max(s.life.depth,m.d);if(m.grid.length!==CFG.felder)fillGrid(s);mineAutoStep(s,dt);for(let i=0;i<CFG.felder;i++){const t=m.grid[i];if(t.hp<=0){t.re-=dt;if(t.re<=0)m.grid[i]=mkTile(s,m.at);}}
-  if(E.drill>0){let d=E.drill*dt,g=0;while(d>0&&g++<30){const i=m.tgt!=null&&m.grid[m.tgt].hp>0?m.tgt:m.grid.findIndex(t=>t.hp>0);if(i<0)break;m.tgt=i;const t=m.grid[i];if(!t.kr)t.kr=Math.random()<E.krit?CFG.krit:1; // Critical Mine gilt für das ganze Feld
-   const h=Math.min(d*t.kr,t.hp);hit(s,i,h+1e-9,false,out);d-=h/t.kr;}}}
+ if(U.mine(s)){s.life.depth=Math.max(s.life.depth,s.mine.d);mineStep(s,dt,out);}
  if(U.dungeon(s))dgStep(s,dt,out);
  if(s.wth){s.wth.left-=dt;if(s.wth.left<=0)s.wth=null;}
  else{s.wNext-=dt;if(s.wNext<=0){const a=WEATHER.filter(w=>w.u(s)),w=a[Math.floor(Math.random()*a.length)];startEvent(s,w.id);if(out)out.push({k:'wth',id:w.id});}}
 }
-/* Lange Zeiträume (offline, vorspulen) in Schritten von höchstens 1 Sekunde: Gröber würde der Auto Drill nachwachsende
-   Felder verpassen, weil er je Schritt nur einmal über die Wand kommt. Bei schnellem Respawn halbe Sekunden.
-   Ein normales Bild ist immer genau ein Schritt, dafür braucht es kein zweites compute(). */
-function advance(s,sec,out){const n=sec<=.5?1:Math.ceil(sec/(compute(s).respawn<1?.5:1));for(let i=0;i<n;i++)step(s,sec/n,out);}
+/* Lange Zeiträume (offline, vorspulen) in Schritten von höchstens 1 Sekunde */
+function advance(s,sec,out){const n=sec<=.5?1:Math.ceil(sec);for(let i=0;i<n;i++)step(s,sec/n,out);}
