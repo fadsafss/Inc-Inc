@@ -3,7 +3,8 @@ Standard: vier Spielweisen (wenig bis viel Runes und Mine).
 builds=1 vergleicht Builds in der Arena, dungeon=1 misst nur den Dungeon (src/dgbot.js), arten=klug,off,def,bal,afk,boss,klug3 (Zahl = permanente Funde je Art am Anfang), start=stand.json beginnt den Bot mit diesem Spielstand."""
 import subprocess, sys, tempfile, os, json, html, re
 from concurrent.futures import ThreadPoolExecutor
-HIER=os.path.dirname(os.path.abspath(__file__));EDGE=r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
+from browser import EDGE
+HIER=os.path.dirname(os.path.abspath(__file__))
 a=dict((x.split('=')+['1'])[:2] for x in sys.argv[1:])
 logic=open(a.get('logic',os.path.join(HIER,'logic.js')),encoding='utf8').read();bot=''.join(open(os.path.join(HIER,n),encoding='utf8').read()+'\n' for n in('dungeon.js','ausbau.js','bot.js','dgbot.js'))
 patch=open(a['patch'],encoding='utf8').read() if 'patch' in a else ''

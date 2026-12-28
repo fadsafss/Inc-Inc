@@ -1,0 +1,66 @@
+"""python -X utf8 test/rundgang.py   öffnet neu.html offline in den vier Zielgrößen, geht durch alle Ansichten und drückt jeden Knopf (ca. 1 min)
+Prüft Fehler in der Konsole, Bilder, seitliches Überlaufen, erreichbare Knöpfe und Speichern mit Neuladen."""
+import os, sys, time
+from concurrent.futures import ThreadPoolExecutor
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from perf import ROOT, Seite, VOLL
+GROESSEN = ['1600,900', '1280,720', '1180,820', '390,844']
+STAND = VOLL + """s.asc=6;s.dg.rb=2;s.dg.max=1100;s.dg.rek=1050;s.dg.life.kills=2e5;s.dg.life.boss=900;s.dg.gems=5e6;s.dg.tok=5000;s.dg.chests=[40,20,9,3,1];s.dg.sto={'sw1:5':3,'helm:6':2};s.life.ores=1e6;s.dust=3e28;dgNeu();E=compute(s);
+window.confirm=()=>false;window.open=()=>null;HTMLAnchorElement.prototype.click=function(){};1"""
+PRUEF = r"""(()=>{const f=[],w=innerWidth,sicht=e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return r.width>0&&r.height>0&&c.visibility!=='hidden';};
+const rollt=e=>{for(let p=e.parentElement;p&&p!==document.body;p=p.parentElement){const o=getComputedStyle(p).overflowX;if((o==='auto'||o==='scroll')&&p.id!=='inhalt')return true;}return false;};
+const de=document.documentElement;if(de.scrollWidth>w+1)f.push('Seite breiter als Fenster: '+de.scrollWidth);
+const i=document.querySelector('#inhalt');if(i&&i.scrollWidth>i.clientWidth+1)f.push('Inhalt läuft über: '+i.scrollWidth+' > '+i.clientWidth);
+for(const b of document.querySelectorAll('#fenster button,#fenster input,#fenster select,nav button')){if(!sicht(b))continue;const r=b.getBoundingClientRect();if((r.left<-1||r.right>w+1)&&!rollt(b))f.push('nicht erreichbar: '+(b.dataset.a||b.tagName)+' '+b.textContent.slice(0,20));}
+for(const g of document.images)if(g.complete&&!g.naturalWidth)f.push('Bild fehlt');
+if(/undefined|NaN|\[object/.test(document.body.innerText))f.push('Text: '+document.body.innerText.match(/.{0,20}(undefined|NaN|\[object).{0,20}/)[0]);
+return[...new Set(f)];})()"""
+# Alle Ansichten: Reiter im Kopf und in der Dungeon-Leiste. Knöpfe, die Ansichten wechseln, zählen nicht als Aktion.
+UNTER = "[...document.querySelectorAll('#kopf .reiter button,.dgnav button,.asNav button')].map(b=>[b.dataset.a,b.dataset.v||''].join('|'))"
+DRUECK = r"""(()=>{const n=[],fehl=[],da=new Set(),V=['tab','dgSeite','gSicht','bSicht','eSicht','drSicht','msicht','rsicht','fSicht','osicht','ascPage'],alt=V.map(v=>eval(v));
+const alle=()=>[...document.querySelectorAll('#inhalt [data-a]')].filter(b=>!b.disabled&&!b.closest('.dgnav,.asNav,.reiter')),key=b=>b.dataset.a+'|'+Object.entries(b.dataset).filter(x=>x[0]!=='a'&&x[0]!=='tip').map(x=>x.join('=')).join(',');
+let k='';const w=e=>fehl.push(k+': '+(e.message||e));addEventListener('error',w);
+for(const x of alle().map(key)){if(da.has(x)||da.size>200)continue;da.add(x);k=x;const b=alle().find(b=>key(b)===x);if(!b)continue;b.click();n.push(x);
+try{render();}catch(e){w(e);}const d=document.querySelector('#decke');if(!d.hidden){try{dialogZu();}catch(e){w(e);}}V.forEach((v,i)=>{if(eval(v)!==alt[i])eval(v+'=alt[i]');});try{modus();render();}catch(e){w(e);}}
+removeEventListener('error',w);return{n:n.length,fehl:[...new Set(fehl)]};})()"""
+
+def lauf(g):
+    S = Seite(os.path.join(ROOT, 'neu.html'), g); F = []; ansichten = knoepfe = 0
+    try:
+        S.ruf('Network.enable'); S.ruf('Network.emulateNetworkConditions', offline=True, latency=0, downloadThroughput=0, uploadThroughput=0)
+        S.js(STAND); basis = S.js('JSON.stringify(s)')
+        def zurueck(): S.js('{const o=JSON.parse(' + repr_js(basis) + ');o.last=Date.now();setzeStand(mergeState(o));E=compute(s);1}')
+        def hin(tab, *wege):
+            S.js(f"tab='{tab}';modus();seenTab[tab]=1;render();1")
+            for w in wege:
+                a, v = w.split('|'); S.js(f"{{const b=[...document.querySelectorAll('#kopf [data-a],.dgnav [data-a],.asNav [data-a]')].find(b=>b.dataset.a==='{a}'&&(b.dataset.v||'')==='{v}');if(b)b.click();render();1}}")
+        for tab in S.js('TABS.map(t=>t[0])'):
+            hin(tab); wege = [()]; gesehen = set()
+            while wege:
+                w = wege.pop(0); hin(tab, *w); time.sleep(.05); ansichten += 1
+                for f in S.js(PRUEF): F.append(f'{tab} {" ".join(w)}: {f}')
+                if len(w) < 2:
+                    for u in S.js(UNTER):
+                        if u not in gesehen: gesehen.add(u); wege.append(w + (u,))
+                r = S.js(DRUECK); knoepfe += r['n']; F += [f'{tab} {" ".join(w)}: Knopf {x}' for x in r['fehl']]
+                zurueck()
+        S.js("s.st[1]=123;s.dg.coins=4321;save();1"); S.ruf('Page.reload'); time.sleep(1.5)
+        for _ in range(60):
+            if S.js("document.readyState==='complete'&&typeof s!=='undefined'&&!!s"): break
+            time.sleep(.1)
+        if not S.js("s.st[1]>=123&&s.dg.coins>=4321&&s.asc===6&&s.dg.rb===2"): F.append('Neuladen: Stand anders')
+        S.js("document.dispatchEvent(new KeyboardEvent('keydown',{key:'F8',code:'F8',bubbles:true}));1"); time.sleep(.2)
+        if not S.js("!!document.querySelector('#dev')"): F.append('F8 öffnet den Testmodus nicht')
+        F += ['Konsole: ' + x for x in S.fehler]
+    finally: S.zu()
+    return g, ansichten, knoepfe, F
+
+def repr_js(t):
+    import json; return json.dumps(t).replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
+
+if __name__ == '__main__':
+    mies = 0
+    with ThreadPoolExecutor(4) as e:
+        for g, a, k, F in e.map(lauf, GROESSEN):
+            mies += len(F); print(f'{g}: {a} Ansichten, {k} Knöpfe, {len(F)} Fehler', *list(dict.fromkeys(F))[:25], sep='\n  ')
+    sys.exit(bool(mies))

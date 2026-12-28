@@ -5,14 +5,15 @@ Dahinter Szenarien zur Auswahl (Namensanfänge), n=3 Wiederholungen, cpu=4 brems
 Alte Fassung holen: git show 0f57c08:neu.html > alt.html"""
 import base64, json, os, re, socket, statistics, struct, subprocess, sys, tempfile, time, urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-EDGE = r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
+sys.path.insert(0, os.path.join(ROOT, 'src'))
+from browser import EDGE, starte, stoppe
 
 class Seite:
     """Ein Tab in einem frischen Edge mit leerem Profil"""
     def __init__(self, html, groesse='1600,900'):
         self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
-        self.proc = subprocess.Popen([EDGE, '--headless', '--disable-gpu', '--no-first-run', '--remote-debugging-port=0', '--enable-precise-memory-info', '--js-flags=--expose-gc',
-            '--user-data-dir=' + self.tmp.name, '--window-size=' + groesse, 'about:blank'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        self.proc = starte([EDGE, '--headless', '--disable-gpu', '--no-first-run', '--remote-debugging-port=0', '--enable-precise-memory-info', '--js-flags=--expose-gc',
+            '--user-data-dir=' + self.tmp.name, '--window-size=' + groesse, 'about:blank'])
         f = os.path.join(self.tmp.name, 'DevToolsActivePort')
         for _ in range(150):
             try: port = int(open(f).read().split()[0]); break
@@ -45,6 +46,7 @@ class Seite:
                 text += self.lies(n)
                 if a & 128: break
             o = json.loads(text)
+            if o.get('method') == 'Runtime.consoleAPICalled' and o['params']['type'] == 'error': self.fehler.append(' '.join(str(x.get('value', x.get('description', '?'))) for x in o['params']['args'])[:200])
             if o.get('method') == 'Runtime.exceptionThrown': self.fehler.append(o['params']['exceptionDetails'].get('exception', {}).get('description', '?')[:200])
             if o.get('id') == self.id:
                 if 'error' in o: raise RuntimeError(o['error'])
@@ -58,7 +60,7 @@ class Seite:
     def touch(self, art, punkte): self.ruf('Input.dispatchTouchEvent', type={'ab': 'touchStart', 'zieh': 'touchMove', 'auf': 'touchEnd'}[art], touchPoints=[{'x': x, 'y': y, 'id': i} for i, x, y in punkte])
     def metrik(self): return {m['name']: m['value'] for m in self.ruf('Performance.getMetrics')['metrics']}
     def zu(self):
-        self.s.close(); subprocess.run(['taskkill', '/F', '/T', '/PID', str(self.proc.pid)], capture_output=True); self.tmp.cleanup()
+        self.s.close(); stoppe(self.proc); self.tmp.cleanup()
 
 # Messcode, läuft nur hier und nicht im Spiel. Zählt Aufrufe, Bilder und die Zeit von der Eingabe bis zum sichtbar geänderten Feld.
 MESS = """{let z=1234567;Math.random=()=>{z=z+0x6D2B79F5|0;let t=Math.imul(z^z>>>15,1|z);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};} // fester Zufall

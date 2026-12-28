@@ -4,8 +4,8 @@ python -X utf8 test/run.py bilder     Screenshots aller Menüs nach test/bilder/
 Vorher bauen: python -X utf8 src/build.py"""
 import http.server, os, subprocess, sys, tempfile, threading
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FF = r'C:\Program Files\Mozilla Firefox\firefox.exe'
-EDGE = r'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
+sys.path.insert(0, os.path.join(ROOT, 'src'))
+from browser import EDGE, FF, starte, stoppe
 spiel = open(os.path.join(ROOT, 'neu.html'), encoding='utf8').read().rstrip()
 ende = '</script></body></html>'
 assert spiel.endswith(ende)
@@ -39,9 +39,9 @@ def versuch(name, js, frist):
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as p:
         url = f'http://127.0.0.1:{srv.server_port}/'
         cmd = [FF, '--headless', '--no-remote', '--profile', p, url] if name == 'Firefox' else [EDGE, '--headless', '--disable-gpu', '--window-size=1600,900', '--user-data-dir=' + p, url]
-        proc = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        proc = starte(cmd)
         if da.wait(12): fertig.wait(frist) # wer nach 12 s nicht einmal die Seite holt, ist nicht richtig gestartet
-        subprocess.run(['taskkill', '/F', '/T', '/PID', str(proc.pid)], capture_output=True)
+        stoppe(proc)
     srv.shutdown()
     if not text and letzter[0]: return 'FEHLER hängt in: ' + letzter[0] # die Tests liefen, das Spiel steht
     return text[0] if text else None
