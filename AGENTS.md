@@ -18,6 +18,8 @@ Nur in `src/` ändern, `neu.html` wird gebaut.
 ```
 python -X utf8 src/build.py          baut neu.html
 python -X utf8 test/run.py           Tests in Firefox und Edge
+python -X utf8 test/run.py nur=Regex nur passende Tests
+python -X utf8 test/rundgang.py      alle Ansichten und Knöpfe in vier Größen
 python -X utf8 test/run.py bilder    Screenshots nach test/bilder/
 python -X utf8 test/perf.py          Eingabe und Bildzeiten mit echter Maus und Touch (Edge)
 python -X utf8 src/sim.py std=17 halt=3 ms=45000                 Tempo bis Ascension 3

@@ -11,12 +11,16 @@ Alles hier Genannte liegt in `neu.html`. `index.html` folgt erst, wenn der Nutze
 - **Condensed Rune Dust** ab Ascension 3 mit acht Boni
 - **Bestiary** mit 48 Gegnern und 5 Varianten
 - **Ascension 6:** Stage 1.000 und 1e32 Prestige Points
-- **Dungeon Rebirth** und **Enchantments** mit Tokens, Auto Enchant, Storage und Transfer
+- **Dungeon Rebirth** bis 41 und **Enchantments** mit Enchant Stones, Auto Enchant, Storage und Transfer
+- **Relic Rune**, zweites Dungeon-Pack ab Rebirth 1
+- **Chests:** Alle öffnen, Auto Open, Verteilung
+- **Stabilität:** alle Punkte aus dem Audit, Status je Punkt in `DUNGEON-UPDATE-REPORT.md`
+- **Bedienung:** Meldungen einstellbar, Fortschritt bei langer Abwesenheit, kompaktere Handy-Ansicht
 
 ## Abweichungen vom Auftrag
 | Punkt | Auftrag | jetzt | Grund |
 |---|---|---|---|
-| Tokens je Chest | 1–2 bis 40–100 | 5 %, 10 %, 25 %, 50 % auf einen Token, Divine Chest 1–3 | Nach Ascension 6 fallen rund 4.500 Chests je Stunde. Mit den Vorschlägen gäbe es grob alle 5 Minuten ein Divine Enchantment, schon mit einem Viertel davon war das Storage nach zwei Rebirths voll |
+| Stones je Chest | 1–2 bis 40–100 | 5 %, 10 %, 25 %, 50 % auf einen Token, Divine Chest 1–3 | Nach Ascension 6 fallen rund 4.500 Chests je Stunde. Mit den Vorschlägen gäbe es grob alle 5 Minuten ein Divine Enchantment, schon mit einem Viertel davon war das Storage nach zwei Rebirths voll |
 | Bestiary | Rune Dust, Mining Credits möglich | nur über Bosse | bleibt klein und übersichtlich |
 | Zweihänder | Ausgleich für den Schild | Cash und Mining Credits, dazu etwas mehr Damage | genau der Bonus, der sonst fehlt |
 | Boni ab Legendary | ×1,10 / ×1,25 / ×1,50 | bei Rune Speed, Rune Bulk und Singularity ×1,05 / ×1,12 / ×1,25 | diese Werte wirken stärker |
@@ -25,13 +29,12 @@ Alles hier Genannte liegt in `neu.html`. `index.html` folgt erst, wenn der Nutze
 Alte Fassung gegen neue (28.12.2026, unsichtbares Edge): in Mine und Arena überall 60 Bilder je Sekunde ohne Aussetzer, beim schnellen Ziehen alle 28 Felder getroffen, 12 h Offline in 3,2 s. Kein messbarer Unterschied.
 
 ## Offen
+- **Tempo Ascension 3 bis 5:** real gut 4 h statt 8 h bis Ascension 5, der Bot hatte vorher falsch gemessen. Entscheidet der Nutzer
 - **Balancing nach dem ersten Rebirth:** Ein Lauf dauert im Bot nur 1,4 bis 2,4 h (der erste gut 20 h), weil Multi-Stage, Dungeon Runes und Chest-Funde bleiben. Stellschrauben: `RB.plus`, `RB.lohn`
 - **Hauptspiel nach Ascension 6** nur grob gemessen: Die Boni der Enchantments sind im Bot nicht eingerechnet
-- **Condense bei 100M:** noch kein Bonus. Eine Zeile in `COND.boni` genügt
 - **Rainbow und andere Varianten** beginnen in alten Ständen im Bestiary bei 0, weil sie früher nicht gezählt wurden
-- **Grafik:** Icons `ench` und `dtok` in `dungeonArt()` sind Platzhalter, endgültige Bilder macht ChatGPT
+- **Grafik:** Icons `ench`, `dtok` und die der Relic Runes in `dungeonArt()` sind Platzhalter, endgültige Bilder macht ChatGPT
 - **Nicht geprüft:** echtes iPad und Handy, echtes Durchspielen
 
 ## Ideen für später
-- Rune-Pack für den Dungeon (`DPACK` ist vorbereitet)
-- Ascension 7
+- Keine geplant. Ascension 7 und endlose Rebirths hat der Nutzer ausgeschlossen
