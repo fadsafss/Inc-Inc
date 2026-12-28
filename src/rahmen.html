@@ -930,6 +930,74 @@ progress{width:100%;height:1.1rem;accent-color:#b48bff}.truhenkopf{display:flex;
 .dg .dgtruhen .fliste{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.2rem}
 .ditemkopf{align-items:center}
 }
+</style><style>
+/* Refined Classic – gemeinsame Oberflächen */
+:root{--bg:#10101c;--pan:#1c1c2d;--karte:#222338;--rand:#50516e;--text:#faf9ff;--hell:#eeedff;--matt:#c2c3dc;--spur:#10101d;--mint:#66edb2;--ac-edge:inset 0 1px #ffffff18,0 3px 6px #08091863;--ac-face:linear-gradient(165deg,#2c2d46,#202135 62%,#1d1d30);--ac-key:linear-gradient(#3d405e,#2c2e49 55%,#25263e);--ac-violet:linear-gradient(#995bea,#7038bc 55%,#593496)}
+#top .w:not(.event),nav button,#fenster,.ziel{background:var(--ac-face);border-color:#646783;box-shadow:var(--ac-edge)}
+#fenster{background:var(--pan);border-radius:1.15rem}
+#fenster header{background:linear-gradient(108deg,#292a41,#202034 70%);box-shadow:0 1px #494b67}
+#fenster header h2{color:#fafaff;text-shadow:0 2px 2px #111226}
+nav button[aria-expanded=true],nav button[data-v=asc][aria-expanded=true]{background:linear-gradient(145deg,#543679,#29243f);border-color:#c995ff;box-shadow:inset 0 1px #edd4ff66,0 2px 6px #08091a66}
+nav i{background:#ff7085;box-shadow:0 0 0 2px #261d33,inset 0 2px #ffc3bd80}
+#top .w b{text-shadow:0 2px #10101e}
+.ziel h3{color:var(--hell)}
+.rolle .steine b{text-shadow:0 2px #11121d}
+#inhalt :is(.up,.pane,.dgfig,.ziel,.sich,.challengeCard):not(.leer,.aktiv,.an,.frei,.done,.ok,.aus){background-image:linear-gradient(150deg,#ffffff08,transparent 58%,#07091c21);box-shadow:var(--ac-edge)}
+#inhalt :is(.wahl,.asNav,.splitChoice) button:not(:disabled,[aria-pressed=true],.rot,.gross,.an){background:var(--ac-key);border-color:#585b7b;box-shadow:var(--ac-edge);color:#e8e8f7}
+#inhalt :is(.asNav,.wahl,.splitChoice) button[aria-pressed=true],#inhalt .gross.pp:not(:disabled){background:var(--ac-violet);color:white;border-color:#cda5ff;box-shadow:inset 0 2px #fffdff44,inset 0 -3px #24105354,0 2px 4px #0e092f55}
+.up button:not(:disabled){background:linear-gradient(#81f9d7,#51e2ba 51%,#3dc99e);border-color:#92ffdf;box-shadow:inset 0 -3px #126f7255,0 2px 5px #090e2255;color:#102433}
+:is(.ditems,.dgfig) button{box-shadow:inset 0 1px #ffffff24,0 2px 4px #08091766}
+.bar{box-shadow:inset 0 2px 4px #05051277}
+.bar:not(.breit) i{box-shadow:inset 0 1px #ffffff42}
+.reihe{display:grid;grid-template-columns:20% minmax(0,1fr);align-items:center;gap:1rem;background:var(--ac-face);border:1px solid #525476;box-shadow:var(--ac-edge);border-radius:1rem;padding:1.15rem 1rem;margin:0 0 1rem}
+.reihe .kopf{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.35rem .65rem}
+.reihe .kopf .ic{width:2.6rem;height:2.6rem;grid-row:1/3}
+.reihe .kopf h3{font-size:1.45rem;color:var(--text);overflow-wrap:anywhere}
+.reihe .kopf small{grid-column:2;font-size:1rem;overflow-wrap:anywhere}
+.reihe .kopf .preisart{color:#c3c6e1;font-size:1.04rem}
+.reihe .platten{gap:.82rem;margin:0}
+.reihe .pl{height:6.8rem;padding:.45rem .45rem .6rem;border-radius:.9rem;position:relative;margin-bottom:1.7rem;background:var(--ac-key);border:2px solid #8186ac;box-shadow:inset 0 2px #fff3,inset 0 -4px #11122673,0 3px 5px #07081c88}
+.reihe .pl.aus{background:linear-gradient(#30324b,#23253a);border-color:#545875;box-shadow:inset 0 1px #fff2,inset 0 -3px #13142b77}
+.reihe .pl.best{background:linear-gradient(#515572,#353957 55%,#2c304e);border-color:#b7c1ed}
+.reihe .pl b{font-size:min(2.35rem,calc(148cqw/var(--n)));color:white;line-height:3rem;text-shadow:0 2px 2px #13132a}
+.reihe .pl small{margin:0;font-size:min(1.38rem,calc(164cqw/var(--n)));line-height:1.9rem}
+.reihe .pl.aus b{color:#c5c7db}
+.reihe .pl .bar,.ziel .bar{border-radius:1rem;height:.94rem;padding:2px;box-shadow:0 0 0 1px #686e8b,inset 0 2px 3px #0009;background:#101021}
+.reihe .pl .bar{position:absolute;left:2%;right:2%;bottom:-1.64rem}
+.reihe .pl .bar i,.ziel .bar i{background:linear-gradient(#abffdd,#59efad 48%,#30c889);border-radius:1rem}
+.reihe .pl.an:active{box-shadow:inset 0 3px 6px #13122b77}
+@media(min-width:901px){
+#top .w:not(.event){display:flex;flex-flow:column;justify-content:center;align-items:center;padding:.15rem .3rem;text-align:center;min-width:9rem}
+#top .w:not(.event) .ic{position:static;margin:0;width:1.78rem;height:1.78rem;flex:none}
+#top .w:not(.event) small{line-height:1.23rem;font-size:min(1.12rem,11.8cqw)}
+#top .w:not(.event) b{margin:0;line-height:1.94rem;font-size:min(1.94rem,19cqw);transform-origin:center}
+#top .w:not(.event) em{line-height:1.02rem;font-size:.95rem}
+}
+@media(max-width:1100px){
+.reihe{grid-template-columns:1fr;padding:.8rem;gap:.55rem}
+.reihe .kopf{display:flex;gap:.6rem}
+.reihe .kopf .ic{height:1.9rem;width:1.9rem}
+}
+@media(max-width:900px){
+.reihe{padding:.66rem .5rem}.reihe .platten{grid-template-columns:repeat(5,minmax(0,1fr));gap:.34rem}
+.reihe .pl{height:5.2rem;padding:.15rem .08rem;border-radius:.58rem;margin-bottom:1.3rem;border-width:1px}
+.reihe .pl b{font-size:min(1.72rem,calc(147cqw/var(--n)));line-height:2.3rem}
+.reihe .pl small{font-size:min(1.12rem,calc(161cqw/var(--n)));line-height:1.55rem}
+.reihe .pl .bar{height:.63rem;bottom:-1.09rem;padding:1px}
+.reihe .kopf h3{font-size:1.24rem}.reihe .kopf small{font-size:.92rem}
+}
+/* Gleiche Lichtkante für Sammlung, Baum, Mine und Einstellungen. */
+#inhalt :is(.rune,.pack,.rup,.rdetail,.kn,.wand button,.fund,.autoTile,.dgups>div,.fundt,.baumrahmen),#inhalt:has(#code) .wahl{box-shadow:inset 0 1px #ffffff18,inset 0 -3px #0e0e232e,0 2px 4px #0a0a183d}
+#inhalt :is(.pack,.rune):not(.offen,[aria-pressed=true],.zu,.leer),.baumrahmen,#inhalt:has(#code) .wahl{background:var(--ac-face)}
+#inhalt .kn.kauf:not(.ziel17){background:linear-gradient(145deg,#504071,#302946)}
+#inhalt .kn.hab:not(.ziel17){background:linear-gradient(145deg,#28494a,#1e333d)}
+#inhalt .rune[aria-pressed=true]{box-shadow:inset 0 0 0 2px #87ffe13d,inset 0 1px #acffdb62}
+#inhalt .klein:not(:disabled,.los,[aria-pressed=true]){background:var(--ac-key);box-shadow:var(--ac-edge)}
+#inhalt .violett:not(:disabled){background:var(--ac-violet);box-shadow:inset 0 2px #ffffff30,inset 0 -3px #2c144e55,0 3px 4px #0e0c2470}
+#inhalt .dgtruhen .pane:not(.leer){border-top-color:#777ba0}
+#inhalt :is(.erzt,.dgmatrix) th{color:#d8daf0}
+#inhalt .wahl button:active:not(:disabled),#inhalt .asNav button:active:not(:disabled){transform:translateY(1px)}
+@media(max-width:900px){#top .w:not(.event){min-width:10.4rem}#top .w small{font-size:min(1rem,12cqw)}}
 </style></head><body><div id="top"></div><nav aria-label="Menü"></nav><main><div id="buehne"><div id="ruhe" style="display:contents"></div><section id="fenster"><header><span id="tsym"></span><h2 id="titel"></h2><div id="kopf"></div><button class="x" data-a="tab" data-v="x" aria-label="Schließen"><svg viewBox="0 0 16 16"><path d="M2 2l12 12M14 2L2 14"/></svg></button></header><div id="inhalt"></div></section></div></main><aside id="drops" aria-label="Ziel und Runen"></aside><div id="toast" role="status"></div><div id="tipp" role="tooltip" hidden></div><div id="decke" hidden></div><script>
 
 /*>>> src/logic.js */@@logic@@/*<<< src/logic.js */

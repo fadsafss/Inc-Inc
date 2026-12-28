@@ -285,8 +285,8 @@ function vTop(){let h=karte('c0','Cash','0','stat:0',`<em>+${mal(cashRate(s))}/s
 function vWeather(){if(!s.wth)return'';const w=WEATHER.find(w=>w.id===s.wth.id);return`<button class="w event${s.wth.hit?' hit':''}" data-a="wetter"${s.wth.hit?' disabled':''}><small>${sym(({rain:'balken',stars:'klee',quake:'menu-Mine',cold:'krone'})[w.id])}${w.n}</small><b>×${Object.values(s.wth.hit?w.h:w.m)[0]}</b><em>${Math.ceil(s.wth.left)} s</em></button>`;}
 function vSteine(){let h='';
  for(let i=1;i<STATS.length;i++){if(!U.stat(s,i)||(i===2&&s.max[1]<20&&!s.winters))continue;const k=tierMax(s,i),st=Math.max(0,k-1),au=U.auto(s,i);
-  h+=`<section class="reihe c${i}"><div class="kopf">${sym(STATBILD(i))}<h3>${STATS[i].n}</h3>${au&&k>=0?`<small>+${mal(CFG.autoRate*btnGain(s,i,k))}/s</small>`:''}${softMul(s,i)<1?'<small class="soft">Softcap</small>':''}</div><div class="platten">`;
-  for(let j=st;j<st+5;j++){const ok=j<=k;h+=`<button class="pl${ok?' an':''}${j===k?' best':''}${ok?'':' aus'}" data-a="press" data-i="${i}" data-k="${j}" aria-disabled="${!ok}">${(t=>`<b style="--n:${t.length}">${t}</b>`)('+'+mal(btnGain(s,i,j)))}${(t=>`<small style="--n:${t.length}">${t}</small>`)(kurz(btnCost(i,j))+' '+STATS[i-1].n)}${bar(`p:${i}:${j}`)}</button>`;}
+  h+=`<section class="reihe c${i}"><div class="kopf">${sym(STATBILD(i))}<h3>${STATS[i].n}</h3><small class="preisart">Kosten in ${STATS[i-1].n}</small>${au&&k>=0?`<small>+${mal(CFG.autoRate*btnGain(s,i,k))}/s</small>`:''}${softMul(s,i)<1?'<small class="soft">Softcap</small>':''}</div><div class="platten">`;
+  for(let j=st;j<st+5;j++){const ok=j<=k;h+=`<button class="pl${ok?' an':''}${j===k?' best':''}${ok?'':' aus'}" data-a="press" aria-label="${STATS[i].n} +${mal(btnGain(s,i,j))} für ${kurz(btnCost(i,j))} ${STATS[i-1].n}" data-i="${i}" data-k="${j}" aria-disabled="${!ok}">${(t=>`<b style="--n:${t.length}">${t}</b>`)('+'+mal(btnGain(s,i,j)))}${(t=>`<small style="--n:${t.length}">${t}</small>`)(kurz(btnCost(i,j)))}${bar(`p:${i}:${j}`)}</button>`;}
   h+='</div></section>';}
  return h;}
 /* Runes: links Sammlung, rechts die ausgewählte Rune. Auswahl ändert nur die Ansicht, nie das Rollen. */
