@@ -454,6 +454,7 @@ function vOpt(){if(osicht==='auto')return vAutos();if(osicht==='boni')return vBo
  return`<p>Spielzeit ${dur(s.t)}, ${fmt(s.rolls,1)} Runen gerollt, ${fmt(s.presses,1)} Buttons gedrückt.</p>
 <h3>${sym('display','mini')}Anzeige</h3><div class="wahl"><small>Zahlen</small>${ZAHLFORMAT.map(z=>wahl('zahl',z[0],`${z[1]} ${z[2]}`)).join('')}</div><div class="wahl"><small>Animationen</small>${wahl('ruhig',false,'An')}${wahl('ruhig',true,'Aus')}</div>
 <div class="wahl"><small>Schaden zusammenfassen</small>${wahl('groupDmg',true,'An')}${wahl('groupDmg',false,'Aus')}</div><div class="wahl"><small>Performance Mode</small>${wahl('perf',true,'An')}${wahl('perf',false,'Aus')}</div>${U.dungeon(s)?`<h3>${sym('display','mini')}Meldungen</h3><div class="wahl"><small>Equipment</small>${MITEM.map(x=>wahl('mItem',x[0],x[1])).join('')}</div>`:''}${U.runes(s)?`<div class="wahl"><small>Neue Runen</small>${MRUNE.map(x=>wahl('mRune',x[0],x[1])).join('')}</div>`:''}${U.dungeon(s)?`<div class="wahl"><small>Permanente Chest-Funde</small>${wahl('mChest',true,'An')}${wahl('mChest',false,'Aus')}</div>${s.asc>=6?`<div class="wahl"><small>Enchantments</small>${wahl('mEnch',true,'An')}${wahl('mEnch',false,'Aus')}</div>`:''}`:''}<h3>${sym('save','mini')}Spielstand</h3><textarea id="code" aria-label="Code des Spielstands" spellcheck="false"></textarea><p class="fehler" role="alert">${codeFehler}</p><div class="wahl"><button data-a="export">Code kopieren</button><button data-a="import">Code laden</button><button data-a="reset">Neu anfangen</button></div><div class="wahl"><button data-a="datei">Datei speichern</button><button data-a="dateiLaden">Datei laden</button></div>
+${alteStaende().map((x,i)=>`${i?'':`<h3>${sym('save','mini')}Frühere Fassungen</h3><div class="sich">`}<div><span>${x.n}${x.o.last>0?' · '+wann(x.o.last):''}<small>${standText(x.o)}</small></span><button data-a="altStand" data-v="${x.k}">Laden</button></div>`).join('')+(alteStaende().length?'</div>':'')}
 ${sicherungen.length?`<h3>${sym('uhr','mini')}Sicherungen</h3><div class="sich">${sicherungen.map((x,i)=>`<div><span>${wann(x.zeit)} · ${x.grund}<small>${standText(x.stand)}</small></span><button data-a="zurueck" data-v="${i}">Laden</button></div>`).join('')}</div>`:''}
 ${backups.length?`<h3>${sym('save','mini')}Automatische Backups</h3><div class="sich zwei">${backups.map(x=>`<div><span>${wann(x.zeit)}${x.grund?' · '+x.grund:''}<small>${standText(x.stand)}</small></span><button data-a="backup" data-v="${x.i}">Laden</button></div>`).join('')}</div>`:''}
 ${DEV?`<h3>${sym('uhr','mini')}Testmodus</h3><div class="wahl"><button data-a="dev">${DEV.an?'Testmenü öffnen':'Testmodus öffnen'}</button></div>`:''}
@@ -532,6 +533,10 @@ function sichere(kat,grund=SICHER[kat][0]){
  const l=[{zeit:Date.now(),kat,grund,stand:JSON.parse(JSON.stringify(s))},...sicherungen.filter(x=>x.kat===kat)];
  for(let n=SICHER[kat][1];n>0;n--)if(schreibeSicher(key+'-sich-'+kat,JSON.stringify(l.slice(0,n)))){ladeSicherungen();return sicherungen.some(x=>x.kat===kat&&x.zeit===l[0].zeit);}
  return false;}
+/* Stände der gelöschten Dateien neu.html und overkill.html. Sie liegen auf derselben Adresse im Browser und werden nur gelesen, nie geändert. */
+const ALTKEYS=[['button-runes-overkill-save','Overkill'],['button-runes-neu-save','Neu']],altCache={};
+const alteStaende=()=>ALTKEYS.filter(x=>x[0]!==KEY).flatMap(([k,n])=>{let roh=null;try{roh=localStorage.getItem(k);}catch(e){}
+ const c=altCache[k];if(!c||c.roh!==roh)altCache[k]={roh,o:lesbar(k)};const o=altCache[k].o;return istStand(o)?[{k,n,o}]:[];});
 /* Führt einen großen Eingriff erst aus, wenn der Stand gesichert ist. Klappt das nicht, bleibt alles, wie es ist, bis der Spieler bewusst weitermacht. */
 function gesichert(kat,grund,tat){
  if(sichere(kat,grund))return tat();
@@ -637,6 +642,7 @@ const ACT={
  /* Der gespeicherte Stand ist neuer als dieses Spiel (siehe start) */
  neuerDatei(){herunter(localStorage.getItem(KEY)||'');},
  neuerWeg(){if(!confirm('Der neuere Stand bleibt als Kopie im Browser. Hier neu anfangen?'))return;if(schreibeSicher(KEY+'-neuer',localStorage.getItem(KEY)||'')){localStorage.removeItem(KEY);location.reload();}},
+ altStand(d){const x=alteStaende().find(x=>x.k===d.v);if(x)importiere(altCache[x.k].roh);},
  backup(d){ACT.zurueck(d,backups.find(b=>b.i===+d.v));},
  zurueck(d,x=sicherungen[+d.v]){if(!x||!istStand(x.stand))return;let n;try{n=mergeState(x.stand);compute(n);}catch(e){toast('Diese Sicherung ist beschädigt.');return;}
   dialog({titel:'Sicherung laden?',ja:'Laden',gefahr:true,text:`<p>${wann(x.zeit)}: ${standText(n)}</p><p>Jetzt: ${standText(s)}</p><p class="matt">Dein jetziger Stand kommt vorher in die Sicherungen.</p>`,
