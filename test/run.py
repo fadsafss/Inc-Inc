@@ -73,6 +73,9 @@ if sys.argv[1:2] == ['bilder']:
         ('ench', DG1 + "s.asc=6;s.dg.tok=840;s.dg.eN=6200;s.dg.eStat=[5890,251,41,12,4,1,1];Object.values(s.dg.eq).forEach((id,i)=>dgHat(s,id).e=i%7+1);dgNeu();dgSeite='ench';", "'dungeon'"),
         ('lager', DG1 + "s.asc=6;s.dg.max=400;s.dg.coins=1e30;s.dg.sto={'sw1:5':3,'sw1:7':1,'helm:6':2,'ring:5':4};dgHat(s,s.dg.eq.haupt).e=6;dgNeu();dgSeite='ench';eSicht='lager';", "'dungeon'"),
         ('gear6', DG1 + "s.asc=6;Object.values(s.dg.eq).forEach((id,i)=>dgHat(s,id).e=i%7+1);{const x=dgItem(s,60,'helm',5);x.e=6;s.dg.inv.push(x);dgAuswahl=x.id;}dgNeu();dgSeite='gear';", "'dungeon'"),
+        ('ch6', DG1 + "s.asc=6;s.dg.rb=3;s.dg.life.kills=2e4;s.dg.auf=[1,1,0,0,0];s.dg.chN=[5210,2800,900,120,14];s.dg.perm.gem=[1,1,0,0,0];dgNeu();dgLetzteTruhe=dgOpenAlle(s);s.dg.chests=[152,40,8,2,1];dgSeite='chests';", "'dungeon'"),
+        ('relic', DG1 + "s.asc=6;s.dg.rb=3;s.dg.gems=4e6;s.dg.pack=1;s.dg.rollt=1;Object.assign(s.dg.runen,{fragment:21400,ancient:15200,sacred:3100,relic:240,ethereal:22,phantom:1});dgNeu();drWahl='relic';dgSeite='runes';", "'dungeon'"),
+        ('kampf6', DG1 + "s.asc=6;s.dg.stufe=48;s.dg.farm=1;s.dg.ziel=48;dgTod(s);dgSeite='battle';", "'dungeon'"),
         ('asc6', DG1 + "s.dg.max=700;s.ascPP=4e29;", "'asc'"),
         ('cond', DG1 + "s.dust=3e28;s.cond=40;s.condDust=2e26;s.condN=3;rsicht='cond';", "'runen'"),
         ('auto', DG1 + "s.dg.life.kills=1.2e4;s.dg.ae={an:1,art:'eigen',w:{dps:2,hp:1}};s.dg.verk=[1,1,0,0,0,0,0];dgSeite='gear';gSicht='auto';", "'dungeon'"), ('idx', VIER + "s.life.ores=1e5;msicht='index';", "'grube'"))]

@@ -734,7 +734,7 @@ button.ditem:hover{filter:brightness(1.15)}
 .dgups{display:grid;grid-template-columns:repeat(auto-fill,minmax(22rem,1fr));gap:.7rem}
 .dgtruhen{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.8rem;margin-bottom:.8rem}.dgtruhen .pane{text-align:center}.dgtruhen .pane>.ic{width:5rem;height:5rem;margin:0 auto;display:block}.dgtruhen .pane>b{font-size:1.9rem;display:block;margin:0}.dgtruhen .leer>.ic{filter:grayscale(.8) brightness(.6)}
 .dgtruhen .wahl{justify-content:center;gap:.4rem}.dg .dgtruhen .wahl button{padding:.35rem .75rem}.dgtruhen h3{font-size:1.2rem}
-.truhenkopf{margin-bottom:.7rem;flex-wrap:wrap}.truhenneu{display:flex;flex-wrap:wrap;gap:.3rem 1rem;align-items:center;margin-bottom:.8rem;padding:.55rem .9rem}.truhenneu>*{margin:0!important}.dgtruhen .fliste{margin-top:.4rem;font-size:.95rem;text-align:left}
+progress{width:100%;height:1.1rem;accent-color:#b48bff}.truhenkopf{display:flex;justify-content:space-between;align-items:center;gap:.4rem 1rem;margin-bottom:.7rem;flex-wrap:wrap}.truhenkopf .wahl{margin:0}.truhenkopf .mzu{margin:0}.dg .dgtruhen .wahl{gap:.3rem}.dg .dgtruhen .wahl button{padding:.35rem .55rem}.dgziel.oben{margin:.2rem 0 .5rem;text-align:center}.truhenneu{display:flex;flex-wrap:wrap;gap:.3rem 1rem;align-items:center;margin-bottom:.8rem;padding:.55rem .9rem}.truhenneu>*{margin:0!important}.dgtruhen .fliste{margin-top:.4rem;font-size:.95rem;text-align:left}
 .dgmatrix td{padding:.35rem .5rem;font-size:1.1rem;white-space:nowrap}.dgscroll{overflow-x:auto}
 .dg .rsicht{height:auto;grid-template:auto auto auto/14rem minmax(0,1fr)}.dg .rgitter{flex:none;overflow:visible;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:7.4rem;gap:.6rem}.dg .rune .gem{width:4rem;height:4rem}.dg .rune{font-size:1.2rem}.dg .packs{overflow:hidden}
 .dg .pack{height:9rem;font-size:1.25rem}.dg .pack .gem{width:5.6rem;height:5.6rem}.dg .rdetail{margin:0}.drletzte ul{list-style:none;margin:.4rem 0 0;padding:0}.drletzte li{display:flex;align-items:center;gap:.4rem;color:var(--c);font-size:1.05rem;line-height:1.5}.drletzte small{margin-left:auto;color:var(--hell)}
@@ -909,6 +909,27 @@ button.ditem:hover{filter:brightness(1.15)}
 .dgpuppe .ditem .gearPixel.ic{width:2.55rem;height:2.55rem;max-height:none}
 .dgpuppe .ditem{min-height:4.85rem}
 .dgpuppe .ditem.leer .gearPixel{opacity:.48;filter:grayscale(1)}
+/* Handy: Dungeon mit weniger Kopfhöhe und größeren Tippflächen */
+@media(max-width:600px){
+#fenster:has(.dgnav) header{position:relative;gap:.3rem .5rem}#fenster:has(.dgnav) h2{font-size:1.55rem}#fenster:has(.dgnav) #tsym .img{width:2rem}
+#fenster:has(.dgnav) #kopf .guthaben{position:absolute;right:3.7rem;top:1.15rem;margin:0;font-size:.92rem;gap:.25rem}
+.dg .dgnav{grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem;margin-bottom:.5rem}
+.dg .dgnav button{flex-direction:column;gap:.1rem;min-height:3.4rem;padding:.25rem 0;font-size:.9rem}
+.dg .dgnav button .mini{margin:0}
+.dg .wahl button,.wahl button,.up button,.truhenkopf button{min-height:3.1rem}
+.dgstufe .pf{min-width:3.1rem;min-height:3.1rem}
+.dgtruhen{grid-template-columns:minmax(0,1fr);gap:.5rem}
+.dg .dgtruhen .pane{display:grid;grid-template-columns:3.6rem minmax(0,1fr) auto;gap:.2rem .7rem;align-items:center;text-align:left;padding:.6rem .8rem}
+.dg .dgtruhen .pane>*{margin:0!important}
+.dg .dgtruhen .pane>.ic{width:3.6rem;height:3.6rem;grid-row:1/3}
+.dg .dgtruhen .pane>b{text-align:right}
+.dg .dgtruhen .pane>p{grid-row:2;grid-column:2;white-space:nowrap}
+.dg .dgtruhen .pane>p+p{grid-column:3;text-align:right}
+.dg .dgtruhen .wahl{grid-column:1/-1;justify-content:flex-start;flex-wrap:nowrap}
+.dg .dgtruhen .wahl button{flex:1;text-align:center;justify-content:center}
+.dg .dgtruhen .fliste{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.2rem}
+.ditemkopf{align-items:center}
+}
 </style></head><body><div id="top"></div><nav aria-label="Menü"></nav><main><div id="buehne"><div id="ruhe" style="display:contents"></div><section id="fenster"><header><span id="tsym"></span><h2 id="titel"></h2><div id="kopf"></div><button class="x" data-a="tab" data-v="x" aria-label="Schließen"><svg viewBox="0 0 16 16"><path d="M2 2l12 12M14 2L2 14"/></svg></button></header><div id="inhalt"></div></section></div></main><aside id="drops" aria-label="Ziel und Runen"></aside><div id="toast" role="status"></div><div id="tipp" role="tooltip" hidden></div><div id="decke" hidden></div><script>
 
 /*>>> src/logic.js */
@@ -1706,7 +1727,7 @@ function dgItem(s,stufe,t,r){
  if(T.fest){st.push(T.fest);pool.splice(pool.indexOf(T.fest),1);}
  while(st.length<n&&pool.length)st.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
  return{id:s.dg.nid++,t,r,l0:Math.max(1,Math.floor(stufe)),u:0,s:st.map(k=>[k,1-(1-Math.random())*(1-rbBoni(s.dg.rb).qual)]),lock:0};}
-const dgHat=(s,id)=>s.dg.inv.find(i=>i.id===id),dgTraegt=(s,id)=>Object.values(s.dg.eq).includes(id);
+const dgHat=(s,id)=>s.dg.inv.find(i=>i.id===id),dgTraegt=(s,id)=>{for(const k in s.dg.eq)if(s.dg.eq[k]===id)return true;return false;};
 const iPreis=it=>glatt(DCFG.upC*Math.pow(DCFG.upLW,iLevel(it))*Math.pow(DCFG.upUW,it.u)*(1+it.r*.6));
 const iVerkauf=it=>glatt(DCFG.verkauf*Math.pow(DCFG.upLW,iLevel(it))*(1+it.r));
 const dgPlatz=g=>g.inv.length-Object.keys(g.eq).length;
@@ -1717,21 +1738,19 @@ function gibCoins(s,c){s.dg.coins=plus(s.dg.coins,c);s.dg.life.coins=plus(s.dg.l
 function raus(s,it){s.dg.inv.splice(s.dg.inv.indexOf(it),1);dgVer++;}
 /* Score je Item gemerkt, bei großen Loot-Mengen wird er sehr oft verglichen */
 const scM=new WeakMap(),scoreVon=it=>{const m=scM.get(it);if(m&&m.u===it.u)return m.v;const v=iScore(it);scM.set(it,{u:it.u,v});return v;};
-/* Verkauft die schwächsten freien Items unterhalb von wertvoll, bis das Limit stimmt, höchstens aber alle, die gehen. Geschütztes (darfWeg, übertragbare Enchantments) bleibt immer.
-   Gibt zurück, wie viele danach noch über dem Limit liegen. nur: bloß nachrechnen */
-const verkaeuflich=(s,i)=>i.r<DCFG.wertvoll&&!behaeltE(i)&&darfWeg(s,i);
-function platzMachen(s,nur){const g=s.dg,zu=dgPlatz(g)-g.platz;if(zu<=0)return 0;const l=g.inv.filter(i=>verkaeuflich(s,i));
- if(!nur){if(zu===1&&l.length){let b=l[0];for(const i of l)if(scoreVon(i)<scoreVon(b))b=i;l.length=1;l[0]=b;}else l.sort((a,b)=>scoreVon(a)-scoreVon(b));for(const i of l.slice(0,zu)){gibCoins(s,iVerkauf(i));raus(s,i);}}
- return Math.max(0,zu-l.length);}
+/* Freie Items unterhalb von wertvoll. Geschütztes (darfWeg, übertragbare Enchantments) ist nie dabei. */
+const verkaeuflich=(s,i)=>i.r<DCFG.wertvoll&&!i.lock&&!behaeltE(i)&&darfWeg(s,i);
+/* Verkauft die zu schwächsten Items aus l */
+function platzMachen(s,l,zu){if(zu<=0)return;if(zu===1&&l.length){let b=l[0];for(const i of l)if(scoreVon(i)<scoreVon(b))b=i;l=[b];}else l.sort((a,b)=>scoreVon(a)-scoreVon(b));for(const i of l.slice(0,zu)){gibCoins(s,iVerkauf(i));raus(s,i);}}
 /* Nimmt ein gefundenes Item auf: erst Auto Equip, dann Auto Sell, dann das Limit. Ist das Inventar voll, geht das schwächste freie Item
    unterhalb von wertvoll. Wertvolles darf in die Reserve; ist auch die voll, bleibt alles, wie es war, und es fällt nichts mehr. */
 function gibItem(s,it,out){const g=s.dg,e=aeAn(s)&&aeProbe(s,it);
  if(!e&&autoWeg(s,it)){g.life.items++;gibCoins(s,iVerkauf(it));return;}
  const alt=g.eq;g.inv.push(it);if(e)g.eq=eqIds(e);
- const zu=platzMachen(s,true);
+ const viel=dgPlatz(g)-g.platz,l=viel>0?g.inv.filter(i=>verkaeuflich(s,i)):[],zu=Math.max(0,viel-l.length); // zu: so viele blieben auch nach dem Verkauf über dem Limit
  if(zu&&!e&&it.r<DCFG.wertvoll||zu>DCFG.reserve){g.inv.splice(g.inv.indexOf(it),1);g.eq=alt;if(!g.voll&&out)out.push({k:'dgVoll'});g.voll=1;return;}
- platzMachen(s);g.life.items++;if(!zu)g.voll=0;dgVer++;if(e)aeNach(s);
- if(out&&it.r>=DCFG.wertvoll&&out.length<2000&&g.inv.includes(it))out.push({k:'dgItem',it});}
+ platzMachen(s,l,viel);g.life.items++;if(!zu)g.voll=0;dgVer++;if(e)aeNach(s);
+ if(out&&out.length<2000&&g.inv.includes(it))out.push({k:'dgItem',it,besser:!!e});} // was davon gemeldet wird, entscheidet die Oberfläche
 const eqIds=eq=>{const e={};for(const k in eq)if(eq[k])e[k]=typeof eq[k]==='object'?eq[k].id:eq[k];return e;};
 /* Jeder Wechsel der Ausrüstung läuft hier durch. Er verschiebt nur, verkauft also nie etwas. Abgelegtes darf in die Reserve;
    passt es auch dort nicht, bleibt alles, wie es war. */
@@ -2002,12 +2021,18 @@ function aeRoh(s,eq,art){
  if(art==='farm'){const f=feind(s.dg.stufe),z=w.respawn+Math.max(1/w.as,f.hp/w.dps);return l(w.coin/z)+.25*l(w.gear*w.chest);}
  if(art==='bal')return l(w.dps)+l(ehp(w,p));
  const g=s.dg.ae.w;return Object.keys(AEW).reduce((a,k)=>a+(g[k]||0)*l(Math.max(1e-9,w[k])),0);}
+/* Wert des Getragenen, gemerkt bis sich etwas an der Figur ändert (dgNeu setzt dW zurück) */
+let aeM={};
+function aeJetzt(s){const w=dgW(s),st=s.dg.stufe,a=aeArt(s);if(aeM.w!==w||aeM.st!==st||aeM.a!==a||aeM.eq!==s.dg.eq)aeM={w,st,a,eq:s.dg.eq,v:aeWert(s,s.dg.eq)};return aeM.v;}
+/* Ist a in keinem Wert besser als b (gleiche Art)? Dann erübrigt sich die volle Rechnung, das trifft bei vielen Funden zu. */
+function schwaecher(a,b){if(!b||a.t!==b.t||(a.e||0)>(b.e||0))return false;for(let i=0;i<a.s.length;i++){const j=b.s.findIndex(x=>x[0]===a.s[i][0]);if(j<0||iWert(a,i)>iWert(b,j))return false;}return true;}
 /* Beste Ausrüstung mit diesem Item, oder null. Einhänder und Schild gegen Zweihänder wird immer als Paar verglichen. */
 function aeProbe(s,it){
+ if(schwaecher(it,dgHat(s,s.dg.eq[DTYP[it.t].slot])))return null;
  const g=s.dg,halt=g.eq.haupt&&dgHat(s,g.eq.haupt),kand=[mitItem(s,g.eq,it)];
  if(halt?.t==='sw2'&&(it.t==='sw1'||it.t==='schild')){const t=it.t==='sw1'?'schild':'sw1';
   for(const x of g.inv.filter(x=>x.t===t).sort((a,b)=>iScore(b)-iScore(a)).slice(0,3))kand.push(mitItem(s,mitItem(s,g.eq,it),x));}
- let v=aeWert(s,g.eq),b=null;for(const e of kand){const x=aeWert(s,e);if(x>v+1e-9){v=x;b=e;}}return b;}
+ let v=aeJetzt(s),b=null;for(const e of kand){const x=aeWert(s,e);if(x>v+1e-9){v=x;b=e;}}return b;}
 /* Nach einem Wechsel durch Auto Equip. Ein gespeichertes Loadout ändert sich dabei nur, wenn der Spieler das dort eingeschaltet hat. */
 function aeNach(s){const g=s.dg,l=g.lo[g.loAkt];if(l&&l.auto)l.eq={...g.eq};dgNeu();}
 const aeAn=s=>!!s.dg.ae.an&&mi(s,'ae')&&!s.dg.ar&&autosFrei(s);
@@ -2016,7 +2041,10 @@ function aeAlles(s){if(!aeAn(s))return;const b=dgBest(s,eq=>aeWert(s,eq));if(aeW
 
 /* ---- Loadouts ---- lo: [{n, eq, ae, auto: 1 = Auto Equip aktualisiert es}], loAkt: zuletzt geladenes, loAr: 1 = für die Arena wechseln, vorAr: Ausrüstung vor der Arena */
 const LOMAX=3,LONAME=['Progression','Farming','Arena'],loFrei=(s,i)=>mi(s,'lo'+(i+1));
-const imLoadout=(g,id)=>g.lo.some(l=>Object.values(l.eq).includes(id))||!!g.vorAr&&Object.values(g.vorAr).includes(id);
+/* IDs in Loadouts, einmal je Änderung am Inventar gesammelt: Bei großen Loot-Mengen wird das tausendfach gefragt */
+let loM={v:-1};
+function loIds(g){if(loM.g!==g||loM.v!==dgVer)loM={g,v:dgVer,ids:new Set([...g.lo.flatMap(l=>Object.values(l.eq)),...Object.values(g.vorAr||{})])};return loM.ids;}
+const imLoadout=(g,id)=>loIds(g).has(id);
 function loSpeichern(s,i){const g=s.dg;if(!loFrei(s,i)||g.ar)return false;Object.assign(g.lo[i],{eq:{...g.eq},ae:JSON.parse(JSON.stringify(g.ae))});g.loAkt=i;dgVer++;return true;}
 /* Fehlt ein Item inzwischen, bleibt in diesem Slot, was gerade getragen wird */
 function loEq(s,i){const g=s.dg,l=g.lo[i].eq,e={};for(const[k]of SLOTS){const id=l[k]&&dgHat(s,l[k])?l[k]:l[k]?g.eq[k]:0;if(id)e[k]=id;}if(e.neben&&dgHat(s,e.haupt)?.t==='sw2')delete e.neben;return e;}
@@ -2035,7 +2063,8 @@ const loGleich=(s,i)=>{const a=s.dg.lo[i].eq,b=s.dg.eq;return SLOTS.every(([k])=
 const darfWeg=(s,it)=>!it.lock&&!(s.dg.ea.an&&s.dg.ea.id===it.id)&&!dgTraegt(s,it.id)&&!imLoadout(s.dg,it.id);
 const behaeltE=it=>(it.e||0)>ENCH_WEG;
 /* Beide Seiten voll ausgebaut; ein übertragbares Enchantment des Getragenen zieht im Vergleich mit um */
-function nuetzlich(s,it){const g=s.dg,voll=x=>({...x,u:iMax(x)}),e={},da=dgHat(s,g.eq[DTYP[it.t].slot]);if(da&&da.t===it.t&&behaeltE(da))it={...it,e:Math.max(it.e||0,da.e)};for(const k in g.eq){const x=dgHat(s,g.eq[k]);if(x)e[k]=voll(x);}const n=mitItem(s,e,voll(it));return aeWert(s,n,'bal')>aeWert(s,e,'bal')+1e-9;}
+let nuM={};
+function nuetzlich(s,it){const g=s.dg,voll=x=>({...x,u:iMax(x)}),e={},da=dgHat(s,g.eq[DTYP[it.t].slot]);if(da&&da.t===it.t&&behaeltE(da))it={...it,e:Math.max(it.e||0,da.e)};if(da&&schwaecher(voll(it),voll(da)))return false;for(const k in g.eq){const x=dgHat(s,g.eq[k]);if(x)e[k]=voll(x);}const w=dgW(s);if(nuM.w!==w||nuM.st!==g.stufe||nuM.eq!==g.eq)nuM={w,st:g.stufe,eq:g.eq,v:aeWert(s,e,'bal')};const n=mitItem(s,e,voll(it));return aeWert(s,n,'bal')>nuM.v+1e-9;}
 function autoWeg(s,it){const g=s.dg,v=g.vf;if(!mi(s,'verk')||!autosFrei(s)||!g.verk[it.r]||v.typ[it.t]||behaeltE(it)||it.lock)return false;
  if(mi(s,'vq')){if(v.q&&iQual(it)>=v.q)return false;const alt=v.sc&&dgHat(s,g.eq[DTYP[it.t].slot]);if(alt&&iScore(it)>=iScore(alt)*v.sc/100)return false;}
  if(mi(s,'vplus')&&it.s.some(x=>v.st[x[0]]))return false;
@@ -2144,7 +2173,7 @@ function eAn(s,id,r){const g=s.dg,it=dgHat(s,id);if(!it||s.asc<6||g.ar||!(g.sto[
 /*>>> src/dungeon-ui.js *//* ==========================================================================
    DUNGEON-OBERFLÄCHE. Liest nur s.dg und ruft die Funktionen aus dungeon.js auf, rechnet selbst nichts Spielrelevantes.
    Wird vor ui.js geladen: Hier stehen nur Definitionen, ausgeführt wird erst beim Rendern.
-   dungeonArt() liefert Icons für den Atlas ART, figurSvg()/feindSvg() die Figuren. Beides lässt sich austauschen, ohne den Kampf anzufassen.
+   dungeonArt() liefert Icons für den Atlas ART, pixelHero() und pixelRoom() die Figuren. Beides lässt sich austauschen, ohne den Kampf anzufassen.
    ========================================================================== */
 
 /* ---- Icons ---- */
@@ -2176,37 +2205,6 @@ const DRUNEFARBE=['c9d2e6','6fe08a','8fa9cc','7fe9ff','ffc64a','a06bff','ff5b4d'
  'b8c4dc','c9a06a','fff0a8','e58bff','8affec','8f9bff','7fd0ff','ffb3d1','a4ff7a','ff7a5c','fff6d0'];
 const DGSIGN={dmg:'sw1',hp:'d_hp',def:'schild',as:'blitz',cc:'klee',cd:'power',coin:'dcoin',chest:'chest2',gear:'brust',rs:'uhr',gem:'dgem',hits:'sw2',kills:'challenge',stage:'asc',speed:'blitz',luck:'klee',bulk:'steine'};
 
-/* ---- Figuren ----
-   Ebenen von hinten nach vorn: Körper, Boots, Chestplate, Helmet, dann Schild und Schwert oder Zweihänder.
-   Jede Ebene ist eine Funktion von der Farbe ihrer Rarity. Ring und Amulet haben keine Ebene. */
-const FIG=(()=>{const P=(d,f,o='')=>`<path d="${d}" fill="${f}"${o}/>`,R=' stroke="#100f21" stroke-width="2" stroke-linejoin="round"',H='#ffffff4d',D='#0c0a2255';
- const arm={eins:P('M78 50L88 58L93 74L86 78L76 63Z','#565a8c',R)+P('M86 70L94 72L93 80L85 79Z','#e9b48f',R),
-  zwei:P('M42 50L36 60L56 80L62 73L48 60Z','#4a4d78',R)+P('M78 50L82 62L68 82L62 74L72 60Z','#565a8c',R)+P('M55 72L69 72L68 83L56 83Z','#e9b48f',R)};
- return{
-  basis:zwei=>P('M47 86L59 90L57 126L44 126Z','#3a3c61',R)+P('M61 90L73 86L76 126L63 126Z','#34365a',R)+P('M43 124H58V132H39Z','#5b3f35',R)+P('M63 124H77L81 132H62Z','#5b3f35',R)
-   +(zwei?'':P('M42 50L33 57L30 76L38 79L45 62Z','#4a4d78',R)+P('M30 72L38 74L37 82L29 80Z','#e9b48f',R))
-   +P('M42 48L60 43L78 48L74 88L60 94L46 88Z','#565a8c',R)+P('M42 48L60 43V94L46 88Z',H)
-   +P('M47 18L60 11L73 18L74 34L60 45L46 34Z','#f0bf9a',R)+P('M60 11L73 18L74 34L60 45Z','#c9865e55')+P('M45 22L47 13L60 6L74 13L75 22L66 18L56 20Z','#6b4030',R)+P('M53 26H57V31H53ZM64 26H68V31H64Z','#1a1430'),
-  stiefel:c=>P('M42 106L58 107L58 132H37L42 124Z',c,R)+P('M62 107L77 106L78 124L83 132H62Z',c,R)+P('M42 106L49 106V132H37L42 124Z',H)+P('M62 107L68 107V132H62Z',H)+P('M37 128H58V132H37ZM62 128H83V132H62Z',D),
-  brust:c=>P('M36 48L50 42L60 50L70 42L84 48L79 63L75 87L60 93L45 87L41 63Z',c,R)+P('M36 48L50 42L60 50V93L45 87L41 63Z',H)+P('M46 78L60 83L74 78L75 87L60 93L45 87Z',D)+P('M60 57L66 64L60 72L54 64Z','#fff6c8',R),
-  helm:c=>P('M43 36L44 17L60 5L76 17L77 36L70 40L70 27L60 24L50 27V40Z',c,R)+P('M43 36L44 17L60 5V24L50 27V40Z',H)+P('M57 1H63L62 18H58Z','#ffd873',R),
-  schild:c=>`<g transform="translate(-2 4)">${P('M15 54L34 48L52 54L50 77L34 93L17 77Z',c,R)+P('M34 48V93L17 77L15 54Z',H)+P('M34 58L42 67L34 79L26 67Z','#1d1836',' stroke="#fff8" stroke-width="1.5"')}</g>`,
-  sw1:c=>`<g transform="rotate(24 90 76)">${P('M85 72V34L90 20L95 34V72Z',c,R)+P('M90 20V72H85V34Z','#ffffff80')+P('M78 72H102V78H78Z','#ffd873',R)+P('M87 78H93V90H87Z','#6b4030',R)}</g>`,
-  sw2:c=>`<g transform="rotate(36 62 78)">${P('M53 72L50 12L62 -6L74 12L71 72Z',c,R)+P('M62 -6V72H53L50 12Z','#ffffff73')+P('M62 8V64','none',' stroke="#1d1836" stroke-width="2.4"')+P('M40 72H84L78 80H46Z','#ffd873',R)+P('M58 80H66V100H58Z','#6b4030',R)}</g>`,
-  arm};})();
-function figurSvg(eq){const f=t=>eq[t]&&DRAR[eq[t].r].c,zwei=eq.haupt?.t==='sw2';
- return`<svg class="figur" viewBox="0 -12 124 150" aria-hidden="true">${FIG.basis(zwei)}${f('stiefel')?FIG.stiefel(f('stiefel')):''}${f('brust')?FIG.brust(f('brust')):''}${f('helm')?FIG.helm(f('helm')):''}${zwei?FIG.sw2(f('haupt'))+FIG.arm.zwei:(eq.haupt?FIG.sw1(f('haupt')):'')+FIG.arm.eins+(f('neben')?FIG.schild(f('neben')):'')}</svg>`;}
-/* Gegner: vier Bauarten im Wechsel, die Farbe ändert sich alle 10 Stufen, Bosse haben eine eigene Form */
-const FEINDFARBE=['#5fc9a0','#7f9bff','#d77bff','#ff8a5c','#ffcb52','#ff5f86','#58d8f5','#b9c2d6'],FEINDNAME=['Slime','Golem','Bat','Shardling'],BOSSNAME=['Warden','Cave King','Gatekeeper','Crystal Lord'];
-const feindName=st=>istBoss(st)?BOSSNAME[(st/10-1)%4]:FEINDNAME[(st-1)%4];
-function feindSvg(st,arena){const P=(d,f,o='')=>`<path d="${d}" fill="${f}"${o}/>`,R=' stroke="#100f21" stroke-width="2" stroke-linejoin="round"',H='#ffffff4d',D='#0c0a2266',c=arena?'#c9b6ff':FEINDFARBE[Math.floor((st-1)/10)%FEINDFARBE.length],auge=(x,y,z=5)=>P(`M${x} ${y}L${x+z} ${y+z*.6}L${x} ${y+z*1.2}L${x-z} ${y+z*.6}Z`,'#fff4b8',R);
- const arten=[()=>P('M16 132L22 98L42 76L74 72L98 94L106 132Z',c,R)+P('M22 98L42 76L52 104L34 132H16Z',H)+P('M74 72L98 94L106 132H78L70 104Z',D)+auge(48,98)+auge(74,98)+P('M50 116H74L62 123Z','#1a1430'),
-  ()=>P('M32 132V104H52V132ZM70 132V104H90V132Z',c,R)+P('M26 60L46 46H78L96 60L90 106H32Z',c,R)+P('M26 60L46 46L52 106H32Z',H)+P('M10 66L26 58L28 100L12 106ZM96 58L112 66L110 106L94 100Z',c,R)+P('M44 26L62 18L80 26V46H44Z',c,R)+P('M62 18L80 26V46H62Z',D)+auge(54,31,4)+auge(70,31,4)+P('M61 62L72 76L61 92L50 76Z','#fff4b8',R),
-  ()=>P('M46 62L8 34L16 74L4 92L44 88ZM78 62L116 34L108 74L120 92L80 88Z',c,R)+P('M46 62L8 34L16 74Z',H)+P('M116 34L108 74L78 62Z',D)+P('M42 60L50 42L56 52H68L74 42L82 60L78 96L62 112L46 96Z',c,R)+P('M50 42L56 52L62 112L46 96L42 60Z',H)+auge(54,66)+auge(72,66)+P('M54 84L58 92L62 84L66 92L70 84Z','#fff'),
-  ()=>P('M62 18L84 58L78 104L62 128L44 104L38 58Z',c,R)+P('M62 18V128L44 104L38 58Z',H)+P('M22 74L34 62L36 90L24 98ZM102 74L88 62L88 90L100 98Z',c,R)+auge(52,64)+auge(74,64)+P('M62 84L70 92L62 102L54 92Z',D)],
-  boss=()=>P('M28 132L34 108H54V132ZM70 132V108H90L96 132Z',c,R)+P('M14 58L40 40H84L110 58L100 112H24Z',c,R)+P('M14 58L40 40L48 112H24Z',H)+P('M84 40L110 58L100 112H80Z',D)+P('M0 70L16 54L22 104L6 116ZM124 70L108 54L102 104L118 116Z',c,R)+P('M36 24L18 -8L44 8ZM88 24L106 -8L80 8Z','#fff4d6',R)+P('M36 14L62 2L88 14L84 44L62 54L40 44Z',c,R)+P('M36 14L62 2V54L40 44Z',H)+auge(50,22,6)+auge(74,22,6)+P('M48 40L54 34L62 40L70 34L76 40L62 48Z','#1a1430')+P('M62 62L78 80L62 100L46 80Z','#ff5f86',R);
- return`<svg class="figur" viewBox="0 -12 124 150" aria-hidden="true">${arena||istBoss(st)?boss():arten[(st-1)%4]()}</svg>`;}
-
 /* ---- Bausteine ---- */
 let dgSeite='battle',dgAuswahl=null,dgSort='score',dgFilter='alle',dgLetzteTruhe=null,drSicht='samm',drWahl=null;
 const DGSEITEN=[['battle','Battle','challenge'],['gear','Equipment','brust_2'],['up','Upgrades','balken'],['chests','Chests','chest2'],['runes','Runes','dr_monarch'],['arena','Arena','menu-Achievements'],['ench','Enchant','ench']];
@@ -2226,7 +2224,7 @@ function dgBar(a){const g=s.dg,k=g.kampf,A=g.ar;switch(a[1]){case'strike':{const
 function dgBattle(){const g=s.dg,w=dgW(s),k=g.kampf||{hp:w.hp,f:1,fx:1,re:0},f=feind(g.stufe),red=schutz(w.def,f.kraft),boss=istBoss(g.stufe),q=yieldsFor(s,g.stufe);
  return`<div class="dgkampf"><section class="pane"><div class="kopf dgstufe"><button class="klein pf" data-a="dgStufe" data-v="${g.stufe-10}"${g.stufe<=1?' disabled':''} aria-label="10 Stufen zurück">«</button><button class="klein pf" data-a="dgStufe" data-v="${g.stufe-1}"${g.stufe<=1?' disabled':''} aria-label="Stufe zurück">‹</button><h3>Stage ${g.stufe}${boss?' · Boss':''}</h3><button class="klein pf" data-a="dgStufe" data-v="${g.stufe+1}"${g.stufe>=g.max?' disabled':''} aria-label="Stufe vor">›</button><button class="klein pf" data-a="dgStufe" data-v="${g.stufe+10}"${g.stufe>=g.max?' disabled':''} aria-label="10 Stufen vor">»</button><small>Höchste ${g.max}</small>
  <div class="wahl"><button data-a="dgFarm" data-v="" aria-pressed="${!g.farm}">Auto Progress</button><button data-a="dgFarm" data-v="1" aria-pressed="${!!g.farm}">Farm Stage</button></div>
-</div>
+</div>${dgZiel(g,true)}
  ${pixelRoom(g,w)}
  <div class="dgloot gruen">HP ${breit('dg:p',kurz(Math.max(0,k.hp))+' / '+kurz(w.hp))}
  <div class="dglohn"><span>${sym('dcoin','mini')}+${kurz(q.coins)}</span><span>${sym('brust_2','mini')}${prozent(q.gear)}</span><span>${sym('chest0','mini')}${prozent(q.chest)}</span><span>×${kommaZ(q.n)} Loot</span></div></div>
@@ -2265,7 +2263,7 @@ const permName=id=>PERM.find(p=>p.id===id).n;
 function truhenBeute(x){const l=x.arten.map((n,i)=>n?`${kurz(n)} ${CHEST[i].n.split(' ')[0]}`:'').filter(Boolean);
  return`<div class="pane truhenneu" role="status"><b>${kurz(x.n)} ${x.n===1?'Chest':'Chests'}</b><span>+${kurz(x.gems)} ${sym('dgem','mini')}</span>${x.tok?`<span>+${kurz(x.tok)} ${sym('dtok','mini')}</span>`:''}${l.length>1?`<small>${l.join(', ')}</small>`:''}${x.neu.map(([id,i])=>`<b class="mint">${permName(id)} aus ${CHEST[i].n}</b>`).join('')}</div>`;}
 function dgChests(){const g=s.dg,x=dgLetzteTruhe,tw=mischung(CHESTW,g.stufe),f=tokMal(g),mult=gemMal(g),auf=mi(s,'auf'),ench=s.asc>=6;
- return`<div class="fuseTitle truhenkopf"><div class="wahl"><button class="pp" data-a="dgOpenAlle"${g.chests.some(n=>n)?'':' disabled'}>Alle öffnen</button>${mult>1?`<small>Gems ${faktor(mult)}</small>`:''}${ench&&f>1?`<small>Enchant Stones ${faktor(f)}</small>`:''}</div>${auf?`<div class="wahl"><small>Auto Open</small>${wk('dgAuf','alle','Alle an',g.auf.every(x=>x))}${wk('dgAuf','','Alle aus',!g.auf.some(x=>x))}</div>`:mileZu('auf')}</div>
+ return`<div class="truhenkopf"><div class="wahl"><button class="pp" data-a="dgOpenAlle"${g.chests.some(n=>n)?'':' disabled'}>Alle öffnen</button>${mult>1?`<small>Gems ${faktor(mult)}</small>`:''}${ench&&f>1?`<small>Enchant Stones ${faktor(f)}</small>`:''}</div>${auf?`<div class="wahl"><small>Auto Open</small>${wk('dgAuf','alle','Alle an',g.auf.every(x=>x))}${wk('dgAuf','','Alle aus',!g.auf.some(x=>x))}</div>`:mileZu('auf')}</div>
  ${x?truhenBeute(x):''}
  <div class="dgtruhen">${CHEST.map((c,i)=>{const n=g.chests[i],[a,b]=chestGems(s,i),p=PERM.filter(p=>g.perm[p.id]&&g.perm[p.id][i]).length;return`<section class="pane${n?'':' leer'}">${sym('chest'+i)}<h3>${c.n}</h3><b>${kurz(n)}</b><p>${kurz(a)} bis ${kurz(b)} ${sym('dgem','mini')}</p>${ench?`<p title="Grundchance ${prozent(TOK[i][0])}">Ø ${kommaZ(tokWirklich(s,i),3)} ${sym('dtok','mini')}</p>`:''}<div class="wahl">${[['1','1'],['10','10'],['alle','Alle']].map(([v,t])=>`<button data-a="dgOpen" data-k="${i}" data-v="${v}"${n>=(v==='10'?10:1)?'':' disabled'}>${t}</button>`).join('')}${auf?wk('dgAuf',i,'Auto',g.auf[i]):''}</div><dl class="fliste">${dgZeile('Geöffnet',kurz(g.chN[i]))}${dgZeile('Permanent',p===PERM.length?`<span class="mint">${p} / ${PERM.length}</span>`:`${p} / ${PERM.length}`)}${dgZeile(`Stage ${g.stufe}`,prozent(tw[i]))}${ench?dgZeile('Stone-Chance',prozent(TOK[i][0])):''}</dl></section>`;}).join('')}</div>
  <div class="dgscroll"><table class="erzt dgmatrix"><thead><tr><th>Permanent</th><th>Aktuell</th>${CHEST.map((c,i)=>`<th>${sym('chest'+i,'mini')}</th>`).join('')}</tr></thead><tbody>${PERM.map(p=>{const z=permZahl(g,p.id),e=permWert(g,p.id);return`<tr><td>${sym(DGSIGN[p.id],'mini')} ${p.n}</td><td>${z?(p.w>=1?'+'+e:'+'+prozent(e)):'–'}</td>${CHEST.map((_,i)=>`<td>${g.perm[p.id]&&g.perm[p.id][i]?sym('ok','mini'):`<span class="matt">1 / ${kurz(1/p.p)}</span>`}</td>`).join('')}</tr>`;}).join('')}</tbody></table></div>`;}
@@ -2370,11 +2368,13 @@ function pixelHero(eq){
  return `<div class="paperHero" aria-hidden="true">${legs}${layer(arms)}${body}${layer(guards)}${sword}${layer(hand(122,283)+hand(378,293))}${eq.neben?part(6,eq.neben.r,305,203,163,167):''}</div>`;
 }
 /* Was gerade gespielt wird und warum es vom gewählten Ziel abweicht */
-function dgZiel(g){const ziel=g.farm?g.ziel||g.stufe:g.max,weg=g.stufe<ziel,n=g.zurueck;
- return`${g.farm||weg?`<p class="dgziel">${g.farm?'Farm-Ziel':'Ziel'}: Stage ${ziel}${weg?`<br><b>Gerade Stage ${g.stufe} nach einer Niederlage</b>${g.farm&&!g.rueck?'':`<br>Zurück nach ${Math.max(1,n)} ${n>1?'Siegen':'Sieg'}`}`:''}</p>`:''}${g.farm?`<button class="klein" data-a="dgRueck" aria-pressed="${!!g.rueck}">Von selbst zurück: ${g.rueck?'an':'aus'}</button>`:''}`;}
+function dgZiel(g,oben){const ziel=g.farm?g.ziel||g.stufe:g.max,weg=g.stufe<ziel,n=g.zurueck;
+ const t=`${g.farm?'Farm-Ziel':'Ziel'}: Stage ${ziel}`;
+ if(oben)return weg?`<p class="dgziel oben">${t}. <b>Gerade Stage ${g.stufe} nach einer Niederlage.</b>${g.farm&&!g.rueck?'':` Zurück nach ${Math.max(1,n)} ${n>1?'Siegen':'Sieg'}`}</p>`:'';
+ return`${g.farm&&!weg?`<p class="dgziel">${t}</p>`:''}${g.farm?`<button class="klein" data-a="dgRueck" aria-pressed="${!!g.rueck}">Von selbst zurück: ${g.rueck?'an':'aus'}</button>`:''}`;}
 /* Meldungen aus dem Kampf */
 let vollZ=-1e9;
-function dgEvent(e){if(e.k==='dgItem')toast(`${itemName(e.it)} gefunden!`);else if(e.k==='dgRune'){const r=DRALLE.find(x=>x.id===e.id);if(r.x>=50)toast(`Neue Dungeon Rune: ${r.n}`);}else if(e.k==='dgSkip');else if(e.k==='dgPerm')toast(`${permName(e.id)} aus ${CHEST[e.i].n}`);else if(e.k==='dgVoll'){if(performance.now()-vollZ>6e5){vollZ=performance.now();toast('Inventar voll: Es fällt kein Equipment mehr');}}else if(e.k==='dgEnch')toast(e.it&&(e.it.e||0)>=s.dg.ea.ziel?`${DRAR[e.it.e-1].n} ${ENCH[e.it.t].n} nach ${kurz(e.n)} Rolls`:`Auto Enchant beendet, ${kurz(e.n)} Rolls`);else if(e.k==='arena')toast(`Arena: ${kurz(e.p)}${e.rekord?', neuer Highscore!':''}`);else return false;return true;}
+function dgEvent(e){if(e.k==='dgItem'){const m=OPT.mItem;if(m==='besser'?e.besser:m!=='aus'&&e.it.r>=+m)toastSammel('item',`${itemName(e.it)} gefunden`,e.it.r+(e.besser?.5:0));}else if(e.k==='dgRune'){const r=DRALLE.find(x=>x.id===e.id);if(OPT.mRune==='alle'||OPT.mRune==='selten'&&r.x>=50)toast(`Neue ${DRELIK.includes(r)?'Relic':'Dungeon'} Rune: ${r.n}`);}else if(e.k==='dgSkip');else if(e.k==='dgPerm')OPT.mChest&&toastSammel('perm',`${permName(e.id)} aus ${CHEST[e.i].n}`,e.i);else if(e.k==='dgVoll'){if(performance.now()-vollZ>6e5){vollZ=performance.now();toast('Inventar voll: Es fällt kein Equipment mehr');}}else if(e.k==='dgEnch')OPT.mEnch&&toast(e.it&&(e.it.e||0)>=s.dg.ea.ziel?`${DRAR[e.it.e-1].n} ${ENCH[e.it.t].n} nach ${kurz(e.n)} Rolls`:`Auto Enchant beendet, ${kurz(e.n)} Rolls`);else if(e.k==='arena')toast(`Arena: ${kurz(e.p)}${e.rekord?', neuer Highscore!':''}`);else return false;return true;}
 
 const keinPlatz=()=>{if(!s.dg.ar)toast('Inventar voll: Verkauf erst ein Item');};
 /* ---- Klicks ---- */
@@ -2509,7 +2509,7 @@ const AUSBAUACT={
  fSicht(d){fSicht=d.v;$('#inhalt').scrollTop=0;},gSicht(d){gSicht=d.v;$('#inhalt').scrollTop=0;},
  loLaden(d){if(!loLaden(s,+d.v))keinPlatz();},loAuto(d){const[i,x]=d.v.split(':');s.dg.lo[i].auto=x?1:0;},loSave(d){const i=+d.v,tat=()=>{if(loSpeichern(s,i))toast(`${s.dg.lo[i].n} gespeichert`);};if(!loVoll(s,i))return tat();dialog({titel:'Loadout aktualisieren?',ja:'Aktualisieren',text:'<p>Deine jetzige Ausrüstung ersetzt das gespeicherte Loadout.</p>',tat});},
  loLeer(d){loLeeren(s,+d.v);},loAr(d){s.dg.loAr=d.v?1:0;},loArI(d){s.dg.loArI=+d.v;},
- aeAn(d){s.dg.ae.an=d.v?1:0;aeAlles(s);},aeArt(d){if(AEQ[d.v]){s.dg.ae.art=d.v;aeAlles(s);}},aeW(d){const[k,x]=d.v.split(':');s.dg.ae.w[k]=+x;aeAlles(s);},
+ aeAn(d){s.dg.ae.an=d.v?1:0;aeAlles(s);},aeArt(d){if(AEQ[d.v]){s.dg.ae.art=d.v;aeAlles(s);}},aeW(d){const[k,x]=d.v.split(':');s.dg.ae.w[k]=+x;dgNeu();aeAlles(s);},
  vfB(d){s.dg.vf.besser=d.v?1:0;},vfT(d){const t=s.dg.vf.typ;if(t[d.v])delete t[d.v];else t[d.v]=1;},vfQ(d){s.dg.vf.q=+d.v;},vfS(d){s.dg.vf.sc=+d.v;},vfW(d){const t=s.dg.vf.st;if(t[d.v])delete t[d.v];else t[d.v]=1;},
  /* Mine */
  mHin(d){const v=besteTiefen(s)[d.v];if(v&&mi(s,'mhin'))handTiefe(v.d);},mFarm(d){const a=s.mineAuto;a.idx=0;a.ziel=a.ziel===d.v?'':d.v;mineAutoZ=1;},mIdx(){const a=s.mineAuto;a.idx=a.idx?0:1;a.ziel='';mineAutoZ=1;}
@@ -2597,8 +2597,10 @@ let s,key=KEY,tab='steine',feed=[],lastT=Date.now(),lastGlyph='0_0',flash=0,dead
 let tempo=1; // Spielgeschwindigkeit, nur der Testmodus ändert sie
 
 /* Einstellungen gelten für das Gerät und liegen getrennt vom Spielstand */
-const OPT_KEY='button-runes-neu-opt',OPT={zahl:'kurz',ruhig:false,groupDmg:false,perf:false};
-function ladeOpt(){try{const o=JSON.parse(localStorage.getItem(OPT_KEY))||{};if(ZAHLFORMAT.some(z=>z[0]===o.zahl))OPT.zahl=o.zahl;OPT.groupDmg=o.groupDmg===true;OPT.ruhig=o.ruhig===true;OPT.perf=o.perf===true;}catch(e){}optKlassen();}
+const OPT_KEY='button-runes-neu-opt',OPT={zahl:'kurz',ruhig:false,groupDmg:false,perf:false,mItem:'4',mRune:'selten',mChest:true,mEnch:true};
+/* Meldungen: mItem Mindest-Rarity 0 bis 5, 'besser' oder 'aus'. mRune: neue Runen und Packs. */
+const MITEM=[['0','Alle'],...[2,3,4].map(r=>[String(r),`Ab ${DRAR[r].n}`]),['besser','Nur Verbesserungen'],['5','Nur Mythic und Divine'],['aus','Aus']],MRUNE=[['alle','Alle neuen'],['selten','Nur seltene'],['aus','Aus']];
+function ladeOpt(){try{const o=JSON.parse(localStorage.getItem(OPT_KEY))||{};if(ZAHLFORMAT.some(z=>z[0]===o.zahl))OPT.zahl=o.zahl;OPT.groupDmg=o.groupDmg===true;OPT.ruhig=o.ruhig===true;OPT.perf=o.perf===true;if(MITEM.some(x=>x[0]===o.mItem))OPT.mItem=o.mItem;if(MRUNE.some(x=>x[0]===o.mRune))OPT.mRune=o.mRune;OPT.mChest=o.mChest!==false;OPT.mEnch=o.mEnch!==false;}catch(e){}optKlassen();}
 /* Performance Mode spart nur an der Anzeige: weniger Aufbauten, keine Schatten und Bewegungen, Schaden zusammengefasst. Gerechnet wird immer jedes Bild gleich genau. */
 function optKlassen(){const c=document.documentElement.classList;c.toggle('ruhig',ruhig());c.toggle('perf',OPT.perf);}
 const TAKT=()=>OPT.perf?300:120,buendeln=()=>OPT.groupDmg||OPT.perf;
@@ -2797,6 +2799,9 @@ function morph(a,b){let o=a.firstChild,n=b.firstChild;
  while(o){const o2=o.nextSibling;o.remove();o=o2;}}
 function put(el,h){if(el._h===h)return;el._h=h;const t=document.createElement('template');t.innerHTML=h;morph(el,t.content);domNeu();}
 function toast(t){const d=document.createElement('div');d.textContent=t;$('#toast').appendChild(d);while($('#toast').children.length>3)$('#toast').firstChild.remove();setTimeout(()=>d.remove(),4200);}
+/* Sammelt gleichartige Funde kurz und zeigt sie als eine Meldung: der beste mit Namen, der Rest als Zahl. wert: höher ist besser */
+const sammel={};
+function toastSammel(art,text,wert){const m=sammel[art]||(sammel[art]={n:0,wert:-1});m.n++;if(wert>m.wert){m.wert=wert;m.text=text;}if(m.n===1)setTimeout(()=>{delete sammel[art];toast(m.text+(m.n>1?` und ${kurz(m.n-1)} ${m.n>2?'weitere':'weiteres'}`:''));},art==='sofort'?0:900);}
 
 /* ---- Dialoge ----
    dialog({titel, text, ja, tat, gefahr}) fragt nach, nur tat() führt etwas aus. text darf eine Funktion sein, dann bleibt er aktuell.
@@ -3031,7 +3036,7 @@ function vBoni(){const l=BREAKDOWN.filter(k=>bdDa(s,k)),d=U.dungeon(s)?BD_DG.map
 function vOpt(){if(osicht==='auto')return vAutos();if(osicht==='boni')return vBoni();const tasten=TABS.filter(t=>t[2]()).map(t=>`${tabTaste(t)} ${t[1]}`).join(', ');
  return`<p>Spielzeit ${dur(s.t)}, ${fmt(s.rolls,1)} Runen gerollt, ${fmt(s.presses,1)} Buttons gedrückt.</p>
 <h3>${sym('display','mini')}Anzeige</h3><div class="wahl"><small>Zahlen</small>${ZAHLFORMAT.map(z=>wahl('zahl',z[0],`${z[1]} ${z[2]}`)).join('')}</div><div class="wahl"><small>Animationen</small>${wahl('ruhig',false,'An')}${wahl('ruhig',true,'Aus')}</div>
-<div class="wahl"><small>Schaden zusammenfassen</small>${wahl('groupDmg',true,'An')}${wahl('groupDmg',false,'Aus')}</div><div class="wahl"><small>Performance Mode</small>${wahl('perf',true,'An')}${wahl('perf',false,'Aus')}</div><h3>${sym('save','mini')}Spielstand</h3><textarea id="code" aria-label="Code des Spielstands" spellcheck="false"></textarea><p class="fehler" role="alert">${codeFehler}</p><div class="wahl"><button data-a="export">Code kopieren</button><button data-a="import">Code laden</button><button data-a="reset">Neu anfangen</button></div><div class="wahl"><button data-a="datei">Datei speichern</button><button data-a="dateiLaden">Datei laden</button></div>
+<div class="wahl"><small>Schaden zusammenfassen</small>${wahl('groupDmg',true,'An')}${wahl('groupDmg',false,'Aus')}</div><div class="wahl"><small>Performance Mode</small>${wahl('perf',true,'An')}${wahl('perf',false,'Aus')}</div>${U.dungeon(s)?`<h3>${sym('display','mini')}Meldungen</h3><div class="wahl"><small>Equipment</small>${MITEM.map(x=>wahl('mItem',x[0],x[1])).join('')}</div>`:''}${U.runes(s)?`<div class="wahl"><small>Neue Runen</small>${MRUNE.map(x=>wahl('mRune',x[0],x[1])).join('')}</div>`:''}${U.dungeon(s)?`<div class="wahl"><small>Permanente Chest-Funde</small>${wahl('mChest',true,'An')}${wahl('mChest',false,'Aus')}</div>${s.asc>=6?`<div class="wahl"><small>Enchantments</small>${wahl('mEnch',true,'An')}${wahl('mEnch',false,'Aus')}</div>`:''}`:''}<h3>${sym('save','mini')}Spielstand</h3><textarea id="code" aria-label="Code des Spielstands" spellcheck="false"></textarea><p class="fehler" role="alert">${codeFehler}</p><div class="wahl"><button data-a="export">Code kopieren</button><button data-a="import">Code laden</button><button data-a="reset">Neu anfangen</button></div><div class="wahl"><button data-a="datei">Datei speichern</button><button data-a="dateiLaden">Datei laden</button></div>
 ${sicherungen.length?`<h3>${sym('uhr','mini')}Sicherungen</h3><div class="sich">${sicherungen.map((x,i)=>`<div><span>${wann(x.zeit)} · ${x.grund}<small>${standText(x.stand)}</small></span><button data-a="zurueck" data-v="${i}">Laden</button></div>`).join('')}</div>`:''}
 ${backups.length?`<h3>${sym('save','mini')}Automatische Backups</h3><div class="sich zwei">${backups.map(x=>`<div><span>${wann(x.zeit)}${x.grund?' · '+x.grund:''}<small>${standText(x.stand)}</small></span><button data-a="backup" data-v="${x.i}">Laden</button></div>`).join('')}</div>`:''}
 ${DEV?`<h3>${sym('uhr','mini')}Testmodus</h3><div class="wahl"><button data-a="dev">${DEV.an?'Testmenü öffnen':'Testmodus öffnen'}</button></div>`:''}
@@ -3082,7 +3087,7 @@ function events(out){for(const e of out){
  if(dgEvent(e))continue;
  if(e.k==='rune'){const d=runeDef(e.id),hot=e.first||d[1]/E.luck>HEISS;if(hot||!s.runes[lastGlyph]){lastGlyph=e.id;flash=Date.now()+500;}
   if(hot){feed.unshift({id:e.id,t:e.first?'NEU':kurz(s.runes[e.id])});feed.length=Math.min(feed.length,12);}
-  if(e.first&&d[1]>=600)toast(`Neue Rune: ${d[0]}`);}
+  if(e.first&&(OPT.mRune==='alle'||OPT.mRune==='selten'&&d[1]>=600))toast(`Neue Rune: ${d[0]}`);}
  // Nur von Hand geöffnete melden: Der Auto Drill würde sonst später im Sekundentakt Hinweise auslösen
  else if(e.k==='geo'){if(e.hand)toast(`Geode! ${fmt(e.n,1)} Runen mit ×${CFG.geodeLuck} Luck`);}
  else if(e.k==='kri'){if(e.hand)toast(`Kristall! +${kurz(e.g)} Mining Credits`);}
@@ -3091,7 +3096,7 @@ function events(out){for(const e of out){
 /* ---- Speichern und Sicherungen ---- */
 let speicherFehler=false,sicherungen=[];
 function schreibe(k,v){try{localStorage.setItem(k,v);speicherFehler=false;return true;}catch(e){if(!speicherFehler)toast('Speichern klappt gerade nicht. Kopier dir den Code in den Settings.');speicherFehler=true;return false;}}
-function save(){if(dead)return;s.last=Date.now();schreibe(key,JSON.stringify(s));}
+function save(){if(dead)return;s.last=Date.now()-(abw?Math.round(abw.rest*1000):0);schreibe(key,JSON.stringify(s));}
 /* Sicherungen vor großen Eingriffen. Jeder Anlass hat eigene Plätze: Viele Condenses verdrängen also nie den Stand vor einer Ascension.
    Kennung: [Anlass, Plätze]. Speicherort ist key-sich-Kennung. */
 const SICHER={asc:['vor Ascension',3],rb:['vor Dungeon Rebirth',3],cond:['vor Condense',2],imp:['vor Import',2],wieder:['vor Wiederherstellung',2],neu:['vor Neuanfang',2]};
@@ -3125,7 +3130,7 @@ function autoBackup(now=Date.now()){if(dead||s.t<60||now-backupZeit<30000)return
   // Lange Plätze übernehmen den nächstkürzeren Stand, der kürzeste den jetzigen
   const v=i&&backups.find(b=>b.i===i-1);if(i&&!v)continue;schreibe(backupKey(i),JSON.stringify(v?{zeit:v.zeit,grund:'',stand:v.stand}:{zeit:now,grund:'',stand:s}));ladeBackups();}}
 /* Einziger Weg, den laufenden Spielstand auszutauschen */
-function setzeStand(n){ascPage="overview";dgAuswahl=dgLetzteTruhe=drWahl=null;dgZuletzt={};s=n;dgNeu();E=compute(s);seenTab=s.seen&&typeof s.seen==='object'?{...s.seen}:{};feed=[];sicht=0;for(const k in gewaehlt)delete gewaehlt[k];
+function setzeStand(n){abw=null;ascPage="overview";dgAuswahl=dgLetzteTruhe=drWahl=null;dgZuletzt={};s=n;dgNeu();E=compute(s);seenTab=s.seen&&typeof s.seen==='object'?{...s.seen}:{};feed=[];sicht=0;for(const k in gewaehlt)delete gewaehlt[k];
  lastGlyph=Object.keys(s.runes).sort((a,b)=>runeDef(b)[1]-runeDef(a)[1])[0]||'0_0';gehalten.clear();minenStopp();lastT=Date.now();
  if(tab&&!TABS.find(t=>t[0]===tab)[2]())tab='steine';modus();}
 const verpacke=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
@@ -3152,10 +3157,23 @@ function importiere(text,zeit){let n;codeFehler='';try{n=mergeState(entpacke(tex
  dialog({titel:'Spielstand laden?',ja:'Laden',gefahr:true,text:`<p>Neu: ${standText(n)}</p><p>Jetzt: ${standText(s)}</p>${weg?`<p class="fehler">${weg}</p>`:''}${test&&!(DEV&&DEV.an)?'<p class="fehler">Dieser Stand stammt aus dem Testmodus.</p>':''}<p class="matt">Dein jetziger Stand kommt vorher in die Sicherungen.</p>`,
   tat(){gesichert('imp',undefined,()=>{setzeStand(n);save();const f=$('#code');if(f)f.value='';toast('Spielstand geladen');});}});}
 const notizText=()=>pruefNotiz.length?`${pruefNotiz.length===1?'1 beschädigtes Item lässt':pruefNotiz.length+' beschädigte Items lassen'} sich nicht retten.`:'';
-function offline(sec){const b={r:s.rolls,o:s.life.credits,d:s.life.dust,n:Object.keys(s.disc).length,k:s.dg.life.kills,c:s.dg.life.coins,st:s.dg.max};sec=Math.min(sec,CFG.offlineMax);const out=[];advance(s,sec,out);events(out.filter(e=>e.k==='rune'));$('#toast').innerHTML='';
+/* Lange Abwesenheit wird in Häppchen gerechnet, damit der Browser bedienbar bleibt. abw: {rest, ges, ...} solange das läuft.
+   save() schreibt den Rest mit: Wer mittendrin neu lädt, bekommt genau den noch fehlenden Teil, nichts doppelt und nichts verloren. */
+let abw=null;
+function offline(sec){sec=Math.min(sec,CFG.offlineMax);
+ if(abw){abw.rest=Math.min(CFG.offlineMax,abw.rest+sec);abw.ges=Math.max(abw.ges,abw.rest);return;}
+ abw={rest:sec,ges:sec,out:[],b:abwStand(),extra:''};gehalten.clear();abwRechne(250);
+ if(abw)modal('<h2>Deine Abwesenheit wird berechnet</h2><progress id="abw" max="1" value="0" aria-label="Fortschritt"></progress><p id="abwText"></p>',true);abwZeig();}
+const abwStand=()=>({r:s.rolls,o:s.life.credits,d:s.life.dust,n:Object.keys(s.disc).length,k:s.dg.life.kills,c:s.dg.life.coins,st:s.dg.max,p:PERM.reduce((a,p)=>a+permZahl(s.dg,p.id),0)});
+function abwRechne(ms){const a=abw,ende=performance.now()+ms;
+ do{const dt=Math.min(1,a.rest);step(s,dt,a.out);a.rest-=dt;if(a.out.length>500)a.out=a.out.filter(e=>e.k==='rune').slice(-200);}while(a.rest>1e-6&&performance.now()<ende);
+ if(a.rest<=1e-6){abw=null;abwEnde(a);}}
+function abwZeig(){if(!abw)return;const p=$('#abw');if(p){p.value=1-abw.rest/abw.ges;$('#abwText').textContent=`${dur(abw.ges-abw.rest)} von ${dur(abw.ges)}`;}}
+function abwEnde(a){const b=a.b,sec=a.ges,out=a.out;s.last=lastT=Date.now();events(out.filter(e=>e.k==='rune'));$('#toast').innerHTML='';
  const L=[`${fmt(s.st[0])} Cash liegen bereit.`];if(s.rolls>b.r)L.push(`${fmt(s.rolls-b.r,1)} Runen gerollt${Object.keys(s.disc).length>b.n?`, ${Object.keys(s.disc).length-b.n} davon neu entdeckt`:''}.`);if(s.life.dust-b.d>=1)L.push(`${fmt(s.life.dust-b.d,1)} Rune Dust verdient.`);const o=s.life.credits-b.o;if(o>0)L.push(`Der Auto Drill hat ${fmt(o)} Mining Credits verdient.`);
  if(s.dg.life.kills>b.k)L.push(`Dungeon: ${fmt(s.dg.life.kills-b.k,1)} Siege, +${kurz(s.dg.life.coins-b.c)} Coins${s.dg.max>b.st?`, Stage ${s.dg.max}`:''}.`);
- modal(`<h2>Du warst ${dur(sec)} weg</h2>${L.map(l=>`<p>${l}</p>`).join('')}<button class="gross" data-a="zu">Weiter</button>`);}
+ const p=PERM.reduce((x,p)=>x+permZahl(s.dg,p.id),0)-b.p;if(p>0)L.push(`${p} permanente ${p>1?'Chest-Funde':'Chest-Fund'}.`);
+ modal(`${a.extra}<h2>Du warst ${dur(sec)} weg</h2>${L.map(l=>`<p>${l}</p>`).join('')}<button class="gross" data-a="zu">Weiter</button>`);}
 function druck(i,k){if(!press(s,i,k)||ruhig())return;const e=$(`[data-num="${i}"]`);if(e)e.animate([{transform:'scale(1.16)'},{transform:'none'}],170);}
 const ACT={
  ...DGACT,...AUSBAUACT,msicht(d){msicht=d.v;$('#inhalt').scrollTop=0;},
@@ -3264,11 +3282,12 @@ function start(){
  const away=(Date.now()-last)/1000;if(o&&away>0){if(away>300)offline(away);else advance(s,away,null);}
  if(kaputt)modal(`<h2>Spielstand beschädigt</h2><p>Der gespeicherte Stand ließ sich nicht lesen. Das Spiel beginnt neu, der alte Text bleibt im Browser unter „${KEY}-defekt“ erhalten.</p>${sicherungen.length||backups.length?'<p>In den Settings liegen Sicherungen, die du laden kannst.</p>':''}<button class="gross" data-a="zu">Weiter</button>`);
  else if(notiz)toast(notiz);
- if(ungesichert)modal('<h2>Sicherung fehlgeschlagen</h2><p>Dein Spielstand passt jetzt zur neuen Version, aber der Browser konnte die alte Fassung nicht sichern.</p><button class="gross pp" data-a="datei">Datei speichern</button><button class="gross grau" data-a="zu">Weiter</button>');
+ const warn='<h2>Sicherung fehlgeschlagen</h2><p>Dein Spielstand passt jetzt zur neuen Version, aber der Browser konnte die alte Fassung nicht sichern.</p><button class="gross pp" data-a="datei">Datei speichern</button>';if(ungesichert)if(abw)abw.extra=warn;else modal(warn+'<button class="gross grau" data-a="zu">Weiter</button>');
  save();render();
 }
 function tick(){
  if(dead)return;const now=Date.now(),dt=(now-lastT)/1000;lastT=now;if(dt<=0)return;
+ if(abw){abw.rest=Math.min(CFG.offlineMax,abw.rest+dt);abwRechne(document.hidden?200:35);abwZeig();return;} // die Rechenzeit selbst zählt mit
  if(dt>300&&tempo){offline(dt);return;} // Rechner war im Ruhezustand
  if(tempo){const out=[];advance(s,dt*tempo,out);events(out);}
  minenHalten(now);
@@ -3277,7 +3296,7 @@ start();
 {let p=performance.now();
  // Das nächste Bild wird zuerst angemeldet: Ein einzelner Fehler hält das Spiel so nicht dauerhaft an
  const frame=t=>{requestAnimationFrame(frame);if(!dead){tick();haltTick(performance.now());if(renderNeu)render();minenBild();live(Math.min(.1,(t-p)/1000));if(DEV)DEV.bild(t-p);}p=t;};requestAnimationFrame(frame);
- setInterval(()=>{if(document.hidden)tick();},250);{let r=0;setInterval(()=>{const n=performance.now();if(!dead&&n-r>=TAKT()-20){r=n;render();}},60);}setInterval(()=>{save();autoBackup();},10000);}
+ setInterval(()=>{if(document.hidden)tick();},250);{let r=0;setInterval(()=>{const n=performance.now();if(!dead&&!abw&&n-r>=TAKT()-20){r=n;render();}},60);}setInterval(()=>{save();autoBackup();},10000);}
 /*<<< src/ui.js */
 /*>>> src/dev.js */
 /* ==========================================================================

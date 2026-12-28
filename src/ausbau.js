@@ -87,12 +87,18 @@ function aeRoh(s,eq,art){
  if(art==='farm'){const f=feind(s.dg.stufe),z=w.respawn+Math.max(1/w.as,f.hp/w.dps);return l(w.coin/z)+.25*l(w.gear*w.chest);}
  if(art==='bal')return l(w.dps)+l(ehp(w,p));
  const g=s.dg.ae.w;return Object.keys(AEW).reduce((a,k)=>a+(g[k]||0)*l(Math.max(1e-9,w[k])),0);}
+/* Wert des Getragenen, gemerkt bis sich etwas an der Figur ändert (dgNeu setzt dW zurück) */
+let aeM={};
+function aeJetzt(s){const w=dgW(s),st=s.dg.stufe,a=aeArt(s);if(aeM.w!==w||aeM.st!==st||aeM.a!==a||aeM.eq!==s.dg.eq)aeM={w,st,a,eq:s.dg.eq,v:aeWert(s,s.dg.eq)};return aeM.v;}
+/* Ist a in keinem Wert besser als b (gleiche Art)? Dann erübrigt sich die volle Rechnung, das trifft bei vielen Funden zu. */
+function schwaecher(a,b){if(!b||a.t!==b.t||(a.e||0)>(b.e||0))return false;for(let i=0;i<a.s.length;i++){const j=b.s.findIndex(x=>x[0]===a.s[i][0]);if(j<0||iWert(a,i)>iWert(b,j))return false;}return true;}
 /* Beste Ausrüstung mit diesem Item, oder null. Einhänder und Schild gegen Zweihänder wird immer als Paar verglichen. */
 function aeProbe(s,it){
+ if(schwaecher(it,dgHat(s,s.dg.eq[DTYP[it.t].slot])))return null;
  const g=s.dg,halt=g.eq.haupt&&dgHat(s,g.eq.haupt),kand=[mitItem(s,g.eq,it)];
  if(halt?.t==='sw2'&&(it.t==='sw1'||it.t==='schild')){const t=it.t==='sw1'?'schild':'sw1';
   for(const x of g.inv.filter(x=>x.t===t).sort((a,b)=>iScore(b)-iScore(a)).slice(0,3))kand.push(mitItem(s,mitItem(s,g.eq,it),x));}
- let v=aeWert(s,g.eq),b=null;for(const e of kand){const x=aeWert(s,e);if(x>v+1e-9){v=x;b=e;}}return b;}
+ let v=aeJetzt(s),b=null;for(const e of kand){const x=aeWert(s,e);if(x>v+1e-9){v=x;b=e;}}return b;}
 /* Nach einem Wechsel durch Auto Equip. Ein gespeichertes Loadout ändert sich dabei nur, wenn der Spieler das dort eingeschaltet hat. */
 function aeNach(s){const g=s.dg,l=g.lo[g.loAkt];if(l&&l.auto)l.eq={...g.eq};dgNeu();}
 const aeAn=s=>!!s.dg.ae.an&&mi(s,'ae')&&!s.dg.ar&&autosFrei(s);
@@ -101,7 +107,10 @@ function aeAlles(s){if(!aeAn(s))return;const b=dgBest(s,eq=>aeWert(s,eq));if(aeW
 
 /* ---- Loadouts ---- lo: [{n, eq, ae, auto: 1 = Auto Equip aktualisiert es}], loAkt: zuletzt geladenes, loAr: 1 = für die Arena wechseln, vorAr: Ausrüstung vor der Arena */
 const LOMAX=3,LONAME=['Progression','Farming','Arena'],loFrei=(s,i)=>mi(s,'lo'+(i+1));
-const imLoadout=(g,id)=>g.lo.some(l=>Object.values(l.eq).includes(id))||!!g.vorAr&&Object.values(g.vorAr).includes(id);
+/* IDs in Loadouts, einmal je Änderung am Inventar gesammelt: Bei großen Loot-Mengen wird das tausendfach gefragt */
+let loM={v:-1};
+function loIds(g){if(loM.g!==g||loM.v!==dgVer)loM={g,v:dgVer,ids:new Set([...g.lo.flatMap(l=>Object.values(l.eq)),...Object.values(g.vorAr||{})])};return loM.ids;}
+const imLoadout=(g,id)=>loIds(g).has(id);
 function loSpeichern(s,i){const g=s.dg;if(!loFrei(s,i)||g.ar)return false;Object.assign(g.lo[i],{eq:{...g.eq},ae:JSON.parse(JSON.stringify(g.ae))});g.loAkt=i;dgVer++;return true;}
 /* Fehlt ein Item inzwischen, bleibt in diesem Slot, was gerade getragen wird */
 function loEq(s,i){const g=s.dg,l=g.lo[i].eq,e={};for(const[k]of SLOTS){const id=l[k]&&dgHat(s,l[k])?l[k]:l[k]?g.eq[k]:0;if(id)e[k]=id;}if(e.neben&&dgHat(s,e.haupt)?.t==='sw2')delete e.neben;return e;}
@@ -120,7 +129,8 @@ const loGleich=(s,i)=>{const a=s.dg.lo[i].eq,b=s.dg.eq;return SLOTS.every(([k])=
 const darfWeg=(s,it)=>!it.lock&&!(s.dg.ea.an&&s.dg.ea.id===it.id)&&!dgTraegt(s,it.id)&&!imLoadout(s.dg,it.id);
 const behaeltE=it=>(it.e||0)>ENCH_WEG;
 /* Beide Seiten voll ausgebaut; ein übertragbares Enchantment des Getragenen zieht im Vergleich mit um */
-function nuetzlich(s,it){const g=s.dg,voll=x=>({...x,u:iMax(x)}),e={},da=dgHat(s,g.eq[DTYP[it.t].slot]);if(da&&da.t===it.t&&behaeltE(da))it={...it,e:Math.max(it.e||0,da.e)};for(const k in g.eq){const x=dgHat(s,g.eq[k]);if(x)e[k]=voll(x);}const n=mitItem(s,e,voll(it));return aeWert(s,n,'bal')>aeWert(s,e,'bal')+1e-9;}
+let nuM={};
+function nuetzlich(s,it){const g=s.dg,voll=x=>({...x,u:iMax(x)}),e={},da=dgHat(s,g.eq[DTYP[it.t].slot]);if(da&&da.t===it.t&&behaeltE(da))it={...it,e:Math.max(it.e||0,da.e)};if(da&&schwaecher(voll(it),voll(da)))return false;for(const k in g.eq){const x=dgHat(s,g.eq[k]);if(x)e[k]=voll(x);}const w=dgW(s);if(nuM.w!==w||nuM.st!==g.stufe||nuM.eq!==g.eq)nuM={w,st:g.stufe,eq:g.eq,v:aeWert(s,e,'bal')};const n=mitItem(s,e,voll(it));return aeWert(s,n,'bal')>nuM.v+1e-9;}
 function autoWeg(s,it){const g=s.dg,v=g.vf;if(!mi(s,'verk')||!autosFrei(s)||!g.verk[it.r]||v.typ[it.t]||behaeltE(it)||it.lock)return false;
  if(mi(s,'vq')){if(v.q&&iQual(it)>=v.q)return false;const alt=v.sc&&dgHat(s,g.eq[DTYP[it.t].slot]);if(alt&&iScore(it)>=iScore(alt)*v.sc/100)return false;}
  if(mi(s,'vplus')&&it.s.some(x=>v.st[x[0]]))return false;

@@ -109,7 +109,7 @@ const AUSBAUACT={
  fSicht(d){fSicht=d.v;$('#inhalt').scrollTop=0;},gSicht(d){gSicht=d.v;$('#inhalt').scrollTop=0;},
  loLaden(d){if(!loLaden(s,+d.v))keinPlatz();},loAuto(d){const[i,x]=d.v.split(':');s.dg.lo[i].auto=x?1:0;},loSave(d){const i=+d.v,tat=()=>{if(loSpeichern(s,i))toast(`${s.dg.lo[i].n} gespeichert`);};if(!loVoll(s,i))return tat();dialog({titel:'Loadout aktualisieren?',ja:'Aktualisieren',text:'<p>Deine jetzige Ausrüstung ersetzt das gespeicherte Loadout.</p>',tat});},
  loLeer(d){loLeeren(s,+d.v);},loAr(d){s.dg.loAr=d.v?1:0;},loArI(d){s.dg.loArI=+d.v;},
- aeAn(d){s.dg.ae.an=d.v?1:0;aeAlles(s);},aeArt(d){if(AEQ[d.v]){s.dg.ae.art=d.v;aeAlles(s);}},aeW(d){const[k,x]=d.v.split(':');s.dg.ae.w[k]=+x;aeAlles(s);},
+ aeAn(d){s.dg.ae.an=d.v?1:0;aeAlles(s);},aeArt(d){if(AEQ[d.v]){s.dg.ae.art=d.v;aeAlles(s);}},aeW(d){const[k,x]=d.v.split(':');s.dg.ae.w[k]=+x;dgNeu();aeAlles(s);},
  vfB(d){s.dg.vf.besser=d.v?1:0;},vfT(d){const t=s.dg.vf.typ;if(t[d.v])delete t[d.v];else t[d.v]=1;},vfQ(d){s.dg.vf.q=+d.v;},vfS(d){s.dg.vf.sc=+d.v;},vfW(d){const t=s.dg.vf.st;if(t[d.v])delete t[d.v];else t[d.v]=1;},
  /* Mine */
  mHin(d){const v=besteTiefen(s)[d.v];if(v&&mi(s,'mhin'))handTiefe(v.d);},mFarm(d){const a=s.mineAuto;a.idx=0;a.ziel=a.ziel===d.v?'':d.v;mineAutoZ=1;},mIdx(){const a=s.mineAuto;a.idx=a.idx?0:1;a.ziel='';mineAutoZ=1;}

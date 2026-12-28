@@ -12,8 +12,10 @@ let s,key=KEY,tab='steine',feed=[],lastT=Date.now(),lastGlyph='0_0',flash=0,dead
 let tempo=1; // Spielgeschwindigkeit, nur der Testmodus ändert sie
 
 /* Einstellungen gelten für das Gerät und liegen getrennt vom Spielstand */
-const OPT_KEY='findling-opt',OPT={zahl:'kurz',ruhig:false,groupDmg:false,perf:false};
-function ladeOpt(){try{const o=JSON.parse(localStorage.getItem(OPT_KEY))||{};if(ZAHLFORMAT.some(z=>z[0]===o.zahl))OPT.zahl=o.zahl;OPT.groupDmg=o.groupDmg===true;OPT.ruhig=o.ruhig===true;OPT.perf=o.perf===true;}catch(e){}optKlassen();}
+const OPT_KEY='findling-opt',OPT={zahl:'kurz',ruhig:false,groupDmg:false,perf:false,mItem:'4',mRune:'selten',mChest:true,mEnch:true};
+/* Meldungen: mItem Mindest-Rarity 0 bis 5, 'besser' oder 'aus'. mRune: neue Runen und Packs. */
+const MITEM=[['0','Alle'],...[2,3,4].map(r=>[String(r),`Ab ${DRAR[r].n}`]),['besser','Nur Verbesserungen'],['5','Nur Mythic und Divine'],['aus','Aus']],MRUNE=[['alle','Alle neuen'],['selten','Nur seltene'],['aus','Aus']];
+function ladeOpt(){try{const o=JSON.parse(localStorage.getItem(OPT_KEY))||{};if(ZAHLFORMAT.some(z=>z[0]===o.zahl))OPT.zahl=o.zahl;OPT.groupDmg=o.groupDmg===true;OPT.ruhig=o.ruhig===true;OPT.perf=o.perf===true;if(MITEM.some(x=>x[0]===o.mItem))OPT.mItem=o.mItem;if(MRUNE.some(x=>x[0]===o.mRune))OPT.mRune=o.mRune;OPT.mChest=o.mChest!==false;OPT.mEnch=o.mEnch!==false;}catch(e){}optKlassen();}
 /* Performance Mode spart nur an der Anzeige: weniger Aufbauten, keine Schatten und Bewegungen, Schaden zusammengefasst. Gerechnet wird immer jedes Bild gleich genau. */
 function optKlassen(){const c=document.documentElement.classList;c.toggle('ruhig',ruhig());c.toggle('perf',OPT.perf);}
 const TAKT=()=>OPT.perf?300:120,buendeln=()=>OPT.groupDmg||OPT.perf;
@@ -212,6 +214,9 @@ function morph(a,b){let o=a.firstChild,n=b.firstChild;
  while(o){const o2=o.nextSibling;o.remove();o=o2;}}
 function put(el,h){if(el._h===h)return;el._h=h;const t=document.createElement('template');t.innerHTML=h;morph(el,t.content);domNeu();}
 function toast(t){const d=document.createElement('div');d.textContent=t;$('#toast').appendChild(d);while($('#toast').children.length>3)$('#toast').firstChild.remove();setTimeout(()=>d.remove(),4200);}
+/* Sammelt gleichartige Funde kurz und zeigt sie als eine Meldung: der beste mit Namen, der Rest als Zahl. wert: höher ist besser */
+const sammel={};
+function toastSammel(art,text,wert){const m=sammel[art]||(sammel[art]={n:0,wert:-1});m.n++;if(wert>m.wert){m.wert=wert;m.text=text;}if(m.n===1)setTimeout(()=>{delete sammel[art];toast(m.text+(m.n>1?` und ${kurz(m.n-1)} ${m.n>2?'weitere':'weiteres'}`:''));},art==='sofort'?0:900);}
 
 /* ---- Dialoge ----
    dialog({titel, text, ja, tat, gefahr}) fragt nach, nur tat() führt etwas aus. text darf eine Funktion sein, dann bleibt er aktuell.
@@ -446,7 +451,7 @@ function vBoni(){const l=BREAKDOWN.filter(k=>bdDa(s,k)),d=U.dungeon(s)?BD_DG.map
 function vOpt(){if(osicht==='auto')return vAutos();if(osicht==='boni')return vBoni();const tasten=TABS.filter(t=>t[2]()).map(t=>`${tabTaste(t)} ${t[1]}`).join(', ');
  return`<p>Spielzeit ${dur(s.t)}, ${fmt(s.rolls,1)} Runen gerollt, ${fmt(s.presses,1)} Buttons gedrückt.</p>
 <h3>${sym('display','mini')}Anzeige</h3><div class="wahl"><small>Zahlen</small>${ZAHLFORMAT.map(z=>wahl('zahl',z[0],`${z[1]} ${z[2]}`)).join('')}</div><div class="wahl"><small>Animationen</small>${wahl('ruhig',false,'An')}${wahl('ruhig',true,'Aus')}</div>
-<div class="wahl"><small>Schaden zusammenfassen</small>${wahl('groupDmg',true,'An')}${wahl('groupDmg',false,'Aus')}</div><div class="wahl"><small>Performance Mode</small>${wahl('perf',true,'An')}${wahl('perf',false,'Aus')}</div><h3>${sym('save','mini')}Spielstand</h3><textarea id="code" aria-label="Code des Spielstands" spellcheck="false"></textarea><p class="fehler" role="alert">${codeFehler}</p><div class="wahl"><button data-a="export">Code kopieren</button><button data-a="import">Code laden</button><button data-a="reset">Neu anfangen</button></div><div class="wahl"><button data-a="datei">Datei speichern</button><button data-a="dateiLaden">Datei laden</button></div>
+<div class="wahl"><small>Schaden zusammenfassen</small>${wahl('groupDmg',true,'An')}${wahl('groupDmg',false,'Aus')}</div><div class="wahl"><small>Performance Mode</small>${wahl('perf',true,'An')}${wahl('perf',false,'Aus')}</div>${U.dungeon(s)?`<h3>${sym('display','mini')}Meldungen</h3><div class="wahl"><small>Equipment</small>${MITEM.map(x=>wahl('mItem',x[0],x[1])).join('')}</div>`:''}${U.runes(s)?`<div class="wahl"><small>Neue Runen</small>${MRUNE.map(x=>wahl('mRune',x[0],x[1])).join('')}</div>`:''}${U.dungeon(s)?`<div class="wahl"><small>Permanente Chest-Funde</small>${wahl('mChest',true,'An')}${wahl('mChest',false,'Aus')}</div>${s.asc>=6?`<div class="wahl"><small>Enchantments</small>${wahl('mEnch',true,'An')}${wahl('mEnch',false,'Aus')}</div>`:''}`:''}<h3>${sym('save','mini')}Spielstand</h3><textarea id="code" aria-label="Code des Spielstands" spellcheck="false"></textarea><p class="fehler" role="alert">${codeFehler}</p><div class="wahl"><button data-a="export">Code kopieren</button><button data-a="import">Code laden</button><button data-a="reset">Neu anfangen</button></div><div class="wahl"><button data-a="datei">Datei speichern</button><button data-a="dateiLaden">Datei laden</button></div>
 ${sicherungen.length?`<h3>${sym('uhr','mini')}Sicherungen</h3><div class="sich">${sicherungen.map((x,i)=>`<div><span>${wann(x.zeit)} · ${x.grund}<small>${standText(x.stand)}</small></span><button data-a="zurueck" data-v="${i}">Laden</button></div>`).join('')}</div>`:''}
 ${backups.length?`<h3>${sym('save','mini')}Automatische Backups</h3><div class="sich zwei">${backups.map(x=>`<div><span>${wann(x.zeit)}${x.grund?' · '+x.grund:''}<small>${standText(x.stand)}</small></span><button data-a="backup" data-v="${x.i}">Laden</button></div>`).join('')}</div>`:''}
 ${DEV?`<h3>${sym('uhr','mini')}Testmodus</h3><div class="wahl"><button data-a="dev">${DEV.an?'Testmenü öffnen':'Testmodus öffnen'}</button></div>`:''}
@@ -497,7 +502,7 @@ function events(out){for(const e of out){
  if(dgEvent(e))continue;
  if(e.k==='rune'){const d=runeDef(e.id),hot=e.first||d[1]/E.luck>HEISS;if(hot||!s.runes[lastGlyph]){lastGlyph=e.id;flash=Date.now()+500;}
   if(hot){feed.unshift({id:e.id,t:e.first?'NEU':kurz(s.runes[e.id])});feed.length=Math.min(feed.length,12);}
-  if(e.first&&d[1]>=600)toast(`Neue Rune: ${d[0]}`);}
+  if(e.first&&(OPT.mRune==='alle'||OPT.mRune==='selten'&&d[1]>=600))toast(`Neue Rune: ${d[0]}`);}
  // Nur von Hand geöffnete melden: Der Auto Drill würde sonst später im Sekundentakt Hinweise auslösen
  else if(e.k==='geo'){if(e.hand)toast(`Geode! ${fmt(e.n,1)} Runen mit ×${CFG.geodeLuck} Luck`);}
  else if(e.k==='kri'){if(e.hand)toast(`Kristall! +${kurz(e.g)} Mining Credits`);}
@@ -506,7 +511,7 @@ function events(out){for(const e of out){
 /* ---- Speichern und Sicherungen ---- */
 let speicherFehler=false,sicherungen=[];
 function schreibe(k,v){try{localStorage.setItem(k,v);speicherFehler=false;return true;}catch(e){if(!speicherFehler)toast('Speichern klappt gerade nicht. Kopier dir den Code in den Settings.');speicherFehler=true;return false;}}
-function save(){if(dead)return;s.last=Date.now();schreibe(key,JSON.stringify(s));}
+function save(){if(dead)return;s.last=Date.now()-(abw?Math.round(abw.rest*1000):0);schreibe(key,JSON.stringify(s));}
 /* Sicherungen vor großen Eingriffen. Jeder Anlass hat eigene Plätze: Viele Condenses verdrängen also nie den Stand vor einer Ascension.
    Kennung: [Anlass, Plätze]. Speicherort ist key-sich-Kennung. */
 const SICHER={asc:['vor Ascension',3],rb:['vor Dungeon Rebirth',3],cond:['vor Condense',2],imp:['vor Import',2],wieder:['vor Wiederherstellung',2],neu:['vor Neuanfang',2]};
@@ -540,7 +545,7 @@ function autoBackup(now=Date.now()){if(dead||s.t<60||now-backupZeit<30000)return
   // Lange Plätze übernehmen den nächstkürzeren Stand, der kürzeste den jetzigen
   const v=i&&backups.find(b=>b.i===i-1);if(i&&!v)continue;schreibe(backupKey(i),JSON.stringify(v?{zeit:v.zeit,grund:'',stand:v.stand}:{zeit:now,grund:'',stand:s}));ladeBackups();}}
 /* Einziger Weg, den laufenden Spielstand auszutauschen */
-function setzeStand(n){ascPage="overview";dgAuswahl=dgLetzteTruhe=drWahl=null;dgZuletzt={};s=n;dgNeu();E=compute(s);seenTab=s.seen&&typeof s.seen==='object'?{...s.seen}:{};feed=[];sicht=0;for(const k in gewaehlt)delete gewaehlt[k];
+function setzeStand(n){abw=null;ascPage="overview";dgAuswahl=dgLetzteTruhe=drWahl=null;dgZuletzt={};s=n;dgNeu();E=compute(s);seenTab=s.seen&&typeof s.seen==='object'?{...s.seen}:{};feed=[];sicht=0;for(const k in gewaehlt)delete gewaehlt[k];
  lastGlyph=Object.keys(s.runes).sort((a,b)=>runeDef(b)[1]-runeDef(a)[1])[0]||'0_0';gehalten.clear();minenStopp();lastT=Date.now();
  if(tab&&!TABS.find(t=>t[0]===tab)[2]())tab='steine';modus();}
 const verpacke=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
@@ -567,10 +572,23 @@ function importiere(text,zeit){let n;codeFehler='';try{n=mergeState(entpacke(tex
  dialog({titel:'Spielstand laden?',ja:'Laden',gefahr:true,text:`<p>Neu: ${standText(n)}</p><p>Jetzt: ${standText(s)}</p>${weg?`<p class="fehler">${weg}</p>`:''}${test&&!(DEV&&DEV.an)?'<p class="fehler">Dieser Stand stammt aus dem Testmodus.</p>':''}<p class="matt">Dein jetziger Stand kommt vorher in die Sicherungen.</p>`,
   tat(){gesichert('imp',undefined,()=>{setzeStand(n);save();const f=$('#code');if(f)f.value='';toast('Spielstand geladen');});}});}
 const notizText=()=>pruefNotiz.length?`${pruefNotiz.length===1?'1 beschädigtes Item lässt':pruefNotiz.length+' beschädigte Items lassen'} sich nicht retten.`:'';
-function offline(sec){const b={r:s.rolls,o:s.life.credits,d:s.life.dust,n:Object.keys(s.disc).length,k:s.dg.life.kills,c:s.dg.life.coins,st:s.dg.max};sec=Math.min(sec,CFG.offlineMax);const out=[];advance(s,sec,out);events(out.filter(e=>e.k==='rune'));$('#toast').innerHTML='';
+/* Lange Abwesenheit wird in Häppchen gerechnet, damit der Browser bedienbar bleibt. abw: {rest, ges, ...} solange das läuft.
+   save() schreibt den Rest mit: Wer mittendrin neu lädt, bekommt genau den noch fehlenden Teil, nichts doppelt und nichts verloren. */
+let abw=null;
+function offline(sec){sec=Math.min(sec,CFG.offlineMax);
+ if(abw){abw.rest=Math.min(CFG.offlineMax,abw.rest+sec);abw.ges=Math.max(abw.ges,abw.rest);return;}
+ abw={rest:sec,ges:sec,out:[],b:abwStand(),extra:''};gehalten.clear();abwRechne(250);
+ if(abw)modal('<h2>Deine Abwesenheit wird berechnet</h2><progress id="abw" max="1" value="0" aria-label="Fortschritt"></progress><p id="abwText"></p>',true);abwZeig();}
+const abwStand=()=>({r:s.rolls,o:s.life.credits,d:s.life.dust,n:Object.keys(s.disc).length,k:s.dg.life.kills,c:s.dg.life.coins,st:s.dg.max,p:PERM.reduce((a,p)=>a+permZahl(s.dg,p.id),0)});
+function abwRechne(ms){const a=abw,ende=performance.now()+ms;
+ do{const dt=Math.min(1,a.rest);step(s,dt,a.out);a.rest-=dt;if(a.out.length>500)a.out=a.out.filter(e=>e.k==='rune').slice(-200);}while(a.rest>1e-6&&performance.now()<ende);
+ if(a.rest<=1e-6){abw=null;abwEnde(a);}}
+function abwZeig(){if(!abw)return;const p=$('#abw');if(p){p.value=1-abw.rest/abw.ges;$('#abwText').textContent=`${dur(abw.ges-abw.rest)} von ${dur(abw.ges)}`;}}
+function abwEnde(a){const b=a.b,sec=a.ges,out=a.out;s.last=lastT=Date.now();events(out.filter(e=>e.k==='rune'));$('#toast').innerHTML='';
  const L=[`${fmt(s.st[0])} Cash liegen bereit.`];if(s.rolls>b.r)L.push(`${fmt(s.rolls-b.r,1)} Runen gerollt${Object.keys(s.disc).length>b.n?`, ${Object.keys(s.disc).length-b.n} davon neu entdeckt`:''}.`);if(s.life.dust-b.d>=1)L.push(`${fmt(s.life.dust-b.d,1)} Rune Dust verdient.`);const o=s.life.credits-b.o;if(o>0)L.push(`Der Auto Drill hat ${fmt(o)} Mining Credits verdient.`);
  if(s.dg.life.kills>b.k)L.push(`Dungeon: ${fmt(s.dg.life.kills-b.k,1)} Siege, +${kurz(s.dg.life.coins-b.c)} Coins${s.dg.max>b.st?`, Stage ${s.dg.max}`:''}.`);
- modal(`<h2>Du warst ${dur(sec)} weg</h2>${L.map(l=>`<p>${l}</p>`).join('')}<button class="gross" data-a="zu">Weiter</button>`);}
+ const p=PERM.reduce((x,p)=>x+permZahl(s.dg,p.id),0)-b.p;if(p>0)L.push(`${p} permanente ${p>1?'Chest-Funde':'Chest-Fund'}.`);
+ modal(`${a.extra}<h2>Du warst ${dur(sec)} weg</h2>${L.map(l=>`<p>${l}</p>`).join('')}<button class="gross" data-a="zu">Weiter</button>`);}
 function druck(i,k){if(!press(s,i,k)||ruhig())return;const e=$(`[data-num="${i}"]`);if(e)e.animate([{transform:'scale(1.16)'},{transform:'none'}],170);}
 const ACT={
  ...DGACT,...AUSBAUACT,msicht(d){msicht=d.v;$('#inhalt').scrollTop=0;},
@@ -679,11 +697,12 @@ function start(){
  const away=(Date.now()-last)/1000;if(o&&away>0){if(away>300)offline(away);else advance(s,away,null);}
  if(kaputt)modal(`<h2>Spielstand beschädigt</h2><p>Der gespeicherte Stand ließ sich nicht lesen. Das Spiel beginnt neu, der alte Text bleibt im Browser unter „${KEY}-defekt“ erhalten.</p>${sicherungen.length||backups.length?'<p>In den Settings liegen Sicherungen, die du laden kannst.</p>':''}<button class="gross" data-a="zu">Weiter</button>`);
  else if(notiz)toast(notiz);
- if(ungesichert)modal('<h2>Sicherung fehlgeschlagen</h2><p>Dein Spielstand passt jetzt zur neuen Version, aber der Browser konnte die alte Fassung nicht sichern.</p><button class="gross pp" data-a="datei">Datei speichern</button><button class="gross grau" data-a="zu">Weiter</button>');
+ const warn='<h2>Sicherung fehlgeschlagen</h2><p>Dein Spielstand passt jetzt zur neuen Version, aber der Browser konnte die alte Fassung nicht sichern.</p><button class="gross pp" data-a="datei">Datei speichern</button>';if(ungesichert)if(abw)abw.extra=warn;else modal(warn+'<button class="gross grau" data-a="zu">Weiter</button>');
  save();render();
 }
 function tick(){
  if(dead)return;const now=Date.now(),dt=(now-lastT)/1000;lastT=now;if(dt<=0)return;
+ if(abw){abw.rest=Math.min(CFG.offlineMax,abw.rest+dt);abwRechne(document.hidden?200:35);abwZeig();return;} // die Rechenzeit selbst zählt mit
  if(dt>300&&tempo){offline(dt);return;} // Rechner war im Ruhezustand
  if(tempo){const out=[];advance(s,dt*tempo,out);events(out);}
  minenHalten(now);
@@ -692,4 +711,4 @@ start();
 {let p=performance.now();
  // Das nächste Bild wird zuerst angemeldet: Ein einzelner Fehler hält das Spiel so nicht dauerhaft an
  const frame=t=>{requestAnimationFrame(frame);if(!dead){tick();haltTick(performance.now());if(renderNeu)render();minenBild();live(Math.min(.1,(t-p)/1000));if(DEV)DEV.bild(t-p);}p=t;};requestAnimationFrame(frame);
- setInterval(()=>{if(document.hidden)tick();},250);{let r=0;setInterval(()=>{const n=performance.now();if(!dead&&n-r>=TAKT()-20){r=n;render();}},60);}setInterval(()=>{save();autoBackup();},10000);}
+ setInterval(()=>{if(document.hidden)tick();},250);{let r=0;setInterval(()=>{const n=performance.now();if(!dead&&!abw&&n-r>=TAKT()-20){r=n;render();}},60);}setInterval(()=>{save();autoBackup();},10000);}

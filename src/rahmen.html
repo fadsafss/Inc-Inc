@@ -734,7 +734,7 @@ button.ditem:hover{filter:brightness(1.15)}
 .dgups{display:grid;grid-template-columns:repeat(auto-fill,minmax(22rem,1fr));gap:.7rem}
 .dgtruhen{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.8rem;margin-bottom:.8rem}.dgtruhen .pane{text-align:center}.dgtruhen .pane>.ic{width:5rem;height:5rem;margin:0 auto;display:block}.dgtruhen .pane>b{font-size:1.9rem;display:block;margin:0}.dgtruhen .leer>.ic{filter:grayscale(.8) brightness(.6)}
 .dgtruhen .wahl{justify-content:center;gap:.4rem}.dg .dgtruhen .wahl button{padding:.35rem .75rem}.dgtruhen h3{font-size:1.2rem}
-.truhenkopf{margin-bottom:.7rem;flex-wrap:wrap}.truhenneu{display:flex;flex-wrap:wrap;gap:.3rem 1rem;align-items:center;margin-bottom:.8rem;padding:.55rem .9rem}.truhenneu>*{margin:0!important}.dgtruhen .fliste{margin-top:.4rem;font-size:.95rem;text-align:left}
+progress{width:100%;height:1.1rem;accent-color:#b48bff}.truhenkopf{display:flex;justify-content:space-between;align-items:center;gap:.4rem 1rem;margin-bottom:.7rem;flex-wrap:wrap}.truhenkopf .wahl{margin:0}.truhenkopf .mzu{margin:0}.dg .dgtruhen .wahl{gap:.3rem}.dg .dgtruhen .wahl button{padding:.35rem .55rem}.dgziel.oben{margin:.2rem 0 .5rem;text-align:center}.truhenneu{display:flex;flex-wrap:wrap;gap:.3rem 1rem;align-items:center;margin-bottom:.8rem;padding:.55rem .9rem}.truhenneu>*{margin:0!important}.dgtruhen .fliste{margin-top:.4rem;font-size:.95rem;text-align:left}
 .dgmatrix td{padding:.35rem .5rem;font-size:1.1rem;white-space:nowrap}.dgscroll{overflow-x:auto}
 .dg .rsicht{height:auto;grid-template:auto auto auto/14rem minmax(0,1fr)}.dg .rgitter{flex:none;overflow:visible;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:7.4rem;gap:.6rem}.dg .rune .gem{width:4rem;height:4rem}.dg .rune{font-size:1.2rem}.dg .packs{overflow:hidden}
 .dg .pack{height:9rem;font-size:1.25rem}.dg .pack .gem{width:5.6rem;height:5.6rem}.dg .rdetail{margin:0}.drletzte ul{list-style:none;margin:.4rem 0 0;padding:0}.drletzte li{display:flex;align-items:center;gap:.4rem;color:var(--c);font-size:1.05rem;line-height:1.5}.drletzte small{margin-left:auto;color:var(--hell)}
@@ -909,6 +909,27 @@ button.ditem:hover{filter:brightness(1.15)}
 .dgpuppe .ditem .gearPixel.ic{width:2.55rem;height:2.55rem;max-height:none}
 .dgpuppe .ditem{min-height:4.85rem}
 .dgpuppe .ditem.leer .gearPixel{opacity:.48;filter:grayscale(1)}
+/* Handy: Dungeon mit weniger Kopfhöhe und größeren Tippflächen */
+@media(max-width:600px){
+#fenster:has(.dgnav) header{position:relative;gap:.3rem .5rem}#fenster:has(.dgnav) h2{font-size:1.55rem}#fenster:has(.dgnav) #tsym .img{width:2rem}
+#fenster:has(.dgnav) #kopf .guthaben{position:absolute;right:3.7rem;top:1.15rem;margin:0;font-size:.92rem;gap:.25rem}
+.dg .dgnav{grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem;margin-bottom:.5rem}
+.dg .dgnav button{flex-direction:column;gap:.1rem;min-height:3.4rem;padding:.25rem 0;font-size:.9rem}
+.dg .dgnav button .mini{margin:0}
+.dg .wahl button,.wahl button,.up button,.truhenkopf button{min-height:3.1rem}
+.dgstufe .pf{min-width:3.1rem;min-height:3.1rem}
+.dgtruhen{grid-template-columns:minmax(0,1fr);gap:.5rem}
+.dg .dgtruhen .pane{display:grid;grid-template-columns:3.6rem minmax(0,1fr) auto;gap:.2rem .7rem;align-items:center;text-align:left;padding:.6rem .8rem}
+.dg .dgtruhen .pane>*{margin:0!important}
+.dg .dgtruhen .pane>.ic{width:3.6rem;height:3.6rem;grid-row:1/3}
+.dg .dgtruhen .pane>b{text-align:right}
+.dg .dgtruhen .pane>p{grid-row:2;grid-column:2;white-space:nowrap}
+.dg .dgtruhen .pane>p+p{grid-column:3;text-align:right}
+.dg .dgtruhen .wahl{grid-column:1/-1;justify-content:flex-start;flex-wrap:nowrap}
+.dg .dgtruhen .wahl button{flex:1;text-align:center;justify-content:center}
+.dg .dgtruhen .fliste{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 1.2rem}
+.ditemkopf{align-items:center}
+}
 </style></head><body><div id="top"></div><nav aria-label="Menü"></nav><main><div id="buehne"><div id="ruhe" style="display:contents"></div><section id="fenster"><header><span id="tsym"></span><h2 id="titel"></h2><div id="kopf"></div><button class="x" data-a="tab" data-v="x" aria-label="Schließen"><svg viewBox="0 0 16 16"><path d="M2 2l12 12M14 2L2 14"/></svg></button></header><div id="inhalt"></div></section></div></main><aside id="drops" aria-label="Ziel und Runen"></aside><div id="toast" role="status"></div><div id="tipp" role="tooltip" hidden></div><div id="decke" hidden></div><script>
 
 /*>>> src/logic.js */@@logic@@/*<<< src/logic.js */

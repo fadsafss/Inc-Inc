@@ -1,7 +1,7 @@
 /* ==========================================================================
    DUNGEON-OBERFLÄCHE. Liest nur s.dg und ruft die Funktionen aus dungeon.js auf, rechnet selbst nichts Spielrelevantes.
    Wird vor ui.js geladen: Hier stehen nur Definitionen, ausgeführt wird erst beim Rendern.
-   dungeonArt() liefert Icons für den Atlas ART, figurSvg()/feindSvg() die Figuren. Beides lässt sich austauschen, ohne den Kampf anzufassen.
+   dungeonArt() liefert Icons für den Atlas ART, pixelHero() und pixelRoom() die Figuren. Beides lässt sich austauschen, ohne den Kampf anzufassen.
    ========================================================================== */
 
 /* ---- Icons ---- */
@@ -33,37 +33,6 @@ const DRUNEFARBE=['c9d2e6','6fe08a','8fa9cc','7fe9ff','ffc64a','a06bff','ff5b4d'
  'b8c4dc','c9a06a','fff0a8','e58bff','8affec','8f9bff','7fd0ff','ffb3d1','a4ff7a','ff7a5c','fff6d0'];
 const DGSIGN={dmg:'sw1',hp:'d_hp',def:'schild',as:'blitz',cc:'klee',cd:'power',coin:'dcoin',chest:'chest2',gear:'brust',rs:'uhr',gem:'dgem',hits:'sw2',kills:'challenge',stage:'asc',speed:'blitz',luck:'klee',bulk:'steine'};
 
-/* ---- Figuren ----
-   Ebenen von hinten nach vorn: Körper, Boots, Chestplate, Helmet, dann Schild und Schwert oder Zweihänder.
-   Jede Ebene ist eine Funktion von der Farbe ihrer Rarity. Ring und Amulet haben keine Ebene. */
-const FIG=(()=>{const P=(d,f,o='')=>`<path d="${d}" fill="${f}"${o}/>`,R=' stroke="#100f21" stroke-width="2" stroke-linejoin="round"',H='#ffffff4d',D='#0c0a2255';
- const arm={eins:P('M78 50L88 58L93 74L86 78L76 63Z','#565a8c',R)+P('M86 70L94 72L93 80L85 79Z','#e9b48f',R),
-  zwei:P('M42 50L36 60L56 80L62 73L48 60Z','#4a4d78',R)+P('M78 50L82 62L68 82L62 74L72 60Z','#565a8c',R)+P('M55 72L69 72L68 83L56 83Z','#e9b48f',R)};
- return{
-  basis:zwei=>P('M47 86L59 90L57 126L44 126Z','#3a3c61',R)+P('M61 90L73 86L76 126L63 126Z','#34365a',R)+P('M43 124H58V132H39Z','#5b3f35',R)+P('M63 124H77L81 132H62Z','#5b3f35',R)
-   +(zwei?'':P('M42 50L33 57L30 76L38 79L45 62Z','#4a4d78',R)+P('M30 72L38 74L37 82L29 80Z','#e9b48f',R))
-   +P('M42 48L60 43L78 48L74 88L60 94L46 88Z','#565a8c',R)+P('M42 48L60 43V94L46 88Z',H)
-   +P('M47 18L60 11L73 18L74 34L60 45L46 34Z','#f0bf9a',R)+P('M60 11L73 18L74 34L60 45Z','#c9865e55')+P('M45 22L47 13L60 6L74 13L75 22L66 18L56 20Z','#6b4030',R)+P('M53 26H57V31H53ZM64 26H68V31H64Z','#1a1430'),
-  stiefel:c=>P('M42 106L58 107L58 132H37L42 124Z',c,R)+P('M62 107L77 106L78 124L83 132H62Z',c,R)+P('M42 106L49 106V132H37L42 124Z',H)+P('M62 107L68 107V132H62Z',H)+P('M37 128H58V132H37ZM62 128H83V132H62Z',D),
-  brust:c=>P('M36 48L50 42L60 50L70 42L84 48L79 63L75 87L60 93L45 87L41 63Z',c,R)+P('M36 48L50 42L60 50V93L45 87L41 63Z',H)+P('M46 78L60 83L74 78L75 87L60 93L45 87Z',D)+P('M60 57L66 64L60 72L54 64Z','#fff6c8',R),
-  helm:c=>P('M43 36L44 17L60 5L76 17L77 36L70 40L70 27L60 24L50 27V40Z',c,R)+P('M43 36L44 17L60 5V24L50 27V40Z',H)+P('M57 1H63L62 18H58Z','#ffd873',R),
-  schild:c=>`<g transform="translate(-2 4)">${P('M15 54L34 48L52 54L50 77L34 93L17 77Z',c,R)+P('M34 48V93L17 77L15 54Z',H)+P('M34 58L42 67L34 79L26 67Z','#1d1836',' stroke="#fff8" stroke-width="1.5"')}</g>`,
-  sw1:c=>`<g transform="rotate(24 90 76)">${P('M85 72V34L90 20L95 34V72Z',c,R)+P('M90 20V72H85V34Z','#ffffff80')+P('M78 72H102V78H78Z','#ffd873',R)+P('M87 78H93V90H87Z','#6b4030',R)}</g>`,
-  sw2:c=>`<g transform="rotate(36 62 78)">${P('M53 72L50 12L62 -6L74 12L71 72Z',c,R)+P('M62 -6V72H53L50 12Z','#ffffff73')+P('M62 8V64','none',' stroke="#1d1836" stroke-width="2.4"')+P('M40 72H84L78 80H46Z','#ffd873',R)+P('M58 80H66V100H58Z','#6b4030',R)}</g>`,
-  arm};})();
-function figurSvg(eq){const f=t=>eq[t]&&DRAR[eq[t].r].c,zwei=eq.haupt?.t==='sw2';
- return`<svg class="figur" viewBox="0 -12 124 150" aria-hidden="true">${FIG.basis(zwei)}${f('stiefel')?FIG.stiefel(f('stiefel')):''}${f('brust')?FIG.brust(f('brust')):''}${f('helm')?FIG.helm(f('helm')):''}${zwei?FIG.sw2(f('haupt'))+FIG.arm.zwei:(eq.haupt?FIG.sw1(f('haupt')):'')+FIG.arm.eins+(f('neben')?FIG.schild(f('neben')):'')}</svg>`;}
-/* Gegner: vier Bauarten im Wechsel, die Farbe ändert sich alle 10 Stufen, Bosse haben eine eigene Form */
-const FEINDFARBE=['#5fc9a0','#7f9bff','#d77bff','#ff8a5c','#ffcb52','#ff5f86','#58d8f5','#b9c2d6'],FEINDNAME=['Slime','Golem','Bat','Shardling'],BOSSNAME=['Warden','Cave King','Gatekeeper','Crystal Lord'];
-const feindName=st=>istBoss(st)?BOSSNAME[(st/10-1)%4]:FEINDNAME[(st-1)%4];
-function feindSvg(st,arena){const P=(d,f,o='')=>`<path d="${d}" fill="${f}"${o}/>`,R=' stroke="#100f21" stroke-width="2" stroke-linejoin="round"',H='#ffffff4d',D='#0c0a2266',c=arena?'#c9b6ff':FEINDFARBE[Math.floor((st-1)/10)%FEINDFARBE.length],auge=(x,y,z=5)=>P(`M${x} ${y}L${x+z} ${y+z*.6}L${x} ${y+z*1.2}L${x-z} ${y+z*.6}Z`,'#fff4b8',R);
- const arten=[()=>P('M16 132L22 98L42 76L74 72L98 94L106 132Z',c,R)+P('M22 98L42 76L52 104L34 132H16Z',H)+P('M74 72L98 94L106 132H78L70 104Z',D)+auge(48,98)+auge(74,98)+P('M50 116H74L62 123Z','#1a1430'),
-  ()=>P('M32 132V104H52V132ZM70 132V104H90V132Z',c,R)+P('M26 60L46 46H78L96 60L90 106H32Z',c,R)+P('M26 60L46 46L52 106H32Z',H)+P('M10 66L26 58L28 100L12 106ZM96 58L112 66L110 106L94 100Z',c,R)+P('M44 26L62 18L80 26V46H44Z',c,R)+P('M62 18L80 26V46H62Z',D)+auge(54,31,4)+auge(70,31,4)+P('M61 62L72 76L61 92L50 76Z','#fff4b8',R),
-  ()=>P('M46 62L8 34L16 74L4 92L44 88ZM78 62L116 34L108 74L120 92L80 88Z',c,R)+P('M46 62L8 34L16 74Z',H)+P('M116 34L108 74L78 62Z',D)+P('M42 60L50 42L56 52H68L74 42L82 60L78 96L62 112L46 96Z',c,R)+P('M50 42L56 52L62 112L46 96L42 60Z',H)+auge(54,66)+auge(72,66)+P('M54 84L58 92L62 84L66 92L70 84Z','#fff'),
-  ()=>P('M62 18L84 58L78 104L62 128L44 104L38 58Z',c,R)+P('M62 18V128L44 104L38 58Z',H)+P('M22 74L34 62L36 90L24 98ZM102 74L88 62L88 90L100 98Z',c,R)+auge(52,64)+auge(74,64)+P('M62 84L70 92L62 102L54 92Z',D)],
-  boss=()=>P('M28 132L34 108H54V132ZM70 132V108H90L96 132Z',c,R)+P('M14 58L40 40H84L110 58L100 112H24Z',c,R)+P('M14 58L40 40L48 112H24Z',H)+P('M84 40L110 58L100 112H80Z',D)+P('M0 70L16 54L22 104L6 116ZM124 70L108 54L102 104L118 116Z',c,R)+P('M36 24L18 -8L44 8ZM88 24L106 -8L80 8Z','#fff4d6',R)+P('M36 14L62 2L88 14L84 44L62 54L40 44Z',c,R)+P('M36 14L62 2V54L40 44Z',H)+auge(50,22,6)+auge(74,22,6)+P('M48 40L54 34L62 40L70 34L76 40L62 48Z','#1a1430')+P('M62 62L78 80L62 100L46 80Z','#ff5f86',R);
- return`<svg class="figur" viewBox="0 -12 124 150" aria-hidden="true">${arena||istBoss(st)?boss():arten[(st-1)%4]()}</svg>`;}
-
 /* ---- Bausteine ---- */
 let dgSeite='battle',dgAuswahl=null,dgSort='score',dgFilter='alle',dgLetzteTruhe=null,drSicht='samm',drWahl=null;
 const DGSEITEN=[['battle','Battle','challenge'],['gear','Equipment','brust_2'],['up','Upgrades','balken'],['chests','Chests','chest2'],['runes','Runes','dr_monarch'],['arena','Arena','menu-Achievements'],['ench','Enchant','ench']];
@@ -83,7 +52,7 @@ function dgBar(a){const g=s.dg,k=g.kampf,A=g.ar;switch(a[1]){case'strike':{const
 function dgBattle(){const g=s.dg,w=dgW(s),k=g.kampf||{hp:w.hp,f:1,fx:1,re:0},f=feind(g.stufe),red=schutz(w.def,f.kraft),boss=istBoss(g.stufe),q=yieldsFor(s,g.stufe);
  return`<div class="dgkampf"><section class="pane"><div class="kopf dgstufe"><button class="klein pf" data-a="dgStufe" data-v="${g.stufe-10}"${g.stufe<=1?' disabled':''} aria-label="10 Stufen zurück">«</button><button class="klein pf" data-a="dgStufe" data-v="${g.stufe-1}"${g.stufe<=1?' disabled':''} aria-label="Stufe zurück">‹</button><h3>Stage ${g.stufe}${boss?' · Boss':''}</h3><button class="klein pf" data-a="dgStufe" data-v="${g.stufe+1}"${g.stufe>=g.max?' disabled':''} aria-label="Stufe vor">›</button><button class="klein pf" data-a="dgStufe" data-v="${g.stufe+10}"${g.stufe>=g.max?' disabled':''} aria-label="10 Stufen vor">»</button><small>Höchste ${g.max}</small>
  <div class="wahl"><button data-a="dgFarm" data-v="" aria-pressed="${!g.farm}">Auto Progress</button><button data-a="dgFarm" data-v="1" aria-pressed="${!!g.farm}">Farm Stage</button></div>
-</div>
+</div>${dgZiel(g,true)}
  ${pixelRoom(g,w)}
  <div class="dgloot gruen">HP ${breit('dg:p',kurz(Math.max(0,k.hp))+' / '+kurz(w.hp))}
  <div class="dglohn"><span>${sym('dcoin','mini')}+${kurz(q.coins)}</span><span>${sym('brust_2','mini')}${prozent(q.gear)}</span><span>${sym('chest0','mini')}${prozent(q.chest)}</span><span>×${kommaZ(q.n)} Loot</span></div></div>
@@ -122,7 +91,7 @@ const permName=id=>PERM.find(p=>p.id===id).n;
 function truhenBeute(x){const l=x.arten.map((n,i)=>n?`${kurz(n)} ${CHEST[i].n.split(' ')[0]}`:'').filter(Boolean);
  return`<div class="pane truhenneu" role="status"><b>${kurz(x.n)} ${x.n===1?'Chest':'Chests'}</b><span>+${kurz(x.gems)} ${sym('dgem','mini')}</span>${x.tok?`<span>+${kurz(x.tok)} ${sym('dtok','mini')}</span>`:''}${l.length>1?`<small>${l.join(', ')}</small>`:''}${x.neu.map(([id,i])=>`<b class="mint">${permName(id)} aus ${CHEST[i].n}</b>`).join('')}</div>`;}
 function dgChests(){const g=s.dg,x=dgLetzteTruhe,tw=mischung(CHESTW,g.stufe),f=tokMal(g),mult=gemMal(g),auf=mi(s,'auf'),ench=s.asc>=6;
- return`<div class="fuseTitle truhenkopf"><div class="wahl"><button class="pp" data-a="dgOpenAlle"${g.chests.some(n=>n)?'':' disabled'}>Alle öffnen</button>${mult>1?`<small>Gems ${faktor(mult)}</small>`:''}${ench&&f>1?`<small>Enchant Stones ${faktor(f)}</small>`:''}</div>${auf?`<div class="wahl"><small>Auto Open</small>${wk('dgAuf','alle','Alle an',g.auf.every(x=>x))}${wk('dgAuf','','Alle aus',!g.auf.some(x=>x))}</div>`:mileZu('auf')}</div>
+ return`<div class="truhenkopf"><div class="wahl"><button class="pp" data-a="dgOpenAlle"${g.chests.some(n=>n)?'':' disabled'}>Alle öffnen</button>${mult>1?`<small>Gems ${faktor(mult)}</small>`:''}${ench&&f>1?`<small>Enchant Stones ${faktor(f)}</small>`:''}</div>${auf?`<div class="wahl"><small>Auto Open</small>${wk('dgAuf','alle','Alle an',g.auf.every(x=>x))}${wk('dgAuf','','Alle aus',!g.auf.some(x=>x))}</div>`:mileZu('auf')}</div>
  ${x?truhenBeute(x):''}
  <div class="dgtruhen">${CHEST.map((c,i)=>{const n=g.chests[i],[a,b]=chestGems(s,i),p=PERM.filter(p=>g.perm[p.id]&&g.perm[p.id][i]).length;return`<section class="pane${n?'':' leer'}">${sym('chest'+i)}<h3>${c.n}</h3><b>${kurz(n)}</b><p>${kurz(a)} bis ${kurz(b)} ${sym('dgem','mini')}</p>${ench?`<p title="Grundchance ${prozent(TOK[i][0])}">Ø ${kommaZ(tokWirklich(s,i),3)} ${sym('dtok','mini')}</p>`:''}<div class="wahl">${[['1','1'],['10','10'],['alle','Alle']].map(([v,t])=>`<button data-a="dgOpen" data-k="${i}" data-v="${v}"${n>=(v==='10'?10:1)?'':' disabled'}>${t}</button>`).join('')}${auf?wk('dgAuf',i,'Auto',g.auf[i]):''}</div><dl class="fliste">${dgZeile('Geöffnet',kurz(g.chN[i]))}${dgZeile('Permanent',p===PERM.length?`<span class="mint">${p} / ${PERM.length}</span>`:`${p} / ${PERM.length}`)}${dgZeile(`Stage ${g.stufe}`,prozent(tw[i]))}${ench?dgZeile('Stone-Chance',prozent(TOK[i][0])):''}</dl></section>`;}).join('')}</div>
  <div class="dgscroll"><table class="erzt dgmatrix"><thead><tr><th>Permanent</th><th>Aktuell</th>${CHEST.map((c,i)=>`<th>${sym('chest'+i,'mini')}</th>`).join('')}</tr></thead><tbody>${PERM.map(p=>{const z=permZahl(g,p.id),e=permWert(g,p.id);return`<tr><td>${sym(DGSIGN[p.id],'mini')} ${p.n}</td><td>${z?(p.w>=1?'+'+e:'+'+prozent(e)):'–'}</td>${CHEST.map((_,i)=>`<td>${g.perm[p.id]&&g.perm[p.id][i]?sym('ok','mini'):`<span class="matt">1 / ${kurz(1/p.p)}</span>`}</td>`).join('')}</tr>`;}).join('')}</tbody></table></div>`;}
@@ -227,11 +196,13 @@ function pixelHero(eq){
  return `<div class="paperHero" aria-hidden="true">${legs}${layer(arms)}${body}${layer(guards)}${sword}${layer(hand(122,283)+hand(378,293))}${eq.neben?part(6,eq.neben.r,305,203,163,167):''}</div>`;
 }
 /* Was gerade gespielt wird und warum es vom gewählten Ziel abweicht */
-function dgZiel(g){const ziel=g.farm?g.ziel||g.stufe:g.max,weg=g.stufe<ziel,n=g.zurueck;
- return`${g.farm||weg?`<p class="dgziel">${g.farm?'Farm-Ziel':'Ziel'}: Stage ${ziel}${weg?`<br><b>Gerade Stage ${g.stufe} nach einer Niederlage</b>${g.farm&&!g.rueck?'':`<br>Zurück nach ${Math.max(1,n)} ${n>1?'Siegen':'Sieg'}`}`:''}</p>`:''}${g.farm?`<button class="klein" data-a="dgRueck" aria-pressed="${!!g.rueck}">Von selbst zurück: ${g.rueck?'an':'aus'}</button>`:''}`;}
+function dgZiel(g,oben){const ziel=g.farm?g.ziel||g.stufe:g.max,weg=g.stufe<ziel,n=g.zurueck;
+ const t=`${g.farm?'Farm-Ziel':'Ziel'}: Stage ${ziel}`;
+ if(oben)return weg?`<p class="dgziel oben">${t}. <b>Gerade Stage ${g.stufe} nach einer Niederlage.</b>${g.farm&&!g.rueck?'':` Zurück nach ${Math.max(1,n)} ${n>1?'Siegen':'Sieg'}`}</p>`:'';
+ return`${g.farm&&!weg?`<p class="dgziel">${t}</p>`:''}${g.farm?`<button class="klein" data-a="dgRueck" aria-pressed="${!!g.rueck}">Von selbst zurück: ${g.rueck?'an':'aus'}</button>`:''}`;}
 /* Meldungen aus dem Kampf */
 let vollZ=-1e9;
-function dgEvent(e){if(e.k==='dgItem')toast(`${itemName(e.it)} gefunden!`);else if(e.k==='dgRune'){const r=DRALLE.find(x=>x.id===e.id);if(r.x>=50)toast(`Neue Dungeon Rune: ${r.n}`);}else if(e.k==='dgSkip');else if(e.k==='dgPerm')toast(`${permName(e.id)} aus ${CHEST[e.i].n}`);else if(e.k==='dgVoll'){if(performance.now()-vollZ>6e5){vollZ=performance.now();toast('Inventar voll: Es fällt kein Equipment mehr');}}else if(e.k==='dgEnch')toast(e.it&&(e.it.e||0)>=s.dg.ea.ziel?`${DRAR[e.it.e-1].n} ${ENCH[e.it.t].n} nach ${kurz(e.n)} Rolls`:`Auto Enchant beendet, ${kurz(e.n)} Rolls`);else if(e.k==='arena')toast(`Arena: ${kurz(e.p)}${e.rekord?', neuer Highscore!':''}`);else return false;return true;}
+function dgEvent(e){if(e.k==='dgItem'){const m=OPT.mItem;if(m==='besser'?e.besser:m!=='aus'&&e.it.r>=+m)toastSammel('item',`${itemName(e.it)} gefunden`,e.it.r+(e.besser?.5:0));}else if(e.k==='dgRune'){const r=DRALLE.find(x=>x.id===e.id);if(OPT.mRune==='alle'||OPT.mRune==='selten'&&r.x>=50)toast(`Neue ${DRELIK.includes(r)?'Relic':'Dungeon'} Rune: ${r.n}`);}else if(e.k==='dgSkip');else if(e.k==='dgPerm')OPT.mChest&&toastSammel('perm',`${permName(e.id)} aus ${CHEST[e.i].n}`,e.i);else if(e.k==='dgVoll'){if(performance.now()-vollZ>6e5){vollZ=performance.now();toast('Inventar voll: Es fällt kein Equipment mehr');}}else if(e.k==='dgEnch')OPT.mEnch&&toast(e.it&&(e.it.e||0)>=s.dg.ea.ziel?`${DRAR[e.it.e-1].n} ${ENCH[e.it.t].n} nach ${kurz(e.n)} Rolls`:`Auto Enchant beendet, ${kurz(e.n)} Rolls`);else if(e.k==='arena')toast(`Arena: ${kurz(e.p)}${e.rekord?', neuer Highscore!':''}`);else return false;return true;}
 
 const keinPlatz=()=>{if(!s.dg.ar)toast('Inventar voll: Verkauf erst ein Item');};
 /* ---- Klicks ---- */

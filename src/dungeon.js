@@ -154,7 +154,7 @@ function dgItem(s,stufe,t,r){
  if(T.fest){st.push(T.fest);pool.splice(pool.indexOf(T.fest),1);}
  while(st.length<n&&pool.length)st.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
  return{id:s.dg.nid++,t,r,l0:Math.max(1,Math.floor(stufe)),u:0,s:st.map(k=>[k,1-(1-Math.random())*(1-rbBoni(s.dg.rb).qual)]),lock:0};}
-const dgHat=(s,id)=>s.dg.inv.find(i=>i.id===id),dgTraegt=(s,id)=>Object.values(s.dg.eq).includes(id);
+const dgHat=(s,id)=>s.dg.inv.find(i=>i.id===id),dgTraegt=(s,id)=>{for(const k in s.dg.eq)if(s.dg.eq[k]===id)return true;return false;};
 const iPreis=it=>glatt(DCFG.upC*Math.pow(DCFG.upLW,iLevel(it))*Math.pow(DCFG.upUW,it.u)*(1+it.r*.6));
 const iVerkauf=it=>glatt(DCFG.verkauf*Math.pow(DCFG.upLW,iLevel(it))*(1+it.r));
 const dgPlatz=g=>g.inv.length-Object.keys(g.eq).length;
@@ -165,21 +165,19 @@ function gibCoins(s,c){s.dg.coins=plus(s.dg.coins,c);s.dg.life.coins=plus(s.dg.l
 function raus(s,it){s.dg.inv.splice(s.dg.inv.indexOf(it),1);dgVer++;}
 /* Score je Item gemerkt, bei großen Loot-Mengen wird er sehr oft verglichen */
 const scM=new WeakMap(),scoreVon=it=>{const m=scM.get(it);if(m&&m.u===it.u)return m.v;const v=iScore(it);scM.set(it,{u:it.u,v});return v;};
-/* Verkauft die schwächsten freien Items unterhalb von wertvoll, bis das Limit stimmt, höchstens aber alle, die gehen. Geschütztes (darfWeg, übertragbare Enchantments) bleibt immer.
-   Gibt zurück, wie viele danach noch über dem Limit liegen. nur: bloß nachrechnen */
-const verkaeuflich=(s,i)=>i.r<DCFG.wertvoll&&!behaeltE(i)&&darfWeg(s,i);
-function platzMachen(s,nur){const g=s.dg,zu=dgPlatz(g)-g.platz;if(zu<=0)return 0;const l=g.inv.filter(i=>verkaeuflich(s,i));
- if(!nur){if(zu===1&&l.length){let b=l[0];for(const i of l)if(scoreVon(i)<scoreVon(b))b=i;l.length=1;l[0]=b;}else l.sort((a,b)=>scoreVon(a)-scoreVon(b));for(const i of l.slice(0,zu)){gibCoins(s,iVerkauf(i));raus(s,i);}}
- return Math.max(0,zu-l.length);}
+/* Freie Items unterhalb von wertvoll. Geschütztes (darfWeg, übertragbare Enchantments) ist nie dabei. */
+const verkaeuflich=(s,i)=>i.r<DCFG.wertvoll&&!i.lock&&!behaeltE(i)&&darfWeg(s,i);
+/* Verkauft die zu schwächsten Items aus l */
+function platzMachen(s,l,zu){if(zu<=0)return;if(zu===1&&l.length){let b=l[0];for(const i of l)if(scoreVon(i)<scoreVon(b))b=i;l=[b];}else l.sort((a,b)=>scoreVon(a)-scoreVon(b));for(const i of l.slice(0,zu)){gibCoins(s,iVerkauf(i));raus(s,i);}}
 /* Nimmt ein gefundenes Item auf: erst Auto Equip, dann Auto Sell, dann das Limit. Ist das Inventar voll, geht das schwächste freie Item
    unterhalb von wertvoll. Wertvolles darf in die Reserve; ist auch die voll, bleibt alles, wie es war, und es fällt nichts mehr. */
 function gibItem(s,it,out){const g=s.dg,e=aeAn(s)&&aeProbe(s,it);
  if(!e&&autoWeg(s,it)){g.life.items++;gibCoins(s,iVerkauf(it));return;}
  const alt=g.eq;g.inv.push(it);if(e)g.eq=eqIds(e);
- const zu=platzMachen(s,true);
+ const viel=dgPlatz(g)-g.platz,l=viel>0?g.inv.filter(i=>verkaeuflich(s,i)):[],zu=Math.max(0,viel-l.length); // zu: so viele blieben auch nach dem Verkauf über dem Limit
  if(zu&&!e&&it.r<DCFG.wertvoll||zu>DCFG.reserve){g.inv.splice(g.inv.indexOf(it),1);g.eq=alt;if(!g.voll&&out)out.push({k:'dgVoll'});g.voll=1;return;}
- platzMachen(s);g.life.items++;if(!zu)g.voll=0;dgVer++;if(e)aeNach(s);
- if(out&&it.r>=DCFG.wertvoll&&out.length<2000&&g.inv.includes(it))out.push({k:'dgItem',it});}
+ platzMachen(s,l,viel);g.life.items++;if(!zu)g.voll=0;dgVer++;if(e)aeNach(s);
+ if(out&&out.length<2000&&g.inv.includes(it))out.push({k:'dgItem',it,besser:!!e});} // was davon gemeldet wird, entscheidet die Oberfläche
 const eqIds=eq=>{const e={};for(const k in eq)if(eq[k])e[k]=typeof eq[k]==='object'?eq[k].id:eq[k];return e;};
 /* Jeder Wechsel der Ausrüstung läuft hier durch. Er verschiebt nur, verkauft also nie etwas. Abgelegtes darf in die Reserve;
    passt es auch dort nicht, bleibt alles, wie es war. */
