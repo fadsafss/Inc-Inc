@@ -25,7 +25,7 @@ function dgBreakdown(s,k){
  if(flach){z('Base','+',DCFG[k]);z('Upgrades','×',Math.pow(DUPI[k].f,g.up[k]||0));z('Equipment','+',i[flach]);z('Equipment %','×',1+i[proz]);z('Upgrades %','×',Math.pow(DUPI[k].alle,g.up[k]||0));z('Dungeon Runes','×',r[k]);}
  else if(k==='as'){z('Base','+',DCFG.as);z('Upgrades','+',u('as'));z('Equipment','+',i.as);z('Equipment %','×',1+i.am);z('Dungeon Runes','×',r.as);}
  else if(k==='cc'||k==='cd'){z('Base','+',DCFG[k]);z('Upgrades','+',u(k));z('Equipment','+',i[k]);z('Dungeon Runes','+',r[k]);}
- else{z('Base','+',1);z('Upgrades','+',u(k));if(k==='coin')z('Equipment','+',i.co);if(k!=='gear')z('Dungeon Runes','×',r[k]);z('Chests','×',1+permWert(g,k));}
+ else{z('Base','+',1);z('Upgrades','+',u(k));if(k==='coin'){z('Equipment','+',i.co);z('Upgrades alle 10 Level','×',upZehn(g,k));}if(k!=='gear')z('Dungeon Runes','×',r[k]);z('Chests','×',1+permWert(g,k));}
  dgQuellen(s,(b,f,n)=>{if(b===k)z(n,'×',f);},g.eq);
  let v=0;for(const x of l)v=x.art==='+'?v+x.v:v*x.v;
  if((k==='as'||k==='cc')&&v>w[k]){z('Höchstwert','×',w[k]/v);v=w[k];}

@@ -62,7 +62,7 @@ const LOOT=[[1,[80,17,2.8,.2,0,0,0]],[25,[50,30,15,4,.9,.1,0]],[100,[20,30,28,15
 const CHESTW=[[1,[97,3,0,0,0]],[25,[80,17,3,0,0]],[100,[45,35,16,3.8,.2]],[500,[10,25,35,24,6]],[1000,[3,14,33,35,15]]];
 function mischung(tab,st){let i=0;while(i<tab.length-2&&st>tab[i+1][0])i++;const[a,x]=tab[i],[b,y]=tab[i+1],t=Math.max(0,Math.min(1,(st-a)/(b-a))),w=x.map((v,j)=>v+(y[j]-v)*t),sum=w.reduce((p,q)=>p+q,0);return w.map(v=>v/sum);}
 function ziehe(w){let r=Math.random();for(let i=0;i<w.length;i++){r-=w[i];if(r<0)return i;}return w.reduce((b,v,i)=>v>0?i:b,0);}
-/* Upgrades für Dungeon Coins. p: Zuschlag je Level, f: Faktor je Level, hart: nicht mehr kaufbar, sobald dieser Wert am Limit ist */
+/* Upgrades für Dungeon Coins. p: Zuschlag je Level, f: Faktor je Level, zehn: zusätzlicher Faktor alle 10 Level, hart: nicht mehr kaufbar, sobald dieser Wert am Limit ist */
 const DUPS=[
  {id:'dmg',n:'Base Damage',d:'Base Damage ×1,08, Damage ×1,025',c:15,g:1.22,max:500,frei:1,f:1.08,alle:1.025},
  {id:'hp',n:'Base Health',d:'Base Health ×1,08, Health ×1,025',c:15,g:1.22,max:500,frei:1,f:1.08,alle:1.025},
@@ -70,7 +70,7 @@ const DUPS=[
  {id:'as',n:'Attack Speed',d:'+0,03 Angriffe/s',c:60,g:1.5,max:40,p:.03,hart:'as'},
  {id:'cc',n:'Crit Chance',d:'+1 %',c:80,g:1.45,max:50,p:.01,hart:'cc'},
  {id:'cd',n:'Crit Damage',d:'+5 %',c:80,g:1.35,max:100,p:.05},
- {id:'coin',n:'Coin Multiplier',d:'+5 % Dungeon Coins',c:100,g:1.4,max:100,p:.05},
+ {id:'coin',n:'Coin Multiplier',d:'+5 %, alle 10 Level ×1,25',c:100,g:1.4,max:100,p:.05,zehn:1.25},
  {id:'chest',n:'Chest Drop Rate',d:'+2 % Chest Drop Rate',c:150,g:1.5,max:50,p:.02},
  {id:'gear',n:'Gear Drop Rate',d:'+2 % Gear Drop Rate',c:150,g:1.5,max:50,p:.02},
  {id:'rs',n:'Enemy Respawn Speed',d:'+3 % schneller',c:120,g:1.4,max:60,p:.03}];
@@ -224,13 +224,14 @@ const runeWirkt=(g,r)=>Math.min(r.cap,g.runen[r.id]||0);
 /* Ab dieser Ascension wird Überschuss 1:1 zu Damage (10 Angriffe/s wie 5/s mit ×2, 130 % Crit Chance wie 100 % mit ×1,3)
    und Upgrades mit frei:1 gehen über ihr max hinaus. lv ist nur Schutz vor Überlauf. */
 const LIMIT={ab:6,lv:3000};
+const upZehn=(g,id)=>Math.pow(DUPI[id].zehn||1,Math.floor((g.up[id]||0)/10));
 function dgWerte(s,eq=s.dg.eq){const g=s.dg,i={},r={},u=k=>(DUPI[k].p||0)*(g.up[k]||0),f=k=>Math.pow(DUPI[k].f,g.up[k]||0),al=k=>Math.pow(DUPI[k].alle,g.up[k]||0);
  for(const k in DSTAT)i[k]=0;for(const k of['dmg','hp','def','as','coin','cc','cd','chest'])r[k]=k==='cc'||k==='cd'?0:1;
  for(const sl in eq){const it=itemVon(s,eq[sl]);if(it)it.s.forEach((x,j)=>{i[x[0]]+=iWert(it,j);});}
  for(const d of DRUNE){const n=runeWirkt(g,d);if(n)for(const k in d.b)if(k==='cc'||k==='cd')r[k]+=d.b[k]*n;else r[k]*=1+d.b[k]*n;}
  const w={dmg:(DCFG.dmg*f('dmg')+i.fd)*(1+i.md)*al('dmg')*r.dmg,hp:(DCFG.hp*f('hp')+i.fh)*(1+i.mh)*al('hp')*r.hp,def:(DCFG.def*f('def')+i.ff)*(1+i.mf)*al('def')*r.def,
   asRoh:(DCFG.as+u('as')+i.as)*(1+i.am)*r.as,ccRoh:DCFG.cc+u('cc')+i.cc+r.cc,cd:DCFG.cd+u('cd')+i.cd+r.cd,rs:1+u('rs')+i.rs,
-  coin:(1+u('coin')+i.co)*r.coin*(1+permWert(g,'coin')),gear:(1+u('gear'))*(1+permWert(g,'gear')),chest:(1+u('chest'))*r.chest*(1+permWert(g,'chest')),hits:1+permWert(g,'hits'),kills:1+permWert(g,'kills'),skip:Math.min(DCFG.skipMax,permWert(g,'stage'))};
+  coin:(1+u('coin')+i.co)*upZehn(g,'coin')*r.coin*(1+permWert(g,'coin')),gear:(1+u('gear'))*(1+permWert(g,'gear')),chest:(1+u('chest'))*r.chest*(1+permWert(g,'chest')),hits:1+permWert(g,'hits'),kills:1+permWert(g,'kills'),skip:Math.min(DCFG.skipMax,permWert(g,'stage'))};
  dgQuellen(s,(k,f)=>{if(k in w||k==='as')w[k==='as'?'asRoh':k]*=f;},eq);w.i=i;w.r=r;
  w.as=Math.min(DCFG.asMax,w.asRoh);w.cc=Math.min(DCFG.ccMax,w.ccRoh);w.limit=s.asc>=LIMIT.ab?Math.max(1,w.asRoh/DCFG.asMax)*(1+Math.max(0,w.ccRoh-DCFG.ccMax)):1;w.dmg*=w.limit;w.dps=w.dmg*w.as*w.hits*(1+w.cc*(w.cd-1));w.respawn=Math.max(DCFG.respawnMin,DCFG.respawn/w.rs);return w;}
 const dgW=s=>{if(!dW||dWs!==s.dg){dW=dgWerte(s);dWs=s.dg;}return dW;};
