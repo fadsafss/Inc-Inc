@@ -49,8 +49,8 @@ const CFG={
   drill:.35,drillWachstum:1.28
 };
 /* Overkill Mining: Ein Feld zählt für die Tiefe 1 + je x log10(Mining Damage / volles Leben des Feldes) mal, nie unter 1.
-   an: false in neu.html, true in overkill.html (setzt build.py). Aus heißt: alles rechnet wie vor dem Overkill. */
-const OVERKILL={an:false,je:1};
+   an: false schaltet es ab. Aus heißt: alles rechnet wie vor dem Overkill. */
+const OVERKILL={an:true,je:1};
 /* Obergrenze für alle Werte. Unendlich würde als null gespeichert und wäre nach dem Laden 0. */
 const ZMAX=1e300;
 const plus=(a,b)=>{const x=a+b;return x<ZMAX?x:ZMAX;};

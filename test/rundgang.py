@@ -1,10 +1,10 @@
-"""python -X utf8 test/rundgang.py   öffnet overkill.html (oder datei=neu.html) offline in den vier Zielgrößen, geht durch alle Ansichten und drückt jeden Knopf (ca. 1 min)
+"""python -X utf8 test/rundgang.py   öffnet neu.html (oder datei=index.html) offline in den vier Zielgrößen, geht durch alle Ansichten und drückt jeden Knopf (ca. 1 min)
 Prüft Fehler in der Konsole, Bilder, seitliches Überlaufen, erreichbare Knöpfe und Speichern mit Neuladen."""
 import os, sys, time
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from perf import ROOT, Seite, VOLL
-DATEI = next((a[6:] for a in sys.argv if a.startswith('datei=')), 'overkill.html')
+DATEI = next((a[6:] for a in sys.argv if a.startswith('datei=')), 'neu.html')
 GROESSEN = ['1600,900', '1280,720', '1180,820', '390,844']
 STAND = VOLL + """s.asc=6;s.dg.rb=2;s.dg.max=1100;s.dg.rek=1050;s.dg.life.kills=2e5;s.dg.life.boss=900;s.dg.gems=5e6;s.dg.tok=5000;s.dg.chests=[40,20,9,3,1];s.dg.sto={'sw1:5':3,'helm:6':2};s.life.ores=1e6;s.dust=3e28;dgNeu();E=compute(s);
 window.confirm=()=>false;window.open=()=>null;HTMLAnchorElement.prototype.click=function(){};1"""

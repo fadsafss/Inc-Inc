@@ -1,13 +1,13 @@
 """python -X utf8 test/run.py            alle Tests in Firefox und Edge plus echtes Neuladen (ca. 30 s)
-python -X utf8 test/run.py datei=neu.html  eine andere Fassung (sonst overkill.html), auch mit nur= und bilder
+python -X utf8 test/run.py datei=index.html  eine andere Fassung (sonst neu.html), auch mit nur= und bilder
 python -X utf8 test/run.py nur=Regex  nur Tests, deren Name passt
 python -X utf8 test/run.py bilder     Screenshots aller Menüs nach test/bilder/ (Edge, unsichtbar); dahinter Namensanfänge für eine Auswahl, z. B. bilder dg- mine-
-Vorher bauen: python -X utf8 src/build.py overkill"""
+Vorher bauen: python -X utf8 src/build.py"""
 import http.server, os, subprocess, sys, tempfile, threading
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'src'))
 from browser import EDGE, FF, starte, stoppe
-DATEI = next((a[6:] for a in sys.argv if a.startswith('datei=')), 'overkill.html'); sys.argv = [a for a in sys.argv if not a.startswith('datei=')]
+DATEI = next((a[6:] for a in sys.argv if a.startswith('datei=')), 'neu.html'); sys.argv = [a for a in sys.argv if not a.startswith('datei=')]
 spiel = open(os.path.join(ROOT, DATEI), encoding='utf8').read().rstrip()
 ende = '</script></body></html>'
 assert spiel.endswith(ende)
@@ -88,7 +88,7 @@ if sys.argv[1:2] == ['bilder']:
     print('test/bilder:', ', '.join(sorted(os.listdir(os.path.join(ROOT, 'test', 'bilder')))))
 else:
     nur = next((a[4:] for a in sys.argv[1:] if a.startswith('nur=')), '')
-    tests = 'const NUR=' + (f'/{nur}/' if nur else 'null') + ',ALT=' + open(os.path.join(ROOT, 'test', 'staende.json'), encoding='utf8').read() + ';\n' + open(os.path.join(ROOT, 'test', 'tests.js'), encoding='utf8').read()
+    tests = f'const LIVE={int(os.path.basename(DATEI) == "index.html")};' + 'const NUR=' + (f'/{nur}/' if nur else 'null') + ',ALT=' + open(os.path.join(ROOT, 'test', 'staende.json'), encoding='utf8').read() + ';\n' + open(os.path.join(ROOT, 'test', 'tests.js'), encoding='utf8').read()
     aus = {}
     # Jeder Browser bekommt die Tests reihum auf mehrere Fenster verteilt, damit lange Tests nicht im selben landen
     n = 1 if nur else 5; teil = lambda i: f'const TEIL=i=>i%{n}==={i};\n' + tests

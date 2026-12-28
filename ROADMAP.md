@@ -1,7 +1,7 @@
 # Roadmap Button Runes
 
 Stand 28.12.2026. **Enthält Spoiler.** Wie alles funktioniert, steht in `KONTEXT.md`, die Zahlen in den Tabellen in `src/`.
-Alles hier Genannte liegt in `neu.html`. `index.html` folgt erst, wenn der Nutzer es freigibt.
+Alles hier Genannte liegt in `index.html`.
 
 ## Fertig
 - **Technik:** Cash und Autos laufen im Runes-Menü weiter, automatische Backups, Schutz vor kaputten und neueren Ständen, Performance Mode, Stat Breakdown für Hauptspiel und Dungeon
@@ -17,10 +17,12 @@ Alles hier Genannte liegt in `neu.html`. `index.html` folgt erst, wenn der Nutze
 - **Stabilität:** alle Punkte aus dem Audit, Status je Punkt in `DUNGEON-UPDATE-REPORT.md`
 - **Bedienung:** Meldungen einstellbar, Fortschritt bei langer Abwesenheit, kompaktere Handy-Ansicht
 
-## Zum Ausprobieren
-- **Overkill Mining** in `overkill.html`: Überschüssiger Mining Damage bringt mehr Tiefe. Formel und Messwerte in `KONTEXT.md`, Abschnitt 3. Entscheidet der Nutzer, ob es in `neu.html` kommt (`OVERKILL.an` in `logic.js`)
+## Zuletzt übernommen
+- **Overkill Mining:** Überschüssiger Mining Damage bringt mehr Tiefe. Schalter `OVERKILL.an` in `logic.js`
 
-- **Verkauf von Equipment** im Zweig `equipment-economy`: Alle Funde zusammen bringen 25 bis 50 % der Gegner-Coins dazu. Formel und Messwerte in `KONTEXT.md`, Abschnitt 3. Der Nutzer entscheidet, ob es übernommen wird. Stellschrauben: `SELL` in `dungeon.js`
+- **Verkauf von Equipment:** Alle Funde zusammen bringen 25 bis 50 % der Gegner-Coins dazu. Stellschrauben: `SELL` in `dungeon.js`
+- **Coin Multiplier:** alle 10 Level zusätzlich ×1,25. Stellschraube: `zehn` in `DUPS`
+- **Gestaffelte Ausrüstung und Garantien** für Multi-Hit und Multi-Kill
 
 ## Abweichungen vom Auftrag
 | Punkt | Auftrag | jetzt | Grund |

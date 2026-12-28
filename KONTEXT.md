@@ -2,11 +2,9 @@
 
 Stand: 28.12.2026, Ascension 1 bis 6 mit Milestones, Condense, Bestiary, Dungeon Rebirth und Enchantments. Was fertig ist und was fehlt: `ROADMAP.md`. **Enthält Spoiler.** Bei Widersprüchen gilt der Code in `src/`.
 
-**GitHub (`main`) ist die einzige gemeinsame Quelle.** Live spielt der Freund des Nutzers `index.html`, zuletzt freigegeben am 28.12.2026. `neu.html` ist weiter: Alles ab „Ausbau vom 28.12.2026“ (Abschnitt 3) ist noch nicht freigegeben. Neues kommt wieder zuerst in `neu.html`, bis der Nutzer es ausdrücklich freigibt. Regeln: Abschnitt 6 und 7.
+**GitHub (`main`) ist die einzige gemeinsame Quelle, `index.html` die einzige Spielfassung.** Sie enthält alles Fertige, auch Overkill Mining, Equipment-Verkauf und Coin-Bonus, und ist am 28.12.2026 vom Nutzer als Main-Version bestimmt. Der Freund des Nutzers spielt sie live. Neues wird mit `neu.html` getestet (nur lokal gebaut), bis der Nutzer es ausdrücklich freigibt. Regeln: Abschnitt 6 und 7.
 
-**`overkill.html`** ist eine Kopie zum Ausprobieren mit Overkill Mining (Abschnitt 3). `neu.html` bleibt auf Wunsch des Nutzers der Hauptstand und wurde dafür nicht neu gebaut.
 
-**Zweig `equipment-economy`** (von `gui-refined-classic`, mit Overkill Mining): Verkaufswert von Equipment hängt an den Coins der Gegner (Abschnitt 3). Nicht in `main`, nicht in `gui-refined-classic`, nicht auf GitHub Pages. Zusammenführen erst, wenn der Nutzer es freigibt.
 
 ## 1. Was es ist
 2D-Incremental im Browser, nur GUI, zum Nebenbei-Spielen, für den Nutzer selbst und vielleicht Freunde. Eine einzige HTML-Datei, die offline läuft: reines JavaScript ohne Abhängigkeiten, Bilder und Schrift eingebettet. Gespielt wird in Firefox und auf einem iPad. Mit dem Nutzer Deutsch und per Du.
@@ -40,8 +38,8 @@ Alle Zahlen stehen oben in `src/logic.js` und `src/dungeon.js` in Tabellen und w
 - Alte Stände starten mit den Erzen seit ihrer letzten Ascension (mehr wissen sie nicht).
 - Mine hat drei Reiter: Mine, Upgrades, Ore Index. Frühere Tiefen sind frei wählbar.
 
-### Overkill Mining (nur `overkill.html`)
-- Jedes abgebaute Feld zählt für die Tiefe 1 + log10(Mining Damage / volles Leben des Feldes) mal, nie unter 1. Tabelle `OVERKILL` in `logic.js`: `an` (setzt `build.py`), `je` (Faktor vor dem log10).
+### Overkill Mining
+- Jedes abgebaute Feld zählt für die Tiefe 1 + log10(Mining Damage / volles Leben des Feldes) mal, nie unter 1. Tabelle `OVERKILL` in `logic.js`: `an` (Schalter), `je` (Faktor vor dem log10).
 - Grundlage ist immer `E.dmg`, auch beim Auto Drill, in Ketten und offline. Restleben, Schrittlänge und Critical Mine ändern nichts. Eternium: 50 mal Overkill.
 - Nur Tiefe: Credits, Erze, Ore Index, Achievements, Geoden und Kristalle bleiben gleich. `m.q` hat jetzt Bruchteile, der Rest geht in die nächste Tiefe, `tiefeMax` bleibt die Grenze.
 - Tempo im Bot (Mittel aus vier Spielweisen, je ein Lauf, in Stunden, Schwankung zwischen Läufen einige Zehntel):
@@ -191,9 +189,9 @@ Alte Messung vom 27.12.2026:
 - Bis Stage 100 rund 3 h, 250 rund 11 h, 500 rund 18 h. Glück bei den Funden macht viele Stunden aus, einzelne Läufe sagen wenig: immer mehrere messen. AFK ist mit den neuen Werten nicht gemessen.
 - Der Bot kauft und tauscht ohne Pausen perfekt. Menschen brauchen spürbar länger. Kein Mensch hat die Fassung bisher ganz durchgespielt.
 
-### Dungeon-Balance im Zweig `dungeon-balance-ohne-weapon-pity` (28.12.2026)
+### Dungeon-Balance ohne Weapon Pity (28.12.2026)
 
-Auf Basis von `equipment-economy`. Nur neue Ausrüstung erhält feste Hauptwerte und zufällige Nebenwerte aus dem verbleibenden Typ-Pool. Common 1+0, Uncommon 1+1, Rare/Epic 2+1, Legendary/Mythic/Divine 3+1. Bei vier möglichen Werten steht bei vier Slots die Auswahl fest, die Stärke bleibt zufällig. Alte Items, Verkaufsformel und Typgewichte bleiben erhalten. Keine Schwertgarantie und kein Smart Loot.
+Nur neue Ausrüstung erhält feste Hauptwerte und zufällige Nebenwerte aus dem verbleibenden Typ-Pool. Common 1+0, Uncommon 1+1, Rare/Epic 2+1, Legendary/Mythic/Divine 3+1. Bei vier möglichen Werten steht bei vier Slots die Auswahl fest, die Stärke bleibt zufällig. Alte Items, Verkaufsformel und Typgewichte bleiben erhalten. Keine Schwertgarantie und kein Smart Loot.
 
 - Gegner-HP wachsen bis Stage 100 mit Faktor 1,116, danach bis 250 mit 1,113. Ab dort gelten die bisherigen Wachstumsraten auf der höheren Basis.
 - Beim Erreichen von Stage 50 bzw. 100 gibt es den ersten Multi-Hit bzw. Multi-Kill im Wooden-Slot, falls der jeweilige Bonus noch ganz fehlt. Keine zusätzlichen Slots.
@@ -202,7 +200,7 @@ Auf Basis von `equipment-economy`. Nur neue Ausrüstung erhält feste Hauptwerte
 - **Coin Multiplier (Wunsch des Nutzers):** alle 10 Level zusätzlich ×1,25 auf Dungeon Coins (`zehn` in `DUPS`, `upZehn()`), bei Level 100 also ×9,31. Kosten und Höchstlevel unverändert, gilt sofort auch für alte Stände. Verkaufswerte neuer Funde wachsen mit, gespeicherte bleiben. Andere Upgrades haben den Bonus bewusst nicht: Mit allen fiele Stage 1.000 laut ChatGPT auf rund 3 h. Je 18 Bot-Läufe ohne/mit Bonus: Stage 100 2,0/2,3 h, 250 4,1/4,0 h, 500 7,0/6,5 h, 1.000 9,8/9,2 h (Standardfehler 0,1 bis 0,3 h), keine Wand über 1 h.
 
 ## 4. Offen
-- **Entscheidung des Nutzers:** Zweig `equipment-economy` übernehmen? Weit oben (ohne Rebirth ab etwa Stage 1.750) gibt es weniger Coins als vorher, siehe Abschnitt 3.
+- Verkauf von Equipment: Weit oben (ohne Rebirth ab etwa Stage 1.750) gibt es weniger Coins als vor dem Umbau, siehe Abschnitt 3.
 - **Entscheidung des Nutzers:** Ascension 5 kommt nach gut 4 h statt nach 8 h, Ascension 4 bis 5 dauert nur rund 0,2 h. Stellschrauben: Ziele in `ASC`, `quotaPlus`, `quotaQuad`. Nichts geändert.
 - Icons der Relic Runes sind Platzhalter.
 - Kopfzeile bei Ascension 3 auf Desktop angepasst. Mobil horizontal scrollbar. Auf echten Geräten noch prüfen.
@@ -220,9 +218,8 @@ Auf Basis von `equipment-economy`. Nur neue Ausrüstung erhält feste Hauptwerte
 ## 5. Dateien
 | Pfad | Inhalt |
 |---|---|
-| `index.html` | **live, spielt der Freund.** Wird mit `build.py freigabe` gebaut, nur wenn der Nutzer freigibt |
-| `neu.html` | neue Fassung zum Testen, **wird gebaut, nie direkt ändern** |
-| `overkill.html` | Kopie mit Overkill Mining, wird mit `build.py overkill` gebaut |
+| `index.html` | **die einzige Spielfassung, live, spielt der Freund.** Wird mit `build.py freigabe` gebaut, nur wenn der Nutzer freigibt |
+| `neu.html` | Testfassung aus `build.py`, nur lokal, steht in `.gitignore` |
 | `src/logic.js` | Regeln und Balancing-Tabellen, ohne Oberfläche |
 | `src/dungeon.js`, `src/dungeon-ui.js` | Dungeon: Regeln und Tabellen, Oberfläche |
 | `src/ausbau.js`, `src/ausbau-ui.js` | Milestones, Auto Equip, Loadouts, Auto Sell, Condense, Bestiary, Rebirth, Enchantments: Regeln, Oberfläche |
@@ -244,7 +241,7 @@ Auf Basis von `equipment-economy`. Nur neue Ausrüstung erhält feste Hauptwerte
 - `render()` baut die Menüs alle 120 ms per DOM-Abgleich, `live()` bewegt Leisten und Zahlen pro Bild. Klicks laufen über `data-a` und `ACT`.
 - **Spielstände müssen gültig bleiben:** Schlüssel und IDs nicht umbenennen, neue Felder in `newState()`, Prüfung in `mergeState()`. Firefox speichert je Dateipfad.
 - Eine einzige HTML-Datei, keine Abhängigkeiten.
-- **Zwei Speicher:** `index.html` und `neu.html` liegen auf derselben Adresse. In `src/` stehen die Schlüssel `findling-save`, `-opt`, `-dev`; `build.py` macht daraus für `neu.html` `button-runes-neu-…` und für `overkill.html` `button-runes-overkill-…`. Einen Stand nimmt man mit „Code kopieren“ und „Code laden“ mit.
+- **Zwei Speicher:** In `src/` stehen die Schlüssel `findling-save`, `-opt`, `-dev`, sie gelten in `index.html`. `build.py` macht daraus für `neu.html` `button-runes-neu-…`. Die gelöschte `overkill.html` nutzte `button-runes-overkill-…`, ihre Stände liegen noch im Browser der Spieler.
 - **Freigabe** (nur auf ausdrücklichen Wunsch des Nutzers): `python -X utf8 src/build.py freigabe` schreibt `index.html` mit den alten Schlüsseln, bestehende Stände laufen weiter.
 - Testmodus: F8 oder Settings, Knopf „Testmodus öffnen“ (auch für Geräte ohne Tastatur).
 - Nach jeder Änderung an `s.dg` außerhalb von `dungeon.js` `dgNeu()` rufen, sonst gelten alte Werte.
@@ -256,8 +253,8 @@ Auf Basis von `equipment-economy`. Nur neue Ausrüstung erhält feste Hauptwerte
 - `runeDef()`, `tileChancen()` und `runenEffekt()` nutzen feste Tabellen, weil sich `POOLS` und `ASC` im Lauf nie ändern.
 - Neue Automation: Tree-Eintrag, ID in `AUTOS`, Aufruf in `step()`, Platz in `ORT` (`ui.js`).
 ```
-python -X utf8 src/build.py                       neu.html bauen, mit overkill dahinter overkill.html
-python -X utf8 test/run.py                        alle Tests an overkill.html, nur=Regex für eine Auswahl, datei=neu.html für die andere Fassung
+python -X utf8 src/build.py                       neu.html zum Testen bauen, mit freigabe dahinter index.html
+python -X utf8 test/run.py                        alle Tests an neu.html, nur=Regex für eine Auswahl, datei=index.html für die Spielfassung
 python -X utf8 test/rundgang.py                   alle Ansichten und Knöpfe in vier Größen
 python -X utf8 test/run.py bilder                 Screenshots nach test/bilder/
 python -X utf8 src/sim.py std=17 halt=3 ms=45000  Tempo bis Ascension 3, nach jeder Balancing-Änderung
@@ -299,3 +296,4 @@ python -X utf8 src/sim.py builds=1 arten=x        Builds in der Arena vergleiche
 | 28.12.2026 | Claude | Zweig `equipment-economy`: Verkaufswert aus den Coins der Gegner, fester Wert je Item, Übernahme alter Items, Sell Value im Detail, Vorschau bei Alle verkaufen, Farm-Statistik mit Verkäufen. `main`, `gui-refined-classic`, `index.html` und GitHub Pages unverändert | ja, 242 Tests je in Firefox und Edge für `overkill.html`, dieselbe Reihe ohne Overkill-Tests für `neu.html`, Neuladen, Rundgang in vier Größen, Leistung gegen den GUI-Zweig, Wirtschaft und Tempo per Bot. Nicht auf echtem Gerät, von keinem Menschen durchgespielt |
 | 28.12.2026 | Codex | Dungeon-Balance auf `equipment-economy` mit gestaffelten Stats, Stage- und Kistengarantien, ohne Weapon Pity. Verkaufsvergleich über fünf Startwerte mit unveränderter Toleranz. | Chromium, beide Builds ohne Fehler, Kistenansicht bei 1600×900 und 390×844, vier Bot-Läufe bis 1000. Kein echtes Smartphone. |
 | 28.12.2026 | Claude | Coin Multiplier gibt alle 10 Level zusätzlich ×1,25, auch im Stat Breakdown. Auf dem Stand von ChatGPT ohne Weapon Pity | ja, 251 Tests für `overkill.html` und 220 für `neu.html` je in Firefox und Edge, Neuladen, Rundgang in vier Größen, 36 Bot-Läufe. Nicht auf echtem Gerät |
+| 28.12.2026 | Claude | **Vom Nutzer bestimmt:** Die Fassung mit allem Neuen ist die einzige und jetzt `index.html`. `neu.html` und `overkill.html` aus dem Repo entfernt, alle Zweige außer `main` zusammengeführt und gelöscht. Alte Fassungen bleiben in der Historie, die vorige Live-Fassung in Commit 93798b3 | ja, `index.html` mit 251 Tests in Firefox und Edge, Neuladen, Rundgang in vier Größen, Stand aus der vorigen Live-Fassung geladen. Nicht auf echtem Gerät |

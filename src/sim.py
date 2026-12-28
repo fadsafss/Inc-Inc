@@ -1,5 +1,5 @@
 """python -X utf8 src/sim.py [std=40 ev snap logic=pfad patch=js halt=3 runs=n th=1]  misst das Tempo mit dem Bot, parallel in unsichtbarem Edge.
-overkill=1 rechnet mit Overkill Mining (Zahl = OVERKILL.je), dt=.1 rechnet ab Ascension 1 feiner, tiefen=500,2500 meldet diese Tiefen in den Ereignissen.
+overkill=0 rechnet ohne Overkill Mining (Zahl = OVERKILL.je, sonst 1), dt=.1 rechnet ab Ascension 1 feiner, tiefen=500,2500 meldet diese Tiefen in den Ereignissen.
 Standard: vier Spielweisen (wenig bis viel Runes und Mine).
 builds=1 vergleicht Builds in der Arena, dungeon=1 misst nur den Dungeon (src/dgbot.js), arten=klug,off,def,bal,afk,boss,klug3 (Zahl = permanente Funde je Art am Anfang), verkauf=1 misst dabei Coins aus Verkäufen gegen Coins von Gegnern, auto=1 spielt mit Auto Equip und Auto Sell, start=stand.json beginnt den Bot mit diesem Spielstand."""
 import subprocess, sys, tempfile, os, json, html, re
