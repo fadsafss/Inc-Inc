@@ -749,6 +749,14 @@ button.ditem:hover{filter:brightness(1.15)}
  .dgdetail{order:-1}.ditems{max-height:20rem}
 }
 @media(max-width:900px){.dgmatrix{overflow-x:auto}.dgmatrix th,.dgmatrix td{padding:.35rem .2rem;font-size:.85rem}}
+/* ---- Milestones, Loadouts, Equipment-Automation ---- */
+.mzu{display:flex;align-items:center;flex-wrap:wrap;gap:.3rem .5rem;color:var(--matt);padding:.6rem .8rem;border-radius:.75rem;background:#171725}.mzu small{margin-left:auto;font-size:1rem}
+.lo input,.kopf input{font:inherit;color:var(--text);background:#14141f;border:2px solid var(--rand);border-radius:.6rem;padding:.25rem .7rem;width:12rem}.kopf input{width:6.5rem}
+.loslots{display:grid;grid-template-columns:repeat(8,1fr);gap:.3rem}.loslots>span{aspect-ratio:1;border:2px solid var(--r);border-radius:.5rem;background:#171725;display:grid;place-items:center;min-width:0}.loslots .ic{width:85%;height:85%}
+.pane.running{border-color:#5ceac6!important}.dgkampf.gleich{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}.dg .pane .wahl{margin-block:.4rem}.dg .gleich h3{font-size:1.25rem}
+.milestone+.bar{margin:-.1rem .7rem .5rem}.dgwerte button{font:inherit;color:inherit}
+.oindex .wahl{grid-column:1/-1;margin:0;gap:.4rem}.oindex .wahl button{padding:.3rem .8rem;font-size:1rem}
+@media(max-width:900px){.dgkampf.gleich{grid-template-columns:minmax(0,1fr)}}
 /* ---- Stat Breakdown, Backups, Performance Mode ---- */
 .bdw{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}.bdw button{padding:.45rem 1rem;border-radius:.7rem;background:#2d2d42;border:2px solid var(--rand);font-size:1.1rem}
 .bdw button[aria-pressed=true]{border-color:#c094ff;background:linear-gradient(#7247b3,#4a2d84)}
@@ -1172,7 +1180,7 @@ function newState(){return{v:1,sv:SV,mode:'stats',t:0,last:Date.now(),st:STATS.m
  winters:0,frost:0,frostTot:0,tree:{},runes:{},pools:[0],rolls:0,acc:0,
  mine:{d:1,at:1,q:0,ores:ORES.map(()=>0),up:{},grid:[],geo:0,broken:0,tgt:null},credits:0,index:{},dg:dgNeuStand(),
  dust:0,dustUp:{},disc:{},ach:{},life:{copies:0,ores:0,geo:0,credits:0,dust:0,depth:0,maxed:0},
- asc:0,ascFrei:0,ascPP:0,ascT:0,trans:0,transAn:0,sing:0,fusion:{},chal:null,chalDone:{},autoAus:{},
+ asc:0,ascFrei:0,ascPP:0,ascT:0,trans:0,transAn:0,sing:0,fusion:{},chal:null,chalDone:{},autoAus:{},mineAuto:{ziel:'',idx:0},
  wth:null,wNext:CFG.weatherFirst,wcaught:0};}
 
 /* Sieht das nach einem Spielstand aus? (Import und Start) */
@@ -1228,7 +1236,7 @@ function mergeState(o){
   let kopien=0;for(const k in n.runes)kopien+=n.runes[k];
   Object.assign(n.life,{copies:kopien,ores:m.broken,geo:m.geo,credits:n.credits,depth:n.tree.f6?m.d:0,maxed:cappedCount(n)});
  }
- n.sv=SV;const w=n.wth;n.wth=w&&WEATHER.some(x=>x.id===w.id)&&zahl(w.left)>0?{id:w.id,left:Math.min(w.left,CFG.weatherDur),hit:!!w.hit}:null;
+ n.sv=SV;{const a=o.mineAuto||{};n.mineAuto={ziel:a.ziel==='s'||/^\d+$/.test(a.ziel)&&ORES[a.ziel]?String(a.ziel):'',idx:a.idx?1:0};}const w=n.wth;n.wth=w&&WEATHER.some(x=>x.id===w.id)&&zahl(w.left)>0?{id:w.id,left:Math.min(w.left,CFG.weatherDur),hit:!!w.hit}:null;
  return n;
 }
 const runeOk=k=>k==='secret'||/^\d+_\d+$/.test(k)&&!!POOLS[k.split('_')[0]]?.runes[k.split('_')[1]];
@@ -1446,7 +1454,7 @@ function step(s,dt,out){
  if(autoAn(s,'h4'))autoKauf(s,TREE,s.tree,treeKauf,buyTree);
  if(s.chal){const c=CHAL.find(c=>c.id===s.chal.id);if(s.st[0]>=chalZiel(s,c)){s.chalDone[c.id]=(s.chalDone[c.id]||0)+1;chalEnde(s);if(out)out.push({k:'chal',id:c.id});}}
  if(rollt){s.acc+=E.rps*dt;const n=Math.floor(s.acc);s.acc-=n;rollRunes(s,n,E.luck,out);}
- if(U.mine(s)){const m=s.mine;s.life.depth=Math.max(s.life.depth,m.d);if(m.grid.length!==CFG.felder)fillGrid(s);for(let i=0;i<CFG.felder;i++){const t=m.grid[i];if(t.hp<=0){t.re-=dt;if(t.re<=0)m.grid[i]=mkTile(s,m.at);}}
+ if(U.mine(s)){const m=s.mine;s.life.depth=Math.max(s.life.depth,m.d);if(m.grid.length!==CFG.felder)fillGrid(s);mineAutoStep(s,dt);for(let i=0;i<CFG.felder;i++){const t=m.grid[i];if(t.hp<=0){t.re-=dt;if(t.re<=0)m.grid[i]=mkTile(s,m.at);}}
   if(E.drill>0){let d=E.drill*dt,g=0;while(d>0&&g++<30){const i=m.tgt!=null&&m.grid[m.tgt].hp>0?m.tgt:m.grid.findIndex(t=>t.hp>0);if(i<0)break;m.tgt=i;const t=m.grid[i];if(!t.kr)t.kr=Math.random()<E.krit?CFG.krit:1; // Critical Mine gilt für das ganze Feld
    const h=Math.min(d*t.kr,t.hp);hit(s,i,h+1e-9,false,out);d-=h/t.kr;}}}
  if(U.dungeon(s))dgStep(s,dt,out);
@@ -1563,7 +1571,7 @@ const ARENA={dauer:30,takt:1,schritt:5,vor:50,hoch:2000,malE:.8,maxTreffer:.25,v
    ein: 1 = auf der höchsten Stufe fiel bisher jeder Gegner in einem Angriff, paid/rolls: dort schon ausgezahlte Coins und Loot-Rolls (beides für Multi-Stage).
    inv: alle Items, eq: Slot -> Item-ID. kampf und ar (laufender Arena-Versuch) entstehen nach dem Laden neu. */
 function dgNeuStand(){return{stufe:1,max:1,sieg:0,farm:0,zurueck:0,coins:0,gems:0,up:{},inv:[],eq:{},nid:1,platz:100,verk:DRAR.map(()=>0),prio:'bal',voll:0,ein:1,paid:0,rolls:0,pack:0,
- chests:CHEST.map(()=>0),perm:{},runen:{},rup:{},rollt:0,racc:0,arena:{best:0,versuche:0,wahl:0},letzte:null,life:{kills:0,boss:0,coins:0,gems:0,items:0,chests:0,rolls:0,tode:0},kampf:null,ar:null};}
+ chests:CHEST.map(()=>0),perm:{},runen:{},rup:{},rollt:0,racc:0,arena:{best:0,versuche:0,wahl:0},letzte:null,...ausbauNeu(),life:{kills:0,boss:0,coins:0,gems:0,items:0,chests:0,rolls:0,tode:0},kampf:null,ar:null};}
 function dgMerge(g,roh=g){ // roh: Stand vor dem Auffüllen mit Standardwerten
  const n=dgNeuStand(),z=(v,d=0)=>typeof v==='number'&&v>=0?Math.min(v,ZMAX):d,ganz=(v,a,b)=>Math.min(b,Math.max(a,Math.floor(z(v,a)))),lv=(m,l)=>{const r={};for(const u of l){const v=ganz(m&&m[u.id],0,u.frei?LIMIT.lv:u.max||ZMAX);if(v)r[u.id]=v;}return r;};
  if(!g||typeof g!=='object')return n;
@@ -1577,6 +1585,8 @@ function dgMerge(g,roh=g){ // roh: Stand vor dem Auffüllen mit Standardwerten
  if(n.eq.neben&&n.inv.find(i=>i.id===n.eq.haupt)?.t==='sw2')delete n.eq.neben;
  if(g.arena)n.arena={best:z(g.arena.best),versuche:z(g.arena.versuche),wahl:ganz(g.arena.wahl,0,ARENA.hoch)};
  for(const k in n.life)n.life[k]=z(g.life&&g.life[k]);
+ ausbauMerge(n,g,roh);
+ if(g.vorAr&&typeof g.vorAr==='object'){n.eq={};for(const[sl]of SLOTS){const it=n.inv.find(i=>i.id===g.vorAr[sl]);if(it&&DTYP[it.t].slot===sl)n.eq[sl]=it.id;}} // mitten in der Arena geschlossen
  return n;}
 function itemPruef(it){const T=it&&DTYP[it.t];if(!T||!DRAR[it.r]||!(it.l0>=1)||!Array.isArray(it.s))return null;const k=new Set(),st=it.s.filter(x=>Array.isArray(x)&&T.st[x[0]]&&!k.has(x[0])&&k.add(x[0])&&x[1]>=0&&x[1]<=1).slice(0,4).map(x=>[x[0],x[1]]);
  return st.length?{id:Math.floor(it.id)||0,t:it.t,r:it.r,l0:Math.min(1e5,Math.floor(it.l0)),u:Math.min(DRAR[it.r].up,Math.max(0,Math.floor(it.u)||0)),s:st,lock:it.lock?1:0}:null;}
@@ -1610,21 +1620,24 @@ function raus(s,it){s.dg.inv.splice(s.dg.inv.indexOf(it),1);dgVer++;}
 /* Nimmt ein gefundenes Item auf. Auto Sell greift nur hier. Ist das Inventar voll, geht das schwächste ungesperrte Item
    unterhalb von wertvoll. Wertvolle dürfen über das Limit hinaus; ist auch die Reserve voll, fällt nichts mehr. */
 function gibItem(s,it,out){const g=s.dg;
- if(g.verk[it.r]){g.life.items++;gibCoins(s,iVerkauf(it));return;}
+ if(aeAn(s)){const e=aeProbe(s,it);if(e){g.life.items++;g.inv.push(it);aeAnlegen(s,e);if(out&&it.r>=DCFG.wertvoll&&out.length<2000)out.push({k:'dgItem',it});return;}}
+ if(autoWeg(s,it)){g.life.items++;gibCoins(s,iVerkauf(it));return;}
  if(dgPlatz(g)>=g.platz){
-  const c=[...g.inv,it].filter(i=>!i.lock&&i.r<DCFG.wertvoll&&!dgTraegt(s,i.id));let b=null,m=Infinity;for(const i of c){const v=iScore(i);if(v<m){m=v;b=i;}}
+  const c=[...g.inv,it].filter(i=>i.r<DCFG.wertvoll&&!behaeltE(i)&&darfWeg(s,i));let b=null,m=Infinity;for(const i of c){const v=iScore(i);if(v<m){m=v;b=i;}}
   if(b){g.life.items++;gibCoins(s,iVerkauf(b));if(b===it)return;raus(s,b);}
   else if(it.r<DCFG.wertvoll||dgPlatz(g)>=g.platz+DCFG.reserve){g.voll=1;return;}
   else g.life.items++;
  }else g.life.items++;
  g.voll=0;g.inv.push(it);dgVer++;if(out&&it.r>=DCFG.wertvoll&&out.length<2000)out.push({k:'dgItem',it});}
 /* Zweihänder und Schild schließen sich aus. Das verdrängte Item bleibt immer im Inventar. */
-function mitItem(s,eq,it){const e={...eq},sl=DTYP[it.t].slot;e[sl]=it.id;if(it.t==='sw2')delete e.neben;if(it.t==='schild'&&e.haupt&&dgHat(s,e.haupt)?.t==='sw2')delete e.haupt;return e;}
+function mitItem(s,eq,it){const e={...eq},sl=DTYP[it.t].slot;e[sl]=dgHat(s,it.id)===it?it.id:it;if(it.t==='sw2')delete e.neben;if(it.t==='schild'&&e.haupt&&itemVon(s,e.haupt)?.t==='sw2')delete e.haupt;return e;}
+/* In einer Ausrüstung stehen Item-IDs, beim Ausprobieren auch Items selbst */
+const itemVon=(s,x)=>typeof x==='object'?x:dgHat(s,x);
 function dgEquip(s,id){const it=dgHat(s,id);if(!it||s.dg.ar)return false;s.dg.eq=mitItem(s,s.dg.eq,it);dgNeu();return true;}
 function dgAb(s,slot){if(s.dg.ar||!s.dg.eq[slot])return false;delete s.dg.eq[slot];dgNeu();return true;}
 function dgLock(s,id){const it=dgHat(s,id);if(it){it.lock=it.lock?0:1;dgVer++;}}
-function dgSell(s,id){const it=dgHat(s,id);if(!it||it.lock||dgTraegt(s,id))return 0;const c=iVerkauf(it);raus(s,it);gibCoins(s,c);s.dg.voll=0;return c;}
-const dgFreie=s=>s.dg.inv.filter(i=>!i.lock&&!dgTraegt(s,i.id));
+function dgSell(s,id){const it=dgHat(s,id);if(!it||!darfWeg(s,it))return 0;const c=iVerkauf(it);raus(s,it);gibCoins(s,c);s.dg.voll=0;return c;}
+const dgFreie=s=>s.dg.inv.filter(i=>darfWeg(s,i));
 const dgItemUp=(s,it)=>!s.dg.ar&&it.u<iMax(it)&&s.dg.coins>=iPreis(it);
 function dgUpItem(s,id){const it=dgHat(s,id);if(!it||!dgItemUp(s,it))return false;s.dg.coins-=iPreis(it);it.u++;dgNeu();return true;}
 
@@ -1637,18 +1650,19 @@ const runeWirkt=(g,r)=>Math.min(r.cap,g.runen[r.id]||0);
 const LIMIT={ab:6,lv:3000};
 function dgWerte(s,eq=s.dg.eq){const g=s.dg,i={},r={},u=k=>(DUPI[k].p||0)*(g.up[k]||0),f=k=>Math.pow(DUPI[k].f,g.up[k]||0),al=k=>Math.pow(DUPI[k].alle,g.up[k]||0);
  for(const k in DSTAT)i[k]=0;for(const k of['dmg','hp','def','as','coin','cc','cd','chest'])r[k]=k==='cc'||k==='cd'?0:1;
- for(const sl in eq){const it=dgHat(s,eq[sl]);if(it)it.s.forEach((x,j)=>{i[x[0]]+=iWert(it,j);});}
+ for(const sl in eq){const it=itemVon(s,eq[sl]);if(it)it.s.forEach((x,j)=>{i[x[0]]+=iWert(it,j);});}
  for(const d of DRALLE){const n=runeWirkt(g,d);if(n)for(const k in d.b)if(k==='cc'||k==='cd')r[k]+=d.b[k]*n;else r[k]*=1+d.b[k]*n;}
  const w={dmg:(DCFG.dmg*f('dmg')+i.fd)*(1+i.md)*al('dmg')*r.dmg,hp:(DCFG.hp*f('hp')+i.fh)*(1+i.mh)*al('hp')*r.hp,def:(DCFG.def*f('def')+i.ff)*(1+i.mf)*al('def')*r.def,
   asRoh:(DCFG.as+u('as')+i.as)*(1+i.am)*r.as,ccRoh:DCFG.cc+u('cc')+i.cc+r.cc,cd:DCFG.cd+u('cd')+i.cd+r.cd,rs:1+u('rs')+i.rs,
   coin:(1+u('coin')+i.co)*r.coin*(1+permWert(g,'coin')),gear:(1+u('gear'))*(1+permWert(g,'gear')),chest:(1+u('chest'))*r.chest*(1+permWert(g,'chest')),hits:1+permWert(g,'hits'),kills:1+permWert(g,'kills'),skip:Math.min(DCFG.skipMax,permWert(g,'stage'))};
- w.as=Math.min(DCFG.asMax,w.asRoh);w.cc=Math.min(DCFG.ccMax,w.ccRoh);if(s.asc>=LIMIT.ab)w.dmg*=Math.max(1,w.asRoh/DCFG.asMax)*(1+Math.max(0,w.ccRoh-DCFG.ccMax));w.dps=w.dmg*w.as*w.hits*(1+w.cc*(w.cd-1));w.respawn=Math.max(DCFG.respawnMin,DCFG.respawn/w.rs);return w;}
+ dgQuellen(s,(k,f)=>{w[k==='as'?'asRoh':k]*=f;});w.i=i;w.r=r;
+ w.as=Math.min(DCFG.asMax,w.asRoh);w.cc=Math.min(DCFG.ccMax,w.ccRoh);w.limit=s.asc>=LIMIT.ab?Math.max(1,w.asRoh/DCFG.asMax)*(1+Math.max(0,w.ccRoh-DCFG.ccMax)):1;w.dmg*=w.limit;w.dps=w.dmg*w.as*w.hits*(1+w.cc*(w.cd-1));w.respawn=Math.max(DCFG.respawnMin,DCFG.respawn/w.rs);return w;}
 const dgW=s=>{if(!dW||dWs!==s.dg){dW=dgWerte(s);dWs=s.dg;}return dW;};
 const gearScore=s=>Object.values(s.dg.eq).reduce((a,id)=>{const it=dgHat(s,id);return a+(it?iScore(it):0);},0);
 /* Equip Best: probiert echte Werte durch, einmal mit Einhänder und Schild, einmal mit Zweihänder. a: Anteil Offense */
 const DPRIO={off:['Offense',.8],bal:['Balanced',.5],def:['Defense',.2]};
 const ehp=(w,p)=>w.hp*(1+w.def/p);
-function dgBest(s){const g=s.dg,a=DPRIO[g.prio][1],p=stufeKraft(g.stufe),wert=eq=>{const w=dgWerte(s,eq);return a*Math.log(w.dps)+(1-a)*Math.log(ehp(w,p))+1e-3*Math.log(w.coin*w.rs);};
+function dgBest(s,wert){const g=s.dg,a=DPRIO[g.prio][1],p=stufeKraft(g.stufe);wert=wert||(eq=>{const w=dgWerte(s,eq);return a*Math.log(w.dps)+(1-a)*Math.log(ehp(w,p))+1e-3*Math.log(w.coin*w.rs);});
  let best=null,bw=-Infinity;
  for(const zwei of[false,true]){let eq={},v=wert(eq);
   for(let lauf=0;lauf<3;lauf++)for(const[sl]of SLOTS){if(zwei&&sl==='neben')continue;for(const it of g.inv){if(DTYP[it.t].slot!==sl||sl==='haupt'&&(it.t==='sw2')!==zwei)continue;const e={...eq,[sl]:it.id},x=wert(e);if(x>v+1e-12){v=x;eq=e;}}}
@@ -1747,7 +1761,7 @@ const arenaMax=g=>Math.min(ARENA.hoch,Math.ceil((g.max+ARENA.vor)/ARENA.schritt)
 const arenaPass=(g,st)=>Math.max(ARENA.schritt,Math.min(arenaMax(g),Math.round(st/ARENA.schritt)*ARENA.schritt||ARENA.schritt));
 const arenaWahl=g=>arenaPass(g,g.arena.wahl||g.max); // ohne Wahl: so schwer wie die eigene Stufe
 const arenaMal=st=>{const x=Math.pow(wuchs('sd',st)/wuchs('sd',ARENA.schritt),ARENA.malE),p=Math.pow(10,Math.max(0,Math.floor(Math.log10(x)+1e-9)-1));return x<10?Math.round(x*10)/10:Math.round(x/p)*p;};
-function arenaStart(s,st){const g=s.dg;if(g.ar||!(st>0))return false;st=arenaPass(g,st);const w={...dgW(s)};g.arena.wahl=st;g.ar={i:st,t:0,hp:w.hp,dmg:0,w,tS:1/w.as,tF:ARENA.takt,a:0,n:0};return true;}
+function arenaStart(s,st){const g=s.dg;if(g.ar||!(st>0))return false;st=arenaPass(g,st);loArena(s);const w={...dgW(s)};g.arena.wahl=st;g.ar={i:st,t:0,hp:w.hp,dmg:0,w,tS:1/w.as,tF:ARENA.takt,a:0,n:0};return true;}
 const arenaPhase=t=>ARENA.phasen.reduce((a,x)=>t>=x[0]?x[1]:a,1);
 const arenaPunkte=a=>a.dmg*(a.t/ARENA.dauer)*Math.pow(arenaMal(a.i),Math.min(1,a.t/ARENA.dauer)**2)*(a.t>=ARENA.dauer-1e-6?ARENA.voll:1);
 const arenaKraft=st=>stufeKraft(st)*ARENA.kraft;
@@ -1756,7 +1770,7 @@ function arenaStep(s,dt,out){const a=s.dg.ar;let rest=dt,z=0;while(rest>1e-9&&z+
   if(a.tS<=1e-9){a.tS=1/a.w.as;a.a++;[a.d,a.c]=schlag(a.w);a.dmg=plus(a.dmg,a.d);}
   if(a.t>=ARENA.dauer-1e-6){arenaEnde(s,out);return;}
   if(a.tF<=1e-9){a.tF=ARENA.takt;a.n++;a.hp-=arenaTreffer(a);if(a.hp<=0){a.hp=0;arenaEnde(s,out);return;}}}}
-function arenaEnde(s,out){const g=s.dg,a=g.ar;if(!a)return;const p=arenaPunkte(a),rekord=p>g.arena.best;g.arena.versuche++;g.letzte={p,dmg:a.dmg,t:a.t,i:a.i,rekord};if(rekord)g.arena.best=p;g.ar=null;if(out)out.push({k:'arena',p,rekord});}
+function arenaEnde(s,out){const g=s.dg,a=g.ar;if(!a)return;const p=arenaPunkte(a),rekord=p>g.arena.best;g.arena.versuche++;g.letzte={p,dmg:a.dmg,t:a.t,i:a.i,rekord};if(rekord)g.arena.best=p;g.ar=null;loZurueck(s);if(out)out.push({k:'arena',p,rekord});}
 const arenaBonus=(best,l)=>best<l.bei?1:l.fest||Math.pow(1+l.w,1+Math.log10(best/l.bei));
 function dgBoni(s,fn){if(s.asc<DCFG.ab||!s.dg.arena.best)return;for(const l of ARENA.lohn)if(s.dg.arena.best>=l.bei)fn(l.key,arenaBonus(s.dg.arena.best,l),'Arena');}
 /*<<< src/dungeon.js */
@@ -1779,6 +1793,110 @@ function breakdown(s,k){
  const teile=[...g.values()];for(const x of teile)x.q.sort((a,b)=>b[1]-a[1]);
  teile.sort((a,b)=>b.f-a.f);
  return{n:i<0?KEYTXT[k]:STATS[i].n,basis,teile,wert:teile.reduce((a,x)=>a*x.f,basis),ende:i<0?'':i?' je Button':' pro Sekunde'};}
+/* Dungeon-Werte: Zeilen der Reihe nach, art '+' addiert, '×' multipliziert auf alles davor */
+const BD_DG=['dmg','hp','def','as','cc','cd','coin','gear','chest'],BD_DGN={dmg:'Damage',hp:'Health',def:'Defense',as:'Attack Speed',cc:'Crit Chance',cd:'Crit Damage',coin:'Dungeon Coins',gear:'Gear Drop Rate',chest:'Chest Drop Rate'};
+function dgBreakdown(s,k){
+ const g=s.dg,w=dgWerte(s),i=w.i,r=w.r,l=[],u=x=>(DUPI[x].p||0)*(g.up[x]||0),z=(n,art,v)=>{if(art==='+'?v:v!==1)l.push({n,art,v});};
+ const flach={dmg:'fd',hp:'fh',def:'ff'}[k],proz={dmg:'md',hp:'mh',def:'mf'}[k];
+ if(flach){z('Base','+',DCFG[k]);z('Upgrades','×',Math.pow(DUPI[k].f,g.up[k]||0));z('Equipment','+',i[flach]);z('Equipment %','×',1+i[proz]);z('Upgrades %','×',Math.pow(DUPI[k].alle,g.up[k]||0));z('Dungeon Runes','×',r[k]);}
+ else if(k==='as'){z('Base','+',DCFG.as);z('Upgrades','+',u('as'));z('Equipment','+',i.as);z('Equipment %','×',1+i.am);z('Dungeon Runes','×',r.as);}
+ else if(k==='cc'||k==='cd'){z('Base','+',DCFG[k]);z('Upgrades','+',u(k));z('Equipment','+',i[k]);z('Dungeon Runes','+',r[k]);}
+ else{z('Base','+',1);z('Upgrades','+',u(k));if(k==='coin')z('Equipment','+',i.co);if(k!=='gear')z('Dungeon Runes','×',r[k]);z('Chests','×',1+permWert(g,k));}
+ dgQuellen(s,(b,f,n)=>{if(b===k)z(n,'×',f);});
+ let v=0;for(const x of l)v=x.art==='+'?v+x.v:v*x.v;
+ if((k==='as'||k==='cc')&&v>w[k]){z('Höchstwert','×',w[k]/v);v=w[k];}
+ if(k==='dmg'&&w.limit!==1){z('Limit Break','×',w.limit);v*=w.limit;}
+ return{n:BD_DGN[k],teile:l,wert:v,ist:w[k]};}
+/* Dauerhafte Dungeon-Boni von außerhalb der Ausrüstung: fn(Wert, Faktor, Herkunft). dgWerte() multipliziert sie. */
+function dgQuellen(s,fn){}
+
+/* ---- Milestones ----
+   Folgen allein aus den Lebenszeit-Zählern, brauchen also keinen eigenen Speicher und gelten auch für alte Stände. l: [Ziel, ID, Name] */
+const MILES=[
+ {id:'dg',n:'Dungeon Kills',da:s=>U.dungeon(s),wert:s=>s.dg.life.kills,l:[[100,'verk','Auto Sell nach Rarity und Typ'],[500,'ae','Auto Equip'],[1000,'lo1','Loadout 1'],[2500,'vq','Auto Sell nach Roll Quality und Score'],[5000,'lo2','Loadout 2'],
+  [1e4,'aeplus','Auto Equip mit eigenen Prioritäten'],[25e3,'lo3','Loadout 3'],[5e4,'loar','Loadout-Wechsel für die Arena'],[1e5,'vplus','Auto Sell mit eigenen Bedingungen']]},
+ {id:'mine',n:'Ores Mined',da:s=>U.mineJe(s),wert:s=>s.life.ores,l:[[1e3,'mtief','Tiefe direkt wählen'],[5e3,'mopt','Beste Tiefe je Erz'],[15e3,'mhin','Sprung zur besten Tiefe'],[5e4,'mfarm','Erz automatisch farmen'],[1e5,'midx','Automatisch zum nächsten Ore-Index-Ziel']]}];
+const MILE=Object.fromEntries(MILES.flatMap(m=>m.l.map(([z,id])=>[id,{z,m}])));
+/* s.dg.frei: Funktionen, die ein alter Stand schon vor den Milestones hatte */
+const mi=(s,id)=>MILE[id].m.wert(s)>=MILE[id].z||!!s.dg.frei[id];
+
+/* ---- Mine: beste Tiefe ----
+   Erze je Sekunde in jeder erreichbaren Tiefe: Anteil des Erzes mal Felder je Sekunde. Die Felder begrenzt entweder der Drill (Leben der Felder)
+   oder das Nachwachsen. Ohne Drill zählt nur der Anteil, weil von Hand jedes Erz mit einem Schlag fällt. */
+let tiefeMemo={k:''};
+function besteTiefen(s){
+ const m=s.mine,D=E.drill/(1-E.krit*(1-1/CFG.krit)),k=[m.d,s.asc,E.geo.toFixed(3),E.oreluck.toFixed(3),Math.round(Math.log(Math.max(1e-9,D))*25),E.respawn.toFixed(3),E.multi,E.dbl].join();
+ if(tiefeMemo.k===k)return tiefeMemo.v;
+ const v={};
+ for(let d=1;d<=m.d;d++){const l=tileChancen(s,d);let h=0;for(const[x,p]of l)h+=p*tileHP(d)*(TILEHP[x]||ORES[x]?.x?.hp||1);
+  const t=D>0?h/D:0,r=D>0?Math.min(1/t,CFG.felder/(E.respawn+t)):1;
+  for(const[x,p]of l){if(x==='g'||x==='x')continue;const e=p*r*(1+E.multi)*(1+E.dbl);if(!v[x]||e>v[x].rate*(1+1e-9))v[x]={d,rate:e};}}
+ tiefeMemo={k,v};return v;}
+/* Erz, dessen nächster Ore-Index-Meilenstein am schnellsten kommt */
+function naechsterIndex(s){const v=besteTiefen(s);let b=null,t=Infinity;for(const k in v){const z=indexZiele(k)[indexStufe(s,k)];if(!z||!s.index[k])continue;const x=(z-s.index[k])/v[k].rate;if(x<t){t=x;b=k;}}return b;}
+/* s.mineAuto: ziel = Erz zum Farmen ('' = keins), idx = 1: immer das Erz mit dem nächsten Meilenstein */
+let mineAutoZ=0;
+const mineAutoZiel=s=>s.mineAuto.idx&&mi(s,'midx')?naechsterIndex(s):s.mineAuto.ziel!==''&&mi(s,'mfarm')?s.mineAuto.ziel:null;
+function mineAutoStep(s,dt){mineAutoZ+=dt;if(mineAutoZ<1)return;mineAutoZ=0;const a=s.mineAuto;if(!a.idx&&a.ziel==='')return;const k=mineAutoZiel(s),v=k!==null&&besteTiefen(s)[k];
+ if(v)goDepth(s,v.d);else if(a.idx&&mi(s,'midx'))goDepth(s,s.mine.d);}
+
+/* ---- Auto Equip ----
+   Bewertet jeden Fund einmal, mit den echten Werten der ganzen Ausrüstung danach. Grenzen für Attack Speed und Crit, Upgrades und Enchantments stecken in dgWerte(). */
+const AEQ={score:['Score'],dmg:['Damage',1],dps:['DPS',1],surv:['Survivability',1],farm:['Farming',1],eigen:['Eigene',1]};
+const AEW={dps:'DPS',dmg:'Damage',hp:'Health',def:'Defense',coin:'Dungeon Coins',rs:'Respawn Speed'}; // Gewichte 0 bis 3 für 'eigen'
+const aeArt=s=>AEQ[s.dg.ae.art][1]&&!mi(s,'aeplus')?'score':s.dg.ae.art;
+function aeWert(s,eq,art=aeArt(s)){
+ if(art==='score')return Object.values(eq).reduce((a,x)=>a+(x?iScore(itemVon(s,x)):0),0);
+ const w=dgWerte(s,eq),p=stufeKraft(s.dg.stufe),l=Math.log;
+ if(art==='dmg')return l(w.dmg);if(art==='dps')return l(w.dps);if(art==='surv')return l(ehp(w,p));
+ if(art==='farm'){const f=feind(s.dg.stufe),z=w.respawn+Math.max(1/w.as,f.hp/w.dps);return l(w.coin/z)+.25*l(w.gear*w.chest);}
+ if(art==='bal')return l(w.dps)+l(ehp(w,p));
+ const g=s.dg.ae.w;return Object.keys(AEW).reduce((a,k)=>a+(g[k]||0)*l(Math.max(1e-9,w[k])),0);}
+/* Beste Ausrüstung mit diesem Item, oder null. Einhänder und Schild gegen Zweihänder wird immer als Paar verglichen. */
+function aeProbe(s,it){
+ const g=s.dg,halt=g.eq.haupt&&dgHat(s,g.eq.haupt),kand=[mitItem(s,g.eq,it)];
+ if(halt?.t==='sw2'&&(it.t==='sw1'||it.t==='schild')){const t=it.t==='sw1'?'schild':'sw1';
+  for(const x of g.inv.filter(x=>x.t===t).sort((a,b)=>iScore(b)-iScore(a)).slice(0,3))kand.push(mitItem(s,mitItem(s,g.eq,it),x));}
+ let v=aeWert(s,g.eq),b=null;for(const e of kand){const x=aeWert(s,e);if(x>v+1e-9){v=x;b=e;}}return b;}
+function aeAnlegen(s,eq){const g=s.dg,l=g.lo[g.loAkt];g.eq={};for(const k in eq)g.eq[k]=typeof eq[k]==='object'?eq[k].id:eq[k];eq=g.eq;if(l)l.eq={...eq};dgNeu();}
+const aeAn=s=>!!s.dg.ae.an&&mi(s,'ae')&&!s.dg.ar;
+/* Einmal das ganze Inventar, nur nach dem Einschalten oder einer neuen Priorität */
+function aeAlles(s){if(!aeAn(s))return;const b=dgBest(s,eq=>aeWert(s,eq));if(aeWert(s,b)>aeWert(s,s.dg.eq)+1e-9)aeAnlegen(s,b);}
+
+/* ---- Loadouts ---- lo: [{n, eq, ae}], loAkt: zuletzt geladenes, loAr: 1 = für die Arena wechseln, vorAr: Ausrüstung vor der Arena */
+const LOMAX=3,LONAME=['Progression','Farming','Arena'],loFrei=(s,i)=>mi(s,'lo'+(i+1));
+const imLoadout=(g,id)=>g.lo.some(l=>Object.values(l.eq).includes(id))||!!g.vorAr&&Object.values(g.vorAr).includes(id);
+function loSpeichern(s,i){const g=s.dg;if(!loFrei(s,i)||g.ar)return false;Object.assign(g.lo[i],{eq:{...g.eq},ae:JSON.parse(JSON.stringify(g.ae))});g.loAkt=i;dgVer++;return true;}
+/* Fehlt ein Item inzwischen, bleibt in diesem Slot, was gerade getragen wird */
+function loEq(s,i){const g=s.dg,l=g.lo[i].eq,e={};for(const[k]of SLOTS){const id=l[k]&&dgHat(s,l[k])?l[k]:l[k]?g.eq[k]:0;if(id)e[k]=id;}if(e.neben&&dgHat(s,e.haupt)?.t==='sw2')delete e.neben;return e;}
+const loVoll=(s,i)=>Object.keys(s.dg.lo[i].eq).length>0,loFehlt=(s,i)=>Object.values(s.dg.lo[i].eq).filter(id=>!dgHat(s,id)).length;
+function loLaden(s,i){const g=s.dg,l=g.lo[i];if(!l||!loFrei(s,i)||!loVoll(s,i)||g.ar)return false;g.eq=loEq(s,i);if(l.ae)g.ae={...JSON.parse(JSON.stringify(l.ae)),an:g.ae.an};g.loAkt=i;dgNeu();return true;}
+function loLeeren(s,i){const g=s.dg;g.lo[i].eq={};g.lo[i].ae=null;if(g.loAkt===i)g.loAkt=-1;dgVer++;}
+function loArena(s){const g=s.dg;if(!g.loAr||!mi(s,'loar')||!loVoll(s,g.loArI))return;g.vorAr={...g.eq};g.eq=loEq(s,g.loArI);dgNeu();}
+function loZurueck(s){const g=s.dg;if(!g.vorAr)return;const e={};for(const k in g.vorAr)if(dgHat(s,g.vorAr[k]))e[k]=g.vorAr[k];g.eq=e;g.vorAr=null;dgNeu();}
+
+/* ---- Auto Sell ----
+   verk: Rarities. vf: typ = Arten, die bleiben, q = ab dieser Roll Quality behalten, sc = ab so viel Prozent des getragenen Scores behalten,
+   besser = behalten, was voll ausgebaut besser wäre als das Getragene, st = Werte, die ein Item behalten lassen */
+const VFQ=[0,.5,.7,.85,.95],VFS=[0,60,80,100,120];
+const ENCH_WEG=4; // ab dieser Rarity ist ein Enchantment übertragbar
+const darfWeg=(s,it)=>!it.lock&&!dgTraegt(s,it.id)&&!imLoadout(s.dg,it.id);
+const behaeltE=it=>(it.e||0)>ENCH_WEG;
+function nuetzlich(s,it){const g=s.dg,voll=x=>({...x,u:iMax(x)}),e={};for(const k in g.eq){const x=dgHat(s,g.eq[k]);if(x)e[k]=voll(x);}const n=mitItem(s,e,voll(it));return aeWert(s,n,'bal')>aeWert(s,e,'bal')+1e-9;}
+function autoWeg(s,it){const g=s.dg,v=g.vf;if(!mi(s,'verk')||!g.verk[it.r]||v.typ[it.t]||behaeltE(it)||it.lock)return false;
+ if(mi(s,'vq')){if(v.q&&iQual(it)>=v.q)return false;const alt=v.sc&&dgHat(s,g.eq[DTYP[it.t].slot]);if(alt&&iScore(it)>=iScore(alt)*v.sc/100)return false;}
+ if(mi(s,'vplus')&&it.s.some(x=>v.st[x[0]]))return false;
+ return!(v.besser&&nuetzlich(s,it));}
+/* Felder in s.dg und ihre Prüfung beim Laden */
+const ausbauNeu=()=>({frei:{},ae:{an:0,art:'score',w:{dps:2,hp:1,def:1}},lo:LONAME.map(n=>({n,eq:{},ae:null})),loAkt:-1,loAr:0,loArI:2,vorAr:null,vf:{typ:{},q:0,sc:0,besser:1,st:{}}});
+function ausbauMerge(n,g,roh){
+ const ae=x=>{const w={};for(const k in AEW){const v=Math.floor(x&&x.w&&x.w[k]);if(v>0)w[k]=Math.min(3,v);}return{an:x&&x.an?1:0,art:x&&AEQ[x.art]&&Object.hasOwn(AEQ,x.art)?x.art:'score',w};},an=(m,d)=>{const r={};for(const k in m||{})if(Object.hasOwn(d,k)&&m[k])r[k]=1;return r;};
+ const eq=e=>{const r={};for(const[k]of SLOTS){const id=e&&e[k];if(Number.isInteger(id)&&id>0)r[k]=id;}return r;};
+ n.frei=an(g.frei,MILE);if(roh&&!roh.frei&&n.life.kills>0&&n.verk.some(x=>x))n.frei.verk=1; // hatte Auto Sell schon vor den Milestones
+ if(roh&&roh.ae)n.ae=ae(g.ae);
+ n.lo=n.lo.map((l,i)=>{const x=g.lo&&g.lo[i];return x&&typeof x==='object'?{n:typeof x.n==='string'&&x.n.trim()?x.n.trim().slice(0,16):l.n,eq:eq(x.eq),ae:x.ae?ae(x.ae):null}:l;});
+ n.loAkt=[0,1,2].includes(g.loAkt)?g.loAkt:-1;n.loAr=g.loAr?1:0;n.loArI=[0,1,2].includes(g.loArI)?g.loArI:2;
+ const v=roh&&roh.vf;if(v)n.vf={typ:an(v.typ,DTYP),q:VFQ.includes(v.q)?v.q:0,sc:VFS.includes(v.sc)?v.sc:0,besser:v.besser?1:0,st:an(v.st,DSTAT)};else if(n.frei.verk)n.vf.besser=0;}
 /*<<< src/ausbau.js */
 /*>>> src/dungeon-ui.js *//* ==========================================================================
    DUNGEON-OBERFLÄCHE. Liest nur s.dg und ruft die Funktionen aus dungeon.js auf, rechnet selbst nichts Spielrelevantes.
@@ -1868,7 +1986,7 @@ function dgBattle(){const g=s.dg,w=dgW(s),k=g.kampf||{hp:w.hp,f:1,fx:1,re:0},f=f
  <section class="pane"><div class="wahl dgstats"><button data-a="dgStats" data-v="stats" aria-pressed="${!farmView}">Stats</button><button data-a="dgStats" data-v="farm" aria-pressed="${farmView}">Farm · 60 s</button></div>${farmView?farmStats(g):`<dl class="fliste dgwerte">${dgZeile('DPS',kurz(w.dps))+dgZeile('Damage',kurz(w.dmg))+dgZeile('Attack Speed',kommaZ(w.as)+'/s')+dgZeile('Crit Chance',prozent(w.cc))+dgZeile('Crit Damage','×'+kommaZ(w.cd))+dgZeile('Health',kurz(w.hp))+dgZeile('Defense',kurz(w.def))+dgZeile('Weniger Schaden',prozent(red))+dgZeile('Gegner greift an mit',kurz(f.sd*(1-red)))+dgZeile('Enemy Respawn',kommaZ(w.respawn)+' s')+dgZeile('Dungeon Coins','×'+kommaZ(w.coin))+dgZeile('Gear Drop Rate','×'+kommaZ(w.gear))+dgZeile('Chest Drop Rate','×'+kommaZ(w.chest))+dgZeile('Treffer je Angriff',w.hits)+dgZeile('Loot-Rolls je Sieg',kommaZ(q.n))+dgZeile('Multi-Stage','+'+w.skip)+dgZeile('Gear Score',kurz(gearScore(s)))}</dl>`}</section></div>`;}
 
 /* ---- Equipment ---- */
-const itemKachel=(it,an,mark='')=>`<button class="ditem" style="--r:${DRAR[it.r].c}" data-a="dgItem" data-v="${it.id}" aria-pressed="${an}" aria-label="${itemName(it)}, Score ${kurz(iScore(it))}">${gearIcon(it)}<b>${kurz(iScore(it))}</b><small>Lv. ${iLevel(it)}</small>${it.lock?sym('schloss','dlock'):''}${mark}</button>`;
+const itemKachel=(it,an,mark='')=>`<button class="ditem" style="--r:${DRAR[it.r].c}" data-a="dgItem" data-v="${it.id}" aria-pressed="${an}" aria-label="${itemName(it)}, Score ${kurz(iScore(it))}">${gearIcon(it)}<b>${kurz(iScore(it))}</b><small>Lv. ${iLevel(it)}</small>${it.lock||imLoadout(s.dg,it.id)?sym(it.lock?'schloss':'ok','dlock'):''}${mark}</button>`;
 function dgListe(){const g=s.dg,sort={score:(a,b)=>iScore(b)-iScore(a),rar:(a,b)=>b.r-a.r||iScore(b)-iScore(a),lv:(a,b)=>iLevel(b)-iLevel(a)||iScore(b)-iScore(a)}[dgSort];
  return g.inv.filter(i=>!dgTraegt(s,i.id)&&(dgFilter==='alle'||i.t===dgFilter)).sort(sort);}
 function dgDetail(){const it=dgAuswahl&&dgHat(s,dgAuswahl);if(!it)return'<p class="muted">Tippe ein Item an.</p>';
@@ -1877,15 +1995,15 @@ function dgDetail(){const it=dgAuswahl&&dgHat(s,dgAuswahl);if(!it)return'<p clas
  return`<div class="ditemkopf" style="--r:${DRAR[it.r].c}">${gearIcon(it)}<div><h3>${itemName(it)}</h3><p>Level ${iLevel(it)}${it.u?` (Drop ${it.l0})`:''}, Upgrades ${it.u} / ${iMax(it)}</p><p>Score <b>${kurz(sc)}</b>${an?'':` <i class="${sc>=altSc?'mint':'dgrot'}">${sc>=altSc?'+':'−'}${kurz(Math.abs(sc-altSc))}</i>`}, Qualität ${prozent(iQual(it))}</p></div></div>
  <table class="erzt"><tbody>${it.s.map(([k,q],i)=>{const[a,b]=iSpanne(it,k);return`<tr><td>${DSTAT[k].n}${DSTAT[k].p&&['md','mf','mh','am'].includes(k)?' %':''}</td><td><b>${statText(k,iWert(it,i))}</b></td><td class="matt">${statText(k,a).slice(1)} bis ${statText(k,b).slice(1)}</td><td>${prozent(q)}</td></tr>`;}).join('')}</tbody></table>
  ${n?`<h3>Wenn ausgerüstet</h3><dl class="fliste dgwerte">${diff('DPS',w.dps,n.dps,kurz)+diff('Damage',w.dmg,n.dmg,kurz)+diff('Attack Speed',w.as,n.as,kommaZ)+diff('Crit Chance',w.cc,n.cc,prozent)+diff('Crit Damage',w.cd,n.cd,prozent)+diff('Health',w.hp,n.hp,kurz)+diff('Defense',w.def,n.def,kurz)+diff('Respawn Speed',w.rs,n.rs,prozent)+diff('Dungeon Coins',w.coin,n.coin,prozent)||'<div>Kein Unterschied</div>'}</dl>${raus.length?`<p class="muted">Legt ab: ${raus.map(itemName).join(', ')}</p>`:''}`:''}
- <div class="wahl"><button data-a="${an?'dgAb':'dgAn'}" data-v="${an?sl:it.id}"${g.ar?' disabled':''}>${an?'Ablegen':'Ausrüsten'}</button><button data-a="dgItemUp" data-v="${it.id}"${dgItemUp(s,it)?'':' disabled'}>${voll?'Upgrade MAX':`Upgrade ${kurz(iPreis(it))} Coins`}</button><button data-a="dgLock" data-v="${it.id}" aria-pressed="${!!it.lock}">${it.lock?'Entsperren':'Sperren'}</button>${an?'':`<button data-a="dgSell" data-v="${it.id}"${it.lock?' disabled':''}>Verkaufen +${kurz(iVerkauf(it))}</button>`}</div>${g.ar?'<p class="muted">Während der Arena gesperrt</p>':''}`;}
-function dgGear(){const g=s.dg,eq=dgEqItems();
+ <div class="wahl"><button data-a="${an?'dgAb':'dgAn'}" data-v="${an?sl:it.id}"${g.ar?' disabled':''}>${an?'Ablegen':'Ausrüsten'}</button><button data-a="dgItemUp" data-v="${it.id}"${dgItemUp(s,it)?'':' disabled'}>${voll?'Upgrade MAX':`Upgrade ${kurz(iPreis(it))} Coins`}</button><button data-a="dgLock" data-v="${it.id}" aria-pressed="${!!it.lock}">${it.lock?'Entsperren':'Sperren'}</button>${an?'':`<button data-a="dgSell" data-v="${it.id}"${darfWeg(s,it)?'':' disabled'}>Verkaufen +${kurz(iVerkauf(it))}</button>`}</div>${g.ar?'<p class="muted">Während der Arena gesperrt</p>':''}`;}
+function dgGear(){if(gSicht==='lo')return dgLoadouts();if(gSicht==='auto')return dgAutomation();const g=s.dg,eq=dgEqItems();
  const knopf=(a,v,n,an)=>`<button data-a="${a}" data-v="${v}" aria-pressed="${an}">${n}</button>`;
  return`<div class="dggear"><section class="pane"><div class="dgpuppe">${SLOTS.map(([k,n])=>`<div class="dgslot s-${k}">${eq[k]?itemKachel(eq[k],dgAuswahl===eq[k].id):`<div class="ditem leer">${gearIcon({t:({haupt:'sw1',neben:'schild'}[k]||k),r:0})}</div>`}<small>${n}</small></div>`).join('')}<div class="dgfig">${pixelHero(eq)}</div></div>
  <div class="fuseTitle"><h3>Gear Score ${kurz(gearScore(s))}</h3><button class="klein" data-a="dgBest"${g.ar||!g.inv.length?' disabled':''}>Equip Best</button></div><div class="wahl">${Object.entries(DPRIO).map(([k,v])=>knopf('dgPrio',k,v[0],g.prio===k)).join('')}</div></section>
  <section class="pane"><div class="fuseTitle"><h3>Inventar ${dgPlatz(g)} / ${g.platz}</h3><button class="klein" data-a="dgSellAll"${dgFreie(s).length?'':' disabled'}>Alle verkaufen</button></div>${g.voll?'<p class="fehler">Inventar voll: Es fällt kein Equipment mehr. Verkauf oder entsperr etwas.</p>':''}
  <div class="dgtools"><label>Sortieren<select data-c="dgSort">${[['score','Score'],['rar','Rarity'],['lv','Level']].map(([v,n])=>`<option value="${v}"${dgSort===v?' selected':''}>${n}</option>`).join('')}</select></label><label>Typ<select data-c="dgFilter"><option value="alle">Alle</option>${Object.keys(DTYP).map(t=>`<option value="${t}"${dgFilter===t?' selected':''}>${DTYP[t].n}</option>`).join('')}</select></label></div>
  <div class="ditems">${merke('inv',[dgVer,dgSort,dgFilter,dgAuswahl,OPT.zahl].join(),()=>dgListe().map(i=>itemKachel(i,dgAuswahl===i.id)).join('')||'<p class="muted">Leer</p>')}</div>
- <details><summary>Auto Sell und Limit</summary><div class="wahl">${DRAR.map((r,i)=>`<button style="color:${r.c}" data-a="dgVerk" data-v="${i}" aria-pressed="${!!g.verk[i]}">${r.n}</button>`).join('')}</div><div class="wahl"><small>Plätze</small>${DCFG.platz.map(p=>knopf('dgPlatz',p,p,g.platz===p)).join('')}</div><p class="muted">Ist alles voll, wird das schwächste ungesperrte Item unter ${DRAR[DCFG.wertvoll].n} verkauft.</p></details></section>
+ <details><summary>Limit</summary><div class="wahl"><small>Plätze</small>${DCFG.platz.map(p=>knopf('dgPlatz',p,p,g.platz===p)).join('')}</div><p class="muted">Ist alles voll, wird das schwächste ungesperrte Item unter ${DRAR[DCFG.wertvoll].n} verkauft.</p></details></section>
  <section class="pane dgdetail">${dgDetail()}</section></div>`;}
 
 /* ---- Upgrades ---- */
@@ -1925,7 +2043,7 @@ function dgArena(){const g=s.dg,a=g.ar,w=a?a.w:dgW(s),i=a?a.i:arenaWahl(g),b=g.a
  ${ARENA.lohn.map(l=>{const hat=b>=l.bei;return`<div class="milestone ${hat?'hit':l===next?'next':''}">${sym(signs[l.key]||l.key)}<span>${hat||l===next?KEYTXT[l.key]:'???'}${hat||l===next?` ×${mal(arenaBonus(Math.max(b,l.bei),l))}`:''}<small>${hat&&!l.fest?`Bei ${kurz(b*10)}: ×${mal(arenaBonus(b*10,l))}`:'Ab '+kurz(l.bei)}</small></span>${sym(hat?'ok':'schloss','mini')}</div>`;}).join('')}</section></div>`;}
 function vDungeon(){const P={battle:dgBattle,gear:dgGear,up:dgUps,chests:dgChests,runes:dgRunes,arena:dgArena};
  return`<div class="akarte ascview dg"><div class="asNav dgnav">${DGSEITEN.map(([k,n,ic])=>`<button data-a="dgPage" data-v="${k}" aria-pressed="${k===dgSeite}">${sym(ic,'mini')}${n}${k==='chests'&&s.dg.chests.some(x=>x)?' •':''}</button>`).join('')}</div>${P[dgSeite]()}</div>`;}
-const kopfDungeon=()=>`${dgSeite==='runes'?`<div class="reiter">${[['samm','Sammlung'],['up','Upgrades']].map(([v,n])=>`<button data-a="drSicht" data-v="${v}" aria-pressed="${drSicht===v}">${n}</button>`).join('')}</div>`:''}<span class="guthaben">${sym('dcoin')}${kurz(Math.floor(s.dg.coins))}${sym('dgem')}${kurz(Math.floor(s.dg.gems))}</span>`;
+const kopfDungeon=()=>`${dgSeite==='gear'?`<div class="reiter">${GSICHT.map(([v,n])=>`<button data-a="gSicht" data-v="${v}" aria-pressed="${gSicht===v}">${n}</button>`).join('')}</div>`:''}${dgSeite==='runes'?`<div class="reiter">${[['samm','Sammlung'],['up','Upgrades']].map(([v,n])=>`<button data-a="drSicht" data-v="${v}" aria-pressed="${drSicht===v}">${n}</button>`).join('')}</div>`:''}<span class="guthaben">${sym('dcoin')}${kurz(Math.floor(s.dg.coins))}${sym('dgem')}${kurz(Math.floor(s.dg.gems))}</span>`;
 
 /* ---- Bewegungen: vergleicht nach jedem Rendern die Zähler aus dem Kampf. Abschaltbar, ohne Einfluss auf den Kampf. ---- */
 let dgZuletzt={};
@@ -2008,7 +2126,7 @@ const DGACT={
  dgSell(d){const it=dgHat(s,+d.v);if(!it)return;const tat=()=>{const c=dgSell(s,it.id);if(c)toast(`+${kurz(c)} Dungeon Coins`);};
   if(it.r<DCFG.wertvoll)return tat();dialog({titel:'Verkaufen?',ja:'Verkaufen',gefahr:true,text:`<p>${itemName(it)}, Level ${iLevel(it)}, Score ${kurz(iScore(it))}</p><p>+${kurz(iVerkauf(it))} Dungeon Coins</p>`,tat});},
  dgSellAll(){const l=dgFreie(s);if(!l.length)return;const n=DRAR.map((r,i)=>[r.n,l.filter(x=>x.r===i).length]).filter(x=>x[1]),teuer=l.some(x=>x.r>=DCFG.wertvoll);
-  dialog({titel:'Alle ungesperrten verkaufen?',ja:`${l.length} verkaufen`,gefahr:true,text:`<p>${n.map(x=>x[1]+' '+x[0]).join(', ')}</p>${teuer?'<p class="fehler">Darunter sind wertvolle Items.</p>':''}<p>+${kurz(l.reduce((a,x)=>a+iVerkauf(x),0))} Dungeon Coins</p><p class="matt">Ausgerüstete und gesperrte bleiben.</p>`,
+  dialog({titel:'Alle ungesperrten verkaufen?',ja:`${l.length} verkaufen`,gefahr:true,text:`<p>${n.map(x=>x[1]+' '+x[0]).join(', ')}</p>${teuer?'<p class="fehler">Darunter sind wertvolle Items.</p>':''}<p>+${kurz(l.reduce((a,x)=>a+iVerkauf(x),0))} Dungeon Coins</p><p class="matt">Ausgerüstete, gesperrte und Items in Loadouts bleiben.</p>`,
    tat(){let c=0;for(const x of l)c+=dgSell(s,x.id);toast(`+${kurz(c)} Dungeon Coins`);}});},
  dgBest(){toast(dgEquipBest(s)?'Bestes Equipment angelegt':'Du trägst schon das Beste');},dgPrio(d){if(DPRIO[d.v])s.dg.prio=d.v;},dgPlatz(d){s.dg.platz=+d.v;},
  dgVerk(d){const g=s.dg,i=+d.v;if(g.verk[i]){g.verk[i]=0;return;}if(i<DCFG.wertvoll){g.verk[i]=1;return;}
@@ -2019,6 +2137,53 @@ const DGACT={
 };
 document.addEventListener('change',e=>{const c=e.target.dataset&&e.target.dataset.c;if(c==='dgSort')dgSort=e.target.value;else if(c==='dgFilter')dgFilter=e.target.value;else return;render();});
 /*<<< src/dungeon-ui.js */
+/*>>> src/ausbau-ui.js *//* ==========================================================================
+   OBERFLÄCHE ZUM AUSBAU: Milestones, Auto Equip, Loadouts, Auto Sell.
+   Steht vor ui.js: hier nur Definitionen, ausgeführt wird erst beim Rendern. Die Regeln stehen in ausbau.js.
+   ========================================================================== */
+/* Knopf, der gedrückt aussieht, wenn an */
+const wk=(a,v,n,an,x='')=>`<button data-a="${a}" data-v="${v}" aria-pressed="${!!an}"${x}>${n}</button>`;
+/* Gesperrter Bereich: Name und nötiger Zähler */
+const mileZu=id=>`<p class="mzu">${sym('schloss','mini')}${MILE[id].m.l.find(x=>x[1]===id)[2]} <small>${kurz(MILE[id].m.wert(s))} / ${kurz(MILE[id].z)} ${MILE[id].m.n}</small></p>`;
+
+/* ---- Milestones (Reiter in Achievements) ---- */
+let fSicht='ach';
+function vMiles(){return`<div class="lateCols">${MILES.filter(m=>m.da(s)).map(m=>{const w=m.wert(s),next=m.l.find(x=>!mi(s,x[1]));
+ return`<section class="pane"><div class="fuseTitle"><h3>${m.n}</h3><span class="mint">${kurz(w)}</span></div>${m.l.map(([z,id,n])=>{const hat=mi(s,id);return`<div class="milestone ${hat?'hit':next&&next[1]===id?'next':''}">${sym(hat?'ok':'schloss')}<span>${n}<small>${kurz(z)}</small></span></div>${next&&next[1]===id?bar('mile:'+m.id):''}`;}).join('')}</section>`;}).join('')||'<p class="muted">Noch keine Milestones</p>'}</div>`;}
+
+/* ---- Equipment: Loadouts und Automation ---- */
+let gSicht='inv';
+const GSICHT=[['inv','Inventar'],['lo','Loadouts'],['auto','Automation']];
+function dgLoadouts(){const g=s.dg,w=dgW(s),p=stufeKraft(g.stufe),jetzt=[w.dps,ehp(w,p),gearScore(s)];
+ return`<div class="dgups lo">${g.lo.map((l,i)=>{if(!loFrei(s,i))return`<section class="pane">${mileZu('lo'+(i+1))}</section>`;
+  const voll=loVoll(s,i),eq=loEq(s,i),n=voll&&dgWerte(s,eq),neu=voll&&[n.dps,ehp(n,p),Object.values(eq).reduce((a,id)=>a+iScore(dgHat(s,id)),0)],f=loFehlt(s,i);
+  return`<section class="pane${g.loAkt===i?' running':''}"><div class="fuseTitle"><input data-c="loName" data-i="${i}" value="${l.n.replace(/[&"<>]/g,c=>`&#${c.charCodeAt(0)};`)}" maxlength="16" aria-label="Name von Loadout ${i+1}">${g.loAkt===i?sym('ok','mini'):''}</div>
+  <div class="loslots">${SLOTS.map(([k,name])=>{const it=l.eq[k]&&dgHat(s,l.eq[k]);return`<span title="${it?itemName(it):name}" style="--r:${it?DRAR[it.r].c:'var(--rand)'}">${it?gearIcon(it):''}</span>`;}).join('')}</div>${f?`<p class="muted">${f} ${f>1?'Items fehlen':'Item fehlt'}</p>`:''}
+  ${voll?`<dl class="fliste dgwerte">${['DPS','Effektive Health','Gear Score'].map((n,j)=>dgZeile(n,kurz(neu[j]),Math.abs(neu[j]/jetzt[j]-1)<.005?'':` <i class="${neu[j]>jetzt[j]?'mint':'dgrot'}">${faktor(neu[j]/jetzt[j])}</i>`)).join('')}${l.ae?dgZeile('Auto Equip',AEQ[l.ae.art][0]):''}</dl>`:'<p class="muted">Leer</p>'}
+  <div class="wahl"><button data-a="loLaden" data-v="${i}"${voll&&!g.ar?'':' disabled'}>Laden</button><button data-a="loSave" data-v="${i}"${g.ar?' disabled':''}>Speichern</button><button data-a="loLeer" data-v="${i}"${voll?'':' disabled'}>Leeren</button></div></section>`;}).join('')}
+ <section class="pane">${mi(s,'loar')?`<h3>Arena</h3><div class="wahl"><small>Loadout wechseln</small>${wk('loAr','1','An',g.loAr)}${wk('loAr','','Aus',!g.loAr)}</div><div class="wahl">${g.lo.map((l,i)=>wk('loArI',i,l.n.replace(/[&<>]/g,''),g.loArI===i)).join('')}</div>`:mileZu('loar')}</section></div>`;}
+function dgAutomation(){const g=s.dg,v=g.vf,plus=mi(s,'aeplus');
+ return`<div class="dgkampf gleich"><section class="pane"><div class="fuseTitle"><h3>Auto Equip</h3>${mi(s,'ae')?wk('aeAn',g.ae.an?'':'1',g.ae.an?'An':'Aus',g.ae.an,' class="klein"'):''}</div>${!mi(s,'ae')?mileZu('ae'):`<div class="wahl">${Object.entries(AEQ).filter(([,x])=>!x[1]||plus).map(([k,x])=>wk('aeArt',k,x[0],aeArt(s)===k)).join('')}</div>
+  ${aeArt(s)==='eigen'?Object.entries(AEW).map(([k,n])=>`<div class="wahl"><small>${n}</small>${[0,1,2,3].map(x=>wk('aeW',k+':'+x,x,(g.ae.w[k]||0)===x)).join('')}</div>`).join(''):''}${plus?'':mileZu('aeplus')}`}</section>
+ <section class="pane"><h3>Auto Sell</h3>${!mi(s,'verk')?mileZu('verk'):`<div class="wahl">${DRAR.map((r,i)=>`<button style="color:${r.c}" data-a="dgVerk" data-v="${i}" aria-pressed="${!!g.verk[i]}">${r.n}</button>`).join('')}</div>
+  <div class="wahl"><small>Mögliche Upgrades</small>${wk('vfB','1','Behalten',v.besser)}${wk('vfB','','Verkaufen',!v.besser)}</div>
+  <h3>Diese Arten behalten</h3><div class="wahl">${Object.keys(DTYP).map(t=>wk('vfT',t,DTYP[t].n,v.typ[t])).join('')}</div>
+  ${mi(s,'vq')?`<div class="wahl"><small>Qualität behalten ab</small>${VFQ.map(x=>wk('vfQ',x,x?prozent(x):'Aus',v.q===x)).join('')}</div><div class="wahl"><small>Score behalten ab</small>${VFS.map(x=>wk('vfS',x,x?x+' %':'Aus',v.sc===x)).join('')}</div>`:mileZu('vq')}
+  ${mi(s,'vplus')?`<h3>Diese Werte behalten</h3><div class="wahl">${Object.keys(DSTAT).map(k=>wk('vfW',k,DSTAT[k].n+(['md','am','mf','mh'].includes(k)?' %':''),v.st[k])).join('')}</div>`:mileZu('vplus')}`}</section></div>`;}
+/* Stat Breakdown für einen Dungeon-Wert, Reiter Stats in den Settings */
+function bdDungeon(k){const b=dgBreakdown(s,k),z=x=>k==='cc'?prozent(x):mal(x);return`<div class="bd">${b.teile.map((x,i)=>`<div><span>${x.n}</span><b>${x.art==='+'?(i?'+':'')+z(x.v):faktor(x.v)}</b></div>`).join('')}<div class="bdend"><span>${b.n}</span><b>${z(b.wert)}</b></div></div>`;}
+
+const AUSBAUACT={
+ fSicht(d){fSicht=d.v;$('#inhalt').scrollTop=0;},gSicht(d){gSicht=d.v;$('#inhalt').scrollTop=0;},
+ loLaden(d){loLaden(s,+d.v);},loSave(d){const i=+d.v,tat=()=>{if(loSpeichern(s,i))toast(`${s.dg.lo[i].n} gespeichert`);};if(!loVoll(s,i)||s.dg.loAkt===i)return tat();dialog({titel:'Loadout überschreiben?',ja:'Überschreiben',text:'<p>Deine jetzige Ausrüstung ersetzt das gespeicherte Loadout.</p>',tat});},
+ loLeer(d){loLeeren(s,+d.v);},loAr(d){s.dg.loAr=d.v?1:0;},loArI(d){s.dg.loArI=+d.v;},
+ aeAn(d){s.dg.ae.an=d.v?1:0;aeAlles(s);},aeArt(d){if(AEQ[d.v]){s.dg.ae.art=d.v;aeAlles(s);}},aeW(d){const[k,x]=d.v.split(':');s.dg.ae.w[k]=+x;aeAlles(s);},
+ vfB(d){s.dg.vf.besser=d.v?1:0;},vfT(d){const t=s.dg.vf.typ;if(t[d.v])delete t[d.v];else t[d.v]=1;},vfQ(d){s.dg.vf.q=+d.v;},vfS(d){s.dg.vf.sc=+d.v;},vfW(d){const t=s.dg.vf.st;if(t[d.v])delete t[d.v];else t[d.v]=1;},
+ /* Mine */
+ mHin(d){const v=besteTiefen(s)[d.v];if(v&&mi(s,'mhin'))goDepth(s,v.d);},mFarm(d){const a=s.mineAuto;a.idx=0;a.ziel=a.ziel===d.v?'':d.v;mineAutoZ=1;},mIdx(){const a=s.mineAuto;a.idx=a.idx?0:1;a.ziel='';mineAutoZ=1;}
+};
+document.addEventListener('change',e=>{const t=e.target,c=t.dataset&&t.dataset.c;if(c==='loName')s.dg.lo[+t.dataset.i].n=t.value.trim().slice(0,16)||LONAME[+t.dataset.i];else if(c==='mTief'){const v=Math.floor(+t.value);if(v>=1){s.mineAuto.ziel='';s.mineAuto.idx=0;goDepth(s,v);}t.value=s.mine.at;}else return;render();});
+/*<<< src/ausbau-ui.js */
 /*>>> src/mine-ui.js *//* ==========================================================================
    MINE-OBERFLÄCHE: Ansicht, Felder und Eingabe. Die Regeln (hit, Respawn, Lohn) stehen in logic.js.
    Ablauf: Eine Eingabe schlägt sofort zu (minenSchlag), die Anzeige folgt gesammelt einmal pro Bild (minenBild).
@@ -2030,7 +2195,7 @@ const RING='<svg class="ring" viewBox="0 0 36 36" aria-hidden="true"><circle cx=
 const FORGEBILD={pick:'menu-Mine',drill:'bohrer',wire:'cash',can:'balken',thread:'klee',clock:'blitz',lens:'krone',anvil:'super'};
 
 let msicht='mine';
-function vGrube(){if(msicht==='up')return vMineUps();if(msicht==='index')return vIndex();const m=s.mine,front=m.at===m.d,qz=quota(m.d),ende=m.d>=tiefeMax(s);let h=`<div class="grube"><div><div class="kopf"><h3>Tiefe ${m.at}</h3><button class="klein" data-a="tiefe" data-v="${m.at-10}"${m.at<=1?' disabled':''} aria-label="10 Ebenen hoch">−10</button><button class="klein" data-a="tiefe" data-v="${m.at-1}"${m.at<=1?' disabled':''}>Hoch</button><button class="klein" data-a="tiefe" data-v="${m.at+1}"${front?' disabled':''}>Runter</button><button class="klein" data-a="tiefe" data-v="${m.at+10}"${front?' disabled':''} aria-label="10 Ebenen runter">+10</button>${front?'':`<button class="klein" data-a="tiefe" data-v="${m.d}">Ganz runter (${m.d})</button>`}</div><div class="wand" id="wand" data-eigen="wand"></div>`;
+function vGrube(){if(msicht==='up')return vMineUps();if(msicht==='index')return vIndex();const m=s.mine,front=m.at===m.d,qz=quota(m.d),ende=m.d>=tiefeMax(s);let h=`<div class="grube"><div><div class="kopf"><h3>Tiefe ${m.at}</h3><button class="klein" data-a="tiefe" data-v="${m.at-10}"${m.at<=1?' disabled':''} aria-label="10 Ebenen hoch">−10</button><button class="klein" data-a="tiefe" data-v="${m.at-1}"${m.at<=1?' disabled':''}>Hoch</button><button class="klein" data-a="tiefe" data-v="${m.at+1}"${front?' disabled':''}>Runter</button><button class="klein" data-a="tiefe" data-v="${m.at+10}"${front?' disabled':''} aria-label="10 Ebenen runter">+10</button>${front?'':`<button class="klein" data-a="tiefe" data-v="${m.d}">Ganz runter (${m.d})</button>`}${mi(s,'mtief')?`<input type="number" min="1" max="${m.d}" value="${m.at}" data-c="mTief" aria-label="Tiefe wählen">`:''}${mineAutoZiel(s)!==null?`<small>Auto: ${indexName(mineAutoZiel(s))}</small>`:''}</div><div class="wand" id="wand" data-eigen="wand"></div>`;
  if(front)h+=ende&&m.q>=qz?`<p class="hin">Tiefste Ebene${ASC[s.asc]?' bis zur nächsten Ascension':''}</p>`:`<p style="margin-bottom:6px">${m.q} / ${qz} bis Tiefe ${m.d+1}</p>${bar('q')}`;
  h+=`<p class="hin" style="margin-top:12px"><span tabindex="0" ${tip('dmg')}>Damage ${mal(E.dmg)}</span>${E.drill?`, Auto ${mal(E.drill)}/s`:''}, Respawn ${komma(E.respawn.toFixed(2))} s</p></div>
 <div class="mtab"><table class="erzt"><thead><tr><th>Tiefe ${m.at}</th><th>Chance</th><th>Credits</th><th>Abgebaut</th></tr></thead><tbody>${tileChancen(s,m.at).map(([k,p])=>{const isOre=typeof k==='number';return`<tr><td style="color:${feldFarbe(k)}">${erz(k)} ${isOre?ORES[k].n:FELDNAME[k]}</td><td>${pz(p)}</td><td>${isOre?'+'+mal(ORES[k].wert*E.credit):k==='x'?'+'+mal(erzSchnitt(s,m.at)*CFG.kristallWert*E.credit):k==='g'?'Runen':'Cash'}</td><td>${isOre||k==='s'?kurz(s.index[k]||0):''}</td></tr>`;}).join('')}</tbody></table></div></div>`;return h;}
@@ -2038,11 +2203,11 @@ function vMineUps(){const m=s.mine;let h=`<div class="mups">${s.tree.k2?autoScha
  for(const u of FORGE){if(!forgeOffen(s,u))continue;const l=m.up[u.id]||0;h+=upKachel('forge',u,l,lvCost(u,l),'Credits',forgeKauf(s,u));}
  return h+'</div></div>';}
 /* Ore Index: jede Karte hängt nur an s.index und der aktuellen Tiefe. Erze späterer Ascensions tauchen nicht auf. */
-function vIndex(){const ch=Object.fromEntries(tileChancen(s,s.mine.at));
- return`<div class="oindex">${INDEXKEYS.filter(k=>k==='s'||(ORES[k].asc||0)<=s.asc||s.index[k]).map(k=>{const n=s.index[k]||0,l=indexStufe(s,k),z=indexZiele(k),o=ORES[k],r=DRAR[INDEX.rar[k]],key=INDEX.erz[k][0],p=ch[k];
+function vIndex(){const ch=Object.fromEntries(tileChancen(s,s.mine.at)),opt=mi(s,'mopt')?besteTiefen(s):{},a=s.mineAuto;
+ return`${mi(s,'midx')?`<div class="wahl"><button data-a="mIdx" aria-pressed="${!!a.idx}">Nächster Meilenstein automatisch</button></div>`:''}<div class="oindex">${INDEXKEYS.filter(k=>k==='s'||(ORES[k].asc||0)<=s.asc||s.index[k]).map(k=>{const n=s.index[k]||0,l=indexStufe(s,k),z=indexZiele(k),o=ORES[k],r=DRAR[INDEX.rar[k]],key=INDEX.erz[k][0],p=ch[k];
   return`<div class="pane${n?'':' leer'}">${k==='s'?sym('ores'):erz(k)}<section><h3>${n?indexName(k):'???'}</h3><small style="color:${r.c}">${r.n}</small><b class="mint">${l?`${KEYTXT[key]} ×${mal(indexBonus(s,k))}`:''}</b>
   <p>${n?kurz(n)+' abgebaut':'Noch nicht gefunden'}</p><p class="muted">${k==='s'?`Tiefe 1 bis ${CFG.steinBis-1}`:`Ab Tiefe ${o.ab}`}${p?`, hier ${pz(p)}`:''}${n&&o&&o.d?`<br>${o.d}`:''}</p></section>
-  <footer>${breit('ix:'+k,l<z.length?`${kurz(n)} / ${kurz(z[l])}`:kurz(n))}${l<z.length&&n?`<small>Dann ×${mal(indexWert(s,l+1))}</small>`:''}</footer></div>`;}).join('')}</div>`;}
+  <footer>${breit('ix:'+k,l<z.length?`${kurz(n)} / ${kurz(z[l])}`:kurz(n))}${l<z.length&&n?`<small>Dann ×${mal(indexWert(s,l+1))}</small>`:''}</footer>${n&&opt[k]?`<div class="wahl"><small>Beste Tiefe ${opt[k].d}</small>${mi(s,'mhin')?`<button data-a="mHin" data-v="${k}"${s.mine.at===opt[k].d?' disabled':''}>Hin</button>`:''}${mi(s,'mfarm')?`<button data-a="mFarm" data-v="${k}" aria-pressed="${a.ziel===k&&!a.idx}">Farmen</button>`:''}</div>`:''}</div>`;}).join('')}</div>`;}
 /* Schreibt nur geänderte Felder. put() lässt #wand wegen data-eigen in Ruhe, die Felder bleiben also dieselben Elemente. */
 function wandBild(){
  const w=tab==='grube'&&msicht==='mine'?$('#wand'):null;if(!w)return;const g=s.mine.grid,feld=haltFeld();
@@ -2292,7 +2457,7 @@ function morph(a,b){let o=a.firstChild,n=b.firstChild;
  while(n){const n2=n.nextSibling;if(!o){a.appendChild(n);n=n2;continue;}const o2=o.nextSibling;
   if(o.nodeType!==n.nodeType||o.nodeName!==n.nodeName)a.replaceChild(n,o);
   else if(n.nodeType===3){if(o.data!==n.data)o.data=n.data;}
-  else if(n.nodeType===1&&!fremd(o,n)){gleicheAn(o,n);if(o.nodeName!=='TEXTAREA')morph(o,n);}
+  else if(n.nodeType===1&&!fremd(o,n)){gleicheAn(o,n);if(o.nodeName==='INPUT'&&o.dataset.c&&o!==document.activeElement)o.value=n.getAttribute('value');if(o.nodeName!=='TEXTAREA')morph(o,n);}
   o=o2;n=n2;}
  while(o){const o2=o.nextSibling;o.remove();o=o2;}}
 function put(el,h){if(el._h===h)return;el._h=h;const t=document.createElement('template');t.innerHTML=h;morph(el,t.content);domNeu();}
@@ -2431,7 +2596,7 @@ const KOPF={
  winter(){const g=frostGain(s),need=CFG.winterAt*Math.pow((g+1)/E.frost,1/CFG.winterExp);return`${s.winters?`<button class="klein" data-a="alleTree"${canTree()?'':' disabled'}>Alle kaufen</button>`:'<p class="matt">Setzt deine Stats zurück.</p>'}<button class="gross pp" data-a="winter"${g<1?' disabled':''}>${g<1?`Prestige ab ${kurz(Math.max(CFG.winterAt,need))} Cash`:`Prestige +${kurz(g)} PP`}</button>`;},
  dungeon:kopfDungeon,
  grube:()=>`<div class="reiter">${[['mine','Mine'],['up','Upgrades'],['index','Ore Index']].map(([v,n])=>`<button data-a="msicht" data-v="${v}" aria-pressed="${msicht===v}">${n}</button>`).join('')}</div><span class="guthaben" tabindex="0" ${tip('credit')}>${sym('credit')}${fmt(s.credits,1)} MC</span>`,
- funde:()=>`<span class="guthaben">${sym('ok')}${ACH.filter(a=>(!a.u||a.u(s)||s.ach[a.id])&&achFertig(s,a)).length} bereit</span>${ACH.some(a=>achFertig(s,a))?'<button class="gross pp" data-a="alleHolen">Alle abholen</button>':''}`,
+ funde:()=>`<div class="reiter">${[['ach','Achievements'],['miles','Milestones']].map(([v,n])=>`<button data-a="fSicht" data-v="${v}" aria-pressed="${fSicht===v}">${n}</button>`).join('')}</div>`+(fSicht==='miles'?'':`<span class="guthaben">${sym('ok')}${ACH.filter(a=>(!a.u||a.u(s)||s.ach[a.id])&&achFertig(s,a)).length} bereit</span>${ACH.some(a=>achFertig(s,a))?'<button class="gross pp" data-a="alleHolen">Alle abholen</button>':''}`),
  asc:()=>`<span class="guthaben">${(ASC[s.asc]||ASC[ASC.length-1]).n} · Stufe ${s.asc}${ASC[s.asc]?' → '+(s.asc+1):''}</span>`
 
 };
@@ -2502,7 +2667,7 @@ function vAsc(){
 /* Achievements: eine Karte je Reihe mit dem nächsten Meilenstein. Reihen zu verschlossenen Bereichen bleiben verborgen. */
 const breit=(k,text)=>`<span class="bar breit"><i data-bar="${k}"></i><em>${text}</em></span>`;
 const medals={presses:'menu-Buttons',rolls:'menu-Runes',copies:'steine',unique:'zwei',maxed:'maxed',depth:'menu-Mine',geo:'geode',credits:'credit',events:'events',chal:'challenge'};
-function vFunde(){return '<div class="fund">'+ACH.filter(a=>!a.u||a.u(s)||s.ach[a.id]).map(a=>{
+function vFunde(){if(fSicht==='miles')return vMiles();return '<div class="fund">'+ACH.filter(a=>!a.u||a.u(s)||s.ach[a.id]).map(a=>{
  const l=s.ach[a.id]||0,z=achZiel(s,a),done=z===undefined,ok=!done&&achFertig(s,a),pr=Math.round(a.b*100);
  return `<div class="${done?'hab':ok?'ready':''}">${a.id==='ores'?erz(3):sym(medals[a.id]||a.id)}<section><h3>${a.n}</h3><b>+${pr*(done?l:1)} % ${KEYTXT[a.key]}</b><p>${done?'Alle Ziele erreicht':a.t.replace('{z}',kurz(z))}${l&&!done?' · Bisher +'+pr*l+' %':''}</p></section>
  ${done?'':`<footer>${breit('f:'+a.id,kurz(Math.floor(achWert(s,a)))+' / '+kurz(z))}${ok?`<button class="klein" data-a="claim" data-v="${a.id}">Claim</button>`:''}</footer>`}</div>`}).join('')+'</div>';}
@@ -2522,8 +2687,10 @@ function vAutos(){
 
 /* Stat Breakdown: welche Gruppe wie viel zu einem Wert beiträgt */
 let bdWahl='0';
-function vBoni(){const l=BREAKDOWN.filter(k=>bdDa(s,k));if(!l.includes(bdWahl))bdWahl=l[0];const b=breakdown(s,bdWahl);
- return`<div class="bdw">${l.map(k=>`<button data-a="bd" data-v="${k}" aria-pressed="${k===bdWahl}">${k in STATS?STATS[k].n:KEYTXT[k]}</button>`).join('')}</div>
+function vBoni(){const l=BREAKDOWN.filter(k=>bdDa(s,k)),d=U.dungeon(s)?BD_DG.map(k=>'dg:'+k):[],kn=(k,n)=>`<button data-a="bd" data-v="${k}" aria-pressed="${k===bdWahl}">${n}</button>`;if(![...l,...d].includes(bdWahl))bdWahl=l[0];
+ const kopf=`<div class="bdw">${l.map(k=>kn(k,k in STATS?STATS[k].n:KEYTXT[k])).join('')}</div>${d.length?`<div class="bdw">${d.map(k=>kn(k,(k==='dg:coin'?'':'Dungeon: ')+BD_DGN[k.slice(3)])).join('')}</div>`:''}`;
+ if(bdWahl.startsWith('dg:'))return kopf+bdDungeon(bdWahl.slice(3));const b=breakdown(s,bdWahl);
+ return`${kopf}
  <div class="bd"><div><span>Base</span><b>${mal(b.basis)}</b></div>${b.teile.map(x=>`<details><summary><span>${x.n}</span><b>${faktor(x.f)}</b></summary>${x.q.map(([n,f])=>`<p><span>${n}</span><span>${faktor(f)}</span></p>`).join('')}</details>`).join('')}
  <div class="bdend"><span>${b.n}</span><b>${(b.ende?'+':bdWahl==='speed'?'':'×')+mal(b.wert)+(bdWahl==='speed'?'/s':b.ende)}</b></div></div>`;}
 function vOpt(){if(osicht==='auto')return vAutos();if(osicht==='boni')return vBoni();const tasten=TABS.filter(t=>t[2]()).map(t=>`${tabTaste(t)} ${t[1]}`).join(', ');
@@ -2547,7 +2714,7 @@ function vDrops(){if(!U.runes(s))return vZiel();return vZiel()+vRolle()+`<div cl
    put() und wandBild() tun das selbst, wer sonst data-num oder data-bar einfügt, muss es auch. */
 const shown=new WeakMap();let liveZiele=null;
 const domNeu=()=>{liveZiele=null;};
-function barVal(k,a=k.split(':')){if(a[0]==='dg')return dgBar(a);if(a[0]==='ix'){const z=indexZiele(a[1])[indexStufe(s,a[1])];return z?(s.index[a[1]]||0)/z:1;}if(a[0]==='p')return s.st[a[1]-1]/btnCost(+a[1],+a[2]);if(a[0]==='r')return(s.runes[a[1]]||0)/runeCap(s,a[1]);if(a[0]==='a'){const f=ascFordert(s)[a[1]];return f?f.hat/f.soll:1;}if(a[0]==='c'){const z=chalZiel(s,CHAL.find(c=>c.id===a[1]));return z?s.st[0]/z:1;}if(a[0]==='t'){const t=s.mine.grid[a[1]];return t?t.hp/t.mx:0;}if(a[0]==='q')return s.mine.q/quota(s.mine.d);if(k==='ziel'){const z=ziel();return z?z[1]/z[2]:0;}if(a[0]==='f'){const x=ACH.find(x=>x.id===a[1]),z=achZiel(s,x);return z?achWert(s,x)/z:1;}if(k==='roll')return!rollt()?0:E.rps>6?1:s.acc%1;return 0;}
+function barVal(k,a=k.split(':')){if(a[0]==='dg')return dgBar(a);if(a[0]==='mile'){const m=MILES.find(m=>m.id===a[1]),n=m.l.find(x=>!mi(s,x[1]));return n?m.wert(s)/n[0]:1;}if(a[0]==='ix'){const z=indexZiele(a[1])[indexStufe(s,a[1])];return z?(s.index[a[1]]||0)/z:1;}if(a[0]==='p')return s.st[a[1]-1]/btnCost(+a[1],+a[2]);if(a[0]==='r')return(s.runes[a[1]]||0)/runeCap(s,a[1]);if(a[0]==='a'){const f=ascFordert(s)[a[1]];return f?f.hat/f.soll:1;}if(a[0]==='c'){const z=chalZiel(s,CHAL.find(c=>c.id===a[1]));return z?s.st[0]/z:1;}if(a[0]==='t'){const t=s.mine.grid[a[1]];return t?t.hp/t.mx:0;}if(a[0]==='q')return s.mine.q/quota(s.mine.d);if(k==='ziel'){const z=ziel();return z?z[1]/z[2]:0;}if(a[0]==='f'){const x=ACH.find(x=>x.id===a[1]),z=achZiel(s,x);return z?achWert(s,x)/z:1;}if(k==='roll')return!rollt()?0:E.rps>6?1:s.acc%1;return 0;}
 /* Ändert den vorhandenen Textknoten. textContent würde ihn austauschen, und jede :has()-Regel im CSS müsste neu gerechnet werden. */
 function schreibText(e,t){const f=e.firstChild;if(f&&f.nodeType===3&&!f.nextSibling)f.data=t;else e.textContent=t;}
 const zahlText=k=>k==='f'?fmt(s.frost,1):k==='0'?fmt(s.st[0],1):k==='trans'||k==='sing'?mal(s[k]):mal(s.st[k]);
@@ -2624,7 +2791,7 @@ function offline(sec){const b={r:s.rolls,o:s.life.credits,d:s.life.dust,n:Object
  modal(`<h2>Du warst ${dur(sec)} weg</h2>${L.map(l=>`<p>${l}</p>`).join('')}<button class="gross" data-a="zu">Weiter</button>`);}
 function druck(i,k){if(!press(s,i,k)||ruhig())return;const e=$(`[data-num="${i}"]`);if(e)e.animate([{transform:'scale(1.16)'},{transform:'none'}],170);}
 const ACT={
- ...DGACT,msicht(d){msicht=d.v;$('#inhalt').scrollTop=0;},
+ ...DGACT,...AUSBAUACT,msicht(d){msicht=d.v;$('#inhalt').scrollTop=0;},
  asPage(d){ascPage=d.v;$('#inhalt').scrollTop=0;},
  
  zoom(d){baumZoom=d.v==='0'?1:Math.max(.64,Math.min(1.953125,baumZoom*(d.v==='+'?1.25:.8)));if(Math.abs(baumZoom-1)<.01)baumZoom=1;baumNeu=true;},
@@ -2654,7 +2821,7 @@ const ACT={
    text:()=>`<p class="matt">Jetzt: Ascension ${s.asc}. Danach: Ascension ${n}</p>${ascFordert(s).map(f=>`<p class="c0 afarbe">${f.n}: ${kurz(Math.floor(f.hat))} / ${kurz(f.soll)}</p>`).join('')}${ascText()}<p class="matt">Dein jetziger Stand kommt vorher in die Sicherungen.</p>`,
    tat(){sichere(`vor Ascension ${n}`);if(!ascend(s))return;setzeStand(s);save();
     modal(`<h2>Ascension ${n} · ${a.n}</h2><p>${boniText(a.boni)}</p>${ulist(a.neu)}<button class="gross" data-a="zu">Weiter</button>`);}});},
- tiefe(d){goDepth(s,+d.v);},forge(d){buyForge(s,d.v);},zu(){if(!offen||!offen.fest)dialogZu();},
+ tiefe(d){s.mineAuto.ziel='';s.mineAuto.idx=0;goDepth(s,+d.v);},forge(d){buyForge(s,d.v);},zu(){if(!offen||!offen.fest)dialogZu();},
  ja(){if(!offen||Date.now()-offen.seit<SPERRE)return;const t=offen.tat;dialogZu();t();},
  opt(d){setzeOpt(d.k,d.v==='true'?true:d.v==='false'?false:d.v);},
  dev(){if(DEV)DEV.auf();},
@@ -2884,6 +3051,7 @@ if(DEV_CFG.aktiv)DEV=(()=>{
    +teil(`Stage ${g.stufe}, höchste ${g.max}`,feld('dgst','Stage','50'),reihe(knopf('Setzen','dgStage'),knopf('Gegner besiegen','dgSieg'),knopf('Niederlage','dgNieder')))
    +teil(`Dungeon Coins ${kurz(g.coins)}, Gems ${kurz(g.gems)}`,feld('dgmenge','Menge','1M'),reihe(knopf('Coins','dgCoins'),knopf('Gems','dgGems')))
    +teil('Equipment',opt('dgtyp','Typ',[['','Zufall'],...Object.keys(DTYP).map(t=>[t,DTYP[t].n])]),opt('dgrar','Rarity',[['','Zufall'],...DRAR.map((x,i)=>[i,x.n])]),feld('dglv','Level','50'),feld('dganz','Anzahl','1'),reihe(knopf('Erzeugen','dgItems'),knopf('Inventar leeren','dgLeer')))
+   +teil(`Milestones, ${kurz(g.life.kills)} Kills, ${kurz(s.life.ores)} Ores`,feld('mkills','Anzahl','100K'),reihe(knopf('Kills setzen','dgKills'),knopf('Ores setzen','mOres')))
    +teil('Chests',feld('dgch','Anzahl','10'),reihe(...CHEST.map((c,i)=>knopf(`${c.n.split(' ')[0]} (${kurz(g.chests[i])})`,'dgChest',i))))
    +teil('Permanente Upgrades',PERM.map(p=>zeile(p.n,`${permZahl(g,p.id)}/5`,knopf('−','dgPermMinus',p.id),knopf('+','dgPermPlus',p.id))).join(''))
    +teil('Dungeon Runes',opt('dgrune','Rune',DRUNE.map(x=>[x.id,x.n])),feld('dgrn','Anzahl','10'),reihe(knopf('Hinzufügen','dgRuneGib'),knopf('Alle voll','dgRunenVoll'),knopf('Alle weg','dgRunenWeg')),feld('dgrolls','Rolls ohne Gems','10K'),reihe(knopf('Rollen','dgRolls')),vertDR||'')
@@ -2953,6 +3121,7 @@ if(DEV_CFG.aktiv)DEV=(()=>{
   dgPermPlus(id){const l=s.dg.perm[id]||(s.dg.perm[id]=CHEST.map(()=>0)),i=l.indexOf(0);if(i>=0)l[i]=1;},dgPermMinus(id){const l=s.dg.perm[id],i=l?l.lastIndexOf(1):-1;if(i>=0)l[i]=0;},
   dgRuneGib(){const id=$('#dv-dgrune').value;s.dg.runen[id]=plus(s.dg.runen[id]||0,Math.floor(wert('dgrn')));},dgRunenVoll(){for(const x of DRUNE)s.dg.runen[x.id]=Math.max(x.cap,s.dg.runen[x.id]||0);},dgRunenWeg(){s.dg.runen={};},
   dgRolls(){const v={...s.dg.runen},n=Math.floor(wert('dgrolls')),p=drChancen(s.dg),vor=s.dg.life.rolls;drRoll(s,n);const g=s.dg.life.rolls-vor;vertDR='<p>Gewürfelt / angezeigt</p>'+DRUNE.map((x,i)=>zeile(x.n,`${pz(((s.dg.runen[x.id]||0)-(v[x.id]||0))/g)} / ${pz(p[i])}`)).join('');},
+  dgKills(){s.dg.life.kills=wert('mkills');},mOres(){s.life.ores=wert('mkills');},
   dgScore(){s.dg.arena.best=wert('dgscore');},dgArenaNun(){const out=[];if(s.dg.ar)arenaEnde(s,out);arenaStart(s,wert('dgdiff'));arenaStep(s,31,out);melde(out);},dgVoll,
   geoden(){const m=s.mine;if(m.grid.length!==CFG.felder)fillGrid(s);for(let i=0;i<3;i++)m.grid[Math.floor(Math.random()*CFG.felder)]=mkGeode(m.at);},
   credPlus(){setze('credits',plus(s.credits,wert('erzn')));},credMinus(){setze('credits',s.credits-wert('erzn'));},

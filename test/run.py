@@ -59,7 +59,9 @@ if sys.argv[1:2] == ['bilder']:
     neu += [('dg-nackt', DG1 + "dgSeite='gear';s.dg.eq={};dgNeu();", "'dungeon'"), ('dg-runes-up', DG1 + "dgSeite='runes';drSicht='up';", "'dungeon'"), ('dg-skip', DG1 + "s.dg.skip={n:4,z:performance.now()+1e6};", "'dungeon'")]
     neu += [(f'ipad-{n}', z, t, g) for n, z, t, g in (('buttons', VOLL, "'steine'", '1180,820'), ('gear', DG1 + "dgSeite='gear';", "'dungeon'", '1180,820'), ('runes', DG1 + "dgSeite='runes';", "'dungeon'", '1180,820'), ('hoch', VIER, "'grube'", '820,1180'), ('opt', VOLL + "DEV.offen=true;", "'opt'", '1180,820'))]
     G = (('', '1600,900'), ('-1280', '1280,720'), ('-handy', '500,1100'))
-    neu += [(f'rm-{n}{x}', z, t, g) for x, g in G for n, z, t in (('stats', DG1 + "osicht='boni';", "'opt'"), ('opt', DG1 + "for(let i=0;i<4;i++)schreibeBackup(i,s);", "'opt'"))]
+    neu += [(f'rm-{n}{x}', z, t, g) for x, g in G for n, z, t in (('stats', DG1 + "osicht='boni';", "'opt'"), ('opt', DG1 + "for(let i=0;i<4;i++)schreibeBackup(i,s);", "'opt'"),
+        ('miles', DG1 + "s.dg.life.kills=3000;s.life.ores=2e4;fSicht='miles';", "'funde'"), ('lo', DG1 + "s.dg.life.kills=6e4;loSpeichern(s,0);dgAb(s,'helm');loSpeichern(s,1);dgSeite='gear';gSicht='lo';", "'dungeon'"),
+        ('auto', DG1 + "s.dg.life.kills=1.2e4;s.dg.ae={an:1,art:'eigen',w:{dps:2,hp:1}};s.dg.verk=[1,1,0,0,0,0,0];dgSeite='gear';gSicht='auto';", "'dungeon'"), ('idx', VIER + "s.life.ores=1e5;msicht='index';", "'grube'"))]
     if len(sys.argv) > 2: jobs = [j for j in jobs + neu if any(j[0].startswith(a) for a in sys.argv[2:])]
     else: jobs += neu
     with ThreadPoolExecutor(4) as e: list(e.map(lambda j: bild(*j), jobs + ([] if len(sys.argv) > 2 else [('fuse', VOLL, "'runen'"), ('trans', VOLL + "ascPage='trans';", "'asc'"), ('trials', VOLL + "ascPage='trials';", "'asc'"), ('sing', VOLL + "ascPage='sing';", "'asc'"), ('handy', VOLL, "'runen'", '500,844'), ('neu-runen', "s=newState();s.max[2]=9;s.st=[5e4,900,9,0,0];", "'runen'")])))

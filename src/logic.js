@@ -274,7 +274,7 @@ function newState(){return{v:1,sv:SV,mode:'stats',t:0,last:Date.now(),st:STATS.m
  winters:0,frost:0,frostTot:0,tree:{},runes:{},pools:[0],rolls:0,acc:0,
  mine:{d:1,at:1,q:0,ores:ORES.map(()=>0),up:{},grid:[],geo:0,broken:0,tgt:null},credits:0,index:{},dg:dgNeuStand(),
  dust:0,dustUp:{},disc:{},ach:{},life:{copies:0,ores:0,geo:0,credits:0,dust:0,depth:0,maxed:0},
- asc:0,ascFrei:0,ascPP:0,ascT:0,trans:0,transAn:0,sing:0,fusion:{},chal:null,chalDone:{},autoAus:{},
+ asc:0,ascFrei:0,ascPP:0,ascT:0,trans:0,transAn:0,sing:0,fusion:{},chal:null,chalDone:{},autoAus:{},mineAuto:{ziel:'',idx:0},
  wth:null,wNext:CFG.weatherFirst,wcaught:0};}
 
 /* Sieht das nach einem Spielstand aus? (Import und Start) */
@@ -330,7 +330,7 @@ function mergeState(o){
   let kopien=0;for(const k in n.runes)kopien+=n.runes[k];
   Object.assign(n.life,{copies:kopien,ores:m.broken,geo:m.geo,credits:n.credits,depth:n.tree.f6?m.d:0,maxed:cappedCount(n)});
  }
- n.sv=SV;const w=n.wth;n.wth=w&&WEATHER.some(x=>x.id===w.id)&&zahl(w.left)>0?{id:w.id,left:Math.min(w.left,CFG.weatherDur),hit:!!w.hit}:null;
+ n.sv=SV;{const a=o.mineAuto||{};n.mineAuto={ziel:a.ziel==='s'||/^\d+$/.test(a.ziel)&&ORES[a.ziel]?String(a.ziel):'',idx:a.idx?1:0};}const w=n.wth;n.wth=w&&WEATHER.some(x=>x.id===w.id)&&zahl(w.left)>0?{id:w.id,left:Math.min(w.left,CFG.weatherDur),hit:!!w.hit}:null;
  return n;
 }
 const runeOk=k=>k==='secret'||/^\d+_\d+$/.test(k)&&!!POOLS[k.split('_')[0]]?.runes[k.split('_')[1]];
@@ -548,7 +548,7 @@ function step(s,dt,out){
  if(autoAn(s,'h4'))autoKauf(s,TREE,s.tree,treeKauf,buyTree);
  if(s.chal){const c=CHAL.find(c=>c.id===s.chal.id);if(s.st[0]>=chalZiel(s,c)){s.chalDone[c.id]=(s.chalDone[c.id]||0)+1;chalEnde(s);if(out)out.push({k:'chal',id:c.id});}}
  if(rollt){s.acc+=E.rps*dt;const n=Math.floor(s.acc);s.acc-=n;rollRunes(s,n,E.luck,out);}
- if(U.mine(s)){const m=s.mine;s.life.depth=Math.max(s.life.depth,m.d);if(m.grid.length!==CFG.felder)fillGrid(s);for(let i=0;i<CFG.felder;i++){const t=m.grid[i];if(t.hp<=0){t.re-=dt;if(t.re<=0)m.grid[i]=mkTile(s,m.at);}}
+ if(U.mine(s)){const m=s.mine;s.life.depth=Math.max(s.life.depth,m.d);if(m.grid.length!==CFG.felder)fillGrid(s);mineAutoStep(s,dt);for(let i=0;i<CFG.felder;i++){const t=m.grid[i];if(t.hp<=0){t.re-=dt;if(t.re<=0)m.grid[i]=mkTile(s,m.at);}}
   if(E.drill>0){let d=E.drill*dt,g=0;while(d>0&&g++<30){const i=m.tgt!=null&&m.grid[m.tgt].hp>0?m.tgt:m.grid.findIndex(t=>t.hp>0);if(i<0)break;m.tgt=i;const t=m.grid[i];if(!t.kr)t.kr=Math.random()<E.krit?CFG.krit:1; // Critical Mine gilt für das ganze Feld
    const h=Math.min(d*t.kr,t.hp);hit(s,i,h+1e-9,false,out);d-=h/t.kr;}}}
  if(U.dungeon(s))dgStep(s,dt,out);

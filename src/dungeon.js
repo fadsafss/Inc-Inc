@@ -103,7 +103,7 @@ const ARENA={dauer:30,takt:1,schritt:5,vor:50,hoch:2000,malE:.8,maxTreffer:.25,v
    ein: 1 = auf der höchsten Stufe fiel bisher jeder Gegner in einem Angriff, paid/rolls: dort schon ausgezahlte Coins und Loot-Rolls (beides für Multi-Stage).
    inv: alle Items, eq: Slot -> Item-ID. kampf und ar (laufender Arena-Versuch) entstehen nach dem Laden neu. */
 function dgNeuStand(){return{stufe:1,max:1,sieg:0,farm:0,zurueck:0,coins:0,gems:0,up:{},inv:[],eq:{},nid:1,platz:100,verk:DRAR.map(()=>0),prio:'bal',voll:0,ein:1,paid:0,rolls:0,pack:0,
- chests:CHEST.map(()=>0),perm:{},runen:{},rup:{},rollt:0,racc:0,arena:{best:0,versuche:0,wahl:0},letzte:null,life:{kills:0,boss:0,coins:0,gems:0,items:0,chests:0,rolls:0,tode:0},kampf:null,ar:null};}
+ chests:CHEST.map(()=>0),perm:{},runen:{},rup:{},rollt:0,racc:0,arena:{best:0,versuche:0,wahl:0},letzte:null,...ausbauNeu(),life:{kills:0,boss:0,coins:0,gems:0,items:0,chests:0,rolls:0,tode:0},kampf:null,ar:null};}
 function dgMerge(g,roh=g){ // roh: Stand vor dem Auffüllen mit Standardwerten
  const n=dgNeuStand(),z=(v,d=0)=>typeof v==='number'&&v>=0?Math.min(v,ZMAX):d,ganz=(v,a,b)=>Math.min(b,Math.max(a,Math.floor(z(v,a)))),lv=(m,l)=>{const r={};for(const u of l){const v=ganz(m&&m[u.id],0,u.frei?LIMIT.lv:u.max||ZMAX);if(v)r[u.id]=v;}return r;};
  if(!g||typeof g!=='object')return n;
@@ -117,6 +117,8 @@ function dgMerge(g,roh=g){ // roh: Stand vor dem Auffüllen mit Standardwerten
  if(n.eq.neben&&n.inv.find(i=>i.id===n.eq.haupt)?.t==='sw2')delete n.eq.neben;
  if(g.arena)n.arena={best:z(g.arena.best),versuche:z(g.arena.versuche),wahl:ganz(g.arena.wahl,0,ARENA.hoch)};
  for(const k in n.life)n.life[k]=z(g.life&&g.life[k]);
+ ausbauMerge(n,g,roh);
+ if(g.vorAr&&typeof g.vorAr==='object'){n.eq={};for(const[sl]of SLOTS){const it=n.inv.find(i=>i.id===g.vorAr[sl]);if(it&&DTYP[it.t].slot===sl)n.eq[sl]=it.id;}} // mitten in der Arena geschlossen
  return n;}
 function itemPruef(it){const T=it&&DTYP[it.t];if(!T||!DRAR[it.r]||!(it.l0>=1)||!Array.isArray(it.s))return null;const k=new Set(),st=it.s.filter(x=>Array.isArray(x)&&T.st[x[0]]&&!k.has(x[0])&&k.add(x[0])&&x[1]>=0&&x[1]<=1).slice(0,4).map(x=>[x[0],x[1]]);
  return st.length?{id:Math.floor(it.id)||0,t:it.t,r:it.r,l0:Math.min(1e5,Math.floor(it.l0)),u:Math.min(DRAR[it.r].up,Math.max(0,Math.floor(it.u)||0)),s:st,lock:it.lock?1:0}:null;}
@@ -150,21 +152,24 @@ function raus(s,it){s.dg.inv.splice(s.dg.inv.indexOf(it),1);dgVer++;}
 /* Nimmt ein gefundenes Item auf. Auto Sell greift nur hier. Ist das Inventar voll, geht das schwächste ungesperrte Item
    unterhalb von wertvoll. Wertvolle dürfen über das Limit hinaus; ist auch die Reserve voll, fällt nichts mehr. */
 function gibItem(s,it,out){const g=s.dg;
- if(g.verk[it.r]){g.life.items++;gibCoins(s,iVerkauf(it));return;}
+ if(aeAn(s)){const e=aeProbe(s,it);if(e){g.life.items++;g.inv.push(it);aeAnlegen(s,e);if(out&&it.r>=DCFG.wertvoll&&out.length<2000)out.push({k:'dgItem',it});return;}}
+ if(autoWeg(s,it)){g.life.items++;gibCoins(s,iVerkauf(it));return;}
  if(dgPlatz(g)>=g.platz){
-  const c=[...g.inv,it].filter(i=>!i.lock&&i.r<DCFG.wertvoll&&!dgTraegt(s,i.id));let b=null,m=Infinity;for(const i of c){const v=iScore(i);if(v<m){m=v;b=i;}}
+  const c=[...g.inv,it].filter(i=>i.r<DCFG.wertvoll&&!behaeltE(i)&&darfWeg(s,i));let b=null,m=Infinity;for(const i of c){const v=iScore(i);if(v<m){m=v;b=i;}}
   if(b){g.life.items++;gibCoins(s,iVerkauf(b));if(b===it)return;raus(s,b);}
   else if(it.r<DCFG.wertvoll||dgPlatz(g)>=g.platz+DCFG.reserve){g.voll=1;return;}
   else g.life.items++;
  }else g.life.items++;
  g.voll=0;g.inv.push(it);dgVer++;if(out&&it.r>=DCFG.wertvoll&&out.length<2000)out.push({k:'dgItem',it});}
 /* Zweihänder und Schild schließen sich aus. Das verdrängte Item bleibt immer im Inventar. */
-function mitItem(s,eq,it){const e={...eq},sl=DTYP[it.t].slot;e[sl]=it.id;if(it.t==='sw2')delete e.neben;if(it.t==='schild'&&e.haupt&&dgHat(s,e.haupt)?.t==='sw2')delete e.haupt;return e;}
+function mitItem(s,eq,it){const e={...eq},sl=DTYP[it.t].slot;e[sl]=dgHat(s,it.id)===it?it.id:it;if(it.t==='sw2')delete e.neben;if(it.t==='schild'&&e.haupt&&itemVon(s,e.haupt)?.t==='sw2')delete e.haupt;return e;}
+/* In einer Ausrüstung stehen Item-IDs, beim Ausprobieren auch Items selbst */
+const itemVon=(s,x)=>typeof x==='object'?x:dgHat(s,x);
 function dgEquip(s,id){const it=dgHat(s,id);if(!it||s.dg.ar)return false;s.dg.eq=mitItem(s,s.dg.eq,it);dgNeu();return true;}
 function dgAb(s,slot){if(s.dg.ar||!s.dg.eq[slot])return false;delete s.dg.eq[slot];dgNeu();return true;}
 function dgLock(s,id){const it=dgHat(s,id);if(it){it.lock=it.lock?0:1;dgVer++;}}
-function dgSell(s,id){const it=dgHat(s,id);if(!it||it.lock||dgTraegt(s,id))return 0;const c=iVerkauf(it);raus(s,it);gibCoins(s,c);s.dg.voll=0;return c;}
-const dgFreie=s=>s.dg.inv.filter(i=>!i.lock&&!dgTraegt(s,i.id));
+function dgSell(s,id){const it=dgHat(s,id);if(!it||!darfWeg(s,it))return 0;const c=iVerkauf(it);raus(s,it);gibCoins(s,c);s.dg.voll=0;return c;}
+const dgFreie=s=>s.dg.inv.filter(i=>darfWeg(s,i));
 const dgItemUp=(s,it)=>!s.dg.ar&&it.u<iMax(it)&&s.dg.coins>=iPreis(it);
 function dgUpItem(s,id){const it=dgHat(s,id);if(!it||!dgItemUp(s,it))return false;s.dg.coins-=iPreis(it);it.u++;dgNeu();return true;}
 
@@ -177,18 +182,19 @@ const runeWirkt=(g,r)=>Math.min(r.cap,g.runen[r.id]||0);
 const LIMIT={ab:6,lv:3000};
 function dgWerte(s,eq=s.dg.eq){const g=s.dg,i={},r={},u=k=>(DUPI[k].p||0)*(g.up[k]||0),f=k=>Math.pow(DUPI[k].f,g.up[k]||0),al=k=>Math.pow(DUPI[k].alle,g.up[k]||0);
  for(const k in DSTAT)i[k]=0;for(const k of['dmg','hp','def','as','coin','cc','cd','chest'])r[k]=k==='cc'||k==='cd'?0:1;
- for(const sl in eq){const it=dgHat(s,eq[sl]);if(it)it.s.forEach((x,j)=>{i[x[0]]+=iWert(it,j);});}
+ for(const sl in eq){const it=itemVon(s,eq[sl]);if(it)it.s.forEach((x,j)=>{i[x[0]]+=iWert(it,j);});}
  for(const d of DRALLE){const n=runeWirkt(g,d);if(n)for(const k in d.b)if(k==='cc'||k==='cd')r[k]+=d.b[k]*n;else r[k]*=1+d.b[k]*n;}
  const w={dmg:(DCFG.dmg*f('dmg')+i.fd)*(1+i.md)*al('dmg')*r.dmg,hp:(DCFG.hp*f('hp')+i.fh)*(1+i.mh)*al('hp')*r.hp,def:(DCFG.def*f('def')+i.ff)*(1+i.mf)*al('def')*r.def,
   asRoh:(DCFG.as+u('as')+i.as)*(1+i.am)*r.as,ccRoh:DCFG.cc+u('cc')+i.cc+r.cc,cd:DCFG.cd+u('cd')+i.cd+r.cd,rs:1+u('rs')+i.rs,
   coin:(1+u('coin')+i.co)*r.coin*(1+permWert(g,'coin')),gear:(1+u('gear'))*(1+permWert(g,'gear')),chest:(1+u('chest'))*r.chest*(1+permWert(g,'chest')),hits:1+permWert(g,'hits'),kills:1+permWert(g,'kills'),skip:Math.min(DCFG.skipMax,permWert(g,'stage'))};
- w.as=Math.min(DCFG.asMax,w.asRoh);w.cc=Math.min(DCFG.ccMax,w.ccRoh);if(s.asc>=LIMIT.ab)w.dmg*=Math.max(1,w.asRoh/DCFG.asMax)*(1+Math.max(0,w.ccRoh-DCFG.ccMax));w.dps=w.dmg*w.as*w.hits*(1+w.cc*(w.cd-1));w.respawn=Math.max(DCFG.respawnMin,DCFG.respawn/w.rs);return w;}
+ dgQuellen(s,(k,f)=>{w[k==='as'?'asRoh':k]*=f;});w.i=i;w.r=r;
+ w.as=Math.min(DCFG.asMax,w.asRoh);w.cc=Math.min(DCFG.ccMax,w.ccRoh);w.limit=s.asc>=LIMIT.ab?Math.max(1,w.asRoh/DCFG.asMax)*(1+Math.max(0,w.ccRoh-DCFG.ccMax)):1;w.dmg*=w.limit;w.dps=w.dmg*w.as*w.hits*(1+w.cc*(w.cd-1));w.respawn=Math.max(DCFG.respawnMin,DCFG.respawn/w.rs);return w;}
 const dgW=s=>{if(!dW||dWs!==s.dg){dW=dgWerte(s);dWs=s.dg;}return dW;};
 const gearScore=s=>Object.values(s.dg.eq).reduce((a,id)=>{const it=dgHat(s,id);return a+(it?iScore(it):0);},0);
 /* Equip Best: probiert echte Werte durch, einmal mit Einhänder und Schild, einmal mit Zweihänder. a: Anteil Offense */
 const DPRIO={off:['Offense',.8],bal:['Balanced',.5],def:['Defense',.2]};
 const ehp=(w,p)=>w.hp*(1+w.def/p);
-function dgBest(s){const g=s.dg,a=DPRIO[g.prio][1],p=stufeKraft(g.stufe),wert=eq=>{const w=dgWerte(s,eq);return a*Math.log(w.dps)+(1-a)*Math.log(ehp(w,p))+1e-3*Math.log(w.coin*w.rs);};
+function dgBest(s,wert){const g=s.dg,a=DPRIO[g.prio][1],p=stufeKraft(g.stufe);wert=wert||(eq=>{const w=dgWerte(s,eq);return a*Math.log(w.dps)+(1-a)*Math.log(ehp(w,p))+1e-3*Math.log(w.coin*w.rs);});
  let best=null,bw=-Infinity;
  for(const zwei of[false,true]){let eq={},v=wert(eq);
   for(let lauf=0;lauf<3;lauf++)for(const[sl]of SLOTS){if(zwei&&sl==='neben')continue;for(const it of g.inv){if(DTYP[it.t].slot!==sl||sl==='haupt'&&(it.t==='sw2')!==zwei)continue;const e={...eq,[sl]:it.id},x=wert(e);if(x>v+1e-12){v=x;eq=e;}}}
@@ -287,7 +293,7 @@ const arenaMax=g=>Math.min(ARENA.hoch,Math.ceil((g.max+ARENA.vor)/ARENA.schritt)
 const arenaPass=(g,st)=>Math.max(ARENA.schritt,Math.min(arenaMax(g),Math.round(st/ARENA.schritt)*ARENA.schritt||ARENA.schritt));
 const arenaWahl=g=>arenaPass(g,g.arena.wahl||g.max); // ohne Wahl: so schwer wie die eigene Stufe
 const arenaMal=st=>{const x=Math.pow(wuchs('sd',st)/wuchs('sd',ARENA.schritt),ARENA.malE),p=Math.pow(10,Math.max(0,Math.floor(Math.log10(x)+1e-9)-1));return x<10?Math.round(x*10)/10:Math.round(x/p)*p;};
-function arenaStart(s,st){const g=s.dg;if(g.ar||!(st>0))return false;st=arenaPass(g,st);const w={...dgW(s)};g.arena.wahl=st;g.ar={i:st,t:0,hp:w.hp,dmg:0,w,tS:1/w.as,tF:ARENA.takt,a:0,n:0};return true;}
+function arenaStart(s,st){const g=s.dg;if(g.ar||!(st>0))return false;st=arenaPass(g,st);loArena(s);const w={...dgW(s)};g.arena.wahl=st;g.ar={i:st,t:0,hp:w.hp,dmg:0,w,tS:1/w.as,tF:ARENA.takt,a:0,n:0};return true;}
 const arenaPhase=t=>ARENA.phasen.reduce((a,x)=>t>=x[0]?x[1]:a,1);
 const arenaPunkte=a=>a.dmg*(a.t/ARENA.dauer)*Math.pow(arenaMal(a.i),Math.min(1,a.t/ARENA.dauer)**2)*(a.t>=ARENA.dauer-1e-6?ARENA.voll:1);
 const arenaKraft=st=>stufeKraft(st)*ARENA.kraft;
@@ -296,6 +302,6 @@ function arenaStep(s,dt,out){const a=s.dg.ar;let rest=dt,z=0;while(rest>1e-9&&z+
   if(a.tS<=1e-9){a.tS=1/a.w.as;a.a++;[a.d,a.c]=schlag(a.w);a.dmg=plus(a.dmg,a.d);}
   if(a.t>=ARENA.dauer-1e-6){arenaEnde(s,out);return;}
   if(a.tF<=1e-9){a.tF=ARENA.takt;a.n++;a.hp-=arenaTreffer(a);if(a.hp<=0){a.hp=0;arenaEnde(s,out);return;}}}}
-function arenaEnde(s,out){const g=s.dg,a=g.ar;if(!a)return;const p=arenaPunkte(a),rekord=p>g.arena.best;g.arena.versuche++;g.letzte={p,dmg:a.dmg,t:a.t,i:a.i,rekord};if(rekord)g.arena.best=p;g.ar=null;if(out)out.push({k:'arena',p,rekord});}
+function arenaEnde(s,out){const g=s.dg,a=g.ar;if(!a)return;const p=arenaPunkte(a),rekord=p>g.arena.best;g.arena.versuche++;g.letzte={p,dmg:a.dmg,t:a.t,i:a.i,rekord};if(rekord)g.arena.best=p;g.ar=null;loZurueck(s);if(out)out.push({k:'arena',p,rekord});}
 const arenaBonus=(best,l)=>best<l.bei?1:l.fest||Math.pow(1+l.w,1+Math.log10(best/l.bei));
 function dgBoni(s,fn){if(s.asc<DCFG.ab||!s.dg.arena.best)return;for(const l of ARENA.lohn)if(s.dg.arena.best>=l.bei)fn(l.key,arenaBonus(s.dg.arena.best,l),'Arena');}

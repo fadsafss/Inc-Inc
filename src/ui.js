@@ -207,7 +207,7 @@ function morph(a,b){let o=a.firstChild,n=b.firstChild;
  while(n){const n2=n.nextSibling;if(!o){a.appendChild(n);n=n2;continue;}const o2=o.nextSibling;
   if(o.nodeType!==n.nodeType||o.nodeName!==n.nodeName)a.replaceChild(n,o);
   else if(n.nodeType===3){if(o.data!==n.data)o.data=n.data;}
-  else if(n.nodeType===1&&!fremd(o,n)){gleicheAn(o,n);if(o.nodeName!=='TEXTAREA')morph(o,n);}
+  else if(n.nodeType===1&&!fremd(o,n)){gleicheAn(o,n);if(o.nodeName==='INPUT'&&o.dataset.c&&o!==document.activeElement)o.value=n.getAttribute('value');if(o.nodeName!=='TEXTAREA')morph(o,n);}
   o=o2;n=n2;}
  while(o){const o2=o.nextSibling;o.remove();o=o2;}}
 function put(el,h){if(el._h===h)return;el._h=h;const t=document.createElement('template');t.innerHTML=h;morph(el,t.content);domNeu();}
@@ -346,7 +346,7 @@ const KOPF={
  winter(){const g=frostGain(s),need=CFG.winterAt*Math.pow((g+1)/E.frost,1/CFG.winterExp);return`${s.winters?`<button class="klein" data-a="alleTree"${canTree()?'':' disabled'}>Alle kaufen</button>`:'<p class="matt">Setzt deine Stats zurück.</p>'}<button class="gross pp" data-a="winter"${g<1?' disabled':''}>${g<1?`Prestige ab ${kurz(Math.max(CFG.winterAt,need))} Cash`:`Prestige +${kurz(g)} PP`}</button>`;},
  dungeon:kopfDungeon,
  grube:()=>`<div class="reiter">${[['mine','Mine'],['up','Upgrades'],['index','Ore Index']].map(([v,n])=>`<button data-a="msicht" data-v="${v}" aria-pressed="${msicht===v}">${n}</button>`).join('')}</div><span class="guthaben" tabindex="0" ${tip('credit')}>${sym('credit')}${fmt(s.credits,1)} MC</span>`,
- funde:()=>`<span class="guthaben">${sym('ok')}${ACH.filter(a=>(!a.u||a.u(s)||s.ach[a.id])&&achFertig(s,a)).length} bereit</span>${ACH.some(a=>achFertig(s,a))?'<button class="gross pp" data-a="alleHolen">Alle abholen</button>':''}`,
+ funde:()=>`<div class="reiter">${[['ach','Achievements'],['miles','Milestones']].map(([v,n])=>`<button data-a="fSicht" data-v="${v}" aria-pressed="${fSicht===v}">${n}</button>`).join('')}</div>`+(fSicht==='miles'?'':`<span class="guthaben">${sym('ok')}${ACH.filter(a=>(!a.u||a.u(s)||s.ach[a.id])&&achFertig(s,a)).length} bereit</span>${ACH.some(a=>achFertig(s,a))?'<button class="gross pp" data-a="alleHolen">Alle abholen</button>':''}`),
  asc:()=>`<span class="guthaben">${(ASC[s.asc]||ASC[ASC.length-1]).n} · Stufe ${s.asc}${ASC[s.asc]?' → '+(s.asc+1):''}</span>`
 
 };
@@ -417,7 +417,7 @@ function vAsc(){
 /* Achievements: eine Karte je Reihe mit dem nächsten Meilenstein. Reihen zu verschlossenen Bereichen bleiben verborgen. */
 const breit=(k,text)=>`<span class="bar breit"><i data-bar="${k}"></i><em>${text}</em></span>`;
 const medals={presses:'menu-Buttons',rolls:'menu-Runes',copies:'steine',unique:'zwei',maxed:'maxed',depth:'menu-Mine',geo:'geode',credits:'credit',events:'events',chal:'challenge'};
-function vFunde(){return '<div class="fund">'+ACH.filter(a=>!a.u||a.u(s)||s.ach[a.id]).map(a=>{
+function vFunde(){if(fSicht==='miles')return vMiles();return '<div class="fund">'+ACH.filter(a=>!a.u||a.u(s)||s.ach[a.id]).map(a=>{
  const l=s.ach[a.id]||0,z=achZiel(s,a),done=z===undefined,ok=!done&&achFertig(s,a),pr=Math.round(a.b*100);
  return `<div class="${done?'hab':ok?'ready':''}">${a.id==='ores'?erz(3):sym(medals[a.id]||a.id)}<section><h3>${a.n}</h3><b>+${pr*(done?l:1)} % ${KEYTXT[a.key]}</b><p>${done?'Alle Ziele erreicht':a.t.replace('{z}',kurz(z))}${l&&!done?' · Bisher +'+pr*l+' %':''}</p></section>
  ${done?'':`<footer>${breit('f:'+a.id,kurz(Math.floor(achWert(s,a)))+' / '+kurz(z))}${ok?`<button class="klein" data-a="claim" data-v="${a.id}">Claim</button>`:''}</footer>`}</div>`}).join('')+'</div>';}
@@ -437,8 +437,10 @@ function vAutos(){
 
 /* Stat Breakdown: welche Gruppe wie viel zu einem Wert beiträgt */
 let bdWahl='0';
-function vBoni(){const l=BREAKDOWN.filter(k=>bdDa(s,k));if(!l.includes(bdWahl))bdWahl=l[0];const b=breakdown(s,bdWahl);
- return`<div class="bdw">${l.map(k=>`<button data-a="bd" data-v="${k}" aria-pressed="${k===bdWahl}">${k in STATS?STATS[k].n:KEYTXT[k]}</button>`).join('')}</div>
+function vBoni(){const l=BREAKDOWN.filter(k=>bdDa(s,k)),d=U.dungeon(s)?BD_DG.map(k=>'dg:'+k):[],kn=(k,n)=>`<button data-a="bd" data-v="${k}" aria-pressed="${k===bdWahl}">${n}</button>`;if(![...l,...d].includes(bdWahl))bdWahl=l[0];
+ const kopf=`<div class="bdw">${l.map(k=>kn(k,k in STATS?STATS[k].n:KEYTXT[k])).join('')}</div>${d.length?`<div class="bdw">${d.map(k=>kn(k,(k==='dg:coin'?'':'Dungeon: ')+BD_DGN[k.slice(3)])).join('')}</div>`:''}`;
+ if(bdWahl.startsWith('dg:'))return kopf+bdDungeon(bdWahl.slice(3));const b=breakdown(s,bdWahl);
+ return`${kopf}
  <div class="bd"><div><span>Base</span><b>${mal(b.basis)}</b></div>${b.teile.map(x=>`<details><summary><span>${x.n}</span><b>${faktor(x.f)}</b></summary>${x.q.map(([n,f])=>`<p><span>${n}</span><span>${faktor(f)}</span></p>`).join('')}</details>`).join('')}
  <div class="bdend"><span>${b.n}</span><b>${(b.ende?'+':bdWahl==='speed'?'':'×')+mal(b.wert)+(bdWahl==='speed'?'/s':b.ende)}</b></div></div>`;}
 function vOpt(){if(osicht==='auto')return vAutos();if(osicht==='boni')return vBoni();const tasten=TABS.filter(t=>t[2]()).map(t=>`${tabTaste(t)} ${t[1]}`).join(', ');
@@ -462,7 +464,7 @@ function vDrops(){if(!U.runes(s))return vZiel();return vZiel()+vRolle()+`<div cl
    put() und wandBild() tun das selbst, wer sonst data-num oder data-bar einfügt, muss es auch. */
 const shown=new WeakMap();let liveZiele=null;
 const domNeu=()=>{liveZiele=null;};
-function barVal(k,a=k.split(':')){if(a[0]==='dg')return dgBar(a);if(a[0]==='ix'){const z=indexZiele(a[1])[indexStufe(s,a[1])];return z?(s.index[a[1]]||0)/z:1;}if(a[0]==='p')return s.st[a[1]-1]/btnCost(+a[1],+a[2]);if(a[0]==='r')return(s.runes[a[1]]||0)/runeCap(s,a[1]);if(a[0]==='a'){const f=ascFordert(s)[a[1]];return f?f.hat/f.soll:1;}if(a[0]==='c'){const z=chalZiel(s,CHAL.find(c=>c.id===a[1]));return z?s.st[0]/z:1;}if(a[0]==='t'){const t=s.mine.grid[a[1]];return t?t.hp/t.mx:0;}if(a[0]==='q')return s.mine.q/quota(s.mine.d);if(k==='ziel'){const z=ziel();return z?z[1]/z[2]:0;}if(a[0]==='f'){const x=ACH.find(x=>x.id===a[1]),z=achZiel(s,x);return z?achWert(s,x)/z:1;}if(k==='roll')return!rollt()?0:E.rps>6?1:s.acc%1;return 0;}
+function barVal(k,a=k.split(':')){if(a[0]==='dg')return dgBar(a);if(a[0]==='mile'){const m=MILES.find(m=>m.id===a[1]),n=m.l.find(x=>!mi(s,x[1]));return n?m.wert(s)/n[0]:1;}if(a[0]==='ix'){const z=indexZiele(a[1])[indexStufe(s,a[1])];return z?(s.index[a[1]]||0)/z:1;}if(a[0]==='p')return s.st[a[1]-1]/btnCost(+a[1],+a[2]);if(a[0]==='r')return(s.runes[a[1]]||0)/runeCap(s,a[1]);if(a[0]==='a'){const f=ascFordert(s)[a[1]];return f?f.hat/f.soll:1;}if(a[0]==='c'){const z=chalZiel(s,CHAL.find(c=>c.id===a[1]));return z?s.st[0]/z:1;}if(a[0]==='t'){const t=s.mine.grid[a[1]];return t?t.hp/t.mx:0;}if(a[0]==='q')return s.mine.q/quota(s.mine.d);if(k==='ziel'){const z=ziel();return z?z[1]/z[2]:0;}if(a[0]==='f'){const x=ACH.find(x=>x.id===a[1]),z=achZiel(s,x);return z?achWert(s,x)/z:1;}if(k==='roll')return!rollt()?0:E.rps>6?1:s.acc%1;return 0;}
 /* Ändert den vorhandenen Textknoten. textContent würde ihn austauschen, und jede :has()-Regel im CSS müsste neu gerechnet werden. */
 function schreibText(e,t){const f=e.firstChild;if(f&&f.nodeType===3&&!f.nextSibling)f.data=t;else e.textContent=t;}
 const zahlText=k=>k==='f'?fmt(s.frost,1):k==='0'?fmt(s.st[0],1):k==='trans'||k==='sing'?mal(s[k]):mal(s.st[k]);
@@ -539,7 +541,7 @@ function offline(sec){const b={r:s.rolls,o:s.life.credits,d:s.life.dust,n:Object
  modal(`<h2>Du warst ${dur(sec)} weg</h2>${L.map(l=>`<p>${l}</p>`).join('')}<button class="gross" data-a="zu">Weiter</button>`);}
 function druck(i,k){if(!press(s,i,k)||ruhig())return;const e=$(`[data-num="${i}"]`);if(e)e.animate([{transform:'scale(1.16)'},{transform:'none'}],170);}
 const ACT={
- ...DGACT,msicht(d){msicht=d.v;$('#inhalt').scrollTop=0;},
+ ...DGACT,...AUSBAUACT,msicht(d){msicht=d.v;$('#inhalt').scrollTop=0;},
  asPage(d){ascPage=d.v;$('#inhalt').scrollTop=0;},
  
  zoom(d){baumZoom=d.v==='0'?1:Math.max(.64,Math.min(1.953125,baumZoom*(d.v==='+'?1.25:.8)));if(Math.abs(baumZoom-1)<.01)baumZoom=1;baumNeu=true;},
@@ -569,7 +571,7 @@ const ACT={
    text:()=>`<p class="matt">Jetzt: Ascension ${s.asc}. Danach: Ascension ${n}</p>${ascFordert(s).map(f=>`<p class="c0 afarbe">${f.n}: ${kurz(Math.floor(f.hat))} / ${kurz(f.soll)}</p>`).join('')}${ascText()}<p class="matt">Dein jetziger Stand kommt vorher in die Sicherungen.</p>`,
    tat(){sichere(`vor Ascension ${n}`);if(!ascend(s))return;setzeStand(s);save();
     modal(`<h2>Ascension ${n} · ${a.n}</h2><p>${boniText(a.boni)}</p>${ulist(a.neu)}<button class="gross" data-a="zu">Weiter</button>`);}});},
- tiefe(d){goDepth(s,+d.v);},forge(d){buyForge(s,d.v);},zu(){if(!offen||!offen.fest)dialogZu();},
+ tiefe(d){s.mineAuto.ziel='';s.mineAuto.idx=0;goDepth(s,+d.v);},forge(d){buyForge(s,d.v);},zu(){if(!offen||!offen.fest)dialogZu();},
  ja(){if(!offen||Date.now()-offen.seit<SPERRE)return;const t=offen.tat;dialogZu();t();},
  opt(d){setzeOpt(d.k,d.v==='true'?true:d.v==='false'?false:d.v);},
  dev(){if(DEV)DEV.auf();},

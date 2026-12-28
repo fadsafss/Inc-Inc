@@ -749,6 +749,14 @@ button.ditem:hover{filter:brightness(1.15)}
  .dgdetail{order:-1}.ditems{max-height:20rem}
 }
 @media(max-width:900px){.dgmatrix{overflow-x:auto}.dgmatrix th,.dgmatrix td{padding:.35rem .2rem;font-size:.85rem}}
+/* ---- Milestones, Loadouts, Equipment-Automation ---- */
+.mzu{display:flex;align-items:center;flex-wrap:wrap;gap:.3rem .5rem;color:var(--matt);padding:.6rem .8rem;border-radius:.75rem;background:#171725}.mzu small{margin-left:auto;font-size:1rem}
+.lo input,.kopf input{font:inherit;color:var(--text);background:#14141f;border:2px solid var(--rand);border-radius:.6rem;padding:.25rem .7rem;width:12rem}.kopf input{width:6.5rem}
+.loslots{display:grid;grid-template-columns:repeat(8,1fr);gap:.3rem}.loslots>span{aspect-ratio:1;border:2px solid var(--r);border-radius:.5rem;background:#171725;display:grid;place-items:center;min-width:0}.loslots .ic{width:85%;height:85%}
+.pane.running{border-color:#5ceac6!important}.dgkampf.gleich{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}.dg .pane .wahl{margin-block:.4rem}.dg .gleich h3{font-size:1.25rem}
+.milestone+.bar{margin:-.1rem .7rem .5rem}.dgwerte button{font:inherit;color:inherit}
+.oindex .wahl{grid-column:1/-1;margin:0;gap:.4rem}.oindex .wahl button{padding:.3rem .8rem;font-size:1rem}
+@media(max-width:900px){.dgkampf.gleich{grid-template-columns:minmax(0,1fr)}}
 /* ---- Stat Breakdown, Backups, Performance Mode ---- */
 .bdw{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}.bdw button{padding:.45rem 1rem;border-radius:.7rem;background:#2d2d42;border:2px solid var(--rand);font-size:1.1rem}
 .bdw button[aria-pressed=true]{border-color:#c094ff;background:linear-gradient(#7247b3,#4a2d84)}
@@ -900,6 +908,7 @@ button.ditem:hover{filter:brightness(1.15)}
 /*>>> src/dungeon.js */@@dungeon@@/*<<< src/dungeon.js */
 /*>>> src/ausbau.js */@@ausbau@@/*<<< src/ausbau.js */
 /*>>> src/dungeon-ui.js */@@dungeon-ui@@/*<<< src/dungeon-ui.js */
+/*>>> src/ausbau-ui.js */@@ausbau-ui@@/*<<< src/ausbau-ui.js */
 /*>>> src/mine-ui.js */@@mine-ui@@/*<<< src/mine-ui.js */
 /*>>> src/ui.js */@@ui@@/*<<< src/ui.js */
 /*>>> src/dev.js */@@dev@@/*<<< src/dev.js */
