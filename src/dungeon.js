@@ -150,25 +150,34 @@ let dW=null,dWs=null;
 const dgNeu=()=>{dW=null;dgVer++;};
 function gibCoins(s,c){s.dg.coins=plus(s.dg.coins,c);s.dg.life.coins=plus(s.dg.life.coins,c);}
 function raus(s,it){s.dg.inv.splice(s.dg.inv.indexOf(it),1);dgVer++;}
-/* Nimmt ein gefundenes Item auf. Auto Sell greift nur hier. Ist das Inventar voll, geht das schwächste ungesperrte Item
-   unterhalb von wertvoll. Wertvolle dürfen über das Limit hinaus; ist auch die Reserve voll, fällt nichts mehr. */
-function gibItem(s,it,out){const g=s.dg;
- if(aeAn(s)){const e=aeProbe(s,it);if(e){g.life.items++;g.inv.push(it);aeAnlegen(s,e);if(out&&it.r>=DCFG.wertvoll&&out.length<2000)out.push({k:'dgItem',it});return;}}
- if(autoWeg(s,it)){g.life.items++;gibCoins(s,iVerkauf(it));return;}
- if(dgPlatz(g)>=g.platz){
-  const c=[...g.inv,it].filter(i=>i.r<DCFG.wertvoll&&!behaeltE(i)&&darfWeg(s,i));let b=null,m=Infinity;for(const i of c){const v=iScore(i);if(v<m){m=v;b=i;}}
-  if(b){g.life.items++;gibCoins(s,iVerkauf(b));if(b===it)return;raus(s,b);}
-  else if(it.r<DCFG.wertvoll||dgPlatz(g)>=g.platz+DCFG.reserve){g.voll=1;return;}
-  else g.life.items++;
- }else g.life.items++;
- g.voll=0;g.inv.push(it);dgVer++;if(out&&it.r>=DCFG.wertvoll&&out.length<2000)out.push({k:'dgItem',it});}
+/* Score je Item gemerkt, bei großen Loot-Mengen wird er sehr oft verglichen */
+const scM=new WeakMap(),scoreVon=it=>{const m=scM.get(it);if(m&&m.u===it.u)return m.v;const v=iScore(it);scM.set(it,{u:it.u,v});return v;};
+/* Verkauft die schwächsten freien Items unterhalb von wertvoll, bis das Limit stimmt, höchstens aber alle, die gehen. Geschütztes (darfWeg, übertragbare Enchantments) bleibt immer.
+   Gibt zurück, wie viele danach noch über dem Limit liegen. nur: bloß nachrechnen */
+const verkaeuflich=(s,i)=>i.r<DCFG.wertvoll&&!behaeltE(i)&&darfWeg(s,i);
+function platzMachen(s,nur){const g=s.dg,zu=dgPlatz(g)-g.platz;if(zu<=0)return 0;const l=g.inv.filter(i=>verkaeuflich(s,i));
+ if(!nur){if(zu===1&&l.length){let b=l[0];for(const i of l)if(scoreVon(i)<scoreVon(b))b=i;l.length=1;l[0]=b;}else l.sort((a,b)=>scoreVon(a)-scoreVon(b));for(const i of l.slice(0,zu)){gibCoins(s,iVerkauf(i));raus(s,i);}}
+ return Math.max(0,zu-l.length);}
+/* Nimmt ein gefundenes Item auf: erst Auto Equip, dann Auto Sell, dann das Limit. Ist das Inventar voll, geht das schwächste freie Item
+   unterhalb von wertvoll. Wertvolles darf in die Reserve; ist auch die voll, bleibt alles, wie es war, und es fällt nichts mehr. */
+function gibItem(s,it,out){const g=s.dg,e=aeAn(s)&&aeProbe(s,it);
+ if(!e&&autoWeg(s,it)){g.life.items++;gibCoins(s,iVerkauf(it));return;}
+ const alt=g.eq;g.inv.push(it);if(e)g.eq=eqIds(e);
+ const zu=platzMachen(s,true);
+ if(zu&&!e&&it.r<DCFG.wertvoll||zu>DCFG.reserve){g.inv.splice(g.inv.indexOf(it),1);g.eq=alt;if(!g.voll&&out)out.push({k:'dgVoll'});g.voll=1;return;}
+ platzMachen(s);g.life.items++;if(!zu)g.voll=0;dgVer++;if(e)aeNach(s);
+ if(out&&it.r>=DCFG.wertvoll&&out.length<2000&&g.inv.includes(it))out.push({k:'dgItem',it});}
+const eqIds=eq=>{const e={};for(const k in eq)if(eq[k])e[k]=typeof eq[k]==='object'?eq[k].id:eq[k];return e;};
+/* Jeder Wechsel der Ausrüstung läuft hier durch. Er verschiebt nur, verkauft also nie etwas. Abgelegtes darf in die Reserve;
+   passt es auch dort nicht, bleibt alles, wie es war. */
+function tausche(s,eq){const g=s.dg,e=eqIds(eq),vor=dgPlatz(g),nach=g.inv.length-Object.keys(e).length;if(g.ar||nach>vor&&nach>g.platz+DCFG.reserve)return false;g.eq=e;dgNeu();return true;}
 /* Zweihänder und Schild schließen sich aus. Das verdrängte Item bleibt immer im Inventar. */
 function mitItem(s,eq,it){const e={...eq},sl=DTYP[it.t].slot;e[sl]=dgHat(s,it.id)===it?it.id:it;if(it.t==='sw2')delete e.neben;if(it.t==='schild'&&e.haupt&&itemVon(s,e.haupt)?.t==='sw2')delete e.haupt;return e;}
 /* In einer Ausrüstung stehen Item-IDs, beim Ausprobieren auch Items selbst */
 const itemVon=(s,x)=>typeof x==='object'?x:dgHat(s,x);
-function dgEquip(s,id){const it=dgHat(s,id);if(!it||s.dg.ar)return false;s.dg.eq=mitItem(s,s.dg.eq,it);dgNeu();return true;}
-function dgAb(s,slot){if(s.dg.ar||!s.dg.eq[slot])return false;delete s.dg.eq[slot];dgNeu();return true;}
-function dgLock(s,id){const it=dgHat(s,id);if(it){it.lock=it.lock?0:1;dgVer++;}}
+function dgEquip(s,id){const it=dgHat(s,id);return!!it&&tausche(s,mitItem(s,s.dg.eq,it));}
+function dgAb(s,slot){if(!s.dg.eq[slot])return false;const e={...s.dg.eq};delete e[slot];return tausche(s,e);}
+function dgLock(s,id){const it=dgHat(s,id);if(it){it.lock=it.lock?0:1;s.dg.voll=0;dgVer++;}}
 function dgSell(s,id){const it=dgHat(s,id);if(!it||!darfWeg(s,it))return 0;eRaus(s,it);const c=iVerkauf(it);raus(s,it);gibCoins(s,c);s.dg.voll=0;return c;}
 const dgFreie=s=>s.dg.inv.filter(i=>darfWeg(s,i));
 const dgItemUp=(s,it)=>!s.dg.ar&&it.u<iMax(it)&&s.dg.coins>=iPreis(it);
@@ -195,13 +204,15 @@ const gearScore=s=>Object.values(s.dg.eq).reduce((a,id)=>{const it=dgHat(s,id);r
 /* Equip Best: probiert echte Werte durch, einmal mit Einhänder und Schild, einmal mit Zweihänder. a: Anteil Offense */
 const DPRIO={off:['Offense',.8],bal:['Balanced',.5],def:['Defense',.2]};
 const ehp=(w,p)=>w.hp*(1+w.def/p);
-function dgBest(s,wert){const g=s.dg,a=DPRIO[g.prio][1],p=stufeKraft(g.stufe);wert=wert||(eq=>{const w=dgWerte(s,eq);return a*Math.log(w.dps)+(1-a)*Math.log(ehp(w,p))+1e-3*Math.log(w.coin*w.rs);});
+const prioWert=s=>{const a=DPRIO[s.dg.prio][1],p=stufeKraft(s.dg.stufe);return eq=>{const w=dgWerte(s,eq);return a*Math.log(w.dps)+(1-a)*Math.log(ehp(w,p))+1e-3*Math.log(w.coin*w.rs);};};
+function dgBest(s,wert=prioWert(s)){const g=s.dg;
  let best=null,bw=-Infinity;
  for(const zwei of[false,true]){let eq={},v=wert(eq);
   for(let lauf=0;lauf<3;lauf++)for(const[sl]of SLOTS){if(zwei&&sl==='neben')continue;for(const it of g.inv){if(DTYP[it.t].slot!==sl||sl==='haupt'&&(it.t==='sw2')!==zwei)continue;const e={...eq,[sl]:it.id},x=wert(e);if(x>v+1e-12){v=x;eq=e;}}}
   if(v>bw){bw=v;best=eq;}}
  return best;}
-function dgEquipBest(s){if(s.dg.ar)return false;const vor=JSON.stringify(s.dg.eq);s.dg.eq=dgBest(s);dgNeu();return SLOTS.some(([k])=>JSON.parse(vor)[k]!==s.dg.eq[k]);}
+/* Gleichwertiges bleibt liegen, sonst ginge es bei jedem Klick hin und her */
+function dgEquipBest(s){const w=prioWert(s),b=dgBest(s,w);return!s.dg.ar&&w(b)>w(s.dg.eq)+1e-9&&tausche(s,b);}
 /* Coin- und Gem-Upgrades */
 const dgVollUp=(s,u)=>(s.dg.up[u.id]||0)>=(u.frei&&s.asc>=LIMIT.ab?LIMIT.lv:u.max)||s.asc<LIMIT.ab&&(u.hart==='as'&&dgW(s).asRoh>=DCFG.asMax||u.hart==='cc'&&dgW(s).ccRoh>=DCFG.ccMax);
 const dgUpKauf=(s,u)=>!dgVollUp(s,u)&&s.dg.coins>=lvCost(u,s.dg.up[u.id]||0);

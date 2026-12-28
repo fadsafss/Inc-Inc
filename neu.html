@@ -1701,25 +1701,34 @@ let dW=null,dWs=null;
 const dgNeu=()=>{dW=null;dgVer++;};
 function gibCoins(s,c){s.dg.coins=plus(s.dg.coins,c);s.dg.life.coins=plus(s.dg.life.coins,c);}
 function raus(s,it){s.dg.inv.splice(s.dg.inv.indexOf(it),1);dgVer++;}
-/* Nimmt ein gefundenes Item auf. Auto Sell greift nur hier. Ist das Inventar voll, geht das schwächste ungesperrte Item
-   unterhalb von wertvoll. Wertvolle dürfen über das Limit hinaus; ist auch die Reserve voll, fällt nichts mehr. */
-function gibItem(s,it,out){const g=s.dg;
- if(aeAn(s)){const e=aeProbe(s,it);if(e){g.life.items++;g.inv.push(it);aeAnlegen(s,e);if(out&&it.r>=DCFG.wertvoll&&out.length<2000)out.push({k:'dgItem',it});return;}}
- if(autoWeg(s,it)){g.life.items++;gibCoins(s,iVerkauf(it));return;}
- if(dgPlatz(g)>=g.platz){
-  const c=[...g.inv,it].filter(i=>i.r<DCFG.wertvoll&&!behaeltE(i)&&darfWeg(s,i));let b=null,m=Infinity;for(const i of c){const v=iScore(i);if(v<m){m=v;b=i;}}
-  if(b){g.life.items++;gibCoins(s,iVerkauf(b));if(b===it)return;raus(s,b);}
-  else if(it.r<DCFG.wertvoll||dgPlatz(g)>=g.platz+DCFG.reserve){g.voll=1;return;}
-  else g.life.items++;
- }else g.life.items++;
- g.voll=0;g.inv.push(it);dgVer++;if(out&&it.r>=DCFG.wertvoll&&out.length<2000)out.push({k:'dgItem',it});}
+/* Score je Item gemerkt, bei großen Loot-Mengen wird er sehr oft verglichen */
+const scM=new WeakMap(),scoreVon=it=>{const m=scM.get(it);if(m&&m.u===it.u)return m.v;const v=iScore(it);scM.set(it,{u:it.u,v});return v;};
+/* Verkauft die schwächsten freien Items unterhalb von wertvoll, bis das Limit stimmt, höchstens aber alle, die gehen. Geschütztes (darfWeg, übertragbare Enchantments) bleibt immer.
+   Gibt zurück, wie viele danach noch über dem Limit liegen. nur: bloß nachrechnen */
+const verkaeuflich=(s,i)=>i.r<DCFG.wertvoll&&!behaeltE(i)&&darfWeg(s,i);
+function platzMachen(s,nur){const g=s.dg,zu=dgPlatz(g)-g.platz;if(zu<=0)return 0;const l=g.inv.filter(i=>verkaeuflich(s,i));
+ if(!nur){if(zu===1&&l.length){let b=l[0];for(const i of l)if(scoreVon(i)<scoreVon(b))b=i;l.length=1;l[0]=b;}else l.sort((a,b)=>scoreVon(a)-scoreVon(b));for(const i of l.slice(0,zu)){gibCoins(s,iVerkauf(i));raus(s,i);}}
+ return Math.max(0,zu-l.length);}
+/* Nimmt ein gefundenes Item auf: erst Auto Equip, dann Auto Sell, dann das Limit. Ist das Inventar voll, geht das schwächste freie Item
+   unterhalb von wertvoll. Wertvolles darf in die Reserve; ist auch die voll, bleibt alles, wie es war, und es fällt nichts mehr. */
+function gibItem(s,it,out){const g=s.dg,e=aeAn(s)&&aeProbe(s,it);
+ if(!e&&autoWeg(s,it)){g.life.items++;gibCoins(s,iVerkauf(it));return;}
+ const alt=g.eq;g.inv.push(it);if(e)g.eq=eqIds(e);
+ const zu=platzMachen(s,true);
+ if(zu&&!e&&it.r<DCFG.wertvoll||zu>DCFG.reserve){g.inv.splice(g.inv.indexOf(it),1);g.eq=alt;if(!g.voll&&out)out.push({k:'dgVoll'});g.voll=1;return;}
+ platzMachen(s);g.life.items++;if(!zu)g.voll=0;dgVer++;if(e)aeNach(s);
+ if(out&&it.r>=DCFG.wertvoll&&out.length<2000&&g.inv.includes(it))out.push({k:'dgItem',it});}
+const eqIds=eq=>{const e={};for(const k in eq)if(eq[k])e[k]=typeof eq[k]==='object'?eq[k].id:eq[k];return e;};
+/* Jeder Wechsel der Ausrüstung läuft hier durch. Er verschiebt nur, verkauft also nie etwas. Abgelegtes darf in die Reserve;
+   passt es auch dort nicht, bleibt alles, wie es war. */
+function tausche(s,eq){const g=s.dg,e=eqIds(eq),vor=dgPlatz(g),nach=g.inv.length-Object.keys(e).length;if(g.ar||nach>vor&&nach>g.platz+DCFG.reserve)return false;g.eq=e;dgNeu();return true;}
 /* Zweihänder und Schild schließen sich aus. Das verdrängte Item bleibt immer im Inventar. */
 function mitItem(s,eq,it){const e={...eq},sl=DTYP[it.t].slot;e[sl]=dgHat(s,it.id)===it?it.id:it;if(it.t==='sw2')delete e.neben;if(it.t==='schild'&&e.haupt&&itemVon(s,e.haupt)?.t==='sw2')delete e.haupt;return e;}
 /* In einer Ausrüstung stehen Item-IDs, beim Ausprobieren auch Items selbst */
 const itemVon=(s,x)=>typeof x==='object'?x:dgHat(s,x);
-function dgEquip(s,id){const it=dgHat(s,id);if(!it||s.dg.ar)return false;s.dg.eq=mitItem(s,s.dg.eq,it);dgNeu();return true;}
-function dgAb(s,slot){if(s.dg.ar||!s.dg.eq[slot])return false;delete s.dg.eq[slot];dgNeu();return true;}
-function dgLock(s,id){const it=dgHat(s,id);if(it){it.lock=it.lock?0:1;dgVer++;}}
+function dgEquip(s,id){const it=dgHat(s,id);return!!it&&tausche(s,mitItem(s,s.dg.eq,it));}
+function dgAb(s,slot){if(!s.dg.eq[slot])return false;const e={...s.dg.eq};delete e[slot];return tausche(s,e);}
+function dgLock(s,id){const it=dgHat(s,id);if(it){it.lock=it.lock?0:1;s.dg.voll=0;dgVer++;}}
 function dgSell(s,id){const it=dgHat(s,id);if(!it||!darfWeg(s,it))return 0;eRaus(s,it);const c=iVerkauf(it);raus(s,it);gibCoins(s,c);s.dg.voll=0;return c;}
 const dgFreie=s=>s.dg.inv.filter(i=>darfWeg(s,i));
 const dgItemUp=(s,it)=>!s.dg.ar&&it.u<iMax(it)&&s.dg.coins>=iPreis(it);
@@ -1746,13 +1755,15 @@ const gearScore=s=>Object.values(s.dg.eq).reduce((a,id)=>{const it=dgHat(s,id);r
 /* Equip Best: probiert echte Werte durch, einmal mit Einhänder und Schild, einmal mit Zweihänder. a: Anteil Offense */
 const DPRIO={off:['Offense',.8],bal:['Balanced',.5],def:['Defense',.2]};
 const ehp=(w,p)=>w.hp*(1+w.def/p);
-function dgBest(s,wert){const g=s.dg,a=DPRIO[g.prio][1],p=stufeKraft(g.stufe);wert=wert||(eq=>{const w=dgWerte(s,eq);return a*Math.log(w.dps)+(1-a)*Math.log(ehp(w,p))+1e-3*Math.log(w.coin*w.rs);});
+const prioWert=s=>{const a=DPRIO[s.dg.prio][1],p=stufeKraft(s.dg.stufe);return eq=>{const w=dgWerte(s,eq);return a*Math.log(w.dps)+(1-a)*Math.log(ehp(w,p))+1e-3*Math.log(w.coin*w.rs);};};
+function dgBest(s,wert=prioWert(s)){const g=s.dg;
  let best=null,bw=-Infinity;
  for(const zwei of[false,true]){let eq={},v=wert(eq);
   for(let lauf=0;lauf<3;lauf++)for(const[sl]of SLOTS){if(zwei&&sl==='neben')continue;for(const it of g.inv){if(DTYP[it.t].slot!==sl||sl==='haupt'&&(it.t==='sw2')!==zwei)continue;const e={...eq,[sl]:it.id},x=wert(e);if(x>v+1e-12){v=x;eq=e;}}}
   if(v>bw){bw=v;best=eq;}}
  return best;}
-function dgEquipBest(s){if(s.dg.ar)return false;const vor=JSON.stringify(s.dg.eq);s.dg.eq=dgBest(s);dgNeu();return SLOTS.some(([k])=>JSON.parse(vor)[k]!==s.dg.eq[k]);}
+/* Gleichwertiges bleibt liegen, sonst ginge es bei jedem Klick hin und her */
+function dgEquipBest(s){const w=prioWert(s),b=dgBest(s,w);return!s.dg.ar&&w(b)>w(s.dg.eq)+1e-9&&tausche(s,b);}
 /* Coin- und Gem-Upgrades */
 const dgVollUp=(s,u)=>(s.dg.up[u.id]||0)>=(u.frei&&s.asc>=LIMIT.ab?LIMIT.lv:u.max)||s.asc<LIMIT.ab&&(u.hart==='as'&&dgW(s).asRoh>=DCFG.asMax||u.hart==='cc'&&dgW(s).ccRoh>=DCFG.ccMax);
 const dgUpKauf=(s,u)=>!dgVollUp(s,u)&&s.dg.coins>=lvCost(u,s.dg.up[u.id]||0);
@@ -1948,8 +1959,13 @@ function mineAutoStep(s,dt){mineAutoZ+=dt;if(mineAutoZ<1)return;mineAutoZ=0;cons
 const AEQ={score:['Score'],dmg:['Damage',1],dps:['DPS',1],surv:['Survivability',1],farm:['Farming',1],eigen:['Eigene',1]};
 const AEW={dps:'DPS',dmg:'Damage',hp:'Health',def:'Defense',coin:'Dungeon Coins',rs:'Respawn Speed'}; // Gewichte 0 bis 3 für 'eigen'
 const aeArt=s=>AEQ[s.dg.ae.art][1]&&!mi(s,'aeplus')?'score':s.dg.ae.art;
+/* Boni im Hauptspiel zählen mit: Ein Legendary+ Enchantment weicht nur einem Fund, der deutlich stärker ist. */
+const AEHAUPT=.5,hauptWert=it=>it.e>ENCH_WEG?eHaupt(it.t,it.e).reduce((a,x)=>a+Math.log(x[1]),0)*AEHAUPT:0;
 function aeWert(s,eq,art=aeArt(s)){
- if(art==='score')return Object.values(eq).reduce((a,x)=>{const it=x&&itemVon(s,x);return a+(it?iScore(it)*eFaktor(it):0);},0);
+ const teile=Object.values(eq).map(x=>x&&itemVon(s,x)).filter(Boolean);
+ if(art==='score')return teile.reduce((a,it)=>a+iScore(it)*eFaktor(it)*Math.exp(hauptWert(it)),0);
+ return aeRoh(s,eq,art)+teile.reduce((a,it)=>a+hauptWert(it),0);}
+function aeRoh(s,eq,art){
  const w=dgWerte(s,eq),p=stufeKraft(s.dg.stufe),l=Math.log;
  if(art==='dmg')return l(w.dmg);if(art==='dps')return l(w.dps);if(art==='surv')return l(ehp(w,p));
  if(art==='farm'){const f=feind(s.dg.stufe),z=w.respawn+Math.max(1/w.as,f.hp/w.dps);return l(w.coin/z)+.25*l(w.gear*w.chest);}
@@ -1961,20 +1977,21 @@ function aeProbe(s,it){
  if(halt?.t==='sw2'&&(it.t==='sw1'||it.t==='schild')){const t=it.t==='sw1'?'schild':'sw1';
   for(const x of g.inv.filter(x=>x.t===t).sort((a,b)=>iScore(b)-iScore(a)).slice(0,3))kand.push(mitItem(s,mitItem(s,g.eq,it),x));}
  let v=aeWert(s,g.eq),b=null;for(const e of kand){const x=aeWert(s,e);if(x>v+1e-9){v=x;b=e;}}return b;}
-function aeAnlegen(s,eq){const g=s.dg,l=g.lo[g.loAkt];g.eq={};for(const k in eq)g.eq[k]=typeof eq[k]==='object'?eq[k].id:eq[k];eq=g.eq;if(l)l.eq={...eq};dgNeu();}
+/* Nach einem Wechsel durch Auto Equip. Ein gespeichertes Loadout ändert sich dabei nur, wenn der Spieler das dort eingeschaltet hat. */
+function aeNach(s){const g=s.dg,l=g.lo[g.loAkt];if(l&&l.auto)l.eq={...g.eq};dgNeu();}
 const aeAn=s=>!!s.dg.ae.an&&mi(s,'ae')&&!s.dg.ar&&autosFrei(s);
 /* Einmal das ganze Inventar, nur nach dem Einschalten oder einer neuen Priorität */
-function aeAlles(s){if(!aeAn(s))return;const b=dgBest(s,eq=>aeWert(s,eq));if(aeWert(s,b)>aeWert(s,s.dg.eq)+1e-9)aeAnlegen(s,b);}
+function aeAlles(s){if(!aeAn(s))return;const b=dgBest(s,eq=>aeWert(s,eq));if(aeWert(s,b)>aeWert(s,s.dg.eq)+1e-9&&tausche(s,b))aeNach(s);}
 
-/* ---- Loadouts ---- lo: [{n, eq, ae}], loAkt: zuletzt geladenes, loAr: 1 = für die Arena wechseln, vorAr: Ausrüstung vor der Arena */
+/* ---- Loadouts ---- lo: [{n, eq, ae, auto: 1 = Auto Equip aktualisiert es}], loAkt: zuletzt geladenes, loAr: 1 = für die Arena wechseln, vorAr: Ausrüstung vor der Arena */
 const LOMAX=3,LONAME=['Progression','Farming','Arena'],loFrei=(s,i)=>mi(s,'lo'+(i+1));
 const imLoadout=(g,id)=>g.lo.some(l=>Object.values(l.eq).includes(id))||!!g.vorAr&&Object.values(g.vorAr).includes(id);
 function loSpeichern(s,i){const g=s.dg;if(!loFrei(s,i)||g.ar)return false;Object.assign(g.lo[i],{eq:{...g.eq},ae:JSON.parse(JSON.stringify(g.ae))});g.loAkt=i;dgVer++;return true;}
 /* Fehlt ein Item inzwischen, bleibt in diesem Slot, was gerade getragen wird */
 function loEq(s,i){const g=s.dg,l=g.lo[i].eq,e={};for(const[k]of SLOTS){const id=l[k]&&dgHat(s,l[k])?l[k]:l[k]?g.eq[k]:0;if(id)e[k]=id;}if(e.neben&&dgHat(s,e.haupt)?.t==='sw2')delete e.neben;return e;}
 const loVoll=(s,i)=>Object.keys(s.dg.lo[i].eq).length>0,loFehlt=(s,i)=>Object.values(s.dg.lo[i].eq).filter(id=>!dgHat(s,id)).length;
-function loLaden(s,i){const g=s.dg,l=g.lo[i];if(!l||!loFrei(s,i)||!loVoll(s,i)||g.ar)return false;g.eq=loEq(s,i);if(l.ae)g.ae={...JSON.parse(JSON.stringify(l.ae)),an:g.ae.an};g.loAkt=i;dgNeu();return true;}
-function loLeeren(s,i){const g=s.dg;g.lo[i].eq={};g.lo[i].ae=null;if(g.loAkt===i)g.loAkt=-1;dgVer++;}
+function loLaden(s,i){const g=s.dg,l=g.lo[i];if(!l||!loFrei(s,i)||!loVoll(s,i)||g.ar)return false;if(!tausche(s,loEq(s,i)))return false;if(l.ae)g.ae={...JSON.parse(JSON.stringify(l.ae)),an:g.ae.an};g.loAkt=i;dgNeu();return true;}
+function loLeeren(s,i){const g=s.dg;g.lo[i].eq={};g.lo[i].ae=null;g.lo[i].auto=0;if(g.loAkt===i)g.loAkt=-1;dgVer++;}
 function loArena(s){const g=s.dg;if(!g.loAr||!mi(s,'loar')||!loVoll(s,g.loArI))return;g.vorAr={...g.eq};g.eq=loEq(s,g.loArI);dgNeu();}
 function loZurueck(s){const g=s.dg;if(!g.vorAr)return;const e={};for(const k in g.vorAr)if(dgHat(s,g.vorAr[k]))e[k]=g.vorAr[k];g.eq=e;g.vorAr=null;dgNeu();}
 
@@ -1983,7 +2000,8 @@ function loZurueck(s){const g=s.dg;if(!g.vorAr)return;const e={};for(const k in 
    besser = behalten, was voll ausgebaut besser wäre als das Getragene, st = Werte, die ein Item behalten lassen */
 const VFQ=[0,.5,.7,.85,.95],VFS=[0,60,80,100,120];
 const ENCH_WEG=4; // ab dieser Rarity ist ein Enchantment übertragbar
-const darfWeg=(s,it)=>!it.lock&&!dgTraegt(s,it.id)&&!imLoadout(s.dg,it.id);
+const loGleich=(s,i)=>{const a=s.dg.lo[i].eq,b=s.dg.eq;return SLOTS.every(([k])=>(a[k]||0)===(b[k]||0));};
+const darfWeg=(s,it)=>!it.lock&&!(s.dg.ea.an&&s.dg.ea.id===it.id)&&!dgTraegt(s,it.id)&&!imLoadout(s.dg,it.id);
 const behaeltE=it=>(it.e||0)>ENCH_WEG;
 /* Beide Seiten voll ausgebaut; ein übertragbares Enchantment des Getragenen zieht im Vergleich mit um */
 function nuetzlich(s,it){const g=s.dg,voll=x=>({...x,u:iMax(x)}),e={},da=dgHat(s,g.eq[DTYP[it.t].slot]);if(da&&da.t===it.t&&behaeltE(da))it={...it,e:Math.max(it.e||0,da.e)};for(const k in g.eq){const x=dgHat(s,g.eq[k]);if(x)e[k]=voll(x);}const n=mitItem(s,e,voll(it));return aeWert(s,n,'bal')>aeWert(s,e,'bal')+1e-9;}
@@ -1992,13 +2010,13 @@ function autoWeg(s,it){const g=s.dg,v=g.vf;if(!mi(s,'verk')||!autosFrei(s)||!g.v
  if(mi(s,'vplus')&&it.s.some(x=>v.st[x[0]]))return false;
  return!(v.besser&&nuetzlich(s,it));}
 /* Felder in s.dg und ihre Prüfung beim Laden */
-const ausbauNeu=()=>({frei:{},ae:{an:0,art:'score',w:{dps:2,hp:1,def:1}},lo:LONAME.map(n=>({n,eq:{},ae:null})),loAkt:-1,loAr:0,loArI:2,vorAr:null,vf:{typ:{},q:0,sc:0,besser:1,st:{}},best:bestNeu(),rb:0,rek:0,tok:0,tokG:0,eN:0,eStat:ERAR.map(()=>0),sto:{},ea:{an:0,id:0,ziel:5,lim:100,n:0}});
+const ausbauNeu=()=>({frei:{},ae:{an:0,art:'score',w:{dps:2,hp:1,def:1}},lo:LONAME.map(n=>({n,eq:{},ae:null,auto:0})),loAkt:-1,loAr:0,loArI:2,vorAr:null,vf:{typ:{},q:0,sc:0,besser:1,st:{}},best:bestNeu(),rb:0,rek:0,tok:0,tokG:0,eN:0,eStat:ERAR.map(()=>0),sto:{},ea:{an:0,id:0,ziel:5,lim:100,n:0}});
 function ausbauMerge(n,g,roh){
  const ae=x=>{const w={};for(const k in AEW){const v=Math.floor(x&&x.w&&x.w[k]);if(v>0)w[k]=Math.min(3,v);}return{an:x&&x.an?1:0,art:x&&AEQ[x.art]&&Object.hasOwn(AEQ,x.art)?x.art:'score',w};},an=(m,d)=>{const r={};for(const k in m||{})if(Object.hasOwn(d,k)&&m[k])r[k]=1;return r;};
  const eq=e=>{const r={};for(const[k]of SLOTS){const id=e&&e[k];if(Number.isInteger(id)&&id>0)r[k]=id;}return r;};
  n.frei=an(g.frei,MILE);if(roh&&!roh.frei&&n.life.kills>0&&n.verk.some(x=>x))n.frei.verk=1; // hatte Auto Sell schon vor den Milestones
  if(roh&&roh.ae)n.ae=ae(g.ae);
- n.lo=n.lo.map((l,i)=>{const x=g.lo&&g.lo[i];return x&&typeof x==='object'?{n:typeof x.n==='string'&&x.n.trim()?x.n.trim().slice(0,16):l.n,eq:eq(x.eq),ae:x.ae?ae(x.ae):null}:l;});
+ n.lo=n.lo.map((l,i)=>{const x=g.lo&&g.lo[i];return x&&typeof x==='object'?{n:typeof x.n==='string'&&x.n.trim()?x.n.trim().slice(0,16):l.n,eq:eq(x.eq),ae:x.ae?ae(x.ae):null,auto:x.auto?1:0}:l;});
  n.loAkt=[0,1,2].includes(g.loAkt)?g.loAkt:-1;n.loAr=g.loAr?1:0;n.loArI=[0,1,2].includes(g.loArI)?g.loArI:2;
  const v=roh&&roh.vf;if(v)n.vf={typ:an(v.typ,DTYP),q:VFQ.includes(v.q)?v.q:0,sc:VFS.includes(v.sc)?v.sc:0,besser:v.besser?1:0,st:an(v.st,DSTAT)};else if(n.frei.verk)n.vf.besser=0;
  const z=(v,d=0)=>typeof v==='number'&&v>=0?Math.min(Math.floor(v),1e15):d;
@@ -2310,20 +2328,22 @@ function pixelHero(eq){
 function dgZiel(g){const ziel=g.farm?g.ziel||g.stufe:g.max,weg=g.stufe<ziel,n=g.zurueck;
  return`${g.farm||weg?`<p class="dgziel">${g.farm?'Farm-Ziel':'Ziel'}: Stage ${ziel}${weg?`<br><b>Gerade Stage ${g.stufe} nach einer Niederlage</b>${g.farm&&!g.rueck?'':`<br>Zurück nach ${Math.max(1,n)} ${n>1?'Siegen':'Sieg'}`}`:''}</p>`:''}${g.farm?`<button class="klein" data-a="dgRueck" aria-pressed="${!!g.rueck}">Von selbst zurück: ${g.rueck?'an':'aus'}</button>`:''}`;}
 /* Meldungen aus dem Kampf */
-function dgEvent(e){if(e.k==='dgItem')toast(`${itemName(e.it)} gefunden!`);else if(e.k==='dgRune'){const r=DRALLE.find(x=>x.id===e.id);if(r.x>=50)toast(`Neue Dungeon Rune: ${r.n}`);}else if(e.k==='dgSkip');else if(e.k==='dgEnch')toast(e.it&&(e.it.e||0)>=s.dg.ea.ziel?`${DRAR[e.it.e-1].n} ${ENCH[e.it.t].n} nach ${kurz(e.n)} Rolls`:`Auto Enchant beendet, ${kurz(e.n)} Rolls`);else if(e.k==='arena')toast(`Arena: ${kurz(e.p)}${e.rekord?', neuer Highscore!':''}`);else return false;return true;}
+let vollZ=-1e9;
+function dgEvent(e){if(e.k==='dgItem')toast(`${itemName(e.it)} gefunden!`);else if(e.k==='dgRune'){const r=DRALLE.find(x=>x.id===e.id);if(r.x>=50)toast(`Neue Dungeon Rune: ${r.n}`);}else if(e.k==='dgSkip');else if(e.k==='dgVoll'){if(performance.now()-vollZ>6e5){vollZ=performance.now();toast('Inventar voll: Es fällt kein Equipment mehr');}}else if(e.k==='dgEnch')toast(e.it&&(e.it.e||0)>=s.dg.ea.ziel?`${DRAR[e.it.e-1].n} ${ENCH[e.it.t].n} nach ${kurz(e.n)} Rolls`:`Auto Enchant beendet, ${kurz(e.n)} Rolls`);else if(e.k==='arena')toast(`Arena: ${kurz(e.p)}${e.rekord?', neuer Highscore!':''}`);else return false;return true;}
 
+const keinPlatz=()=>{if(!s.dg.ar)toast('Inventar voll: Verkauf erst ein Item');};
 /* ---- Klicks ---- */
 const DGACT={
  dgStats(d){farmView=d.v==="farm"},dgPage(d){dgSeite=d.v;$('#inhalt').scrollTop=0;},
  dgStufe(d){const g=s.dg;if(g.ar)return;dgStufe(s,+d.v);g.farm=g.stufe<g.max?1:g.farm;},
  dgFarm(d){const g=s.dg;if(g.ar)return;g.farm=d.v?1:0;if(g.farm&&g.ziel>g.stufe&&g.zurueck)return;dgStufe(s,g.farm?g.stufe:g.max);},dgRueck(){s.dg.rueck=s.dg.rueck?0:1;},
- dgItem(d){dgAuswahl=dgAuswahl===+d.v?null:+d.v;if(dgAuswahl&&innerWidth<=900)setTimeout(()=>$('.dgdetail')?.scrollIntoView({block:'nearest'}));},dgAn(d){dgEquip(s,+d.v);},dgAb(d){dgAb(s,d.v);},dgItemUp(d){dgUpItem(s,+d.v);},dgLock(d){dgLock(s,+d.v);},
+ dgItem(d){dgAuswahl=dgAuswahl===+d.v?null:+d.v;if(dgAuswahl&&innerWidth<=900)setTimeout(()=>$('.dgdetail')?.scrollIntoView({block:'nearest'}));},dgAn(d){if(!dgEquip(s,+d.v))keinPlatz();},dgAb(d){if(!dgAb(s,d.v))keinPlatz();},dgItemUp(d){dgUpItem(s,+d.v);},dgLock(d){dgLock(s,+d.v);},
  dgSell(d){const it=dgHat(s,+d.v);if(!it)return;const tat=()=>{const c=dgSell(s,it.id);if(c)toast(`+${kurz(c)} Dungeon Coins`);};
   if(it.r<DCFG.wertvoll)return tat();dialog({titel:'Verkaufen?',ja:'Verkaufen',gefahr:true,text:`<p>${itemName(it)}, Level ${iLevel(it)}, Score ${kurz(iScore(it))}</p><p>+${kurz(iVerkauf(it))} Dungeon Coins</p>`,tat});},
  dgSellAll(){const l=dgFreie(s);if(!l.length)return;const n=DRAR.map((r,i)=>[r.n,l.filter(x=>x.r===i).length]).filter(x=>x[1]),teuer=l.some(x=>x.r>=DCFG.wertvoll);
   dialog({titel:'Alle ungesperrten verkaufen?',ja:`${l.length} verkaufen`,gefahr:true,text:`<p>${n.map(x=>x[1]+' '+x[0]).join(', ')}</p>${teuer?'<p class="fehler">Darunter sind wertvolle Items.</p>':''}<p>+${kurz(l.reduce((a,x)=>a+iVerkauf(x),0))} Dungeon Coins</p><p class="matt">Ausgerüstete, gesperrte und Items in Loadouts bleiben.</p>`,
    tat(){let c=0;for(const x of l)c+=dgSell(s,x.id);toast(`+${kurz(c)} Dungeon Coins`);}});},
- dgBest(){toast(dgEquipBest(s)?'Bestes Equipment angelegt':'Du trägst schon das Beste');},dgPrio(d){if(DPRIO[d.v])s.dg.prio=d.v;},dgPlatz(d){s.dg.platz=+d.v;},
+ dgBest(){toast(dgEquipBest(s)?'Bestes Equipment angelegt':'Du trägst schon das Beste');},dgPrio(d){if(DPRIO[d.v])s.dg.prio=d.v;},dgPlatz(d){s.dg.platz=+d.v;s.dg.voll=0;},
  dgVerk(d){const g=s.dg,i=+d.v;if(g.verk[i]){g.verk[i]=0;return;}if(i<DCFG.wertvoll){g.verk[i]=1;return;}
   dialog({titel:`${DRAR[i].n} von selbst verkaufen?`,ja:'Auto Sell an',gefahr:true,text:'<p>Neue Funde dieser Rarity landen dann nie im Inventar.</p>',tat(){g.verk[i]=1;}});},
  dgUp(d){dgBuy(s,d.v);},dgRup(d){dgBuyR(s,d.v);},drSicht(d){drSicht=d.v;$('#inhalt').scrollTop=0;},drRune(d){drWahl=d.v;},drPack(d){if(DPACK[d.v])s.dg.pack=+d.v;},dgRoll(){s.dg.rollt=s.dg.rollt?0:1;},
@@ -2352,11 +2372,11 @@ const GSICHT=[['inv','Inventar'],['lo','Loadouts'],['auto','Automation']];
 function dgLoadouts(){const g=s.dg,w=dgW(s),p=stufeKraft(g.stufe),jetzt=[w.dps,ehp(w,p),gearScore(s)];
  return`<div class="dgups lo">${g.lo.map((l,i)=>{if(!loFrei(s,i))return`<section class="pane">${mileZu('lo'+(i+1))}</section>`;
   const voll=loVoll(s,i),eq=loEq(s,i),n=voll&&dgWerte(s,eq),neu=voll&&[n.dps,ehp(n,p),Object.values(eq).reduce((a,id)=>a+iScore(dgHat(s,id)),0)],f=loFehlt(s,i);
-  return`<section class="pane${g.loAkt===i?' running':''}"><div class="fuseTitle"><input data-c="loName" data-i="${i}" value="${l.n.replace(/[&"<>]/g,c=>`&#${c.charCodeAt(0)};`)}" maxlength="16" aria-label="Name von Loadout ${i+1}">${g.loAkt===i?sym('ok','mini'):''}</div>
+  return`<section class="pane${g.loAkt===i?' running':''}"><div class="fuseTitle"><input data-c="loName" data-i="${i}" value="${l.n.replace(/[&"<>]/g,c=>`&#${c.charCodeAt(0)};`)}" maxlength="16" aria-label="Name von Loadout ${i+1}">${g.loAkt===i?(loGleich(s,i)?sym('ok','mini'):'<small>geändert</small>'):''}</div>
   <div class="loslots">${SLOTS.map(([k,name])=>{const it=l.eq[k]&&dgHat(s,l.eq[k]);return`<span title="${it?itemName(it):name}" style="--r:${it?DRAR[it.r].c:'var(--rand)'}">${it?gearIcon(it):''}</span>`;}).join('')}</div>${f?`<p class="muted">${f} ${f>1?'Items fehlen':'Item fehlt'}</p>`:''}
   ${voll&&Object.keys(hauptMap(eq)).length?`<p class="mint">${Object.entries(hauptMap(eq)).map(([k,v])=>`${KEYTXT[k]} ${faktor(v)}`).join(', ')}</p>`:''}
   ${voll?`<dl class="fliste dgwerte">${['DPS','Effektive Health','Gear Score'].map((n,j)=>dgZeile(n,kurz(neu[j]),Math.abs(neu[j]/jetzt[j]-1)<.005?'':` <i class="${neu[j]>jetzt[j]?'mint':'dgrot'}">${faktor(neu[j]/jetzt[j])}</i>`)).join('')}${l.ae?dgZeile('Auto Equip',AEQ[l.ae.art][0]):''}</dl>`:'<p class="muted">Leer</p>'}
-  <div class="wahl"><button data-a="loLaden" data-v="${i}"${voll&&!g.ar?'':' disabled'}>Laden</button><button data-a="loSave" data-v="${i}"${g.ar?' disabled':''}>Speichern</button><button data-a="loLeer" data-v="${i}"${voll?'':' disabled'}>Leeren</button></div></section>`;}).join('')}
+  <div class="wahl"><button data-a="loLaden" data-v="${i}"${voll&&!g.ar?'':' disabled'}>Laden</button><button data-a="loSave" data-v="${i}"${g.ar||voll&&loGleich(s,i)?' disabled':''}>${voll?'Aktualisieren':'Speichern'}</button><button data-a="loLeer" data-v="${i}"${voll?'':' disabled'}>Leeren</button></div>${voll&&mi(s,'ae')?`<div class="wahl"><small>Auto Equip ändert es mit</small>${wk('loAuto',i+':1','An',l.auto)}${wk('loAuto',i+':','Aus',!l.auto)}</div>`:''}</section>`;}).join('')}
  <section class="pane">${mi(s,'loar')?`<h3>Arena</h3><div class="wahl"><small>Loadout wechseln</small>${wk('loAr','1','An',g.loAr)}${wk('loAr','','Aus',!g.loAr)}</div><div class="wahl">${g.lo.map((l,i)=>wk('loArI',i,l.n.replace(/[&<>]/g,''),g.loArI===i)).join('')}</div>`:mileZu('loar')}</section></div>`;}
 function dgAutomation(){const g=s.dg,v=g.vf,plus=mi(s,'aeplus');
  return`<div class="dgkampf gleich"><section class="pane"><div class="fuseTitle"><h3>Auto Equip</h3>${mi(s,'ae')?wk('aeAn',g.ae.an?'':'1',g.ae.an?'An':'Aus',g.ae.an,' class="klein"'):''}</div>${!mi(s,'ae')?mileZu('ae'):`<div class="wahl">${Object.entries(AEQ).filter(([,x])=>!x[1]||plus).map(([k,x])=>wk('aeArt',k,x[0],aeArt(s)===k)).join('')}</div>
@@ -2365,7 +2385,11 @@ function dgAutomation(){const g=s.dg,v=g.vf,plus=mi(s,'aeplus');
   <div class="wahl"><small>Mögliche Upgrades</small>${wk('vfB','1','Behalten',v.besser)}${wk('vfB','','Verkaufen',!v.besser)}</div>
   <h3>Diese Arten behalten</h3><div class="wahl">${Object.keys(DTYP).map(t=>wk('vfT',t,DTYP[t].n,v.typ[t])).join('')}</div>
   ${mi(s,'vq')?`<div class="wahl"><small>Qualität behalten ab</small>${VFQ.map(x=>wk('vfQ',x,x?prozent(x):'Aus',v.q===x)).join('')}</div><div class="wahl"><small>Score behalten ab</small>${VFS.map(x=>wk('vfS',x,x?x+' %':'Aus',v.sc===x)).join('')}</div>`:mileZu('vq')}
-  ${mi(s,'vplus')?`<h3>Diese Werte behalten</h3><div class="wahl">${Object.keys(DSTAT).map(k=>wk('vfW',k,DSTAT[k].n+(['md','am','mf','mh'].includes(k)?' %':''),v.st[k])).join('')}</div>`:mileZu('vplus')}`}</section></div>`;}
+  <p class="muted">${autoSellText()}</p>${mi(s,'vplus')?`<h3>Diese Werte behalten</h3><div class="wahl">${Object.keys(DSTAT).map(k=>wk('vfW',k,DSTAT[k].n+(['md','am','mf','mh'].includes(k)?' %':''),v.st[k])).join('')}</div>`:mileZu('vplus')}`}</section></div>`;}
+/* Was mit den Filtern gerade passiert, in einem Satz */
+function autoSellText(){const g=s.dg,v=g.vf,r=DRAR.filter((_,i)=>g.verk[i]).map(x=>x.n),b=[];if(!r.length)return'Keine Rarity gewählt, es wird nichts verkauft.';
+ if(v.besser)b.push('mögliche Upgrades');for(const t in v.typ)b.push(DTYP[t].n);if(mi(s,'vq')){if(v.q)b.push(`Qualität ab ${prozent(v.q)}`);if(v.sc)b.push(`Score ab ${v.sc} % des Getragenen`);}if(mi(s,'vplus'))for(const k in v.st)b.push(DSTAT[k].n);
+ return`Verkauft neue Funde: ${r.join(', ')}.${b.length?` Behält davon: ${b.join(', ')}.`:''} Auto Equip prüft zuerst. Gesperrtes, Loadouts und übertragbare Enchantments bleiben immer.`;}
 /* Stat Breakdown für einen Dungeon-Wert, Reiter Stats in den Settings */
 function bdDungeon(k){const b=dgBreakdown(s,k),z=x=>k==='cc'?prozent(x):mal(x);return`<div class="bd">${b.teile.map((x,i)=>`<div><span>${x.n}</span><b>${x.art==='+'?(i?'+':'')+z(x.v):faktor(x.v)}</b></div>`).join('')}<div class="bdend"><span>${b.n}</span><b>${z(b.wert)}</b></div></div>`;}
 
@@ -2437,7 +2461,7 @@ const AUSBAUACT={
   text:`<dl class="fliste">${condZeile('Condensed Dust',fmt(s.cond,0),fmt(s.cond+g,0))}${l.map(b=>condZeile(condName(b.key),faktor(condBonus(s.cond,b)),faktor(condBonus(s.cond+g,b)))).join('')}</dl><p><b>Zurückgesetzt:</b> Rune Dust und alle Runen-Kopien.</p><p><b>Bleibt:</b> Fusionen, Rune Upgrades, Entdeckungen, Dungeon Runes und Statistiken.</p>`,
   tat(){gesichert('cond',undefined,()=>{const n=condense(s);save();if(n)toast(`+${fmt(n,0)} Condensed Dust`);});}});},
  fSicht(d){fSicht=d.v;$('#inhalt').scrollTop=0;},gSicht(d){gSicht=d.v;$('#inhalt').scrollTop=0;},
- loLaden(d){loLaden(s,+d.v);},loSave(d){const i=+d.v,tat=()=>{if(loSpeichern(s,i))toast(`${s.dg.lo[i].n} gespeichert`);};if(!loVoll(s,i)||s.dg.loAkt===i)return tat();dialog({titel:'Loadout überschreiben?',ja:'Überschreiben',text:'<p>Deine jetzige Ausrüstung ersetzt das gespeicherte Loadout.</p>',tat});},
+ loLaden(d){if(!loLaden(s,+d.v))keinPlatz();},loAuto(d){const[i,x]=d.v.split(':');s.dg.lo[i].auto=x?1:0;},loSave(d){const i=+d.v,tat=()=>{if(loSpeichern(s,i))toast(`${s.dg.lo[i].n} gespeichert`);};if(!loVoll(s,i))return tat();dialog({titel:'Loadout aktualisieren?',ja:'Aktualisieren',text:'<p>Deine jetzige Ausrüstung ersetzt das gespeicherte Loadout.</p>',tat});},
  loLeer(d){loLeeren(s,+d.v);},loAr(d){s.dg.loAr=d.v?1:0;},loArI(d){s.dg.loArI=+d.v;},
  aeAn(d){s.dg.ae.an=d.v?1:0;aeAlles(s);},aeArt(d){if(AEQ[d.v]){s.dg.ae.art=d.v;aeAlles(s);}},aeW(d){const[k,x]=d.v.split(':');s.dg.ae.w[k]=+x;aeAlles(s);},
  vfB(d){s.dg.vf.besser=d.v?1:0;},vfT(d){const t=s.dg.vf.typ;if(t[d.v])delete t[d.v];else t[d.v]=1;},vfQ(d){s.dg.vf.q=+d.v;},vfS(d){s.dg.vf.sc=+d.v;},vfW(d){const t=s.dg.vf.st;if(t[d.v])delete t[d.v];else t[d.v]=1;},

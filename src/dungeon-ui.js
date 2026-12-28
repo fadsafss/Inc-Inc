@@ -222,20 +222,22 @@ function pixelHero(eq){
 function dgZiel(g){const ziel=g.farm?g.ziel||g.stufe:g.max,weg=g.stufe<ziel,n=g.zurueck;
  return`${g.farm||weg?`<p class="dgziel">${g.farm?'Farm-Ziel':'Ziel'}: Stage ${ziel}${weg?`<br><b>Gerade Stage ${g.stufe} nach einer Niederlage</b>${g.farm&&!g.rueck?'':`<br>Zurück nach ${Math.max(1,n)} ${n>1?'Siegen':'Sieg'}`}`:''}</p>`:''}${g.farm?`<button class="klein" data-a="dgRueck" aria-pressed="${!!g.rueck}">Von selbst zurück: ${g.rueck?'an':'aus'}</button>`:''}`;}
 /* Meldungen aus dem Kampf */
-function dgEvent(e){if(e.k==='dgItem')toast(`${itemName(e.it)} gefunden!`);else if(e.k==='dgRune'){const r=DRALLE.find(x=>x.id===e.id);if(r.x>=50)toast(`Neue Dungeon Rune: ${r.n}`);}else if(e.k==='dgSkip');else if(e.k==='dgEnch')toast(e.it&&(e.it.e||0)>=s.dg.ea.ziel?`${DRAR[e.it.e-1].n} ${ENCH[e.it.t].n} nach ${kurz(e.n)} Rolls`:`Auto Enchant beendet, ${kurz(e.n)} Rolls`);else if(e.k==='arena')toast(`Arena: ${kurz(e.p)}${e.rekord?', neuer Highscore!':''}`);else return false;return true;}
+let vollZ=-1e9;
+function dgEvent(e){if(e.k==='dgItem')toast(`${itemName(e.it)} gefunden!`);else if(e.k==='dgRune'){const r=DRALLE.find(x=>x.id===e.id);if(r.x>=50)toast(`Neue Dungeon Rune: ${r.n}`);}else if(e.k==='dgSkip');else if(e.k==='dgVoll'){if(performance.now()-vollZ>6e5){vollZ=performance.now();toast('Inventar voll: Es fällt kein Equipment mehr');}}else if(e.k==='dgEnch')toast(e.it&&(e.it.e||0)>=s.dg.ea.ziel?`${DRAR[e.it.e-1].n} ${ENCH[e.it.t].n} nach ${kurz(e.n)} Rolls`:`Auto Enchant beendet, ${kurz(e.n)} Rolls`);else if(e.k==='arena')toast(`Arena: ${kurz(e.p)}${e.rekord?', neuer Highscore!':''}`);else return false;return true;}
 
+const keinPlatz=()=>{if(!s.dg.ar)toast('Inventar voll: Verkauf erst ein Item');};
 /* ---- Klicks ---- */
 const DGACT={
  dgStats(d){farmView=d.v==="farm"},dgPage(d){dgSeite=d.v;$('#inhalt').scrollTop=0;},
  dgStufe(d){const g=s.dg;if(g.ar)return;dgStufe(s,+d.v);g.farm=g.stufe<g.max?1:g.farm;},
  dgFarm(d){const g=s.dg;if(g.ar)return;g.farm=d.v?1:0;if(g.farm&&g.ziel>g.stufe&&g.zurueck)return;dgStufe(s,g.farm?g.stufe:g.max);},dgRueck(){s.dg.rueck=s.dg.rueck?0:1;},
- dgItem(d){dgAuswahl=dgAuswahl===+d.v?null:+d.v;if(dgAuswahl&&innerWidth<=900)setTimeout(()=>$('.dgdetail')?.scrollIntoView({block:'nearest'}));},dgAn(d){dgEquip(s,+d.v);},dgAb(d){dgAb(s,d.v);},dgItemUp(d){dgUpItem(s,+d.v);},dgLock(d){dgLock(s,+d.v);},
+ dgItem(d){dgAuswahl=dgAuswahl===+d.v?null:+d.v;if(dgAuswahl&&innerWidth<=900)setTimeout(()=>$('.dgdetail')?.scrollIntoView({block:'nearest'}));},dgAn(d){if(!dgEquip(s,+d.v))keinPlatz();},dgAb(d){if(!dgAb(s,d.v))keinPlatz();},dgItemUp(d){dgUpItem(s,+d.v);},dgLock(d){dgLock(s,+d.v);},
  dgSell(d){const it=dgHat(s,+d.v);if(!it)return;const tat=()=>{const c=dgSell(s,it.id);if(c)toast(`+${kurz(c)} Dungeon Coins`);};
   if(it.r<DCFG.wertvoll)return tat();dialog({titel:'Verkaufen?',ja:'Verkaufen',gefahr:true,text:`<p>${itemName(it)}, Level ${iLevel(it)}, Score ${kurz(iScore(it))}</p><p>+${kurz(iVerkauf(it))} Dungeon Coins</p>`,tat});},
  dgSellAll(){const l=dgFreie(s);if(!l.length)return;const n=DRAR.map((r,i)=>[r.n,l.filter(x=>x.r===i).length]).filter(x=>x[1]),teuer=l.some(x=>x.r>=DCFG.wertvoll);
   dialog({titel:'Alle ungesperrten verkaufen?',ja:`${l.length} verkaufen`,gefahr:true,text:`<p>${n.map(x=>x[1]+' '+x[0]).join(', ')}</p>${teuer?'<p class="fehler">Darunter sind wertvolle Items.</p>':''}<p>+${kurz(l.reduce((a,x)=>a+iVerkauf(x),0))} Dungeon Coins</p><p class="matt">Ausgerüstete, gesperrte und Items in Loadouts bleiben.</p>`,
    tat(){let c=0;for(const x of l)c+=dgSell(s,x.id);toast(`+${kurz(c)} Dungeon Coins`);}});},
- dgBest(){toast(dgEquipBest(s)?'Bestes Equipment angelegt':'Du trägst schon das Beste');},dgPrio(d){if(DPRIO[d.v])s.dg.prio=d.v;},dgPlatz(d){s.dg.platz=+d.v;},
+ dgBest(){toast(dgEquipBest(s)?'Bestes Equipment angelegt':'Du trägst schon das Beste');},dgPrio(d){if(DPRIO[d.v])s.dg.prio=d.v;},dgPlatz(d){s.dg.platz=+d.v;s.dg.voll=0;},
  dgVerk(d){const g=s.dg,i=+d.v;if(g.verk[i]){g.verk[i]=0;return;}if(i<DCFG.wertvoll){g.verk[i]=1;return;}
   dialog({titel:`${DRAR[i].n} von selbst verkaufen?`,ja:'Auto Sell an',gefahr:true,text:'<p>Neue Funde dieser Rarity landen dann nie im Inventar.</p>',tat(){g.verk[i]=1;}});},
  dgUp(d){dgBuy(s,d.v);},dgRup(d){dgBuyR(s,d.v);},drSicht(d){drSicht=d.v;$('#inhalt').scrollTop=0;},drRune(d){drWahl=d.v;},drPack(d){if(DPACK[d.v])s.dg.pack=+d.v;},dgRoll(){s.dg.rollt=s.dg.rollt?0:1;},
