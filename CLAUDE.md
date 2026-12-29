@@ -10,6 +10,9 @@ Auf `rune-rework-balancing` gilt SV 6. Für diesen Auftrag immer den aktuellen K
 
 - Ascension 6 braucht Stage 250 und 6e61 PP seit Ascension 5. Nur die bestätigte Ascension ruft `dgAscReset` auf. Beim Laden niemals einen Reset nachholen.
 - Ascension 7 braucht Stage 1.000, Dao 15 und 4e87 PP. Der Dungeon läuft weiter. Rebirth bleibt für alte Stände mit mindestens einem Rebirth zugänglich.
+- **Ascension 8** braucht Dungeon Rebirth 20, Dao 20, alle 18 neuen Runen und 1e137 PP. Sie setzt nichts zurück und schaltet Eternity frei. Regeln, Tabellen und Messungen ab Dao 15 stehen in `LATE-GAME-BALANCING.md`.
+- Die zehn neuen seltenen Runen im Hauptspiel gibt es nur aus bezahlten Rolls im Runes-Menü, nie aus Geoden oder Erzen. Die Mine darf kein Wartepunkt für Ascensions sein (Wunsch des Nutzers vom 29.12.2026).
+- Festgelegt vom Nutzer: Rebirth bis 41, Auto Rebirth ab 10 und Stopp bei 20, Rebirth 20 nur Platzhalter, kostenloser Enchantment-Transfer, keine Rune oder Weapon Pity, Multi-Stage höchstens 10 mit einer Loot-Auszahlung, die ersten zehn Eternity einzeln.
 - Auto Upgrade und Auto Level ab Ascension 6 auch offline prüfen. Keine doppelte Anwendung der Coin-Meilensteine.
 - Vergleich mit `src/tempo.py` und `alles=1`, zusätzlich `dgauto=0`. Mit `node=1` läuft der Bot ohne Browser. Bei geänderten Regeln vor Ascension 5 die Startstände neu erspielen.
 
@@ -39,7 +42,7 @@ python -X utf8 src/sim.py std=17 halt=3 ms=45000                 Tempo bis Ascen
 python -X utf8 src/sim.py dungeon=1 std=250 ms=40000 arten=klug  Tempo im Dungeon
 python -X utf8 src/sim.py dungeon=1 start=stand.json rb=5 std=60 bis=9999 arten=klug  Tempo der Dungeon Rebirths
 ```
-Node wird nicht gebraucht. Nach jeder Balancing-Änderung das Tempo messen. Neue Felder im Spielstand: `newState()` bzw. `dgNeuStand()` und Prüfung in `mergeState()` bzw. `dgMerge()`. Speicher-Schlüssel nie umbenennen. Milestones, Condense, Bestiary, Rebirth und Enchantments stehen in `src/ausbau.js` und `src/ausbau-ui.js`, Geplantes in `ROADMAP.md`.
+Node wird nicht gebraucht. Nach jeder Balancing-Änderung das Tempo messen. Neue Felder im Spielstand: `newState()` bzw. `dgNeuStand()` und Prüfung in `mergeState()` bzw. `dgMerge()`. Speicher-Schlüssel nie umbenennen. Milestones, Condense, Bestiary, Rebirth und Enchantments stehen in `src/ausbau.js` und `src/ausbau-ui.js`, Dao Tree und Harmony River in `src/dao-tree.js`, Eternity in `src/eternity.js`, deren Ansichten und Platzhalter-Icons in `src/spaet-ui.js`, Geplantes in `ROADMAP.md`.
 
 ## Entscheidungen des Nutzers (nicht zurückdrehen)
 - Buttons: jeder gibt genau x2 vom Button davor. Werte nicht runden, bis zu 2 Kommastellen genau zeigen. Preise glatt (1, 5, 20, 100 ...), Softcaps ab einem Punkt.

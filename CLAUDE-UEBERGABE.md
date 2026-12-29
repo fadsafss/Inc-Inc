@@ -6,7 +6,9 @@ Stand 29.12.2026 · Deutsch, per Du · Enthält Spoiler
 
 Das Spiel läuft bereits. Lies diese Übergabe, dann CLAUDE.md, AGENTS.md und die relevanten Teile von KONTEXT.md. Prüfe den aktuellen Git-Stand, bevor du Änderungen planst. Falls du nur diese Datei bekommen hast, fasse den Stand kurz zusammen und warte auf den konkreten Auftrag. Die Ideen weiter unten sind keine Freigabe zur Umsetzung.
 
-**Die wichtigste offene Designfrage** ist, wie Yin & Yang zwischen den Dao-Aufstiegen interessant bleibt. Der Spieler empfindet die Kombination aus Warten und wiederholtem Kaufen als monoton. Die letzte Version automatisiert frühe Käufe. Erst das Spielgefühl dieser Version bewerten.
+**Neu seit dem Late-Game-Update:** Dungeon Rebirth 1 bis 20 mit Auto Rebirth, 18 neue Runen, Dao Tree, Harmony River, Ascension 8 mit Eternity, 24 neue Milestones, Reserve für Auto Sell. Alle Regeln, Tabellen, Messwerte und offenen Punkte dazu stehen in [LATE-GAME-BALANCING.md](LATE-GAME-BALANCING.md). Zahlen weiter unten zu Dao und A7 sind älter, dort gilt die neue Datei.
+
+**Als Nächstes:** das Spielgefühl ab Dao 15 mit echtem Spielen bewerten, Platzhalter-Icons ersetzen, die private Spielseite aktualisieren.
 
 | Zweck | Stand beim letzten Spielupdate |
 |---|---|
@@ -32,6 +34,7 @@ Die beiden Commits markieren den Spielcode. Spätere Doku-Commits sind normal. I
 |---|---|---|
 | A5 → A6 | Dungeon Stage 250 und 6e61 PP seit A5 | Bestätigter Aufstieg setzt den Dungeon-Lauf zurück. Damage und Health jeweils ×1,10, Coins ×1,15. Auto Upgrade, Auto Level, Enchantments und Yin & Yang werden frei. |
 | A6 → A7 | Stage 1.000, Dao 15 und 4e87 PP seit A6 | Kein Laufreset. Dungeon Rebirth wird frei. Alte Spieler mit Rebirth behalten Zugriff über rbFrei. |
+| A7 → A8 | Dungeon Rebirth 20, Dao 20, alle 18 neuen Runen und 1e137 PP seit A7 | Kein Reset. Eternity wird frei. |
 
 - A6 beginnt den neuen Lauf wieder bei Stage 1. Die genaue Reset-Grenze steht in DG_LAUF und dgAscReset in src/ausbau.js. Niemals einen Reset beim Laden nachholen. Bereits erreichte Stages, Equipment und Rebirths alter Saves schützen.
 - Auto Level berücksichtigt getragene Items bis 25 Stages Rückstand und nutzt 10/25/50/100 % neuer Coins gemäß Auswahl. Coin-Upgrades erhalten ×1,25 bei Level 10 und 20. Der Coin Multiplier erhält seinen Bonus alle zehn Level genau einmal.
@@ -43,7 +46,7 @@ Die beiden Commits markieren den Spielcode. Spätere Doku-Commits sind normal. I
 2. Dao 5 startet mit 50 % pro Seite. Bis Dao 9 kann der Spieler gezielt auf eine Seite wechseln. Die zwei separaten Packs kosten jeweils die eigene Währung, Basis 4e11 pro Roll. Nur eines davon rollt gleichzeitig. Dual/Triple aus dem normalen Pool gilt hier nicht. Überschuss gibt normalen Dust.
 3. Bei mehrstufigen Produktionsboni gibt die erste Kopie bereits 25 % des möglichen Zusatzbonus. Die übrigen Kopien steigern ihn linear bis zum Maximum.
 4. Ab Dao 10 laufen beide Seiten dauerhaft mit jeweils 100 %. Auto Buy prüft jede Sekunde die **vor Dao 10** freigeschalteten Upgrades. Produktion, Empowerment und Runen-Upgrades sind getrennt abschaltbar. Produktion zuerst, für Nebenkäufe zusammen bis zu 5 % des Restguthabens pro Seite und Durchlauf. Ab 95 % des Ziels pausiert Auto Buy auf dieser Seite. Das schützt nicht vor Ausgaben durch aktives Rollen oder manuelle Käufe.
-5. Essence V und VI sowie späte Empowerments bleiben manuell. Die Automatik steigt nicht selbst auf. Zielgrenze aktuell Dao 20.
+5. Essence V und VI sowie späte Empowerments bleiben manuell, bis der Dao Tree sie automatisiert. Die Automatik steigt nicht selbst auf. Zielgrenze aktuell Dao 20.
 
 ## Messwerte richtig einordnen
 
@@ -66,7 +69,7 @@ Der einzelne Schritt 15 → 16 lag zuletzt bei 62,1 min Median, zuvor 93,6 min. 
 2. **Gesamtbalance** – A5 → A6 etwa 2–3 h, von Stage 250 bis 1.000 nach A6 rund 3 h reiner Dungeon, A6 → A7 bislang 3,5–4 h. Dao 20 hatte früher etwa 7 h als Orientierung. Den neuen schnelleren Wert erst besprechen. A1–A5 dauert seit dem 29.12.2026 im aktiven Profil rund 5 h (Wunsch des Nutzers), Messwerte in RUNE-BALANCING.md.
 3. **Dungeon** – Tempo ab Rebirth 1 neu messen, alte hochstufige Saves unter den steileren Gegner-HP prüfen, Auto Sell mit voller Tasche und geschützten Gegenständen beobachten. Zeit bis Divine Enchantment ursprünglich etwa 10–20 h angepeilt, aktuelle Erreichbarkeit neu messen.
 4. **Technik** – Cloud auf zwei echten Geräten mit gleichen und abweichenden Ständen prüfen. Frühere vollständige Tests schwankten bei Offline-Gleichheit, 12-Stunden-Laufzeit und Equip Best. Erst reproduzieren, keine Toleranzen auf Verdacht lockern. Mobile Prüfung auf echten Geräten steht aus. Offene Grafikpunkte aus ROADMAP.md vor Änderungen mit dem Code vergleichen.
-5. **Hauptspiel** – Bei späteren Erweiterungen während des Dungeons wieder Ziele außerhalb des Dungeons geben. Keine weitere Ascension festgelegt.
+5. **Hauptspiel** – Bei späteren Erweiterungen während des Dungeons wieder Ziele außerhalb des Dungeons geben. Ascension 9 ist nicht festgelegt.
 
 **Nur Ideen, keine beschlossenen Features** – optionale Dao Trials für aktive Beschleunigung, spezialisierte Dao-Pfade oder später Harmony als eigenes System. Harmony wurde für die aktuelle Fassung ausdrücklich zurückgestellt. Keine neuen Resets, Pflichtaufgaben, Pity-Systeme oder Nerfs allein aufgrund dieser Liste einbauen.
 

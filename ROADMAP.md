@@ -18,6 +18,10 @@ Stand 29.12.2026 auf `rune-rework-balancing`. Enthält Spoiler. Funktionsweise i
 - **Stabilität:** alle Punkte aus dem Audit, Status je Punkt in `Archiv/DUNGEON-UPDATE-REPORT.md`
 - **Bedienung:** Meldungen einstellbar, Fortschritt bei langer Abwesenheit, kompaktere Handy-Ansicht
 
+- **Dungeon Rebirth 1 bis 20** mit Belohnungen je Stufe und Auto Rebirth ab 10
+- **18 neue seltene Runen** ab Ascension 7, **Dao Tree** ab Dao 15, **Harmony River** ab Dao 20
+- **Ascension 8 mit Eternity**, 24 neue Milestones, Reserve für Auto Sell. Alles in `LATE-GAME-BALANCING.md`
+
 ## Zuletzt übernommen
 - **Overkill Mining:** Überschüssiger Mining Damage bringt mehr Tiefe. Schalter `OVERKILL.an` in `logic.js`
 
@@ -37,14 +41,16 @@ Stand 29.12.2026 auf `rune-rework-balancing`. Enthält Spoiler. Funktionsweise i
 Alte Fassung gegen neue (28.12.2026, unsichtbares Edge): in Mine und Arena überall 60 Bilder je Sekunde ohne Aussetzer, beim schnellen Ziehen alle 28 Felder getroffen, 12 h Offline in 3,2 s. Kein messbarer Unterschied.
 
 ## Offen
-- Yin & Yang nach Dao 10 spielerisch interessanter machen. Dao 15 → 16 und den Einfluss der Primordial-Runen separat prüfen. Noch kein neues System beschlossen.
+- Was Rebirth 20 freischaltet, ist offen. Im Spiel steht dort nur ein Platzhalter.
+- Condense nimmt die Kopien der neuen Runen mit. Prüfen, ob das so bleiben soll.
+- Private Spielseite mit dem Late-Game-Update aktualisieren.
+- Endgültige Icons für neue Runen, Eternity, Dao Tree und Harmony River (`src/spaet-ui.js`).
 - Cloud-Konflikte auf zwei echten Geräten und Gesamtzeiten A5–A7 nach Auto Buy prüfen.
 - **Tempo bis Ascension 5** ist auf rund 5 h gestreckt. Spielgefühl und einzelne Pausen von bis zu 30 Minuten zwischen großen Fortschritten mit echtem Spielen prüfen
-- Tempo nach dem ersten Rebirth mit der neuen HP-Kurve und den Coin-Meilensteinen erneut messen. Die bisherigen Zeiten sind überholt.
 - Spielgefühl nach dem Laden älterer hochstufiger Stände beobachten. Ab Stage 1.000 haben Gegner rund 89-mal so viele HP wie im Zwischenstand.
 - **Rainbow und andere Varianten** beginnen in alten Ständen im Bestiary bei 0, weil sie früher nicht gezählt wurden
 - **Grafik:** Icons `ench`, `dtok` und die der Relic Runes in `dungeonArt()` sind Platzhalter, endgültige Bilder macht ChatGPT
 - **Nicht geprüft:** echtes iPad und Handy, echtes Durchspielen
 
 ## Ideen für später
-- Dungeon Rebirth bleibt auf 41 begrenzt. Weitere Ascensions sind offen.
+- Dungeon Rebirth bleibt auf 41 begrenzt. Ascension 9 ist offen.
