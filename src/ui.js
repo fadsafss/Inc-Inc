@@ -323,7 +323,7 @@ function yyRise(){
 function yySide(j,emp){
  const y=s.yy,typ=emp?'emp':'up',ls=emp?YIN.emp[j]:YIN.lokal;
  return `<section class="yycard side${j}"><h2>${yyNames[j]} <span>${kurz(y.geld[j])}</span></h2>
- ${emp?'':`<div>+${kurz(yyRate(y,j)*(y.seite===2?.5:y.seite===j?1:0))}/s</div>${y.rang<20?yyBar(j,y.rang):''}`}
+ ${emp?'':`<div>+${kurz(yyRate(y,j)*yyAnteil(y,j))}/s</div>${y.rang<20?yyBar(j,y.rang):''}`}
  <div class="yyrows">${ls.map((_,i)=>yyRow(typ,j,i)).join('')||'<small>Alle verfügbaren Upgrades maximiert</small>'}</div>
  ${emp?'':yyBtn('all:'+j,'Alle kaufen',false,!ls.some((_,i)=>yyAngebot(y,typ,j,i).kann))}</section>`;
 }
@@ -331,9 +331,13 @@ function yyBalance(){
  const y=s.yy;
  return `<div class="yygrid yybal">${yySide(0,false)}<section class="yycard yycenter">
  <h2>Dao ${y.rang}</h2><div class="yycircle">${yyDisc()}
- <button aria-label="Yin produzieren" data-a="yy" data-v="mode:0"></button><button aria-label="Yang produzieren" data-a="yy" data-v="mode:1"></button></div>
- <div class="yyselect">${yyBtn('mode:0','Yin',y.seite===0)}${yyBtn('mode:2','50 / 50',y.seite===2,y.rang<10)}${yyBtn('mode:1','Yang',y.seite===1)}</div>
- ${y.rang<10?'<small>50 / 50 ab Dao 10</small>':''}
+ ${y.rang<YIN.voll?'<button aria-label="Yin produzieren" data-a="yy" data-v="mode:0"></button><button aria-label="Yang produzieren" data-a="yy" data-v="mode:1"></button>':''}</div>
+ ${y.rang<YIN.voll?`<div class="yyselect">${yyBtn('mode:0','Yin',y.seite===0)}${yyBtn('mode:2','50 / 50',y.seite===2,y.rang<YIN.balance)}${yyBtn('mode:1','Yang',y.seite===1)}</div>
+ <small>${y.rang<YIN.balance?'50 / 50 ab Dao 5':'Ab Dao 10 je 100 % und Auto Buy'}</small>`:
+ `<b>Yin 100 % · Yang 100 %</b>
+ <small>Auto Buy · Freischaltungen vor Dao 10</small>
+ <div class="wahl">${['Produktion','Empowerment','Runen-Upgrades'].map((name,i)=>yyBtn('auto:'+i,name+' · '+(y.auto[i]?'An':'Aus'),y.auto[i])).join('')}</div>
+ <small>Ab 95 % des Dao-Ziels spart die jeweilige Seite.</small>`}
  <b>${y.rang<20?'Dao '+(y.rang+1)+' · je '+kurz(YIN.ziel[y.rang]):'Höchster Rang'}</b>${yyRise()}</section>${yySide(1,false)}</div>`;
 }
 function yyRanks(){
@@ -377,7 +381,8 @@ function yyClick(d){
  if(s.asc<YIN.ab)return;
  const [a,v,j,i]=d.v.split(':'),y=s.yy,k=+v;
  if(a==='page'||a==='rank'){yyPage=a==='rank'?1:k;yyPreview=a==='rank'?k:0;$('#inhalt').scrollTop=0;}
- if(a==='mode'&&(k!==2||y.rang>=10))y.seite=k;
+ if(a==='mode'&&y.rang<YIN.voll&&(k!==2||y.rang>=YIN.balance))y.seite=k;
+ if(a==='auto'&&y.rang>=YIN.voll&&[0,1,2].includes(k))y.auto[k]=!y.auto[k];
  if(a==='all')yyAlle(y,k);
  if(a==='buy')yyKauf(y,v,+j,+i);
  if(a==='hide')setzeOpt('yyHide',!OPT.yyHide);

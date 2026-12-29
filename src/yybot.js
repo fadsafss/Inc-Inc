@@ -9,8 +9,8 @@ function yySpieler(s,o={}){
   for(let j=0;j<2;j++){kaufe(y,j,z);YIN.emp[j].forEach(([k],i)=>{const q=yyAngebot(y,'emp',j,i);if(q.kann&&q.preis<z*.02)yyKauf(y,'emp',j,i);});}
   if(y.rang>=YIN.packs)for(let i=0;i<4;i++){const q=yyAngebot(y,'skill',0,i);if(q.kann&&q.preis<z*.05)yyKauf(y,'skill',0,i);}
   const f=j=>Math.max(0,z-y.geld[j])/yyRate(y,j);
-  y.seite=y.rang>=YIN.balance&&Math.abs(f(0)-f(1))<.2*Math.max(f(0),f(1))?2:f(0)>f(1)?0:1;
-  if(y.rang>=YIN.packs){const d=yyDaten(y),k=d.preis*d.speed*d.bulk;pack=t%600<300?0:1;y.roll=yyRate(y,pack)*(y.seite===2?.5:1)*anteil>k?pack:-1;}
+  y.seite=y.rang>=YIN.voll||y.rang>=YIN.balance&&Math.abs(f(0)-f(1))<.2*Math.max(f(0),f(1))?2:f(0)>f(1)?0:1;
+  if(y.rang>=YIN.packs){const d=yyDaten(y),k=d.preis*d.speed*d.bulk;pack=t%600<300?0:1;y.roll=yyRate(y,pack)*(y.seite===2?yyAnteil(y,pack):1)*anteil>k?pack:-1;}
   return false;};}
 function runYin(o={}){
  let x=(o.seed||1)*0x9E3779B9|0;Math.random=()=>{x=x+0x6D2B79F5|0;let t=Math.imul(x^x>>>15,1|x);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
