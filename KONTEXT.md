@@ -2,7 +2,7 @@
 
 Stand 29.12.2026 auf `rune-rework-balancing`. Ascension 1 bis 7, SV 6. Offene Punkte stehen in `ROADMAP.md`.
 
-Die Arbeitsfassung entsteht aus `src/`. `neu.html` nur lokal bauen. `main`, `index.html` und Pages bleiben unverändert.
+[Session-Übergabe](CLAUDE-UEBERGABE.md) · Aus `src/` bauen. Auf main sind beide HTML-Fassungen live.
 
 
 
@@ -150,7 +150,7 @@ Rebirths und hohe Stages, je ein Lauf, neuer Bonus und in Klammern der alte:
 Ein Klick statt vieler: „Alle kaufen“ (Mine, Rune Upgrades, Prestige), „Alle abholen“ (Achievements), „Fuse All“ mit Popup (Asc 3).
 Von Hand: Runes-Menü öffnen, Condense, Dungeon Rebirth, Prestige, Ascension, Challenges, Events, Achievements, Fusion, Transcendence-Anteil.
 
-### Stabilität und Dungeon vom 28.12.2026 (Einzelheiten und Zahlen: `DUNGEON-UPDATE-REPORT.md`)
+### Stabilität und Dungeon vom 28.12.2026 (Einzelheiten und Zahlen: `Archiv/DUNGEON-UPDATE-REPORT.md`)
 - **Speicher:** `FV` (Format) und `SV` (Aufbau) in `logic.js`. Sicherungen je Anlass, ohne geprüfte Sicherung kein Reset (`gesichert()`), Datei laden und speichern.
 - **Mine:** `mineStep()` rechnet jedes Ereignis zeitgenau, egal wie lang der Schritt ist. Felder behalten ihren Wurf `u` beim Tiefenwechsel und Neuladen.
 - **Handarbeit-Challenge:** `autosFrei(s)` und `autoLaeuft(s,id)` halten jede Automation an.
@@ -206,13 +206,12 @@ Nur neue Ausrüstung erhält feste Hauptwerte und zufällige Nebenwerte aus dem 
 
 ### Yin & Yang – Testzweig ab Ascension 6
 
-Balance, Dao 1–20, Empowerment und zwei eigene Packs ab Dao 5. Taste Y. Produktion ab Freischaltung im Hintergrund, ab Dao 10 wahlweise 50/50. Dao löscht beide Guthaben und lokale Upgrades, erhält Kopien und externe Fortschritte. Nur ein Yin/Yang-Pack gleichzeitig, unabhängig von normalen Runen. Preise je Roll in eigener Währung, Skill-Preise je Seite. Überschuss gibt normalen Dust. Globale Einstellung für ausgeblendete maximierte Upgrades.
+Balance, Dao 1–20, Empowerment und zwei eigene Packs ab Dao 5. Taste Y. Produktion ab Freischaltung im Hintergrund, ab Dao 5 wahlweise 50/50, ab Dao 10 je 100 % mit Auto Buy. Dao löscht beide Guthaben und lokale Upgrades, erhält Kopien und externe Fortschritte. Nur ein Yin/Yang-Pack gleichzeitig, unabhängig von normalen Runen. Preise je Roll in eigener Währung, Skill-Preise je Seite. Überschuss gibt normalen Dust. Globale Einstellung für ausgeblendete maximierte Upgrades.
 
 **Balancing (28.12.2026):** Runen mit mehreren Boni, Ziele ab Dao 6 angehoben, gemessen mit `runYin()` in `src/yybot.js`, Zeiten in `RUNE-BALANCING.md`. In src/logic.js stehen die Tabellen in YIN (ziel pro Seite, rang, lokal, emp, empPreis, empAb, skills, odds, cap, dust, runen). Formeln in yyRate, yyDaten, yyChance, yyFaktor, yySpezial und yyTick. Condense verbucht gewichteten Dust beim Umwandeln in src/ausbau.js. GUI in src/ui.js und src/yin.css. Aktiver Test ohne optimierte Käufe erreichte alle 20 Ränge, keine Zeitgarantie. Spätere Balance gegen Main World, Dust und Offline-Ertrag prüfen. Keine Harmony. Bisherige Dungeon- und Ascension-Anforderungen und bisherige Packpreise in dieser Änderung unverändert.
 
 ## 4. Offen
 - Nach dem Laden älterer Stände kann Zurückgehen im Dungeon nötig sein. Oberhalb von Stage 1.000 wächst das HP-Verhältnis zum Zwischenstand nicht mehr weiter. Messungen in `RUNE-BALANCING.md`.
-- Zweig `rune-rework-balancing` ist nicht freigegeben, `index.html` und `main` sind unverändert.
 - Verkauf von Equipment: Weit oben (ohne Rebirth ab etwa Stage 1.750) gibt es weniger Coins als vor dem Umbau, siehe Abschnitt 3.
 - **Entscheidung des Nutzers:** Ascension 5 kommt nach gut 4 h statt nach 8 h, Ascension 4 bis 5 dauert nur rund 0,2 h. Stellschrauben: Ziele in `ASC`, `quotaPlus`, `quotaQuad`. Nichts geändert.
 - Icons der Relic Runes sind Platzhalter.
@@ -226,13 +225,13 @@ Balance, Dao 1–20, Empowerment und zwei eigene Packs ab Dao 5. Taste Y. Produk
 - GUI für Dungeon, Ore Index und Mine-Reiter ist funktional, das Design macht der Nutzer. Figuren: `pixelHero()`, `pixelRoom()`, Icons: `dungeonArt()` in `src/dungeon-ui.js`, CSS am Ende von `rahmen.html`.
 - Handy-Ansicht nur per Screenshot geprüft (390 und 500 px), nicht auf einem echten Gerät.
 
-- Schnelles Klicken und Ziehen in der Mine bringt seit dem Leistungsumbau mehr Credits, weil jeder Treffer zählt (Zahlen in `OPTIMIERUNG.md`). Mit echtem Spielen prüfen, ob die frühe Mine dadurch zu schnell geht.
+- Schnelles Klicken und Ziehen in der Mine bringt seit dem Leistungsumbau mehr Credits, weil jeder Treffer zählt (Zahlen in `Archiv/OPTIMIERUNG.md`). Mit echtem Spielen prüfen, ob die frühe Mine dadurch zu schnell geht.
 
 ## 5. Dateien
 | Pfad | Inhalt |
 |---|---|
-| `index.html` | **die einzige Spielfassung, live, spielt der Freund.** Wird mit `build.py freigabe` gebaut, nur wenn der Nutzer freigibt |
-| `neu.html` | Testfassung aus `build.py`, nur lokal, steht in `.gitignore` |
+| `index.html` | Live-Hauptfassung aus `build.py freigabe` |
+| `neu.html` | Zweite Pages-Fassung aus `build.py`, nur auf main versioniert |
 | `src/logic.js` | Regeln und Balancing-Tabellen, ohne Oberfläche |
 | `src/dungeon.js`, `src/dungeon-ui.js` | Dungeon: Regeln und Tabellen, Oberfläche |
 | `src/ausbau.js`, `src/ausbau-ui.js` | Milestones, Auto Equip, Loadouts, Auto Sell, Condense, Bestiary, Rebirth, Enchantments: Regeln, Oberfläche |
@@ -246,10 +245,10 @@ Balance, Dao 1–20, Empowerment und zwei eigene Packs ab Dao 5. Taste Y. Produk
 | `test/rundgang.py` | geht in vier Größen offline durch alle Ansichten und drückt jeden Knopf |
 | `src/browser.py` | findet Firefox und Edge oder Chrome, eigene Pfade über `FIREFOX` und `EDGE` |
 | `test/staende.json` | alte Spielstände für die Tests |
-| `DUNGEON-UPDATE-REPORT.md` | Bericht zum Stand vom 28.12.2026 mit Status je Fehler |
+| `Archiv/DUNGEON-UPDATE-REPORT.md` | Bericht zum Stand vom 28.12.2026 mit Status je Fehler |
 | `test/perf.py` | misst Trefferquote, Bildzeiten und Last mit echten Eingaben, auch zwei Fassungen im Vergleich |
 | `ROADMAP.md` | was fertig ist, was offen ist, Entscheidungen zum Balancing |
-| `OPTIMIERUNG.md` | Auftrag, Umsetzung und Messwerte des Leistungsumbaus |
+| `Archiv/OPTIMIERUNG.md` | Auftrag, Umsetzung und Messwerte des Leistungsumbaus |
 | `KONTEXT.md`, `CLAUDE.md`, `AGENTS.md` | dieser Kontext, Regeln für Claude, Regeln für ChatGPT/Codex und andere |
 
 ## 6. Technische Regeln
@@ -257,7 +256,7 @@ Balance, Dao 1–20, Empowerment und zwei eigene Packs ab Dao 5. Taste Y. Produk
 - **Spielstände müssen gültig bleiben:** Schlüssel und IDs nicht umbenennen, neue Felder in `newState()`, Prüfung in `mergeState()`. Firefox speichert je Dateipfad.
 - Eine einzige HTML-Datei, keine Abhängigkeiten.
 - **Zwei Speicher:** In `src/` stehen die Schlüssel `findling-save`, `-opt`, `-dev`, sie gelten in `index.html`. `build.py` macht daraus für `neu.html` `button-runes-neu-…`. Die gelöschte `overkill.html` nutzte `button-runes-overkill-…`, ihre Stände liegen noch im Browser der Spieler. Settings, „Frühere Fassungen“ lädt sie und die aus `neu.html` (`alteStaende()` in `ui.js`), mit Vorschau und Sicherung. Die alten Einträge werden nur gelesen.
-- **Freigabe** (nur auf ausdrücklichen Wunsch des Nutzers): `python -X utf8 src/build.py freigabe` schreibt `index.html` mit den alten Schlüsseln, bestehende Stände laufen weiter.
+- **Freigabe** (für Spielupdates freigegeben): `python -X utf8 src/build.py freigabe` schreibt `index.html` mit den alten Schlüsseln, bestehende Stände laufen weiter.
 - Testmodus: F8 oder Settings, Knopf „Testmodus öffnen“ (auch für Geräte ohne Tastatur).
 - Nach jeder Änderung an `s.dg` außerhalb von `dungeon.js` `dgNeu()` rufen, sonst gelten alte Werte.
 - `dungeon-ui.js`, `ausbau-ui.js` und `mine-ui.js` stehen vor `ui.js` und dürfen beim Laden nichts daraus benutzen.
@@ -286,40 +285,10 @@ python -X utf8 src/sim.py builds=1 arten=x        Builds in der Arena vergleiche
 - Getestetes und Ungetestetes klar trennen.
 
 ### Protokoll
-| Datum | Wer | Was | Getestet |
-|---|---|---|---|
-| 26.12.2026 | ChatGPT | GUI-Paket: Vorlagen, Icons, Runenbilder, Schrift | - |
-| 26.12.2026 | Claude | neue Oberfläche und Nature-Runen gebaut, pausiert | nein |
-| 27.12.2026 | ChatGPT | Ascension-Fassung mit neuer GUI, Dust, Fusion, Challenges | - |
-| 27.12.2026 | Claude | Balancing bis Ascension 3, Auto Tree, Auto Mine früher, Automation-Einstellungen, Alle kaufen, Alle abholen, Fuse All | ja, Firefox und Edge, Tempo per Bot |
-| 27.12.2026 | ChatGPT | Ascension mit eigenen Reitern, Automation-Ansicht, SVG-Icons (Atlas `ART` in `ui.js`); `logic.js` unverändert. Die separate Icons-Fassung hat noch das alte Balancing und gilt nicht | Chromium bei 1600x900, 1280x720, 390x844 |
-| 27.12.2026 | Claude | Fassung unverändert als neuen Stand übernommen, Platzhalter in `rahmen.html` heißen hier `@@logic@@` statt `{{logic}}`, Bau ist zeichengleich | ja, Firefox und Edge |
-| 27.12.2026 | Claude | Ascension 4 (Ore Index, Mining Expansion) und Ascension 5 (Dungeon mit Equipment, Chests, Runes, Arena), F8-Optionen, Ascension 2 und 3 teurer | ja, 68 Tests je in Firefox und Edge, Neuladen, Tempo per Bot, Screenshots 1600x900, 1280x720 und 500 px |
-| 27.12.2026 | Claude | Testmodus-Knopf und Touch-Anpassung in `ButtonRunes-Dungeon-Asche.html` übernommen, `src/` noch nicht nachgezogen | ja, Firefox und Edge; ein Multi-Kill-Test passt nicht mehr zur neuen Sieg-Zählung |
-| 27.12.2026 | ChatGPT | neues Dungeon-GUI mit Pixel-Art, Umgebungen, Gegnern und steigenden Siegen je Stage | - |
-| 27.12.2026 | Claude | `src/` aus `index.html` zurückgeholt (Bau war zeichengleich). Leggings und acht Slots, Multi-Stage, Dungeon-Rune-Seite, Dungeon bis Stage 1.000 und darüber, Arena mit freier Schwierigkeit und neuen Belohnungen. Alles in `neu.html`, `index.html` unverändert | ja, 90 Tests je in Firefox und Edge, Neuladen, Tempo per Bot, Screenshots 1600x900, 1280x720, 1180x820 und 500 px. Nicht auf echtem iPad |
-| 27.12.2026 | Claude | `OPTIMIERUNG.md` umgesetzt: Mine-Eingabe ohne verlorene Treffer (`src/mine-ui.js`), Anzeige und Offline-Rechnung schneller, Messwerkzeug `test/perf.py`. Kein Balancing geändert, `index.html` unverändert | ja, 105 Tests je in Firefox und Edge, Neuladen, Vorher-nachher-Messung, Bild- und Rechenvergleich mit der alten Fassung. Nicht auf echtem iPad |
-| 27.12.2026 | Claude | Balancing nach Vorgabe: Ascension 3 nach 4 h, Ascension 5 nach 8 h, Stage 1.000 nach 30 h (Variante C und 3). Boss-Loot von den Siegen je Stage getrennt | ja, 107 Tests je in Firefox und Edge, Neuladen, Tempo per Bot |
-| 28.12.2026 | ChatGPT | Pixel-Art für alle 63 Ausrüstungsicons und austauschbare Rüstungsteile, Zweihänder mit kürzerer Klinge und beiden Händen am Griff. Atlas in src/rahmen.html, Darstellung in src/dungeon-ui.js. Spielregeln und index.html unverändert. | Chromium, 108 Tests zweimal bestanden, Ansichten bei 1600×900, 1280×720, 1180×820 und 390×844 geprüft. Kein echtes Mobilgerät. |
-| 28.12.2026 | ChatGPT | Zweihandpose mit angewinkelten Armen und versetzten Panzerhandschuhen am Griff. Nur Darstellung. | 108 Tests bestanden, sieben Seltenheiten in Chromium geprüft. |
-| 28.12.2026 | Claude | Gegner wachsen ab Stage 500 langsamer, Ascension 6 (Limit Break) ab Stage 1.000. **Vom Nutzer freigegeben:** `index.html` ist jetzt dieselbe Fassung wie `neu.html`. Die alte Live-Fassung liegt in Commit 1995023 | ja, 112 Tests je in Firefox und Edge, Neuladen, Tempo per Bot, Spielstände der alten `index.html` aus Ascension 0, 1, 3, 4 und 5 in der neuen geladen. Nicht auf echtem iPad |
-| 28.12.2026 | Claude | Ausbau in `neu.html`: Automation läuft im Runes-Menü weiter, Backups, Performance Mode, Stat Breakdown, Milestones, Auto Equip, Loadouts, Auto Sell-Filter, Mining-Automation, Condense, Bestiary, neue Voraussetzung für Ascension 6, Dungeon Rebirth, Enchantments mit Storage. `index.html` unverändert | ja, 162 Tests je in Firefox und Edge, Neuladen, Tempo per Bot, Screenshots 1600x900, 1280x720 und 390x844. Nicht auf echtem Gerät, von keinem Menschen durchgespielt |
-| 28.12.2026 | Claude | Großes Update nach Auftrag des Nutzers in `neu.html`: Speicher, Mine, Dungeon-Fehler, Equipment, Chests, Enchant Stones, Relic Rune, Rebirth-Ende, Arena, Leistung, Meldungen, Handy-Ansicht. Bericht in `DUNGEON-UPDATE-REPORT.md`. `index.html` unverändert | ja, 215 Tests je in Firefox und Edge, Neuladen, Rundgang in vier Größen, Tempo per Bot. Nicht auf echtem Gerät, von keinem Menschen durchgespielt |
-| 28.12.2026 | Claude | Overkill Mining nach Auftrag des Nutzers als eigene Kopie `overkill.html`. `neu.html` und `index.html` unverändert, der Zweig `gui-refined-classic` ist nicht eingebaut | ja, 229 Tests je in Firefox und Edge, Neuladen, Rundgang in vier Größen, Leistung und Tempo gegen `neu.html`. Nicht auf echtem Gerät, von keinem Menschen durchgespielt |
-| 28.12.2026 | ChatGPT | Separate GUI-Kopie auf gui-refined-classic. Dunkle Kaufbuttons, Währung einmal je Reihe, einheitliche Karten und Navigation. Spielregeln und Speicherformat unverändert. | Chromium, 215 Tests erfolgreich. Ansichten in vier Größen geprüft, F8 geöffnet. |
-| 28.12.2026 | ChatGPT | Claim und Ascension prüfen mit heller Goldschrift auf dunklem Grund. Allgemeine Kleinbutton-Regel nimmt Claim aus. | Chromium, 215 Tests, beide Aktionen bei 1600×900 und 390×844 geprüft. |
-| 28.12.2026 | ChatGPT | GUI-Branch mit Overkill zusammengeführt. Beide Entwicklungsfassungen mit einheitlichen Aktionsfarben und Hover-Rahmen. | Chromium einzeln ohne Fehler, Kontraststichprobe je 40 Ansichten bei 1600×900 und 390×844. Keine echten Mobilgeräte. |
-| 28.12.2026 | Claude | Zweig `equipment-economy`: Verkaufswert aus den Coins der Gegner, fester Wert je Item, Übernahme alter Items, Sell Value im Detail, Vorschau bei Alle verkaufen, Farm-Statistik mit Verkäufen. `main`, `gui-refined-classic`, `index.html` und GitHub Pages unverändert | ja, 242 Tests je in Firefox und Edge für `overkill.html`, dieselbe Reihe ohne Overkill-Tests für `neu.html`, Neuladen, Rundgang in vier Größen, Leistung gegen den GUI-Zweig, Wirtschaft und Tempo per Bot. Nicht auf echtem Gerät, von keinem Menschen durchgespielt |
-| 28.12.2026 | Codex | Dungeon-Balance auf `equipment-economy` mit gestaffelten Stats, Stage- und Kistengarantien, ohne Weapon Pity. Verkaufsvergleich über fünf Startwerte mit unveränderter Toleranz. | Chromium, beide Builds ohne Fehler, Kistenansicht bei 1600×900 und 390×844, vier Bot-Läufe bis 1000. Kein echtes Smartphone. |
-| 28.12.2026 | Claude | Coin Multiplier gibt alle 10 Level zusätzlich ×1,25, auch im Stat Breakdown. Auf dem Stand von ChatGPT ohne Weapon Pity | ja, 251 Tests für `overkill.html` und 220 für `neu.html` je in Firefox und Edge, Neuladen, Rundgang in vier Größen, 36 Bot-Läufe. Nicht auf echtem Gerät |
-| 28.12.2026 | Claude | **Vom Nutzer bestimmt:** Die Fassung mit allem Neuen ist die einzige und jetzt `index.html`. `neu.html` und `overkill.html` aus dem Repo entfernt, alle Zweige außer `main` zusammengeführt und gelöscht. Alte Fassungen bleiben in der Historie, die vorige Live-Fassung in Commit 93798b3 | ja, `index.html` mit 251 Tests in Firefox und Edge, Neuladen, Rundgang in vier Größen, Stand aus der vorigen Live-Fassung geladen. Nicht auf echtem Gerät |
-| 28.12.2026 | Claude | Auf Wunsch des Nutzers: Stände aus den gelöschten `neu.html` und `overkill.html` in den Settings übernehmen, live in `index.html` | ja, 252 Tests in Firefox und Edge, Rundgang in vier Größen, Stände aus beiden alten Dateien geladen. Nicht auf echtem Gerät |
-| 28.12.2026 | Codex | Testzweig Yin & Yang für Ascension 6, vier Ansichten, erste Zahlen und globaler Max-Filter. Live-Fassung unberührt. | Chromium 255 OK-Einträge ohne Fehler, F8, 1600×900, 1280×720 und 390×844, Klicktests und Dao 20 per Simulation. Kein echtes Smartphone. |
-| 28.12.2026 | Claude | Zweig `rune-rework-balancing` auf `yin-yang-ascension-6`: alle Runen mit mehreren Boni und eigenen Caps, Öffnungskosten je Pack, neue Detailansicht, höhere Preise und Ziele, SV 5, Mess-Bot mit Seeds. `main` und `index.html` unverändert | ja, 269 Tests je in Firefox und Edge, Neuladen, Rundgang in vier Größen, Leistung, 240 Läufe im Hauptspiel, 60 im Dungeon (halb alt, halb neu), Yin & Yang mit 30 Seeds je Fassung und Gegenprobe. Nicht auf echtem Gerät, von keinem Menschen durchgespielt |
-| 28.12.2026 bis 29.12.2026 | Claude | **Zwischenstand** auf `rune-rework-balancing`: Ascension 6 ab Stage 250 mit Dungeon-Reset, Ascension 7, Auto Upgrade, Auto Level, Meilensteine der Coin-Upgrades, neue Gegner-HP, SV 6, Bot für den ganzen Ablauf. Balancing und Doku offen, Abschnitte oben beschreiben noch den Stand davor | nein, je Browser 256 Tests OK und 13 Fehler, nicht einzeln untersucht |
-| 29.12.2026 | Codex | Ascension 5–7 auf rune-rework-balancing. HP, PP, Dao-Ziele, Transferpreise, Messbot und Stufenübersicht angepasst. Tests und Messreihen in RUNE-BALANCING.md. |
-| 29.12.2026 | Claude | Fassung von ChatGPT (1fbddd3) übernommen. Auf Wunsch des Nutzers liegt der Bau davon als `neu.html` auf `main` neben `index.html`, zum Testen am Handy über GitHub Pages, eigener Speicher. `index.html` unverändert. Nach der Freigabe wieder löschen | ja, 275 Tests je in Firefox und Edge, Rundgang in vier Größen, Leistung. Tempo und alte hohe Stände nicht nachgemessen |
-| 29.12.2026 | Codex | Farm-Modus ab 100 Kills, Fortschritt ab 500, kostenloser Transfer. Erste Yin-/Yang-Kopie gibt bei mehrstufigen Produktionsboni 25 % des jeweiligen Bonus, danach linear bis zum bisherigen Cap. Frühere Dao-Zeiten sind überholt. |
+
+[Ältere Einträge](Archiv/PROTOKOLL.md)
+
+- 29.12.2026 · Dateiimport, mobile Darstellung und Dao-Automatik veröffentlicht. Spielversion 6e3f66d. Die anschließende Dokumentationspflege ändert keine Spielregeln.
 
 ## 29.12.2026 – Gerätewechsel
 Auf Wunsch beide Pages-Fassungen und die private Spielseite gemeinsam aktualisieren. index.html und neu.html behalten getrennte lokale Schlüssel. In Settings gibt es einen komprimierten Transferlink mit Vorschau und Sicherung vor Übernahme. Privat halten, der Link enthält den Stand. Auf der privaten Spielseite zusätzlich freiwilliger Konto-Sync über /api/spielstand mit Versionsvergleich alle 30 s. Bei Konflikten bleibt der lokale Stand erhalten. F8 ist ausgeschlossen. SV 6 bleibt unverändert.

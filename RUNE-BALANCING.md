@@ -1,6 +1,6 @@
 # Runen-Umbau und Balancing
 
-Stand 29.12.2026 auf `rune-rework-balancing`. Der aktuelle Bericht zu Ascension 5–7 steht direkt unter dieser Überschrift. Die früheren Messungen weiter unten dokumentieren den Runen-Umbau.
+Stand 29.12.2026 auf `rune-rework-balancing`. Die Messreihe zu Ascension 5–7 entstand vor der Dao-Automatik. Neuere isolierte Dao-Zeiten stehen in [der Übergabe](CLAUDE-UEBERGABE.md). Die früheren Messungen weiter unten dokumentieren den Runen-Umbau.
 
 ## Ascension 5 bis 7 · Messreihe vom 29.12.2026
 

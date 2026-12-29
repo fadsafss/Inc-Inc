@@ -2,6 +2,8 @@
 
 Button Runes: 2D-Incremental im Browser, eine HTML-Datei. Claude arbeitet am selben Repo, Regeln für Claude stehen in `CLAUDE.md`. Mit dem Nutzer Deutsch und per Du.
 
+Neue Session? Lies zuerst [CLAUDE-UEBERGABE.md](CLAUDE-UEBERGABE.md). Die Berichte in Archiv/ sind historische Quellen.
+
 ## Entwicklungsstand vom 29.12.2026
 
 Auf `rune-rework-balancing` gilt SV 6. Für diesen Auftrag immer den aktuellen Kopf dieses Zweigs verwenden. Freigabe vom 29.12.2026: Bei Spielupdates beide Pages-Fassungen auf main und die private Spielseite aktualisieren. Direktlink angeben. Bei Änderungen am Tempo zuerst die Vergleichsreihen in `RUNE-BALANCING.md` lesen.
@@ -25,8 +27,8 @@ Auf `rune-rework-balancing` gilt SV 6. Für diesen Auftrag immer den aktuellen K
 ## Arbeiten
 Nur in `src/` ändern. Für main beide HTML-Dateien bauen. Keine weiteren Spielkopien anlegen.
 ```
-python -X utf8 src/build.py          baut neu.html zum Testen (nur lokal)
-python -X utf8 src/build.py freigabe baut index.html, nur nach Freigabe
+python -X utf8 src/build.py          baut neu.html lokal, auf main veröffentlichen
+python -X utf8 src/build.py freigabe baut index.html, für main bei Spielupdates
 python -X utf8 test/run.py           Tests von neu.html in Firefox und Edge, andere Fassung mit datei=index.html
 python -X utf8 test/run.py nur=Regex nur passende Tests
 python -X utf8 test/rundgang.py      alle Ansichten und Knöpfe in vier Größen

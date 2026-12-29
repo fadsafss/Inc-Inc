@@ -1,7 +1,7 @@
 # Roadmap Button Runes
 
 Stand 29.12.2026 auf `rune-rework-balancing`. Enthält Spoiler. Funktionsweise in `KONTEXT.md`, Messwerte in `RUNE-BALANCING.md`.
-Die Änderungen ab Ascension 6 liegen auf dem Entwicklungszweig. Die Live-Version bleibt unverändert.
+[Session-Übergabe](CLAUDE-UEBERGABE.md) · Beide Pages-Fassungen enthalten Ascension 7 und die Dao-Automatik.
 
 ## Fertig
 - **Technik:** Cash und Autos laufen im Runes-Menü weiter, automatische Backups, Schutz vor kaputten und neueren Ständen, Performance Mode, Stat Breakdown für Hauptspiel und Dungeon
@@ -15,7 +15,7 @@ Die Änderungen ab Ascension 6 liegen auf dem Entwicklungszweig. Die Live-Versio
 - **Dungeon Rebirth** bis 41 und **Enchantments** mit Enchant Stones, Auto Enchant, Storage und Transfer
 - **Relic Rune**, zweites Dungeon-Pack ab Rebirth 1
 - **Chests:** Alle öffnen, Auto Open, Verteilung
-- **Stabilität:** alle Punkte aus dem Audit, Status je Punkt in `DUNGEON-UPDATE-REPORT.md`
+- **Stabilität:** alle Punkte aus dem Audit, Status je Punkt in `Archiv/DUNGEON-UPDATE-REPORT.md`
 - **Bedienung:** Meldungen einstellbar, Fortschritt bei langer Abwesenheit, kompaktere Handy-Ansicht
 
 ## Zuletzt übernommen
@@ -37,6 +37,8 @@ Die Änderungen ab Ascension 6 liegen auf dem Entwicklungszweig. Die Live-Versio
 Alte Fassung gegen neue (28.12.2026, unsichtbares Edge): in Mine und Arena überall 60 Bilder je Sekunde ohne Aussetzer, beim schnellen Ziehen alle 28 Felder getroffen, 12 h Offline in 3,2 s. Kein messbarer Unterschied.
 
 ## Offen
+- Yin & Yang nach Dao 10 spielerisch interessanter machen. Dao 15 → 16 und den Einfluss der Primordial-Runen separat prüfen. Noch kein neues System beschlossen.
+- Cloud-Konflikte auf zwei echten Geräten und Gesamtzeiten A5–A7 nach Auto Buy prüfen.
 - **Ascension 4 bis 5 mit Overkill** dauert im Bot nur rund 0,1 h, dort bremst keine Voraussetzung mehr richtig
 - **Tempo Ascension 3 bis 5:** real gut 4 h statt 8 h bis Ascension 5, der Bot hatte vorher falsch gemessen. Entscheidet der Nutzer
 - Tempo nach dem ersten Rebirth mit der neuen HP-Kurve und den Coin-Meilensteinen erneut messen. Die bisherigen Zeiten sind überholt.
