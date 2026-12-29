@@ -1061,6 +1061,45 @@ p.rboni.zu{color:#9490ac;font-size:1.5rem;text-align:center}
 #inhalt .yydetail .yyStone{width:3.8rem}.yydetail h3{color:var(--yy)}.yydetail>dl,.yydetail>.rboni{grid-column:1/-1}
 .yydetail dl{margin:0;display:grid;gap:.1rem;font-size:1.05rem}.yydetail dl div{display:flex;justify-content:space-between;gap:.5rem}.yydetail dt{color:#c3c4dc}.yydetail dd{margin:0}
 @media(max-width:900px){.rboni li{grid-template-columns:minmax(0,1fr) auto 5.8rem}.rkosten{gap:.1rem .9rem;font-size:1rem}}
+/* Handy: Browserleisten mitrechnen und Platz für die letzte Zeile lassen. */
+@media(max-width:900px){
+ body{height:100dvh;padding-bottom:max(.625rem,env(safe-area-inset-bottom))}
+ #top,nav{scrollbar-width:none;scroll-padding-inline:.5rem}
+ #top::-webkit-scrollbar,nav::-webkit-scrollbar{display:none}
+ #top .w{height:5.35rem}
+ #inhalt{padding-bottom:1.4rem;scroll-padding-block:1rem 1.4rem}
+ #inhalt .yyrunen{display:grid;grid-template-columns:minmax(0,1fr);gap:.8rem}
+ #inhalt .yydetail{padding:.8rem;gap:.65rem}
+ #inhalt .rboni li{padding-block:.24rem .36rem;line-height:1.2}
+ #fenster:has(.dgnav) #kopf{order:0;flex:1 1 auto;min-width:0;justify-content:flex-end}
+ #fenster:has(.dgnav) #kopf .guthaben{position:static;flex-wrap:wrap;justify-content:flex-end;margin:0;font-size:.95rem;gap:.28rem}
+ #fenster:has(.dgnav) #kopf .guthaben .ic{width:1.42rem;height:1.42rem}
+ .dg>.reiter{display:flex;flex-wrap:wrap;margin:0 0 .75rem;gap:.42rem}
+ .dg>.reiter button{flex:1 1 auto;font-size:1.04rem;min-height:3rem;padding-inline:.5rem}
+ .dg .dgnav{position:static;grid-template-columns:repeat(12,minmax(0,1fr));padding-top:0}
+ .dg .dgnav button{grid-column:span 4;min-width:0}
+ .dg .dgnav:has(>:nth-child(7)) button:nth-child(-n+4){grid-column:span 3}
+ .ench .ditems{display:flex;flex-wrap:wrap;justify-content:center;max-height:none;gap:.45rem}
+ .ench .ditems .ditem{width:calc(25% - .35rem);max-width:5.8rem;min-width:0}
+ .ench .ditemkopf{margin-block:1rem;overflow-wrap:anywhere}
+ .ench .etab td{padding-block:.34rem}
+}
+@media(max-width:410px){
+ #fenster:has(.dgnav) #kopf{order:1;flex-basis:100%;justify-content:center}
+ #fenster:has(.dgnav) #kopf .guthaben{justify-content:center;gap:.55rem}
+ .dg .dgnav button{font-size:clamp(.8rem,3vw,.95rem)}
+}
+@media(max-width:900px) and (max-height:490px){
+ body{gap:.3rem;padding:.3rem}
+ #top .w{height:4.15rem;padding-block:0}
+ #top .w b{font-size:1.25rem;line-height:1.5rem}
+ #top .w em{font-size:.84rem;line-height:1rem}
+ nav button,body:has(nav [data-v=yin]) nav button{height:2.6rem}
+ nav button .img{display:none}
+ nav button i{width:.46rem;height:.46rem;right:.12rem;top:.12rem}
+ nav .zu{padding:0 .6rem;font-size:.88rem}
+ nav{padding-block:0}
+}
 .yy,.yycard,.yygrid,.yyrows,.yyskills,.yycollection,.yypacks,.yyranks,.yyselect{display:grid;gap:.65rem;min-width:0}
 .yy,.yycard{align-content:start;text-align:center}
 .yygrid,.yypacks,.yyskills{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -2835,9 +2874,12 @@ function dgArena(){const g=s.dg,a=g.ar,w=a?a.w:dgW(s),i=a?a.i:arenaWahl(g),b=g.a
  <section class="pane"><div class="hero">${sym('menu-Achievements')}<span>Highscore<strong>${kurz(b)}</strong></span></div>${next?`${bar('dg:am')}<p class="muted">Nächster Bonus ab ${kurz(next.bei)}</p>`:''}
  ${ARENA.lohn.map(l=>{const hat=b>=l.bei;return`<div class="milestone ${hat?'hit':l===next?'next':''}">${sym(signs[l.key]||l.key)}<span>${hat||l===next?KEYTXT[l.key]:'???'}${hat||l===next?` ×${mal(arenaBonus(Math.max(b,l.bei),l))}`:''}<small>${hat&&!l.fest?`Bei ${kurz(b*10)}: ×${mal(arenaBonus(b*10,l))}`:'Ab '+kurz(l.bei)}</small></span>${sym(hat?'ok':'schloss','mini')}</div>`;}).join('')}</section></div>`;}
 function vDungeon(){if(dgSeite==='ench'&&s.asc<6)dgSeite='battle';if(bSicht==='rb'&&!rbFrei(s))bSicht='kampf';const P={battle:bSicht==='best'?vBestiary:bSicht==='rb'?vRebirth:dgBattle,ench:vEnchant,gear:dgGear,up:dgUps,chests:dgChests,runes:dgRunes,arena:dgArena};
- return`<div class="akarte ascview dg"><div class="asNav dgnav">${DGSEITEN.filter(x=>x[0]!=='ench'||s.asc>=6).map(([k,n,ic])=>`<button data-a="dgPage" data-v="${k}" aria-pressed="${k===dgSeite}">${sym(ic,'mini')}${n}${k==='chests'&&s.dg.chests.some(x=>x)?' •':''}</button>`).join('')}</div>${P[dgSeite]()}</div>`;}
+ return`<div class="akarte ascview dg"><div class="asNav dgnav">${DGSEITEN.filter(x=>x[0]!=='ench'||s.asc>=6).map(([k,n,ic])=>`<button data-a="dgPage" data-v="${k}" aria-pressed="${k===dgSeite}">${sym(ic,'mini')}${n}${k==='chests'&&s.dg.chests.some(x=>x)?' •':''}</button>`).join('')}</div>${dgMobil.matches?dgUnterseiten():""}${P[dgSeite]()}</div>`;}
 const reiter=(a,l,an)=>`<div class="reiter">${l.map(([v,n])=>`<button data-a="${a}" data-v="${v}" aria-pressed="${an===v}">${n}</button>`).join('')}</div>`;
-const kopfDungeon=()=>`${dgSeite==='battle'?reiter('bSicht',[['kampf','Battle'],['best','Bestiary'],...(rbFrei(s)?[['rb','Rebirth']]:[])],bSicht):dgSeite==='ench'?reiter('eSicht',[['ench','Enchant'],['lager','Storage']],eSicht):''}${dgSeite==='gear'?`<div class="reiter">${GSICHT.map(([v,n])=>`<button data-a="gSicht" data-v="${v}" aria-pressed="${gSicht===v}">${n}</button>`).join('')}</div>`:''}${dgSeite==='runes'?`<div class="reiter">${[['samm','Sammlung'],['up','Upgrades']].map(([v,n])=>`<button data-a="drSicht" data-v="${v}" aria-pressed="${drSicht===v}">${n}</button>`).join('')}</div>`:''}<span class="guthaben">${sym('dcoin')}${kurz(Math.floor(s.dg.coins))}${sym('dgem')}${kurz(Math.floor(s.dg.gems))}${s.asc>=6?sym('dtok')+kurz(s.dg.tok):''}</span>`;
+const dgMobil=matchMedia("(max-width:900px)");
+dgMobil.addEventListener("change",()=>{if(tab==="dungeon")render();});
+const dgUnterseiten=()=>`${dgSeite==='battle'?reiter('bSicht',[['kampf','Battle'],['best','Bestiary'],...(rbFrei(s)?[['rb','Rebirth']]:[])],bSicht):dgSeite==='ench'?reiter('eSicht',[['ench','Enchant'],['lager','Storage']],eSicht):''}${dgSeite==='gear'?`<div class="reiter">${GSICHT.map(([v,n])=>`<button data-a="gSicht" data-v="${v}" aria-pressed="${gSicht===v}">${n}</button>`).join('')}</div>`:''}${dgSeite==='runes'?`<div class="reiter">${[['samm','Sammlung'],['up','Upgrades']].map(([v,n])=>`<button data-a="drSicht" data-v="${v}" aria-pressed="${drSicht===v}">${n}</button>`).join('')}</div>`:''}`;
+const kopfDungeon=()=>`${dgMobil.matches?"":dgUnterseiten()}<span class="guthaben">${sym('dcoin')}${kurz(Math.floor(s.dg.coins))}${sym('dgem')}${kurz(Math.floor(s.dg.gems))}${s.asc>=6?sym('dtok')+kurz(s.dg.tok):''}</span>`;
 
 /* ---- Bewegungen: vergleicht nach jedem Rendern die Zähler aus dem Kampf. Abschaltbar, ohne Einfluss auf den Kampf. ---- */
 let dgZuletzt={};
