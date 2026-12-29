@@ -765,8 +765,7 @@ const ACT={yy:yyClick,
   if(navigator.clipboard)navigator.clipboard.writeText(c).then(()=>toast('Code kopiert'),alt);else alt();},
  import(){importiere($('#code').value);},
  datei(){save();herunter(alsDatei(s));toast('Datei gespeichert');},
- dateiLaden(){const f=document.createElement('input');f.type='file';f.accept='.json,.txt,application/json,text/plain';f.hidden=true;document.body.append(f);
-  f.onchange=async()=>{const d=f.files[0];f.remove();if(!d)return;try{if(d.size>2e7)throw 0;importiere(await d.text());}catch(e){codeFehler='Die Datei ließ sich nicht lesen.';}render();};f.oncancel=()=>f.remove();f.click();},
+ dateiLaden:ladeFenster,
  /* Der gespeicherte Stand ist neuer als dieses Spiel (siehe start) */
  neuerDatei(){herunter(localStorage.getItem(KEY)||'');},
  neuerWeg(){if(!confirm('Der neuere Stand bleibt als Kopie im Browser. Hier neu anfangen?'))return;if(schreibeSicher(KEY+'-neuer',localStorage.getItem(KEY)||'')){localStorage.removeItem(KEY);location.reload();}},

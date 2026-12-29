@@ -80,16 +80,50 @@ async function wechselStart(){
  if(fragment.startsWith('#br1=')){
   history.replaceState(null,'',location.pathname+location.search);
   try{
-   if(fragment.length>82000)throw Error();
-   const raw=atob(fragment.slice(5).replaceAll('-','+').replaceAll('_','/'));
-   const stream=new Blob([Uint8Array.from(raw,c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'));
-   const reader=stream.getReader(),teile=[];let size=0;
-   for(;;){const {done,value}=await reader.read();if(done)break;if((size+=value.length)>1500000){await reader.cancel();throw Error();}teile.push(value);}
-   const n=mergeState(entpacke(await new Blob(teile).text()));delete n.dev;compute(n);
+   const n=mergeState(entpacke(await linkLesen(fragment)));delete n.dev;compute(n);
    const frage=()=>{if(dead)return;if(abw||offen)return setTimeout(frage,500);transferVorschau(n);};frage();
   }catch{toast('Link unvollständig oder ungültig. Bitte Datei verwenden.');}
  }else if(cloudSeite){
   try{cloudVersion=localStorage.getItem(KEY+'-cloud')||'';}catch{}
   if(cloudVersion){const startSync=()=>{if(dead)return;if(!syncBereit())return setTimeout(startSync,1000);cloudPruefen('start');};startSync();}
  }
+}
+
+async function linkLesen(fragment){
+   if(fragment.length>82000)throw Error();
+   const raw=atob(fragment.slice(5).replaceAll('-','+').replaceAll('_','/'));
+   const stream=new Blob([Uint8Array.from(raw,c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'));
+   const reader=stream.getReader(),teile=[];let size=0;
+   for(;;){const {done,value}=await reader.read();if(done)break;if((size+=value.length)>1500000){await reader.cancel();throw Error();}teile.push(value);}
+ return new Blob(teile).text();
+}
+/* Eigene Dateiauswahl bleibt sichtbar, auch wenn ein eingebetteter Browser den Dateidialog blockiert. */
+function ladeFenster(){
+ modal(`<h2>Datei laden</h2>
+ <p>Wähle deine Spielstanddatei (.json oder .txt).</p>
+ <input id="saveFile" type="file" aria-label="Spielstand auswählen" style="width:100%;font:inherit;padding:.7rem;background:#14141f;border:1px solid var(--rand);border-radius:.7rem">
+ <p>Alternativ den Code oder den Link aus „Gerät wechseln“ einfügen.</p>
+ <textarea id="savePaste" aria-label="Code oder Übertragungslink" spellcheck="false"></textarea>
+ <p id="fileStatus" role="status"></p>
+ <div class="dwahl"><button class="gross pp" id="saveRead">Eingabe prüfen</button><button class="gross grau" data-a="zu">Abbrechen</button></div>`);
+ const fenster=offen,f=$('#saveFile'),b=$('#saveRead'),meldung=$('#fileStatus'),feld=$('#savePaste');
+ async function lesen(datei){
+  if(b.disabled)return;
+  f.disabled=b.disabled=true;meldung.textContent='Spielstand wird geprüft …';
+  try{
+   if(datei&&datei.size>2e7)throw Error('Diese Datei ist zu groß.');
+   let text=datei?await new Promise((ok,fail)=>{
+    const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=r.onabort=()=>fail(Error('Datei nicht lesbar. Bitte den Code einfügen.'));r.readAsText(datei);
+   }):feld.value.trim();
+   if(text.startsWith('#br1=')||/^https?:\/\/[^\s#]+#br1=/.test(text)){
+    try{text=await linkLesen(text.slice(text.indexOf('#br1=')));}catch{throw Error('Link unvollständig. Bitte den Code verwenden.');}
+   }
+   if(offen!==fenster)return;
+   importiere(text);
+   if(offen===fenster)meldung.textContent=codeFehler;
+  }catch(e){meldung.textContent=e.message||'Datei nicht lesbar.';}
+  finally{if(offen===fenster){f.value='';b.disabled=f.disabled=false;}}
+ }
+ f.onchange=()=>{if(f.files.length)lesen(f.files[0]);};
+ b.onclick=()=>lesen(null);
 }
