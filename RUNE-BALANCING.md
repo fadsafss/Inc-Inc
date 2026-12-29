@@ -2,11 +2,35 @@
 
 Stand 29.12.2026 auf `rune-rework-balancing`. Die Messreihe zu Ascension 5–7 entstand vor der Dao-Automatik. Neuere isolierte Dao-Zeiten stehen in [der Übergabe](CLAUDE-UEBERGABE.md). Die früheren Messungen weiter unten dokumentieren den Runen-Umbau.
 
-## Ascension 1 bis 5 gestreckt · 29.12.2026
+## Tiefe ist kein Wartepunkt mehr · 29.12.2026
+
+Der Nutzer möchte nicht, dass man für eine Ascension stumpf in der Mine farmt. Die Tiefen sind gesenkt, die Prestige Points entscheiden. Gültige Ziele:
+
+| Ascension | PP | Tiefe |
+|---|---|---|
+| 1 | 2e10 | 18 |
+| 2 | 1e30 | 80 |
+| 3 | 2e39 | 180 |
+| 4 | 5e51 | 290 |
+| 5 | 1e58 | 750 |
+
+Wer die Ziele der Zwischenfassung schon erfüllt hatte, darf diese eine Ascension noch so auslösen (`ZIEL7`).
+
+Zwischenstand aus 8 Läufen der laufenden Endmessung (alle Spielweisen, Seeds ab 401):
+
+| Ascension | Tiefe zuletzt erreicht | längste Wartezeit nur auf die Tiefe (min) |
+|---|---|---|
+| 1 | 1 / 8 | 0 |
+| 2 | 0 / 8 | 0 |
+| 3 | 0 / 8 | 0 |
+| 4 | 0 / 8 | 0 |
+| 5 | 0 / 8 | 0 |
+
+## Zwischenfassung: Ascension 1 bis 5 gestreckt · 29.12.2026
 
 Ziel des Nutzers: 5 h bis Ascension 5. Geändert sind nur die Ziele in `ASC`, keine Boni, Preise oder Blockmengen.
 
-| Ascension | vorher PP / Tiefe | jetzt PP / Tiefe |
+| Ascension | davor PP / Tiefe | Zwischenfassung PP / Tiefe |
 |---|---|---|
 | 1 | 6e7 / 18 | 3e9 / 25 |
 | 2 | 2e29 / 58 | 1e30 / 100 |
@@ -699,6 +723,9 @@ Wände über 1 h nachher: 0 von 30 Läufen, vorher 0 von 30. Läufe, die Stage 1
 | Condense | `COND` in `src/ausbau.js` |
 
 Ein Bonus im Hauptspiel ist `[Wert, voller Faktor, Kopien bis voll]`, im Dungeon `[Wert, Bonus je Kopie, Kopien bis voll]`. Danach immer messen.
+
+## Ab Ascension 7
+Neue Runen, Dao Tree, Rebirths und Eternity: siehe `LATE-GAME-BALANCING.md`. Die Zeiten zu Ascension 7 und Dao 15 bis 20 in dieser Datei sind älter.
 
 ## Empfehlung
 1. Selbst bis Ascension 2 spielen und das Gefühl der neuen Preise prüfen.
