@@ -781,12 +781,13 @@ function fusAlle(s){const sing=s.sing,runen=[];
  for(const id in s.runes){if(!fusGeht(s,id))continue;const x={id,von:s.fusion[id]||0,buffVor:runeBuff(s,id)};while(fusioniere(s,id));x.bis=s.fusion[id];x.buffNach=runeBuff(s,id);runen.push(x);}
  return{runen,vor:sing,nach:s.sing};}
 const testDrops=(s,out)=>{while(TEST.drop.length)gibRune(s,TEST.drop.shift(),1,out);};
-const rollPack=(s,p,n,luck,out)=>{for(const d of POOLS[p].runes)if(!d.ex.weg&&!(d.ex.asc>s.asc))gibRune(s,d.id,sample(n,Math.min(1,luck/d.x)),out);};
+/* gratis: Geoden und Erze. Nach Ascension 7 sind das tausendmal mehr Rolls als im Menü, die neuen seltenen Runen gibt es deshalb nur für bezahlte Rolls. */
+const rollPack=(s,p,n,luck,out,gratis)=>{for(const d of POOLS[p].runes)if(!d.ex.weg&&!(d.ex.asc&&(gratis||d.ex.asc>s.asc)))gibRune(s,d.id,sample(n,Math.min(1,luck/d.x)),out);};
 const rollGlitch=(s,n,out)=>gibRune(s,'secret',sample(n,1/GLITCH.x),out); // Luck hilft hier nicht
 /* Gratis aus Geoden und Erzen: rollt alle gewählten Packs */
 function rollRunes(s,n,luck,out){
  if(n<1)return;s.rolls=plus(s.rolls,n);testDrops(s,out);
- for(const p of s.pools)if(U.pool(s,p))rollPack(s,p,n,luck,out);
+ for(const p of s.pools)if(U.pool(s,p))rollPack(s,p,n,luck,out,true);
  rollGlitch(s,n,out);
 }
 /* Öffnungskosten: Jedes Pack zahlt je Roll aus seiner eigenen Währung. Reicht sie nicht für alle, rollt es so viele, wie bezahlbar sind.

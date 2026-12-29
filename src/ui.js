@@ -452,7 +452,7 @@ const kostenZeile=(preis,bulk,rate,geld,name,wartet)=>`<dl class="rkosten${warte
 function runeDaten(id){const r=runeDef(id),kennt=!!s.disc[id],n=s.runes[id]||0,cap=runeCap(s,id),fest=id==='secret',weg=r.ex&&r.ex.weg,z=(a,b)=>`<div><dt>${a}</dt><dd>${b}</dd></div>`;
  return'<dl>'+(weg?z('Fundort',weg):z('Basis-Chance',`1 / ${mal(r.x)}`)+z('Aktuelle Chance',`1 / ${mal(Math.max(1,fest?r.x:r.x/E.luck))}`)+z('Rune Luck',fest?'wirkt nicht':'wirkt'))
   +z('Kopien gesamt',kurz(n))+z('Aktiv',`${kurz(Math.min(n,cap))} / ${kurz(cap)}${n>=cap?' ✓':''}`)+z('Dust je Extra','+'+mal(dustWert(id)))
-  +(s.asc>=RETENTION.ab?z('Nächste Ascension',runeSelten(id)?'bleibt erhalten':'wird zurückgesetzt'):'')+'</dl>'
+  +(s.asc>=RETENTION.ab?z('Nächste Ascension',runeSelten(id)?'bleibt erhalten':'wird zurückgesetzt'):'')+(r.ex?.asc?z('Fundort','Runes-Menü'):'')+'</dl>'
   +(kennt?boniListe(runeBoni(s,id).map((b,i)=>({k:b.k,t:'×'+mal(b.f),cap:capMal(s,r,r.b[i].cap),voll:b.voll})),n,k=>KEYTXT[k]):'<p class="rboni zu">???</p>')+(kennt&&s.asc>=FUSION.ab&&!r.all?vFusion(id):'');}
 function vFusion(id){const l=s.fusion[id]||0,voll=l>=fusMax(s);
  return`<div class="fusion"><button class="gross pp" data-a="fusion" data-v="${id}"${fusGeht(s,id)?'':' disabled'}>${sym('fuse','mini')}${voll?'Fusion MAX':`Fusion ${l+1}: +${mal(fusGewinn(s,id))} Singularity`}</button>${voll?'':`<p class="hin">${kurz(fusUeber(s,id))} / ${kurz(fusKosten(s,id))} Kopien über dem Cap. Buff danach +${Math.round(FUSION.per*(l+1)*100)} %</p>`}</div>`;}
