@@ -1061,6 +1061,45 @@ p.rboni.zu{color:#9490ac;font-size:1.5rem;text-align:center}
 #inhalt .yydetail .yyStone{width:3.8rem}.yydetail h3{color:var(--yy)}.yydetail>dl,.yydetail>.rboni{grid-column:1/-1}
 .yydetail dl{margin:0;display:grid;gap:.1rem;font-size:1.05rem}.yydetail dl div{display:flex;justify-content:space-between;gap:.5rem}.yydetail dt{color:#c3c4dc}.yydetail dd{margin:0}
 @media(max-width:900px){.rboni li{grid-template-columns:minmax(0,1fr) auto 5.8rem}.rkosten{gap:.1rem .9rem;font-size:1rem}}
+/* Handy: Browserleisten mitrechnen und Platz für die letzte Zeile lassen. */
+@media(max-width:900px){
+ body{height:100dvh;padding-bottom:max(.625rem,env(safe-area-inset-bottom))}
+ #top,nav{scrollbar-width:none;scroll-padding-inline:.5rem}
+ #top::-webkit-scrollbar,nav::-webkit-scrollbar{display:none}
+ #top .w{height:5.35rem}
+ #inhalt{padding-bottom:1.4rem;scroll-padding-block:1rem 1.4rem}
+ #inhalt .yyrunen{display:grid;grid-template-columns:minmax(0,1fr);gap:.8rem}
+ #inhalt .yydetail{padding:.8rem;gap:.65rem}
+ #inhalt .rboni li{padding-block:.24rem .36rem;line-height:1.2}
+ #fenster:has(.dgnav) #kopf{order:0;flex:1 1 auto;min-width:0;justify-content:flex-end}
+ #fenster:has(.dgnav) #kopf .guthaben{position:static;flex-wrap:wrap;justify-content:flex-end;margin:0;font-size:.95rem;gap:.28rem}
+ #fenster:has(.dgnav) #kopf .guthaben .ic{width:1.42rem;height:1.42rem}
+ .dg>.reiter{display:flex;flex-wrap:wrap;margin:0 0 .75rem;gap:.42rem}
+ .dg>.reiter button{flex:1 1 auto;font-size:1.04rem;min-height:3rem;padding-inline:.5rem}
+ .dg .dgnav{position:static;grid-template-columns:repeat(12,minmax(0,1fr));padding-top:0}
+ .dg .dgnav button{grid-column:span 4;min-width:0}
+ .dg .dgnav:has(>:nth-child(7)) button:nth-child(-n+4){grid-column:span 3}
+ .ench .ditems{display:flex;flex-wrap:wrap;justify-content:center;max-height:none;gap:.45rem}
+ .ench .ditems .ditem{width:calc(25% - .35rem);max-width:5.8rem;min-width:0}
+ .ench .ditemkopf{margin-block:1rem;overflow-wrap:anywhere}
+ .ench .etab td{padding-block:.34rem}
+}
+@media(max-width:410px){
+ #fenster:has(.dgnav) #kopf{order:1;flex-basis:100%;justify-content:center}
+ #fenster:has(.dgnav) #kopf .guthaben{justify-content:center;gap:.55rem}
+ .dg .dgnav button{font-size:clamp(.8rem,3vw,.95rem)}
+}
+@media(max-width:900px) and (max-height:490px){
+ body{gap:.3rem;padding:.3rem}
+ #top .w{height:4.15rem;padding-block:0}
+ #top .w b{font-size:1.25rem;line-height:1.5rem}
+ #top .w em{font-size:.84rem;line-height:1rem}
+ nav button,body:has(nav [data-v=yin]) nav button{height:2.6rem}
+ nav button .img{display:none}
+ nav button i{width:.46rem;height:.46rem;right:.12rem;top:.12rem}
+ nav .zu{padding:0 .6rem;font-size:.88rem}
+ nav{padding-block:0}
+}
 </style></head><body><div id="top"></div><nav aria-label="Menü"></nav><main><div id="buehne"><div id="ruhe" style="display:contents"></div><section id="fenster"><header><span id="tsym"></span><h2 id="titel"></h2><div id="kopf"></div><button class="x" data-a="tab" data-v="x" aria-label="Schließen"><svg viewBox="0 0 16 16"><path d="M2 2l12 12M14 2L2 14"/></svg></button></header><div id="inhalt"></div></section></div></main><aside id="drops" aria-label="Ziel und Runen"></aside><div id="toast" role="status"></div><div id="tipp" role="tooltip" hidden></div><div id="decke" hidden></div><script>
 
 /*>>> src/logic.js */@@logic@@/*<<< src/logic.js */
