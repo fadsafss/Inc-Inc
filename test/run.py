@@ -42,7 +42,9 @@ def versuch(name, js, frist):
         url = f'http://127.0.0.1:{srv.server_port}/'
         cmd = [FF, '--headless', '--no-remote', '--profile', p, url] if name == 'Firefox' else [EDGE, '--headless', '--disable-gpu', '--window-size=1600,900', '--user-data-dir=' + p, url]
         proc = starte(cmd)
-        if da.wait(12): fertig.wait(frist) # wer nach 12 s nicht einmal die Seite holt, ist nicht richtig gestartet
+        if da.wait(12): # wer nach 12 s nicht einmal die Seite holt, ist nicht richtig gestartet
+            alt = None
+            while alt != letzter[0] and not fertig.is_set(): alt = letzter[0]; fertig.wait(frist) # hängt erst, wenn so lange kein neuer Test beginnt
         stoppe(proc)
     srv.shutdown()
     if not text and letzter[0]: return 'FEHLER hängt in: ' + letzter[0] # die Tests liefen, das Spiel steht

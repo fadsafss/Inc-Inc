@@ -176,10 +176,11 @@ function sellSortiere(s,art){const g=s.dg;if(g.farmSell||g.ar||!g.verk.some(Bool
  if(!art&&!weg)ssM={g,z:farm.z};if(weg)g.voll=0;}
 // Eigener, ausdrücklich aktivierter Modus. Reserve pro Typ nach ausgebautem Score, einer oder so viele wie in vf.res.
 const farmSellAn=s=>s.dg.farmSell&&mi(s,'verk')&&autosFrei(s)&&!s.dg.ar,farmRes=g=>g.vf.res>=0?g.vf.res:1;
-function farmSortiere(s){
+/* art: nur diese Art prüfen, reicht nach einem einzelnen Fund */
+function farmSortiere(s,art){
  if(!farmSellAn(s))return;
  const g=s.dg,n=farmRes(g),je=new Map();
- for(const it of g.inv)if(darfWeg(s,it)&&!(behaeltE(it)&&!sGeht(s,it)))je.has(it.t)?je.get(it.t).push(it):je.set(it.t,[it]);
+ for(const it of g.inv)if((!art||it.t===art)&&darfWeg(s,it)&&!(behaeltE(it)&&!sGeht(s,it)))je.has(it.t)?je.get(it.t).push(it):je.set(it.t,[it]);
  let weg=0;for(const l of je.values()){if(l.length<=n)continue;if(n)l.sort((a,b)=>reserveWert(b)-reserveWert(a));for(const it of l.slice(n))if(autoVerkauf(s,it))weg++;}
  if(weg)g.voll=0;
 }
