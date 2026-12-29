@@ -575,7 +575,7 @@ function vBoni(){const l=BREAKDOWN.filter(k=>bdDa(s,k)),d=U.dungeon(s)?BD_DG.map
  <div class="bd"><div><span>Base</span><b>${mal(b.basis)}</b></div>${b.teile.map(x=>`<details><summary><span>${x.n}</span><b>${faktor(x.f)}</b></summary>${x.q.map(([n,f])=>`<p><span>${n}</span><span>${faktor(f)}</span></p>`).join('')}</details>`).join('')}
  <div class="bdend"><span>${b.n}</span><b>${(b.ende?'+':bdWahl==='speed'?'':'×')+mal(b.wert)+(bdWahl==='speed'?'/s':b.ende)}</b></div></div>`;}
 function vOpt(){if(osicht==='auto')return vAutos();if(osicht==='boni')return vBoni();const tasten=TABS.filter(t=>t[2]()).map(t=>`${tabTaste(t)} ${t[1]}`).join(', ');
- return`<p>Spielzeit ${dur(s.t)}, ${fmt(s.rolls,1)} Runen gerollt, ${fmt(s.presses,1)} Buttons gedrückt.</p>
+ return`${speicherAnzeige()}<p>Spielzeit ${dur(s.t)}, ${fmt(s.rolls,1)} Runen gerollt, ${fmt(s.presses,1)} Buttons gedrückt.</p>
 <h3>${sym('display','mini')}Anzeige</h3><div class="wahl"><small>Zahlen</small>${ZAHLFORMAT.map(z=>wahl('zahl',z[0],`${z[1]} ${z[2]}`)).join('')}</div><div class="wahl"><small>Animationen</small>${wahl('ruhig',false,'An')}${wahl('ruhig',true,'Aus')}</div>
 <div class="wahl"><small>Maximierte Upgrades ausblenden</small>${wahl('yyHide',true,'An')}${wahl('yyHide',false,'Aus')}</div><div class="wahl"><small>Schaden zusammenfassen</small>${wahl('groupDmg',true,'An')}${wahl('groupDmg',false,'Aus')}</div><div class="wahl"><small>Performance Mode</small>${wahl('perf',true,'An')}${wahl('perf',false,'Aus')}</div>${U.dungeon(s)?`<h3>${sym('display','mini')}Meldungen</h3><div class="wahl"><small>Equipment</small>${MITEM.map(x=>wahl('mItem',x[0],x[1])).join('')}</div>`:''}${U.runes(s)?`<div class="wahl"><small>Neue Runen</small>${MRUNE.map(x=>wahl('mRune',x[0],x[1])).join('')}</div>`:''}${U.dungeon(s)?`<div class="wahl"><small>Permanente Chest-Funde</small>${wahl('mChest',true,'An')}${wahl('mChest',false,'Aus')}</div>${s.asc>=6?`<div class="wahl"><small>Enchantments</small>${wahl('mEnch',true,'An')}${wahl('mEnch',false,'Aus')}</div>`:''}`:''}<h3>${sym('save','mini')}Spielstand</h3><textarea id="code" aria-label="Code des Spielstands" spellcheck="false"></textarea><p class="fehler" role="alert">${codeFehler}</p><div class="wahl"><button data-a="export">Code kopieren</button><button data-a="import">Code laden</button><button data-a="reset">Neu anfangen</button></div><div class="wahl"><button data-a="datei">Datei speichern</button><button data-a="dateiLaden">Datei laden</button></div>
 ${alteStaende().map((x,i)=>`${i?'':`<h3>${sym('save','mini')}Frühere Fassungen</h3><div class="sich">`}<div><span>${x.n}${x.o.last>0?' · '+wann(x.o.last):''}<small>${standText(x.o)}</small></span><button data-a="altStand" data-v="${x.k}">Laden</button></div>`).join('')+(alteStaende().length?'</div>':'')}
@@ -638,7 +638,7 @@ function events(out){for(const e of out){
 /* ---- Speichern und Sicherungen ---- */
 let speicherFehler=false,sicherungen=[];
 function schreibe(k,v){try{localStorage.setItem(k,v);speicherFehler=false;return true;}catch(e){if(!speicherFehler)toast('Speichern klappt gerade nicht. Kopier dir den Code in den Settings.');speicherFehler=true;return false;}}
-function save(){if(dead)return;s.last=Date.now()-(abw?Math.round(abw.rest*1000):0);schreibe(key,JSON.stringify(s));}
+function save(){if(dead)return;s.last=Date.now()-(abw?Math.round(abw.rest*1000):0);if(schreibe(key,JSON.stringify(s))&&key===KEY)zuletztLokal=Date.now();}
 /* Sicherungen vor großen Eingriffen. Jeder Anlass hat eigene Plätze: Viele Condenses verdrängen also nie den Stand vor einer Ascension.
    Kennung: [Anlass, Plätze]. Speicherort ist key-sich-Kennung. */
 const SICHER={asc:['vor Ascension',3],rb:['vor Dungeon Rebirth',3],cond:['vor Condense',2],imp:['vor Import',2],wieder:['vor Wiederherstellung',2],neu:['vor Neuanfang',2]};
@@ -722,6 +722,10 @@ function abwEnde(a){const b=a.b,sec=a.ges,out=a.out;s.last=lastT=Date.now();even
  modal(`${a.extra}<h2>Du warst ${dur(sec)} weg</h2>${L.map(l=>`<p>${l}</p>`).join('')}<button class="gross" data-a="zu">Weiter</button>`);}
 function druck(i,k){if(!press(s,i,k)||ruhig())return;const e=$(`[data-num="${i}"]`);if(e)e.animate([{transform:'scale(1.16)'},{transform:'none'}],170);}
 const ACT={yy:yyClick,
+ saveNow(){save();if(!speicherFehler)toast('Lokal gespeichert');},
+ sendStand:wechselLink,cloudCheck(){cloudPruefen('laden');},
+ cloudWrite(){if(cloudAktiv)cloudSchreiben(cloudVersion,true);else cloudPruefen('hoch');},
+ cloudOff(){syncAus('Aus');},
  ...DGACT,...AUSBAUACT,msicht(d){msicht=d.v;$('#inhalt').scrollTop=0;},
  asPage(d){ascPage=d.v;$('#inhalt').scrollTop=0;},
  
@@ -823,6 +827,7 @@ function start(){
   modal('<h2>Neuerer Spielstand</h2><p>Dein Spielstand stammt aus einer neueren Version des Spiels. Diese Version verändert ihn nicht.</p><div class="dwahl"><button class="gross pp" data-a="neuerDatei" data-tot>Datei speichern</button><button class="gross grau" data-a="neuerWeg" data-tot>Neu anfangen</button></div>',true);return;}
  if(o&&!istStand(o)){kaputt=true;o=null;}
  try{s=o?mergeState(o):newState();E=compute(s);}catch(e){kaputt=true;o=null;s=newState();E=compute(s);}
+ if(cloudSeite&&(!o||kaputt))syncAus('Aus');
  const notiz=notizText(),ungesichert=o&&!(o.sv>=SV)&&!schreibeBackup(BACKUP.length,o,'vor Update');
  if(kaputt||notiz)try{localStorage.setItem(KEY+'-defekt',roh);}catch(e){} // nie stillschweigend überschreiben
  const last=s.last;if(s.mode==='runes')tab='runen';setzeStand(s);
@@ -840,6 +845,11 @@ function tick(){
  minenHalten(now);
 }
 start();
+if(!dead)wechselStart();
+if(cloudSeite){
+ setInterval(()=>{if(cloudAktiv&&!document.hidden)cloudSchreiben(cloudVersion);},30000);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&cloudAktiv)cloudSchreiben(cloudVersion);});
+}
 {let p=performance.now();
  // Das nächste Bild wird zuerst angemeldet: Ein einzelner Fehler hält das Spiel so nicht dauerhaft an
  const frame=t=>{requestAnimationFrame(frame);if(!dead){tick();haltTick(performance.now());if(renderNeu)render();minenBild();live(Math.min(.1,(t-p)/1000));if(DEV)DEV.bild(t-p);}p=t;};requestAnimationFrame(frame);

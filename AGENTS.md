@@ -4,7 +4,7 @@ Button Runes: 2D-Incremental im Browser, eine HTML-Datei. Claude arbeitet am sel
 
 ## Entwicklungsstand vom 29.12.2026
 
-Auf `rune-rework-balancing` gilt SV 6. Für diesen Auftrag immer den aktuellen Kopf dieses Zweigs verwenden. `main`, Pages und `index.html` bleiben unberührt. Bei Änderungen am Tempo zuerst die Vergleichsreihen in `RUNE-BALANCING.md` lesen.
+Auf `rune-rework-balancing` gilt SV 6. Für diesen Auftrag immer den aktuellen Kopf dieses Zweigs verwenden. Freigabe vom 29.12.2026: Bei Spielupdates beide Pages-Fassungen auf main und die private Spielseite aktualisieren. Direktlink angeben. Bei Änderungen am Tempo zuerst die Vergleichsreihen in `RUNE-BALANCING.md` lesen.
 
 - Ascension 6 braucht Stage 250 und 6e61 PP seit Ascension 5. Nur die bestätigte Ascension ruft `dgAscReset` auf. Beim Laden niemals einen Reset nachholen.
 - Ascension 7 braucht Stage 1.000, Dao 15 und 4e87 PP. Der Dungeon läuft weiter. Rebirth bleibt für alte Stände mit mindestens einem Rebirth zugänglich.
@@ -14,7 +14,7 @@ Auf `rune-rework-balancing` gilt SV 6. Für diesen Auftrag immer den aktuellen K
 ## Immer
 1. **Vor der Arbeit synchronisieren:** `git pull --ff-only`. Den beauftragten GitHub-Zweig synchronisieren.
 2. **`KONTEXT.md` zuerst lesen** (mit Spoilern), nach größeren Änderungen Stand und Protokoll dort aktualisieren.
-3. **`index.html` nie ohne Freigabe ändern** (zuletzt freigegeben am 28.12.2026). Ein Freund des Nutzers spielt sie live. Neues wird in `src/` gemacht und mit `neu.html` getestet (nur lokal, eigener Speicher, nicht im Repo), bis der Nutzer die Fassung ausdrücklich freigibt.
+3. Spielstände der beiden Fassungen getrennt erhalten, keine Zugangsdaten veröffentlichen.
 4. Entscheidungen zu Spiel und GUI erhalten, Pixel-Art und Aussehen nicht ungefragt umbauen.
 5. **Fremde Arbeit nie überschreiben.** Vor dem Push `git fetch`; hat sich etwas geändert, zusammenführen und neu testen. Nie force-push. Geht kein direkter Push: Branch und Pull Request.
 6. Erhalten bleiben: eine einzige HTML-Datei, die offline läuft, gültige alte Spielstände, Testmodus (F8).
@@ -23,7 +23,7 @@ Auf `rune-rework-balancing` gilt SV 6. Für diesen Auftrag immer den aktuellen K
 9. Nichts als hochgeladen oder getestet melden, was es nicht ist. Nach dem Push auf GitHub nachsehen.
 
 ## Arbeiten
-Nur in `src/` ändern, `index.html` und `neu.html` werden gebaut. **Im Repo gibt es genau eine Spielfassung: `index.html`.** Keine weiteren Spielkopien anlegen, Zweige nach dem Zusammenführen löschen.
+Nur in `src/` ändern. Für main beide HTML-Dateien bauen. Keine weiteren Spielkopien anlegen.
 ```
 python -X utf8 src/build.py          baut neu.html zum Testen (nur lokal)
 python -X utf8 src/build.py freigabe baut index.html, nur nach Freigabe
