@@ -38,9 +38,9 @@ if(DEV_CFG.aktiv)DEV=(()=>{
 
  /* ---- Eingriffe in den Teststand ---- */
  /* Werte außerhalb von STATS: [Schlüssel, Name] */
- const EXTRA=[['f','Prestige Points'],['ascPP','PP in dieser Ascension'],['dust','Rune Dust'],['credits','Mining Credits'],['trans','Transcendence'],['sing','Singularity'],['cond','Condensed Dust']];
+ const EXTRA=[['f','Prestige Points'],['ascPP','PP in dieser Ascension'],['dust','Rune Dust'],['credits','Mining Credits'],['trans','Transcendence'],['sing','Singularity'],['cond','Condensed Dust'],['ewig',ETERNITY.n]];
  const lies=k=>k==='f'?s.frost:k in s.st?s.st[k]:s[k];
- function setze(k,v){v=Math.min(ZMAX,Math.max(0,v));if(k==='f'){s.frost=v;s.frostTot=Math.max(s.frostTot,v);}
+ function setze(k,v){v=Math.min(ZMAX,Math.max(0,v));if(k==='ewig')v=Math.min(ewGrenze(),Math.floor(v));if(k==='f'){s.frost=v;s.frostTot=Math.max(s.frostTot,v);}
   else if(!(k in s.st)){if(v>s[k]&&k in s.life)s.life[k]=plus(s.life[k],v-s[k]);s[k]=v;}else{s.st[k]=v;s.max[k]=Math.max(s.max[k],v);}}
  const knoten=id=>TREE.find(n=>n.id===id);
  function gibTree(id,l=1){const n=knoten(id);if(n.r&&!s.tree[n.r])gibTree(n.r);s.tree[id]=Math.max(1,Math.min(n.max||1,l));}
@@ -48,10 +48,17 @@ if(DEV_CFG.aktiv)DEV=(()=>{
  function setzeFaktor(k,v){const m={...TEST.mul};if(v===1)delete m[k];else m[k]=v;TEST.mul=Object.keys(m).length?m:null;}
  const frei=u=>(u.asc||0)<=s.asc; // Einträge späterer Ascensions auslassen
  const baumMax=()=>{for(const n of TREE)if(frei(n))s.tree[n.id]=n.max||1;};
- const runeVoll=id=>{s.runes[id]=Math.max(s.runes[id]||0,runeCap(s,id));s.disc[id]=1;s.life.maxed=Math.max(s.life.maxed,cappedCount(s));};
+ const runeVoll=id=>{s.runes[id]=Math.max(s.runes[id]||0,runeCap(s,id));s.disc[id]=1;neuFund(s,id);s.life.maxed=Math.max(s.life.maxed,cappedCount(s));};
  const runenMax=()=>{for(const id of alleRunen())runeVoll(id);};
  const mineMax=()=>{for(const u of FORGE)if(frei(u))s.mine.up[u.id]=u.max;};
  const dustMax=()=>{for(const u of DUSTUP)if(frei(u))s.dustUp[u.id]=u.max;};
+ /* Yin & Yang samt Dao Tree und Harmony River. an=false leert wieder */
+ const neuAlle=an=>{s.neu={};if(an)for(const r of NEUE)neuFund(s,r.id);};
+ function setzeDao(v){const y=s.yy;y.rang=Math.max(0,Math.min(YIN.ziel.length,Math.floor(v)));if(s.asc<YIN.ab)setzeAsc(YIN.ab);}
+ function daoBaum(an){s.yy.tree=an?Object.fromEntries(DAO_TREE.map(n=>[n.id,1])):{};if(an)setzeDao(Math.max(s.yy.rang,20));}
+ function fluss(an){const f=s.yy.fluss;f.b=HARMONY.becken.map(b=>an?[...b.k]:[0,0]);s.yy.fluss={...f};if(an)setzeDao(Math.max(s.yy.rang,HARMONY.ab));}
+ const yyRunen=an=>{s.yy.kopien=[0,1].map(j=>an?YIN.cap.map((c,i)=>Math.max(c,s.yy.kopien[j][i]||0)):[]);if(an)for(const r of NEUE)if(/^y\d/.test(r.id))neuFund(s,r.id);};
+ function yyVoll(){setzeDao(20);daoBaum(1);fluss(1);yyRunen(1);s.yy.geld=[1e40,1e40];}
  /* Dungeon: hohe Stufe, volle Ausrüstung, alle Upgrades und Funde */
  function dgVoll(){const g=s.dg;g.max=g.stufe=250;g.kampf=null;g.coins=1e15;g.gems=1e7;for(const u of DUPS)g.up[u.id]=Math.min(u.max,150);for(const u of DRUP)g.rup[u.id]=u.max;for(const x of DRUNE)g.runen[x.id]=x.cap*3;for(const p of PERM)g.perm[p.id]=CHEST.map(()=>1);g.chests=CHEST.map(()=>25);
   for(const t in DTYP)for(let i=0;i<3;i++)gibItem(s,dgItem(s,250,t,4+i));dgNeu();dgEquipBest(s);}
@@ -60,7 +67,7 @@ if(DEV_CFG.aktiv)DEV=(()=>{
  function achErfuellen(a){const z=achZiel(s,a);if(!a.feld||z===undefined)return;const p=a.feld.split('.'),k=p.pop(),o=p.reduce((o,k)=>o[k],s);o[k]=Math.max(o[k],z);}
  /* Einzelne Systeme zurücksetzen: [Name, Felder aus newState()] */
  const SYSTEME={baum:['Prestige Tree',['tree','frost','pools']],runen:['Runen',['runes','fusion']],disc:['Runen-Index',['disc']],dust:['Rune Dust',['dust','dustUp']],mine:['Mine',['mine','credits']],
-  trans:['Transcendence',['trans','transAn']],sing:['Singularity und Fusion',['sing','fusion']],chal:['Challenges',['chal','chalDone']],ach:['Achievements',['ach']],index:['Ore Index',['index']],dungeon:['Dungeon',['dg']],life:['Lebenszeit-Werte',['life','max','presses','rolls','wcaught']]};
+  trans:['Transcendence',['trans','transAn']],sing:['Singularity und Fusion',['sing','fusion']],chal:['Challenges',['chal','chalDone']],ach:['Achievements',['ach']],index:['Ore Index',['index']],dungeon:['Dungeon',['dg']],yin:['Yin & Yang',['yy']],ewig:['Eternity',['ewig']],neu:['Neue Runen',['neu']],life:['Lebenszeit-Werte',['life','max','presses','rolls','wcaught']]};
  const setzeAsc=v=>{s.asc=Math.max(0,Math.min(ASC.length,Math.floor(v)));dgNeu();if(s.chal&&s.asc<2)s.chal=null;s.pools=s.pools.filter(p=>U.pool(s,p)).slice(0,U.hands(s));if(!s.pools.length)s.pools=[0];};
  const FREI=[
   ['runen','Runes',()=>U.runes(s),an=>{if(an)s.max[2]=Math.max(s.max[2],CFG.runeAt);else{s.max[2]=s.st[2]=0;s.winters=0;}}],
@@ -71,7 +78,7 @@ if(DEV_CFG.aktiv)DEV=(()=>{
   let o={};
   if(name==='Everything Maxed')o={...PROFILE.Endgame};else if(name!=='Fresh Start')o=PROFILE[name];
   tab='steine';setzeStand(mergeState(JSON.parse(JSON.stringify({v:1,...o}))));
-  if(name==='Everything Maxed'){s.asc=ASC.length;baumMax();dustMax();runenMax();mineMax();achAlle();for(const c of CHAL)s.chalDone[c.id]=c.ziel.length;s.frost=1e12;s.dust=s.credits=1e15;s.trans=1e10;s.sing=1e3;s.pools=[2,3,4];s.mine.d=s.mine.at=s.life.depth=600;for(const k of INDEXKEYS)s.index[k]=1e6;dgVoll();s.st=[1e30,1e20,1e15,1e9,1e4];s.max=[...s.st];E=compute(s);fillGrid(s);}
+  if(name==='Everything Maxed'){s.asc=ASC.length;baumMax();dustMax();runenMax();mineMax();achAlle();for(const c of CHAL)s.chalDone[c.id]=c.ziel.length;s.frost=1e12;s.dust=s.credits=1e15;s.trans=1e10;s.sing=1e3;s.pools=[2,3,4];s.mine.d=s.mine.at=s.life.depth=600;for(const k of INDEXKEYS)s.index[k]=1e6;dgVoll();s.st=[1e30,1e20,1e15,1e9,1e4];s.max=[...s.st];E=compute(s);fillGrid(s);yyVoll();neuAlle(1);s.dg.rb=20;s.dg.rek=s.dg.max;s.ewig=10;dgNeu();E=compute(s);}
  }
 
  /* ---- Wechsel zwischen echtem Spiel und Test ---- */
@@ -151,6 +158,15 @@ if(DEV_CFG.aktiv)DEV=(()=>{
    +teil('Dungeon Runes',opt('dgrune','Rune',DRALLE.map(x=>[x.id,x.n])),feld('dgrn','Anzahl','10'),reihe(knopf('Hinzufügen','dgRuneGib'),knopf('Alle voll','dgRunenVoll'),knopf('Alle weg','dgRunenWeg')),feld('dgrolls','Rolls ohne Gems','10K'),reihe(knopf('Rollen','dgRolls')),vertDR||'')
    +teil(`Arena, Highscore ${kurz(g.arena.best)}`,feld('dgscore','Highscore','1M'),reihe(knopf('Setzen','dgScore')),feld('dgdiff','Difficulty','100'),reihe(knopf('Arena sofort','dgArenaNun')))
    +teil('Alles',reihe(knopf('Dungeon voll','dgVoll'),knopf('Dungeon zurücksetzen','sysWeg','dungeon')));}],
+  yin:['Yin & Yang',()=>{const y=s.yy,f=flussBoni(y);
+   return teil(`Dao ${y.rang}`,feld('dao','Dao','20'),reihe(knopf('Setzen','yyRang')))
+   +teil(`Yin ${kurz(y.geld[0])}, Yang ${kurz(y.geld[1])}`,feld('yymenge','Menge','1e35'),reihe(knopf('Yin','yyGeld',0),knopf('Yang','yyGeld',1),knopf('Beide','yyGeld',2)))
+   +teil(`Dao Tree ${Object.keys(y.tree).length}/${DAO_TREE.length}`,reihe(knopf('Alles kaufen','daoAlle',1),knopf('Leeren','daoAlle')),DAO_TREE.map(n=>zeile(n.n,y.tree[n.id]?'gekauft':n.dao?'Dao '+n.dao:'',knopf(y.tree[n.id]?'−':'+','daoKnoten',n.id))).join(''))
+   +teil(`Harmony River ${f.n}/${HARMONY.becken.length}`,reihe(knopf('Alle füllen','fluss',1),knopf('Leeren','fluss')),HARMONY.becken.map((b,i)=>zeile(b.n,beckenVoll(y,i)?'voll':'',knopf(beckenVoll(y,i)?'−':'+','becken',i))).join(''))
+   +teil('Yin- und Yang-Runen',reihe(knopf('Alle voll','yyRunen',1),knopf('Alle weg','yyRunen')))
+   +teil(`Neue Runen ${neuZahl(s)}/${NEUE.length}`,reihe(knopf('Alle entdeckt','neuAlle',1),knopf('Keine','neuAlle')))
+   +teil(`Eternity ${s.ewig}`,feld('ewign','Einheiten','10'),reihe(knopf('Setzen','ewigSetzen'),knopf('Nächste bezahlbar','ewigReif')))
+   +reihe(knopf('Yin & Yang voll','yyVoll'),knopf('Zurücksetzen','sysWeg','yin'));}],
   events:['Events',()=>WEATHER.map(w=>zeile(w.n,s.wth&&s.wth.id===w.id?Math.ceil(s.wth.left)+' s':'',knopf('Starten','event',w.id))).join('')
    +reihe(knopf('Event beenden','eventEnde'))
    +teil('Dauer',feld('dauer','Sekunden',CFG.weatherDur),reihe(knopf('Anwenden','dauer'),knopf('Standard','dauerWeg'),`<i>${TEST.dauer||CFG.weatherDur} s</i>`))
@@ -185,7 +201,8 @@ if(DEV_CFG.aktiv)DEV=(()=>{
   stat(v){stat=v;},plus(v){setze(stat,plus(lies(stat),+v));},setzen(){setze(stat,wert('wert'));},addieren(){setze(stat,plus(lies(stat),wert('wert')));},malnehmen(){setze(stat,lies(stat)*wert('wert'));},null(){setze(stat,0);},alleNull(){for(const k of[...STATS.keys(),...EXTRA.map(x=>x[0])])setze(k,0);},
   alleMenues(){for(const f of FREI.slice(0,2))f[3](true);gibTree('f6');gibTree('f10');s.presses=Math.max(s.presses,10);},
   pools(){TEST.pools=!TEST.pools;s.pools=s.pools.filter(p=>U.pool(s,p));if(!s.pools.length)s.pools=[0];},
-  ascLevel(v){setzeAsc(+v);},ascFrei(){const a=ASC[s.asc];if(!a)throw Error('Höchste Ascension erreicht.');gibTree('f6');if(a.stage){s.dg.max=Math.max(s.dg.max,a.stage);if(a.dao)s.yy.rang=Math.max(s.yy.rang,a.dao);s.ascPP=Math.max(s.ascPP,a.pp);return;}s.ascPP=Math.max(s.ascPP,a.pp);s.mine.d=Math.max(s.mine.d,a.tiefe);},
+  ascLevel(v){setzeAsc(+v);},ascFrei(){const a=ASC[s.asc];if(!a)throw Error('Höchste Ascension erreicht.');gibTree('f6');if(a.stage){s.dg.max=Math.max(s.dg.max,a.stage);if(a.dao)s.yy.rang=Math.max(s.yy.rang,a.dao);s.ascPP=Math.max(s.ascPP,a.pp);return;}
+   if(a.rb){s.dg.rb=Math.max(s.dg.rb,a.rb);dgNeu();setzeDao(Math.max(s.yy.rang,a.dao));neuAlle(1);s.ascPP=Math.max(s.ascPP,a.pp);return;}s.ascPP=Math.max(s.ascPP,a.pp);s.mine.d=Math.max(s.mine.d,a.tiefe);},
   ascGeht(){if(!ascend(s))throw Error('Die Voraussetzungen fehlen noch.');setzeStand(s);toast(`Ascension ${s.asc}`);},ascReset(){ascReset(s);setzeStand(s);},
   retTest(){s.asc=Math.max(s.asc,RETENTION.ab);const probe=['0_0','0_6','2_6','4_6'],vor=s.dust;for(const id of probe)s.runes[id]=runeCap(s,id)+5;const soll=probe.filter(id=>bleibt(s,id));ascReset(s);setzeStand(s);
    const ok=probe.every(id=>!!s.runes[id]===soll.includes(id))&&s.dust===0;toast(`${ok?'OK':'FEHLER'}: behalten ${soll.map(id=>runeDef(id).n).join(', ')}; Dust ${kurz(vor)} zu ${kurz(s.dust)}`);},
@@ -213,7 +230,10 @@ if(DEV_CFG.aktiv)DEV=(()=>{
   dgItems(){const n=Math.min(200,Math.floor(wert('dganz'))),t=$('#dv-dgtyp').value,r=$('#dv-dgrar').value,out=[];for(let i=0;i<n;i++)gibItem(s,dgItem(s,Math.max(1,wert('dglv')),t,r===''?-1:+r),n<4?out:null);melde(out);},
   dgLeer(){s.dg.inv=[];s.dg.eq={};s.dg.voll=0;},dgChest(i){s.dg.chests[i]+=Math.floor(wert('dgch'));},
   dgPermPlus(id){const l=s.dg.perm[id]||(s.dg.perm[id]=CHEST.map(()=>0)),i=l.indexOf(0);if(i>=0)l[i]=1;},dgPermMinus(id){const l=s.dg.perm[id],i=l?l.lastIndexOf(1):-1;if(i>=0)l[i]=0;},
-  dgRuneGib(){const id=$('#dv-dgrune').value;s.dg.runen[id]=plus(s.dg.runen[id]||0,Math.floor(wert('dgrn')));},dgRunenVoll(){for(const x of DRALLE)s.dg.runen[x.id]=Math.max(x.cap,s.dg.runen[x.id]||0);},dgRunenWeg(){s.dg.runen={};},
+  yyRang(){setzeDao(wert('dao'));},yyGeld(v){const m=wert('yymenge');s.yy.geld=s.yy.geld.map((x,j)=>+v===j||+v===2?plus(x,m):x);},daoAlle(v){daoBaum(!!v);},daoKnoten(id){const t={...s.yy.tree};if(t[id])delete t[id];else t[id]=1;s.yy.tree=t;},
+  fluss(v){fluss(!!v);},becken(i){const f=s.yy.fluss,b=HARMONY.becken[+i],voll=beckenVoll(s.yy,+i);s.yy.fluss={...f,b:f.b.map((x,j)=>j===+i?voll?[0,0]:[...b.k]:x)};},yyRunen(v){yyRunen(!!v);},neuAlle(v){neuAlle(!!v);},yyVoll,
+  ewigSetzen(){setze('ewig',wert('ewign'));},ewigReif(){if(s.asc<ETERNITY.ab)setzeAsc(ETERNITY.ab);for(const w of ETERNITY.werte)setze(w.k,Math.max(ewHat(s,w.k),ewPreis(w,s.ewig)));},
+  dgRuneGib(){const id=$('#dv-dgrune').value;if(NEUIDS.has('d:'+id))neuFund(s,'d:'+id);s.dg.runen[id]=plus(s.dg.runen[id]||0,Math.floor(wert('dgrn')));},dgRunenVoll(){for(const x of DRALLE)if(NEUIDS.has('d:'+x.id))neuFund(s,'d:'+x.id);for(const x of DRALLE)s.dg.runen[x.id]=Math.max(x.cap,s.dg.runen[x.id]||0);},dgRunenWeg(){s.dg.runen={};},
   dgRolls(){const v={...s.dg.runen},n=Math.floor(wert('dgrolls')),p=drChancen(s.dg),vor=s.dg.life.rolls;drRoll(s,n);const g=s.dg.life.rolls-vor;vertDR='<p>Gewürfelt / angezeigt</p>'+dgPack(s.dg).runen.map((x,i)=>zeile(x.n,`${pz(((s.dg.runen[x.id]||0)-(v[x.id]||0))/g)} / ${pz(p[i])}`)).join('');},
   dgTok(){s.dg.tok=plus(s.dg.tok,wert('rbn'));},dgRb(){const g=s.dg;g.rb=Math.min(RB.max,Math.floor(wert('rbn')));g.rek=Math.max(g.rek,g.max);dgNeu();},dgRbReif(){if(s.asc<RB.asc)setzeAsc(RB.asc);s.dg.max=Math.max(s.dg.max,rbStage(s.dg));dgNeu();},
   dgBesti(){const b=s.dg.best;b.c=b.c.map((n,i)=>Math.max(n,i%6===5?250:1e4));b.v=b.v.map((n,i)=>i?Math.max(n,1e3):0);bestRechne(b);dgNeu();},dgSto(){for(const t in ENCH)for(const r of[5,6,7])eLager(s.dg,t,r);},

@@ -14,7 +14,7 @@ function sellMessung(s0,f){const s=mergeState(JSON.parse(JSON.stringify(s0))),g=
  dgItem=d0;vkSumme.verkauf=vk;farm={g:null,z:0,l:[],da:new WeakMap()};dgNeu();q.sort((a,b)=>a-b);const p=x=>(100*x).toFixed(x<.01?4:1)+' %';
  return`VERKAUF ${st} rb ${g.rb} gear x${w.gear.toFixed(2)} coin x${f(w.coin)} | Ziel ${p(sellAnteil(w.gear))} | Kills/min ${k} Gegner/min ${f(sum[0])} Items/min ${sum[2].toFixed(1)} je Item ${f(sum[1]/sum[2])} Verkauf/min ${f(sum[1])} gesamt ${f(sum[0]+sum[1])} Bonus ${p(sum[1]/sum[0])} (je Minute ${p(q[20])} bis ${p(q[179])}) | alt je Item ${f(sum[3]/sum[2])} Bonus ${p(sum[3]/sum[0])}`;}
 function dgKaufe(s){const g=s.dg;if(!g.au.an)for(let n=0;n<400;n++){const l=[...DUPS.filter(u=>dgUpKauf(s,u)).map(u=>[lvCost(u,g.up[u.id]||0),()=>dgBuy(s,u.id)]),...Object.values(g.eq).map(id=>dgHat(s,id)).filter(it=>dgItemUp(s,it)&&it.l0>=g.max-20).map(it=>[iPreis(it),()=>dgUpItem(s,it.id)])].sort((a,b)=>a[0]-b[0]);if(!l.length)break;l[0][1]();}
-  CHEST.forEach((_,c)=>dgOpen(s,c,g.chests[c]));for(const u of DRUP)while(g.gems>lvCost(u,g.rup[u.id]||0)*2&&dgBuyR(s,u.id));g.pack=packDa(g,1)&&DRUNE.every(r=>(g.runen[r.id]||0)>=r.cap*.9)?1:0;g.rollt=1;
+  CHEST.forEach((_,c)=>dgOpen(s,c,g.chests[c]));for(const u of DRUP)while(g.gems>lvCost(u,g.rup[u.id]||0)*2&&dgBuyR(s,u.id));if(s.asc<NEUAB||g.rb<1)g.pack=packDa(g,1)&&DRUNE.every(r=>(g.runen[r.id]||0)>=r.cap*.9)?1:0;g.rollt=1;
   if(s.asc>=6&&!g.ar){for(let r=7;r>4;r--)for(const[k]of SLOTS){const it=g.eq[k]&&dgHat(s,g.eq[k]);if(it&&(it.e||0)<r&&it.l0>=g.max-60&&g.sto[it.t+':'+r])eAn(s,it.id,r);}
    while(g.tok>=1){const l=Object.values(g.eq).map(id=>dgHat(s,id)).sort((a,b)=>(a.e||0)-(b.e||0));if(!l.length||(l[0].e||0)>=7)break;for(let i=0;i<25;i++)eWurf(s,l[0]);}}}
 /* Spielt den Dungeon neben dem Hauptspiel (runBot mit alles): Käufe alle 30 s, Ausrüstung alle 2 min, Arena alle 30 min. t: Spielzeit in s.
@@ -22,8 +22,8 @@ function dgKaufe(s){const g=s.dg;if(!g.au.an)for(let n=0;n<400;n++){const l=[...
 function dgSpieler(s,o={}){let k=0,q=0,ar=s.t+1800,plan=[];return t=>{const g=s.dg;
  if(g.ar)return;if(plan.length){arenaStart(s,plan.shift());if(!plan.length)g.rollt=1;return;}
  if(t>=k){k=t+30;if(s.asc>=6&&o.dgauto!==0){g.au.an=1;g.al.an=1;}dgKaufe(s);if(mi(s,'auf'))g.auf=g.auf.map(()=>1);
-  if(mi(s,'verk'))g.verk=DRAR.map((_,r)=>r<DCFG.wertvoll||g.max>300?1:0);if(mi(s,'ae')&&!g.ae.an)g.ae={an:1,art:'eigen',w:{dps:2,hp:1,def:1}};}
- if(t>=q){q=t+120;g.prio=schutz(dgW(s).def,stufeKraft(g.max))>.75?'off':'bal';dgEquipBest(s);if(dgPlatz(g)>g.platz*.7)for(const it of dgFreie(s))dgSell(s,it.id);}
+  if(mi(s,'verk'))g.verk=DRAR.map((_,r)=>r<DCFG.wertvoll||g.max>300?1:0);if(mi(s,'ae')&&!g.ae.an)g.ae={an:1,art:'fort',w:{dps:2,hp:1,def:1}};}
+ if(t>=q){q=t+120;g.prio=schutz(dgW(s).def,stufeKraft(g.max))>.75?'off':'bal';dgEquipBest(s);if(!mi(s,'verk')&&dgPlatz(g)>g.platz*.7)for(const it of dgFreie(s))dgSell(s,it.id);}
  if(t>=ar&&g.max>5){ar=t+1800;const st=arenaBeste(dgW(s),arenaMax(g)).st;plan=[-5,0,5].map(d=>st+d);}};}
 function runDungeon(o){
  const s=o.start?mergeState(o.start):newState();s.asc=Math.max(5,s.asc);s.ascPP=1e99;E=compute(s);if(o.rbab){const d=s.dg,st=rbBoni(o.rbab).start;d.rb=o.rbab;d.rek=Math.min(DCFG.stMax,RB.ab+RB.plus*(o.rbab-1));d.max=d.stufe=st;d.sieg=0;d.eq={};d.inv=[];d.up={};d.coins=1e3;d.kampf=null;dgNeu();}const g=s.dg,art=o.art||'klug',ende=performance.now()+(o.ms||40000),aus=[`== ${art}${o.perm?' perm '+o.perm:''}`],ziele=[10,25,50,100,150,200,250,350,400,450,500,650,750,850,1000,1100,1250,1500,1750,2000,2500,3000,4000,5000],f=x=>x<1e4?x.toFixed(1):x.toExponential(1).replace('e+','e');let vk0=0,cs0=0,zi=0,t=0,wand=0,vm=1,skips=0,kampfN=[0,0],kampfB=[0,0],kc=0,cm=0;const waende=[];
@@ -42,7 +42,7 @@ function runDungeon(o){
   if(t%schau===0)kaufe();
   if(t%(schau*4)===0){g.prio=art==='off'||art==='def'?art:art==='klug'||art==='afk'?(schutz(dgW(s).def,stufeKraft(g.max))>.75?'off':'bal'):'bal';dgEquipBest(s);if(o.auto?t%1200===0:dgPlatz(g)>g.platz*.7)for(const it of dgFreie(s))dgSell(s,it.id);}
   if(t%1800===0&&!g.ar){const st=arenaBeste(dgW(s),arenaMax(g)).st;for(const d of[-5,0,5]){arenaStart(s,st+d);while(g.ar){dgStep(s,.5,null);t+=.5;}t=Math.ceil(t);}g.rollt=1;}
-  if(o.auto){if(mi(s,'verk'))g.verk=DRAR.map((_,r)=>r<DCFG.wertvoll||g.max>300?1:0);if(mi(s,'ae')&&!g.ae.an)g.ae={an:1,art:'eigen',w:{dps:2,hp:1,def:1}};}
+  if(o.auto){if(mi(s,'verk'))g.verk=DRAR.map((_,r)=>r<DCFG.wertvoll||g.max>300?1:0);if(mi(s,'ae')&&!g.ae.an)g.ae={an:1,art:'fort',w:{dps:2,hp:1,def:1}};}
   if(o.verkauf&&zi<ziele.length&&g.max>=ziele[zi]){const v=vkSumme.verkauf-vk0,c=g.life.coins-cs0-v;vk0=vkSumme.verkauf;cs0=g.life.coins;aus.push(sellMessung(s,f)+` | im Lauf verkauft ${(100*v/c).toFixed(1)} %`);}
   while(zi<ziele.length&&g.max>=ziele[zi]){const st=ziele[zi++],w=dgW(s),fe=feind(st-1||1),bo=feind(Math.ceil(st/10)*10),gew=JSON.stringify(g.eq),pr=g.prio,P={};
    for(const x of['off','bal','def']){g.prio=x;P[x]=dgWerte(s,dgBest(s));}g.prio=pr;

@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from browser import EDGE
 HIER=os.path.dirname(os.path.abspath(__file__))
 a=dict((x.split('=')+['1'])[:2] for x in sys.argv[1:])
-logic=open(a.get('logic',os.path.join(HIER,'logic.js')),encoding='utf8').read();bot=''.join(open(os.path.join(HIER,n),encoding='utf8').read()+'\n' for n in('dungeon.js','ausbau.js','bot.js','dgbot.js'))
+logic=open(a.get('logic',os.path.join(HIER,'logic.js')),encoding='utf8').read();bot=''.join(open(os.path.join(HIER,n),encoding='utf8').read()+'\n' for n in('dungeon.js','ausbau.js','dao-tree.js','eternity.js','bot.js','dgbot.js'))
 patch=open(a['patch'],encoding='utf8').read() if 'patch' in a else ''
 if 'overkill' in a:patch+=';OVERKILL.an=true;OVERKILL.je=%s;'%float(a['overkill'])
 stile=[(.3,.2),(.15,.15),(.5,.15),(.3,.35)]

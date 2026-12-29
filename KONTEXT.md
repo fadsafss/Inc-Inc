@@ -1,6 +1,6 @@
 # Button Runes: gemeinsamer Kontext für Claude und ChatGPT
 
-Stand 29.12.2026 auf `rune-rework-balancing`. Ascension 1 bis 7, SV 6. Offene Punkte stehen in `ROADMAP.md`.
+Stand 29.12.2026 auf `rune-rework-balancing`. Ascension 1 bis 8, SV 6. Alles ab Dao 15 steht in [LATE-GAME-BALANCING.md](LATE-GAME-BALANCING.md). Offene Punkte stehen in `ROADMAP.md`.
 
 [Session-Übergabe](CLAUDE-UEBERGABE.md) · Aus `src/` bauen. Auf main sind beide HTML-Fassungen live.
 
@@ -31,7 +31,7 @@ Alle Zahlen stehen oben in `src/logic.js` und `src/dungeon.js` in Tabellen und w
 - **Ascension 1 bis 3** setzt fast alles zurück und braucht Prestige Points und Minentiefe: 3e9 / Tiefe 25, 1e30 / Tiefe 100, 2e39 / Tiefe 240.
 - **Ab Ascension 2:** Transcendence und Challenges. **Ab Ascension 3:** Rune Fusion (Singularity) und Rune Retention.
 
-- **Ascension 4 und 5** (`weich:true` in `ASC`) setzen nichts zurück, nur den Zähler `ascPP`/`ascT` für die nächste. Es gibt keine eigenen „Ascension Trees“, nur den Prestige Tree, und der bleibt. Voraussetzung: 5e50 PP / Tiefe 440 und 1e58 PP / Tiefe 1.200. Die Ziele bis zum 29.12.2026 stehen in `ZIEL6`: Wer sie beim ersten Laden danach schon erfüllt hatte, darf diese eine Ascension noch so auslösen (`zielV`, `zielAlt`).
+- **Ascension 4 und 5** (`weich:true` in `ASC`) setzen nichts zurück, nur den Zähler `ascPP`/`ascT` für die nächste. Es gibt keine eigenen „Ascension Trees“, nur den Prestige Tree, und der bleibt. Voraussetzung: 5e51 PP / Tiefe 290 und 1e58 PP / Tiefe 750. Ältere Ziele stehen in `ZIEL6` und `ZIEL7`: Wer sie beim ersten Laden danach schon erfüllt hatte, darf diese eine Ascension noch so auslösen (`zielV`, `zielAlt`).
 
 ### Ore Index (ab Mine, nicht erst ab Ascension 4)
 - `s.index`: Zähler je Erz (`'s'` = Stein, sonst Index in `ORES`), gilt für immer. Tabelle `INDEX`: 7 Meilensteine ×1,02 bis ×1,8, seltene Erze brauchen weniger. Jedes Erz stärkt einen eigenen Wert, nie All Stats.
@@ -62,7 +62,7 @@ Alle Zahlen stehen oben in `src/logic.js` und `src/dungeon.js` in Tabellen und w
 ### Ascension 5: Dungeon (`src/dungeon.js`, Stand in `s.dg`)
 - Läuft in jedem Menü mit, `dgStep()` hängt in `step()`. Sechs Reiter: Battle, Equipment, Upgrades, Chests, Runes, Arena.
 - 3 bis 240 Siege je Stage (steigend, Tabelle `SIEGE`; ihre dritte Spalte sind die Loot-Rolls des Bosses, bewusst viel weniger als die Siege, sonst ist Boss-Farmen am schnellsten), jede 10. ein einzelner Boss. Wer verliert oder nach 45 s nicht fertig ist, fällt eine Stage zurück und versucht es nach 15 Siegen wieder. Nichts geht verloren. Acht Umgebungen (`zone()`), kein Ende bei 1.000: Es geht bis 5.000 weiter (`DCFG.stMax`).
-- **Wachstum je Stage** steht zentral in `WEG` (`wuchs(k, stage)`): Leben ×1,121 → 1,117 (ab 100) → 1,096 (ab 250) → 1,085 (ab 350) → 1,08545 (ab 500) → 1,08 (ab 1.000). Schaden ×1,085 → 1,101 → 1,088 → 1,0768 → 1,0758. Stage Power ×1,075 → 1,099 → 1,084 → 1,0768 → 1,0758. Coins ×1,08 → 1,0765 (ab 350). Items ×1,065 je Level.
+- **Wachstum je Stage** steht zentral in `WEG` (`wuchs(k, stage)`): Leben ×1,121 → 1,117 (ab 100) → 1,096 (ab 250) → 1,0875 (ab 350) → 1,0901 (ab 500) → 1,112 (ab 1.000) → 1,081 (ab 1.100) → 1,0835 (ab 2.100) → 1,0868 (ab 2.300) → 1,078 (ab 2.900). Schaden ×1,085 → 1,101 → 1,088 → 1,0768 → 1,0758. Stage Power ×1,075 → 1,099 → 1,084 → 1,0768 → 1,0758. Coins ×1,08 → 1,0765 (ab 350). Items ×1,065 je Level.
 - Reduktion = Defense / (Defense + Stage Power). Attack Speed höchstens 5/s, Crit Chance 100 %. Überschuss verfällt bis Ascension 6.
 - Base Damage/Health/Defense: bis Level 500 (ab Ascension 6 weiter), je Level Grundwert ×1,08 und der ganze Wert ×1,025.
 - **Acht Slots:** links Helmet, Chestplate, Leggings, Boots, rechts Amulet, Main Hand, Off Hand, Ring. Leggings (`hose`) haben nur Health und Defense. Ohne Leggings zeigt die Figur ihre eigene Stoffhose.
@@ -120,6 +120,7 @@ Rebirths und hohe Stages, je ein Lauf, neuer Bonus und in Klammern der alte:
 ### Ascension 6: Limit Break (`LIMIT` in `src/dungeon.js`)
 - Stage 250 und 6e61 PP seit Ascension 5. Der aktive Aufstieg setzt nur den Dungeon-Lauf gemäß `DG_LAUF` zurück. Die aktuelle Stage, Coins, Ausrüstung und Coin-Upgrades gehen verloren. Rekord, Chests, Gems, Runen, Bestiary, permanente Funde und Statistiken bleiben. Beim Laden alter Stände wird kein Aufstieg ausgelöst.
 - Dauerhaft Damage und Health ×1,10 und Dungeon Coins ×1,15. Auto Upgrade kauft das jeweils günstigste erlaubte Upgrade. Auto Level investiert 10, 25, 50 oder 100 % neuer Coins in getragene Items bis 25 Stages Rückstand. Beides läuft auch außerhalb des Dungeon-Tabs und offline. Alle Coin-Upgrades erhalten ×1,25 bei Level 10 und 20. Der Coin Multiplier erhält den Faktor einmal alle zehn Level.
+- **Ascension 8** erfordert Dungeon Rebirth 20, Dao 20, alle 18 neuen Runen und 1e135 PP seit Ascension 7. Kein Reset. Siehe [LATE-GAME-BALANCING.md](LATE-GAME-BALANCING.md).
 - **Ascension 7** erfordert Stage 1.000, Dao 15 und 4e87 PP seit Ascension 6. Kein Laufreset und keine weiteren Boni. Rebirth ist über `rbFrei` auch mit einem früheren Rebirth zugänglich.
 - Überschuss wird 1:1 zu Damage: Damage × (Attack Speed / 5) × (1 + Crit Chance über 100 %). Attack Speed und Crit Chance bleiben dafür kaufbar.
 - Upgrades mit `frei:1` gehen über Level 500 hinaus. Ohne das endet der Dungeon um Stage 1.520, egal wie lange man spielt.
@@ -291,6 +292,8 @@ python -X utf8 src/sim.py builds=1 arten=x        Builds in der Arena vergleiche
 
 - 29.12.2026 · Dateiimport, mobile Darstellung und Dao-Automatik veröffentlicht. Spielversion 6e3f66d. Die anschließende Dokumentationspflege ändert keine Spielregeln.
 - 29.12.2026 · Ascension 1 bis 5 auf rund 5 h gestreckt. Neue Ziele in `ASC`, erfüllte alte Ziele bleiben gültig. SV 6 unverändert.
+
+- 29.12.2026 · Late-Game-Update: Rebirth 1 bis 20, neue Runen, Dao Tree, Harmony River, Ascension 8 mit Eternity, Milestones, Auto Sell mit Reserve. Tiefen für Ascension 1 bis 5 gesenkt, damit nicht die Mine die letzte Hürde ist. Gegner-HP von Stage 350 bis 1.100 anders verteilt. SV 6 unverändert, neue Felder sind optional.
 
 ## 29.12.2026 – Gerätewechsel
 Auf Wunsch beide Pages-Fassungen und die private Spielseite gemeinsam aktualisieren. index.html und neu.html behalten getrennte lokale Schlüssel. In Settings gibt es einen komprimierten Transferlink mit Vorschau und Sicherung vor Übernahme. Privat halten, der Link enthält den Stand. Auf der privaten Spielseite zusätzlich freiwilliger Konto-Sync über /api/spielstand mit Versionsvergleich alle 30 s. Bei Konflikten bleibt der lokale Stand erhalten. F8 ist ausgeschlossen. SV 6 bleibt unverändert.

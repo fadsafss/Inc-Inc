@@ -8,6 +8,7 @@ DATEI = next((a[6:] for a in sys.argv if a.startswith('datei=')), 'neu.html')
 GROESSEN = ['1600,900', '1280,720', '1180,820', '390,844']
 STAND = VOLL + """s.asc=6;s.dg.rb=2;s.dg.max=1100;s.dg.rek=1050;s.dg.life.kills=2e5;s.dg.life.boss=900;s.dg.gems=5e6;s.dg.tok=5000;s.dg.chests=[40,20,9,3,1];s.dg.sto={'sw1:5':3,'helm:6':2};s.life.ores=1e6;s.dust=3e28;dgNeu();E=compute(s);
 window.confirm=()=>false;window.open=()=>null;HTMLAnchorElement.prototype.click=function(){};1"""
+SPAET = """s.asc=8;s.dg.rb=12;s.yy.rang=20;s.yy.geld=[1e40,1e40];s.yy.tree={w:1,p1:1,r1:1,h1:1};s.yy.fluss.b[0]=[...HARMONY.becken[0].k];s.neu={'0_8':1};s.runes['0_8']=2;s.disc['0_8']=1;s.ewig=12;s.st=[1e285,1e160,1e109,1e101,1e91];s.max=[...s.st];s.trans=1e80;s.sing=1e29;dgNeu();E=compute(s);1"""
 PRUEF = r"""(()=>{const f=[],w=innerWidth,sicht=e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return r.width>0&&r.height>0&&c.visibility!=='hidden';};
 const rollt=e=>{for(let p=e.parentElement;p&&p!==document.body;p=p.parentElement){const o=getComputedStyle(p).overflowX;if((o==='auto'||o==='scroll')&&p.id!=='inhalt')return true;}return false;};
 const de=document.documentElement;if(de.scrollWidth>w+1)f.push('Seite breiter als Fenster: '+de.scrollWidth);
@@ -18,18 +19,21 @@ if(/undefined|NaN|\[object/.test(document.body.innerText))f.push('Text: '+docume
 return[...new Set(f)];})()"""
 # Alle Ansichten: Reiter im Kopf und in der Dungeon-Leiste. Knöpfe, die Ansichten wechseln, zählen nicht als Aktion.
 UNTER = "[...document.querySelectorAll('#kopf .reiter button,.dgnav button,.asNav button')].map(b=>[b.dataset.a,b.dataset.v||''].join('|'))"
-DRUECK = r"""(()=>{const n=[],fehl=[],da=new Set(),V=['tab','dgSeite','gSicht','bSicht','eSicht','drSicht','msicht','rsicht','fSicht','osicht','ascPage'],alt=V.map(v=>eval(v));
+DRUECK = r"""(()=>{const n=[],fehl=[],da=new Set(),V=['tab','dgSeite','gSicht','bSicht','eSicht','drSicht','msicht','rsicht','fSicht','osicht','ascPage','yyPage'],alt=V.map(v=>eval(v));
 const alle=()=>[...document.querySelectorAll('#inhalt [data-a]')].filter(b=>!b.disabled&&!b.closest('.dgnav,.asNav,.reiter')),key=b=>b.dataset.a+'|'+Object.entries(b.dataset).filter(x=>x[0]!=='a'&&x[0]!=='tip').map(x=>x.join('=')).join(',');
 let k='';const w=e=>fehl.push(k+': '+(e.message||e));addEventListener('error',w);
 for(const x of alle().map(key)){if(da.has(x)||da.size>200)continue;da.add(x);k=x;const b=alle().find(b=>key(b)===x);if(!b)continue;b.click();n.push(x);
 try{render();}catch(e){w(e);}const d=document.querySelector('#decke');if(!d.hidden){try{dialogZu();}catch(e){w(e);}}V.forEach((v,i)=>{if(eval(v)!==alt[i])eval(v+'=alt[i]');});try{modus();render();}catch(e){w(e);}}
 removeEventListener('error',w);return{n:n.length,fehl:[...new Set(fehl)]};})()"""
 
-def lauf(g):
+def lauf(j):
+    g, asc = j
     S = Seite(os.path.join(ROOT, DATEI), g); F = []; ansichten = knoepfe = 0
     try:
         S.ruf('Network.enable'); S.ruf('Network.emulateNetworkConditions', offline=True, latency=0, downloadThroughput=0, uploadThroughput=0)
-        S.js(STAND); basis = S.js('JSON.stringify(s)')
+        S.js(STAND)
+        if asc == 8: S.js(SPAET)
+        basis = S.js('JSON.stringify(s)')
         def zurueck(): S.js('{const o=JSON.parse(' + repr_js(basis) + ');o.last=Date.now();setzeStand(mergeState(o));E=compute(s);1}')
         def hin(tab, *wege):
             S.js(f"tab='{tab}';modus();seenTab[tab]=1;render();1")
@@ -49,12 +53,12 @@ def lauf(g):
         for _ in range(60):
             if S.js("document.readyState==='complete'&&typeof s!=='undefined'&&!!s"): break
             time.sleep(.1)
-        if not S.js("s.st[1]>=123&&s.dg.coins>=4321&&s.asc===6&&s.dg.rb===2"): F.append('Neuladen: Stand anders')
+        if not S.js("s.st[1]>=123&&s.dg.coins>=4321&&s.asc===%d&&s.dg.rb===%d" % (asc, 12 if asc == 8 else 2)): F.append('Neuladen: Stand anders')
         S.js("document.dispatchEvent(new KeyboardEvent('keydown',{key:'F8',code:'F8',bubbles:true}));1"); time.sleep(.2)
         if not S.js("!!document.querySelector('#dev')"): F.append('F8 öffnet den Testmodus nicht')
         F += ['Konsole: ' + x for x in S.fehler]
     finally: S.zu()
-    return g, ansichten, knoepfe, F
+    return f'{g} Ascension {asc}', ansichten, knoepfe, F
 
 def repr_js(t):
     import json; return json.dumps(t).replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
@@ -62,6 +66,6 @@ def repr_js(t):
 if __name__ == '__main__':
     mies = 0
     with ThreadPoolExecutor(4) as e:
-        for g, a, k, F in e.map(lauf, GROESSEN):
+        for g, a, k, F in e.map(lauf, [(g, a) for a in (6, 8) for g in GROESSEN]):
             mies += len(F); print(f'{g}: {a} Ansichten, {k} Knöpfe, {len(F)} Fehler', *list(dict.fromkeys(F))[:25], sep='\n  ')
     sys.exit(bool(mies))
