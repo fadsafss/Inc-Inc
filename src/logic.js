@@ -508,7 +508,7 @@ function yyTick(s,dt){
 const yyBereit=y=>y.rang<YIN.ziel.length&&Math.min(...y.geld)>=YIN.ziel[y.rang];
 function yyRang(s){
  const y=s.yy;if(s.asc<YIN.ab||!yyBereit(y))return false;
- const halt=dtBoni(y).behalt;s.yy={...yyNeu(),up:y.up.map(l=>l.map((v,i)=>i<6?Math.floor((v||0)*halt):0)),tree:y.tree,fluss:y.fluss,wechsel:y.wechsel,wZeit:y.wZeit,rang:y.rang+1,auto:y.auto,seite:y.rang+1===YIN.balance||y.rang+1>=YIN.voll?2:y.seite,kopien:y.kopien};E=compute(s);return true;
+ const halt=dtBoni(y).behalt;s.yy={...yyNeu(),up:y.up.map(l=>halt?l.map((v,i)=>i<6?Math.floor((v||0)*halt):0):[]),tree:y.tree,fluss:y.fluss,wechsel:y.wechsel,wZeit:y.wZeit,rang:y.rang+1,auto:y.auto,seite:y.rang+1===YIN.balance||y.rang+1>=YIN.voll?2:y.seite,kopien:y.kopien};E=compute(s);return true;
 }
 function yyAngebot(y,typ,j,i){
  const skill=typ==='skill',a=skill?y.skill:y[typ][j],l=a[i]||0;

@@ -130,4 +130,4 @@ body .ewkopf .gross:enabled{--face:#6d5a34;--base:#46391f;--edge:#ffe0a0;--ink:#
  .dtkopf{font-size:1.05rem;gap:.9rem}
  .ewkopf{flex-wrap:wrap}.ewkopf .gross{width:100%}.ewliste{grid-template-columns:1fr}
 }
-@media(max-width:900px){#top .w:not(.event) b{font-size:min(1.9rem,calc(118cqw/var(--n,6)))}.ascview .ladder>div{font-size:.8rem}}
+@media(max-width:900px){#top .w:not(.event) b{font-size:min(1.75rem,calc(155cqw/var(--n,6)))}.ascview .ladder>div{font-size:.72rem}.ascview .ladder span{overflow-wrap:normal}.fauto{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:.4rem}.fauto small{grid-column:1/-1}.fauto button{min-width:0;padding-inline:.2rem}}
