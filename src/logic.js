@@ -79,7 +79,7 @@ const POOLS=[
   ['Spirit Rune',5e7,[['luck',5,20],['cash',25,2],['mult',10,5],['rebirth',5,10],['super',3,10]]],
   ['Primordial Rune',1e12,[['all',2,10],['cash',50,1],['mult',25,2],['rebirth',10,4],['super',5,10],['frost',2,5]]],
   ['Verdant Crown',1e51,[['cash',10,5],['mult',3,5],['rebirth',2,4],['frost',2,3],['dust',2,3]],NEU],
-  ['Worldtree',3e56,[['frost',5,3],['mult',5,3],['cash',50,2],['gluck',1.25,3],['dust',3,2]],NEU]]},
+  ['Worldtree',7e55,[['frost',5,3],['mult',5,3],['cash',50,2],['gluck',1.25,3],['dust',3,2]],NEU]]},
  {name:'Abyss Rune',braucht:'f8',halten:1e7,preis:[2,1],runes:[
   ['Bubble',10,[['cash',10,450],['rebirth',2,450]]],
   ['Coral',120,[['rebirth',5,200],['cash',3,100]]],
@@ -90,7 +90,7 @@ const POOLS=[
   ['Leviathan',1e12,[['luck',5,8],['super',5,4],['rebirth',20,2],['mult',25,1],['frost',2,8]]],
   ['Atlantis',1e14,[['frost',5,4],['super',10,2],['rebirth',25,1],['cash',100,1],['mult',10,2],['luck',1.25,4]]],
   ['Charybdis',1e52,[['credit',10,5],['super',3,5],['frost',3,4],['dust',3,3]],NEU],
-  ['Poseidon',5e56,[['gbulk',1.25,3],['dust',5,3],['frost',5,3],['super',5,2],['rebirth',5,2]],NEU]]},
+  ['Poseidon',1e56,[['gbulk',1.25,3],['dust',5,3],['frost',5,3],['super',5,2],['rebirth',5,2]],NEU]]},
  {name:'Volcanic Rune',asc:1,halten:1e13,preis:[3,1],runes:[
   ['Ember',50,[['cash',3,200],['dmg',2,200]]],
   ['Ash',3000,[['mult',3,100],['dmg',2,50],['credit',1.25,100]]],
@@ -101,7 +101,7 @@ const POOLS=[
   ['Phoenix',1e15,[['frost',3,8],['cash',100,1],['super',10,2],['evo',5,4],['dmg',3,4],['credit',1.5,8]]],
   ['Caldera',1e18,[['luck',3,4],['super',20,1],['evo',5,2],['dmg',5,2],['credit',2,4],['auto',2,4],['speed',1.2,4]]],
   ['Worldforge',3e52,[['dmg',10,5],['credit',5,5],['evo',2,4],['speed',1.5,3]],NEU],
-  ['Ragnarok',1e57,[['gspeed',1.25,3],['dmg',25,3],['evo',3,3],['frost',5,2],['cash',20,2]],NEU]]},
+  ['Ragnarok',1.5e56,[['gspeed',1.25,3],['dmg',25,3],['evo',3,3],['frost',5,2],['cash',20,2]],NEU]]},
  {name:'Celestial Rune',asc:2,halten:1e19,preis:[4,.1],runes:[
   ['Stardust',1e4,[['cash',5,200],['trans',1.25,200]]],
   ['Comet',3e6,[['rebirth',3,100],['cash',10,25],['trans',1.5,100]]],
@@ -112,7 +112,7 @@ const POOLS=[
   ['Zodiac',1e21,[['frost',3,8],['cash',500,1],['evo',5,2],['trans',3,4],['dust',1.5,8],['luck',1.2,8]]],
   ['Supernova',1e23,[['luck',3,4],['rebirth',100,1],['super',50,1],['frost',5,4],['trans',5,4],['bulk',1.2,2],['speed',1.2,4]]],
   ['Hypernova',3e53,[['trans',5,5],['luck',2,5],['evo',2,4],['dust',3,3]],NEU],
-  ['Firmament',1.5e57,[['gluck',1.25,3],['trans',10,3],['frost',5,3],['super',5,2],['dust',5,2]],NEU]]},
+  ['Firmament',2e56,[['gluck',1.25,3],['trans',10,3],['frost',5,3],['super',5,2],['dust',5,2]],NEU]]},
  {name:'Void Rune',asc:3,halten:1e21,preis:['trans',100],runes:[
   ['Shade',1e10,[['cash',5,200],['sing',1.1,200]]],
   ['Rift',1e13,[['mult',3,100],['cash',20,50],['sing',1.25,100]]],
@@ -123,7 +123,7 @@ const POOLS=[
   ['Entropy',1e25,[['sing',2,4],['mult',100,1],['evo',10,1],['trans',5,2],['frost',3,4],['dust',1.5,4],['luck',1.25,4]]],
   ['Eternity',1e28,[['all',2,4],['cash',1000,1],['mult',250,1],['super',50,1],['evo',20,2],['frost',5,4],['sing',2,4]]],
   ['Vacuum Decay',1e54,[['sing',2,5],['evo',2,5],['speed',1.5,4],['dust',3,3]],NEU],
-  ['Nonbeing',2e57,[['sing',3,3],['cond',1.5,3],['trans',10,3],['frost',10,2],['gbulk',1.25,2]],NEU]]}
+  ['Nonbeing',2.5e56,[['sing',3,3],['cond',1.5,3],['trans',10,3],['frost',10,2],['gbulk',1.25,2]],NEU]]}
 ];
 const SECRET=['Glitched',4e5,[['luck',2,4],['cash',20,1],['mult',5,2],['credit',1.5,4],['speed',1.1,2],['bulk',1.1,4]],{h:true}];
 /* Alle Boni-Schlüssel mit Anzeigenamen; die Werte aus STATS kommen automatisch dazu.
@@ -374,7 +374,7 @@ const YIN={
  // Gemeinsamer Preis in beiden Währungen, in Vielfachen eines Rolls
  skills:[['Luck',4,20,'×1,15'],['Speed',3,20,'×1,10'],['Bulk',10,10,'+1'],['Efficiency',2,20,'−1 % Preis']],skillF:5,
  neu:9, // ab diesem Platz neue seltene Runen, erst ab Ascension 7
- odds:[2,10,50,250,1e3,1e4,1e5,1e6,1e7,2e12,8.5e12],cap:[500,300,150,60,30,10,4,2,1,5,3],dust:[1,2,5,15,50,200,1000,5000,20000,5e6,1e7],
+ odds:[2,10,50,250,1e3,1e4,1e5,1e6,1e7,7e11,2.4e12],cap:[500,300,150,60,30,10,4,2,1,5,3],dust:[1,2,5,15,50,200,1000,5000,20000,5e6,1e7],
  /* Boni [Wert, Faktor bei voller Rune, Kopien bis voll], linear, jeder mit eigenem Cap, der erste ist der Hauptbonus. cap oben = Kopien, bis die ganze Rune voll ist */
  runen:[[
  ['Shadow',[['yin',2,500]]],

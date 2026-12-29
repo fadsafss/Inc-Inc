@@ -91,7 +91,7 @@ const DRUNE=[
  {id:'berserker',n:'Berserker',x:300,b:[['cd',.02,50],['dmg',.01,50],['hp',.01,25]]},{id:'treasure',n:'Treasure',x:800,b:[['chest',.02,25],['coin',.04,25],['gem',.02,25],['gear',.02,10]]},
  {id:'monarch',n:'Monarch',x:3000,b:[['dmg',.05,20],['hp',.05,20],['def',.05,20],['coin',.1,10]]},{id:'immortal',n:'Immortal',x:1e4,b:[['def',.1,10],['hp',.1,10],['dmg',.1,5],['gear',.05,5]]},
  {id:'executioner',n:'Executioner',x:4e4,b:[['dmg',.1,10],['cd',.1,10],['cc',.01,10],['as',.02,5],['coin',.2,5]]},{id:'overlord',n:'Overlord',x:2e5,b:[['dmg',.2,10],['hp',.2,10],['coin',.2,10],['def',.2,10],['gem',.1,5],['chest',.1,5]]},
- {id:'warlord',n:'Warlord',x:4e9,asc:NEUAB,b:[['dmg',.4,5],['coin',.4,5],['gear',.1,5],['cd',.2,5]]},{id:'godslayer',n:'Godslayer',x:1.4e10,asc:NEUAB,b:[['dmg',1,3],['hp',1,3],['def',1,3],['gem',.25,2]]}];
+ {id:'warlord',n:'Warlord',x:3e9,asc:NEUAB,b:[['dmg',.4,5],['coin',.4,5],['gear',.1,5],['cd',.2,5]]},{id:'godslayer',n:'Godslayer',x:7e9,asc:NEUAB,b:[['dmg',1,3],['hp',1,3],['def',1,3],['gem',.25,2]]}];
 /* Relic Runes, zweites Pack ab dem ersten Dungeon Rebirth. Boni wie oben, linear bis zum eigenen Cap. Volle Buffs sind glatt (×2, ×3, ×5),
    nur die Rückkopplungen (Stones, Gems, Rune Effect) sind kleiner. Die erste füllt den Rest auf, wie im ersten Pack.
    Bei rund 3 Mio. Gems je Stunde und vollen Rune Upgrades: Ethereal nach Stunden, Celestial nach Tagen, Eternal nach Wochen voll, Forgotten und Origin sind Fernziele. */
@@ -102,8 +102,8 @@ const DRELIK=[
  {id:'seraph',n:'Seraph',x:1e7,b:[['luck',.02,50],['credit',.08,50],['dmg',.08,25],['hp',.08,25],['tok',.01,25]]},{id:'eternal',n:'Eternal',x:1e8,b:[['sing',.1,20],['trans',.1,20],['coin',.2,20],['dmg',.2,10],['gem',.025,20]]},
  {id:'forgotten',n:'Forgotten',x:1e9,b:[['ench',.1,10],['tok',.05,10],['def',.4,10],['hp',.4,10],['frost',.4,10]]},
  {id:'origin',n:'Origin',x:1e11,b:[['runeeff',.05,5],['dmg',.8,5],['hp',.8,5],['coin',.8,5],['gem',.1,5],['trans',.8,5]]},
- {id:'samsara',n:'Samsara',x:5e9,asc:NEUAB,b:[['dmg',.4,5],['hp',.4,5],['coin',.4,5],['tok',.1,5],['dust',.4,5]]},
- {id:'akasha',n:'Akasha',x:4e10,asc:NEUAB,b:[['dmg',1,3],['gluck',.1,3],['frost',2,2],['trans',3,3],['ench',.25,2]]}];
+ {id:'samsara',n:'Samsara',x:4e9,asc:NEUAB,b:[['dmg',.4,5],['hp',.4,5],['coin',.4,5],['tok',.1,5],['dust',.4,5]]},
+ {id:'akasha',n:'Akasha',x:1.3e10,asc:NEUAB,b:[['dmg',1,3],['gluck',.1,3],['frost',2,2],['trans',3,3],['ench',.25,2]]}];
 for(const r of[...DRUNE,...DRELIK])r.cap=Math.max(...r.b.map(b=>b[2]));
 /* Dungeon-Rune-Packs, s.dg.pack ist das gewählte, nur dieses rollt. rb: ab so vielen Dungeon Rebirths. wartet: ohne Gems hält es an und macht mit neuen weiter. */
 const DPACK=[{id:'dungeon',n:'Dungeon Rune',c:'#ffa03a',kosten:DCFG.rollKosten,runen:DRUNE},{id:'relic',n:'Relic Rune',c:'#b48bff',kosten:1000,runen:DRELIK,rb:1,wartet:1}];
