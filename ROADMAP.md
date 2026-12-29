@@ -39,8 +39,7 @@ Alte Fassung gegen neue (28.12.2026, unsichtbares Edge): in Mine und Arena über
 ## Offen
 - Yin & Yang nach Dao 10 spielerisch interessanter machen. Dao 15 → 16 und den Einfluss der Primordial-Runen separat prüfen. Noch kein neues System beschlossen.
 - Cloud-Konflikte auf zwei echten Geräten und Gesamtzeiten A5–A7 nach Auto Buy prüfen.
-- **Ascension 4 bis 5 mit Overkill** dauert im Bot nur rund 0,1 h, dort bremst keine Voraussetzung mehr richtig
-- **Tempo Ascension 3 bis 5:** real gut 4 h statt 8 h bis Ascension 5, der Bot hatte vorher falsch gemessen. Entscheidet der Nutzer
+- **Tempo bis Ascension 5** ist auf rund 5 h gestreckt. Spielgefühl und einzelne Pausen von bis zu 30 Minuten zwischen großen Fortschritten mit echtem Spielen prüfen
 - Tempo nach dem ersten Rebirth mit der neuen HP-Kurve und den Coin-Meilensteinen erneut messen. Die bisherigen Zeiten sind überholt.
 - Spielgefühl nach dem Laden älterer hochstufiger Stände beobachten. Ab Stage 1.000 haben Gegner rund 89-mal so viele HP wie im Zwischenstand.
 - **Rainbow und andere Varianten** beginnen in alten Ständen im Bestiary bei 0, weil sie früher nicht gezählt wurden

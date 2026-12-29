@@ -2,6 +2,35 @@
 
 Stand 29.12.2026 auf `rune-rework-balancing`. Die Messreihe zu Ascension 5–7 entstand vor der Dao-Automatik. Neuere isolierte Dao-Zeiten stehen in [der Übergabe](CLAUDE-UEBERGABE.md). Die früheren Messungen weiter unten dokumentieren den Runen-Umbau.
 
+## Ascension 1 bis 5 gestreckt · 29.12.2026
+
+Ziel des Nutzers: 5 h bis Ascension 5. Geändert sind nur die Ziele in `ASC`, keine Boni, Preise oder Blockmengen.
+
+| Ascension | vorher PP / Tiefe | jetzt PP / Tiefe |
+|---|---|---|
+| 1 | 6e7 / 18 | 3e9 / 25 |
+| 2 | 2e29 / 58 | 1e30 / 100 |
+| 3 | 2e37 / 108 | 2e39 / 240 |
+| 4 | 4e50 / 136 | 5e50 / 440 |
+| 5 | 2,5e51 / 170 | 1e58 / 1.200 |
+
+Zeit ab Spielstart in h:mm, Median und Spanne. Alle 64 neuen Läufe erreichten Ascension 7. Vorher je 30 Läufe (Seeds 1–30), jetzt 20 (aktiv, normal, Seeds 1–20) bzw. 12 (halb, auto, Seeds 1–12).
+
+| Ascension | aktiv vorher | aktiv jetzt | normal vorher | normal jetzt | halb jetzt | auto jetzt |
+|---|---|---|---|---|---|---|
+| 1 | 0:40 | 0:59 (0:54–1:04) | 1:05 | 1:34 (1:25–1:34) | 2:33 | 1:24 |
+| 2 | 1:38 | 2:03 (1:53–2:16) | 2:04 | 2:44 (2:24–2:54) | 4:30 | 2:33 |
+| 3 | 2:25 | 3:11 (2:43–3:36) | 2:59 | 3:44 (3:16–4:14) | 6:03 | 3:43 |
+| 4 | 3:02 | 4:15 (3:53–4:36) | 3:44 | 4:54 (4:34–5:24) | 7:24 | 5:30 |
+| 5 | 3:05 | 4:58 (4:43–5:20) | 3:46 | 5:35 (5:11–6:04) | 8:15 | 6:23 |
+| 6 | 5:15 | 7:11 (6:29–8:22) | 5:53 | 7:48 (6:59–8:35) | 11:16 | 10:00 |
+| 7 | 8:45 | 10:26 (9:43–11:34) | 9:06 | 11:01 (10:12–11:55) | 16:16 | 16:31 |
+
+- Dauer je Abschnitt im aktiven Profil (Median): 0:59, 1:03, 1:10, 1:00, 0:44. Danach A5 bis A6 2:12 und A6 bis A7 3:18, deshalb bleiben deren Ziele unverändert.
+- Längste Pause ohne großen Fortschritt bis Ascension 5: 28 min (aktiv, normal), 30 min (halb, auto).
+- Bei Ascension 1 und 4 fehlt zuletzt die Tiefe, bei 2, 3 und 5 fehlen die Prestige Points.
+- Prestige Points flachen nach dem steilen Anstieg stark ab. Bei Ascension 5 wirkt mehr Tiefe kaum, weil Eternium dort schnell durch die Ebenen führt.
+
 ## Ascension 5 bis 7 · Messreihe vom 29.12.2026
 
 Ausgangspunkt ist der Zwischenstand `d129ed3`. Die neue Fassung liegt nur auf dem Entwicklungszweig. Das aktive Profil ist die Referenz für die Zeitziele. Abwesenheit und Kaufverhalten der anderen Profile bleiben Teil der Simulation.

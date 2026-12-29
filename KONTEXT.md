@@ -19,7 +19,7 @@ Stand 29.12.2026 auf `rune-rework-balancing`. Ascension 1 bis 7, SV 6. Offene Pu
 - **Namen:** Standard-Begriffe (Cash, Multiplier, Rebirth, Prestige, Achievements). Kein Pay-to-Win.
 - **Look:** dunkel und ruhig, Richtung Roblox-Simulator und Rune-GUI, nicht grell.
 - **Umfang:** nicht alle Features auf einmal, lieber wenige gute und später ausbauen.
-- **Tempo** im aktiven Profil ab Ascension 5 ungefähr 2–3 h bis Ascension 6 und danach 3,5–4 h bis Ascension 7. Der Dungeon soll nach dem Reset rund 205 Minuten dauern. Wände möglichst unter 20–30 Minuten halten.
+- **Tempo** im aktiven Profil etwa 5 h bis Ascension 5 (Wunsch vom 29.12.2026), ab dort ungefähr 2–3 h bis Ascension 6 und danach 3,5–4 h bis Ascension 7. Der Dungeon soll nach dem Reset rund 205 Minuten dauern. Wände möglichst unter 20–30 Minuten halten.
 - **Automation:** fast alles, immer erst freizuschalten: im Hauptspiel bis Ascension 3, dazu über Milestones für Mine und Equipment. Nie automatisch: Fusion, Condense, Dungeon Rebirth, Challenges, Events, Achievements, Prestige auslösen.
 - **Im Chat mit dem Nutzer nicht ungefragt spoilern** (spätere Runen, zweites Pack, tiefe Mine, geheime Rune). In dieser Datei sind Spoiler erlaubt.
 
@@ -28,10 +28,10 @@ Alle Zahlen stehen oben in `src/logic.js` und `src/dungeon.js` in Tabellen und w
 - **Werte:** Cash, Multiplier, Rebirth, Super Rebirth, ab Ascension 1 Evolution. Ein Button kostet den Wert davor und setzt alles darunter auf 0.
 - **Runen:** Forest, Abyss, Volcanic (Asc 1), Celestial (Asc 2), Void (Asc 3), dazu geheim `secret`. Mehrere Boni je Rune, jeder linear mit eigenem Cap (`POOLS`, geladen über `runeBau()`, abgefragt mit `runeBoni()`). Kopien über dem höchsten Cap werden zu Rune Dust für die Rune Upgrades. Öffnen kostet je Pack eine eigene Währung (`preis`, `kaufRunen()`), ohne Guthaben wartet nur dieses Pack. Alles dazu mit Messwerten: `RUNE-BALANCING.md`.
 - **Prestige** ab 1M Cash, tausendmal Cash = zehnmal Points. **Mine** mit Mining Credits.
-- **Ascension 1 bis 3** setzt fast alles zurück und braucht Prestige Points und Minentiefe: 6e7 / Tiefe 18, 2e29 / Tiefe 58, 2e37 / Tiefe 108.
+- **Ascension 1 bis 3** setzt fast alles zurück und braucht Prestige Points und Minentiefe: 3e9 / Tiefe 25, 1e30 / Tiefe 100, 2e39 / Tiefe 240.
 - **Ab Ascension 2:** Transcendence und Challenges. **Ab Ascension 3:** Rune Fusion (Singularity) und Rune Retention.
 
-- **Ascension 4 und 5** (`weich:true` in `ASC`) setzen nichts zurück, nur den Zähler `ascPP`/`ascT` für die nächste. Es gibt keine eigenen „Ascension Trees“, nur den Prestige Tree, und der bleibt. Voraussetzung: 4e50 PP / Tiefe 136 und 2,5e51 PP / Tiefe 170.
+- **Ascension 4 und 5** (`weich:true` in `ASC`) setzen nichts zurück, nur den Zähler `ascPP`/`ascT` für die nächste. Es gibt keine eigenen „Ascension Trees“, nur den Prestige Tree, und der bleibt. Voraussetzung: 5e50 PP / Tiefe 440 und 1e58 PP / Tiefe 1.200. Die Ziele bis zum 29.12.2026 stehen in `ZIEL6`: Wer sie beim ersten Laden danach schon erfüllt hatte, darf diese eine Ascension noch so auslösen (`zielV`, `zielAlt`).
 
 ### Ore Index (ab Mine, nicht erst ab Ascension 4)
 - `s.index`: Zähler je Erz (`'s'` = Stein, sonst Index in `ORES`), gilt für immer. Tabelle `INDEX`: 7 Meilensteine ×1,02 bis ×1,8, seltene Erze brauchen weniger. Jedes Erz stärkt einen eigenen Wert, nie All Stats.
@@ -213,7 +213,8 @@ Balance, Dao 1–20, Empowerment und zwei eigene Packs ab Dao 5. Taste Y. Produk
 ## 4. Offen
 - Nach dem Laden älterer Stände kann Zurückgehen im Dungeon nötig sein. Oberhalb von Stage 1.000 wächst das HP-Verhältnis zum Zwischenstand nicht mehr weiter. Messungen in `RUNE-BALANCING.md`.
 - Verkauf von Equipment: Weit oben (ohne Rebirth ab etwa Stage 1.750) gibt es weniger Coins als vor dem Umbau, siehe Abschnitt 3.
-- **Entscheidung des Nutzers:** Ascension 5 kommt nach gut 4 h statt nach 8 h, Ascension 4 bis 5 dauert nur rund 0,2 h. Stellschrauben: Ziele in `ASC`, `quotaPlus`, `quotaQuad`. Nichts geändert.
+- Tempo bis Ascension 5 am 29.12.2026 auf rund 5 h gestreckt, nur über die Ziele in `ASC`. Messwerte in `RUNE-BALANCING.md`. Mit echtem Spielen vergleichen.
+- Der Test „Abwesenheit: gleich viel wie am Stück“ liegt durch Zufall in rund 20 % der Fälle über seiner Grenze von 2 %, vor und nach dieser Änderung gleich oft (je 250 Wiederholungen).
 - Icons der Relic Runes sind Platzhalter.
 - Kopfzeile bei Ascension 3 auf Desktop angepasst. Mobil horizontal scrollbar. Auf echten Geräten noch prüfen.
 - Nur aufgefallen, nicht geändert: Haken an gekauften Tree-Knoten unsichtbar (Grün auf Grün); unentdeckte Rune ist im Detailfeld ein schwarzer Kreis.
@@ -289,6 +290,7 @@ python -X utf8 src/sim.py builds=1 arten=x        Builds in der Arena vergleiche
 [Ältere Einträge](Archiv/PROTOKOLL.md)
 
 - 29.12.2026 · Dateiimport, mobile Darstellung und Dao-Automatik veröffentlicht. Spielversion 6e3f66d. Die anschließende Dokumentationspflege ändert keine Spielregeln.
+- 29.12.2026 · Ascension 1 bis 5 auf rund 5 h gestreckt. Neue Ziele in `ASC`, erfüllte alte Ziele bleiben gültig. SV 6 unverändert.
 
 ## 29.12.2026 – Gerätewechsel
 Auf Wunsch beide Pages-Fassungen und die private Spielseite gemeinsam aktualisieren. index.html und neu.html behalten getrennte lokale Schlüssel. In Settings gibt es einen komprimierten Transferlink mit Vorschau und Sicherung vor Übernahme. Privat halten, der Link enthält den Stand. Auf der privaten Spielseite zusätzlich freiwilliger Konto-Sync über /api/spielstand mit Versionsvergleich alle 30 s. Bei Konflikten bleibt der lokale Stand erhalten. F8 ist ausgeschlossen. SV 6 bleibt unverändert.
