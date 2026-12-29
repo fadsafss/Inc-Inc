@@ -1,7 +1,7 @@
 # Roadmap Button Runes
 
-Stand 28.12.2026. **Enthält Spoiler.** Wie alles funktioniert, steht in `KONTEXT.md`, die Zahlen in den Tabellen in `src/`.
-Alles hier Genannte liegt in `index.html`.
+Stand 29.12.2026 auf `rune-rework-balancing`. Enthält Spoiler. Funktionsweise in `KONTEXT.md`, Messwerte in `RUNE-BALANCING.md`.
+Die Änderungen ab Ascension 6 liegen auf dem Entwicklungszweig. Die Live-Version bleibt unverändert.
 
 ## Fertig
 - **Technik:** Cash und Autos laufen im Runes-Menü weiter, automatische Backups, Schutz vor kaputten und neueren Ständen, Performance Mode, Stat Breakdown für Hauptspiel und Dungeon
@@ -10,7 +10,8 @@ Alles hier Genannte liegt in `index.html`.
 - **Equipment:** Auto Equip mit sechs Prioritäten, drei Loadouts, Wechsel für die Arena, Auto Sell-Filter
 - **Condensed Rune Dust** ab Ascension 3 mit acht Boni
 - **Bestiary** mit 48 Gegnern und 5 Varianten
-- **Ascension 6:** Stage 1.000 und 1e32 Prestige Points
+- **Ascension 6** bei Stage 250 und 6e61 PP mit Neustart des Dungeon-Laufs, Auto Upgrade, Auto Level und Yin & Yang
+- **Ascension 7** bei Stage 1.000, Dao 15 und 4e87 PP ohne erneuten Laufreset. Schaltet Dungeon Rebirth frei
 - **Dungeon Rebirth** bis 41 und **Enchantments** mit Enchant Stones, Auto Enchant, Storage und Transfer
 - **Relic Rune**, zweites Dungeon-Pack ab Rebirth 1
 - **Chests:** Alle öffnen, Auto Open, Verteilung
@@ -38,11 +39,11 @@ Alte Fassung gegen neue (28.12.2026, unsichtbares Edge): in Mine und Arena über
 ## Offen
 - **Ascension 4 bis 5 mit Overkill** dauert im Bot nur rund 0,1 h, dort bremst keine Voraussetzung mehr richtig
 - **Tempo Ascension 3 bis 5:** real gut 4 h statt 8 h bis Ascension 5, der Bot hatte vorher falsch gemessen. Entscheidet der Nutzer
-- **Balancing nach dem ersten Rebirth:** Ein Lauf dauert im Bot nur 1,4 bis 2,4 h (der erste gut 20 h), weil Multi-Stage, Dungeon Runes und Chest-Funde bleiben. Stellschrauben: `RB.plus`, `RB.lohn`
-- **Hauptspiel nach Ascension 6** nur grob gemessen: Die Boni der Enchantments sind im Bot nicht eingerechnet
+- Tempo nach dem ersten Rebirth mit der neuen HP-Kurve und den Coin-Meilensteinen erneut messen. Die bisherigen Zeiten sind überholt.
+- Spielgefühl nach dem Laden älterer hochstufiger Stände beobachten. Ab Stage 1.000 haben Gegner rund 89-mal so viele HP wie im Zwischenstand.
 - **Rainbow und andere Varianten** beginnen in alten Ständen im Bestiary bei 0, weil sie früher nicht gezählt wurden
 - **Grafik:** Icons `ench`, `dtok` und die der Relic Runes in `dungeonArt()` sind Platzhalter, endgültige Bilder macht ChatGPT
 - **Nicht geprüft:** echtes iPad und Handy, echtes Durchspielen
 
 ## Ideen für später
-- Keine geplant. Ascension 7 und endlose Rebirths hat der Nutzer ausgeschlossen
+- Dungeon Rebirth bleibt auf 41 begrenzt. Weitere Ascensions sind offen.

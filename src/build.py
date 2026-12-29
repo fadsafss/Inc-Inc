@@ -5,7 +5,8 @@ import os,sys
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 frei=sys.argv[1:]==['freigabe'];assert frei or not sys.argv[1:],'unbekannt: '+' '.join(sys.argv[1:])
 s=open('rahmen.html',encoding='utf8').read()
-for n in('logic','dungeon','ausbau','dungeon-ui','ausbau-ui','mine-ui','ui','dev'):s=s.replace('@@%s@@'%n,open(n+'.js',encoding='utf8').read())
+for n in('logic','dungeon','ausbau','dungeon-ui','ausbau-ui','mine-ui','sync','ui','dev'):s=s.replace('@@%s@@'%n,open(n+'.js',encoding='utf8').read())
+s=s.replace('</style></head>',open('yin.css',encoding='utf8').read()+'</style></head>')
 if not frei: # index.html und neu.html liegen auf derselben Adresse und dürfen sich keinen Spielstand teilen
  for k in('save','opt','dev'):
   assert s.count("'findling-%s'"%k)==1,k

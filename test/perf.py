@@ -73,11 +73,11 @@ try{new PerformanceObserver(l=>{M.lang+=l.getEntries().length;}).observe({entryT
 window.leeren=()=>{Object.assign(M,{n:{},ms:{},bild:[],lat:[],hand:0,lang:0});};
 window.mitten=()=>[...document.querySelectorAll('#wand>div')].map(e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2];});"""
 STAND = """{const n=newState();n.asc=ASCENSION;n.winters=90;n.st=[3e20,4e12,2e8,3e5,900];n.max=[...n.st];n.presses=9000;n.rolls=1e9;TREE.forEach(t=>{if((t.asc||0)<=n.asc)n.tree[t.id]=t.max||1;});n.frost=4e9;n.credits=7e9;n.dust=2e8;n.life.dust=9e12;n.mine.d=n.mine.at=175;n.trans=5e5;
-POOLS.forEach((p,i)=>{if((p.asc||0)<=n.asc)p.runes.forEach((r,j)=>{n.runes[i+'_'+j]=r[4];n.disc[i+'_'+j]=1;});});FORGE.forEach(u=>n.mine.up[u.id]=u.max);n.autoAus={h2:1,k2:1,h4:1};n.wNext=1e9;setzeStand(mergeState(n));baumNeu=true;}"""
+POOLS.forEach((p,i)=>{if((p.asc||0)<=n.asc)p.runes.forEach((r,j)=>{n.runes[i+'_'+j]=r.cap||r[4];n.disc[i+'_'+j]=1;});});FORGE.forEach(u=>n.mine.up[u.id]=u.max);n.autoAus={h2:1,k2:1,h4:1};n.wNext=1e9;setzeStand(mergeState(n));baumNeu=true;}"""
 TAB = "tab='%s';modus();seenTab[tab]=1;render();"
 # 28 Kohlefelder, ohne Auto Drill und Multi Mine, Respawn so lang, dass jedes Feld genau einmal zählt
 WAND = "{const n=newState();n.winters=5;TREE.slice(0,8).forEach(t=>n.tree[t.id]=1);n.mine.d=11;n.mine.at=10;n.wNext=1e9;setzeStand(mergeState(n));fillGrid(s);s.mine.grid=s.mine.grid.map(()=>mkFeld(0,10));{const c=compute;compute=x=>{const e=c(x);e.respawn=60;e.multi=e.drill=e.dbl=0;return e;};}}" + TAB % 'grube'
-DUNGEON = "{const g=s.dg;g.max=g.stufe=300;g.platz=200;for(const k of['dmg','hp','def'])g.up[k]=130;for(const r of DRALLE)g.runen[r.id]=r.cap;for(let i=0;i<230;i++)gibItem(s,dgItem(s,290,'',i%5),null);dgNeu();dgEquipBest(s);}"
+DUNGEON = "{const g=s.dg;g.max=g.stufe=300;g.platz=200;for(const k of['dmg','hp','def'])g.up[k]=130;for(const r of DRALLE)g.runen[r.id]=r.cap||r[4];for(let i=0;i<230;i++)gibItem(s,dgItem(s,290,'',i%5),null);dgNeu();dgEquipBest(s);}"
 VOLL = STAND.replace('ASCENSION', '5') + DUNGEON
 
 def quantil(l, p): l = sorted(l); return l[min(len(l) - 1, int(len(l) * p))] if l else 0

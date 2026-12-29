@@ -1,7 +1,7 @@
 /* ==========================================================================
    DUNGEON (ab Ascension 5) ohne Oberfläche. Läuft in step() mit und hält nichts außerhalb von s.dg fest.
-   Balancing: DCFG, WEG, DSTAT, DTYP, DRAR, LOOT, SELL, DUPS, CHEST, CHESTW, PERM, DRUNE, DPACK, DRUP, ARENA.
-   s.dg gilt für immer, keine Ascension setzt es zurück, nur der Dungeon Rebirth einen Teil davon. Alle Zahlen sind erste Schätzungen.
+   Balancing: DCFG, WEG, DSTAT, DTYP, DRAR, LOOT, SELL, DUPS, CHEST, CHESTW, PERM, DRUNE, DPACK, DRUP, DAUTO, ARENA.
+   s.dg gilt für immer. Nur Ascension 6 (dgAscReset) und der Dungeon Rebirth setzen den laufenden Durchgang zurück (DG_LAUF). Alle Zahlen sind erste Schätzungen.
    Der Dungeon wirkt auf den Rest des Spiels über Arena (dgBoni), Bestiary, Rebirth, Enchantments und Relic Runes, der Rest auf den Dungeon nur über Condensed Dust.
    ========================================================================== */
 const DCFG={ab:5,
@@ -23,7 +23,7 @@ const DCFG={ab:5,
  skipMax:10};                              // Multi-Stage überspringt nie mehr als so viele Stufen auf einmal
 /* Wachstum je Stufe als Faktor, gültig ab der genannten Stufe. Items wachsen mit itemW (6,5 %) je Level:
    Gegner müssen auf Dauer nah daran bleiben, sonst entsteht eine Wand. Hinter der letzten Zeile geht es endlos so weiter. */
-const WEG={hp:[[1,1.116],[100,1.113],[250,1.087],[350,1.0768],[500,1.0758]],sd:[[1,1.085],[100,1.101],[250,1.088],[350,1.0768],[500,1.0758]],kraft:[[1,1.075],[100,1.099],[250,1.084],[350,1.0768],[500,1.0758]],coins:[[1,1.08],[350,1.0765]]};
+const WEG={hp:[[1,1.121],[100,1.117],[250,1.096],[350,1.085],[500,1.08545],[1000,1.08]],sd:[[1,1.085],[100,1.101],[250,1.088],[350,1.0768],[500,1.0758]],kraft:[[1,1.075],[100,1.099],[250,1.084],[350,1.0768],[500,1.0758]],coins:[[1,1.08],[350,1.0765]]};
 function wuchs(k,st){const t=WEG[k];let x=0;for(let i=0;i<t.length&&st>t[i][0];i++)x+=(Math.min(st,t[i+1]?t[i+1][0]:Infinity)-t[i][0])*Math.log(t[i][1]);return Math.exp(Math.min(x,600));}
 /* Werte auf Items. g: Wert auf Level 1 bei Faktor 1, w: 'flach' wächst mit itemW, sonst Zuschlag je Level bis max,
    s: Gewicht im Equipment Score, p: Anzeige in Prozent */
@@ -62,7 +62,8 @@ const LOOT=[[1,[80,17,2.8,.2,0,0,0]],[25,[50,30,15,4,.9,.1,0]],[100,[20,30,28,15
 const CHESTW=[[1,[97,3,0,0,0]],[25,[80,17,3,0,0]],[100,[45,35,16,3.8,.2]],[500,[10,25,35,24,6]],[1000,[3,14,33,35,15]]];
 function mischung(tab,st){let i=0;while(i<tab.length-2&&st>tab[i+1][0])i++;const[a,x]=tab[i],[b,y]=tab[i+1],t=Math.max(0,Math.min(1,(st-a)/(b-a))),w=x.map((v,j)=>v+(y[j]-v)*t),sum=w.reduce((p,q)=>p+q,0);return w.map(v=>v/sum);}
 function ziehe(w){let r=Math.random();for(let i=0;i<w.length;i++){r-=w[i];if(r<0)return i;}return w.reduce((b,v,i)=>v>0?i:b,0);}
-/* Upgrades für Dungeon Coins. p: Zuschlag je Level, f: Faktor je Level, zehn: zusätzlicher Faktor alle 10 Level, hart: nicht mehr kaufbar, sobald dieser Wert am Limit ist */
+/* Upgrades für Dungeon Coins. p: Zuschlag je Level, f: Faktor je Level, meil: Level, die den ganzen Wert je ×MEIL geben, hart: nicht mehr kaufbar, sobald dieser Wert am Limit ist */
+const MEIL=1.25,M2=[10,20];
 const DUPS=[
  {id:'dmg',n:'Base Damage',d:'Base Damage ×1,08, Damage ×1,025',c:15,g:1.22,max:500,frei:1,f:1.08,alle:1.025},
  {id:'hp',n:'Base Health',d:'Base Health ×1,08, Health ×1,025',c:15,g:1.22,max:500,frei:1,f:1.08,alle:1.025},
@@ -70,7 +71,7 @@ const DUPS=[
  {id:'as',n:'Attack Speed',d:'+0,03 Angriffe/s',c:60,g:1.5,max:40,p:.03,hart:'as'},
  {id:'cc',n:'Crit Chance',d:'+1 %',c:80,g:1.45,max:50,p:.01,hart:'cc'},
  {id:'cd',n:'Crit Damage',d:'+5 %',c:80,g:1.35,max:100,p:.05},
- {id:'coin',n:'Coin Multiplier',d:'+5 %, alle 10 Level ×1,25',c:100,g:1.4,max:100,p:.05,zehn:1.25},
+ {id:'coin',n:'Coin Multiplier',d:'+5 %, alle 10 Level ×1,25',c:100,g:1.4,max:100,p:.05,meil:[10,20,30,40,50,60,70,80,90,100]},
  {id:'chest',n:'Chest Drop Rate',d:'+2 % Chest Drop Rate',c:150,g:1.5,max:50,p:.02},
  {id:'gear',n:'Gear Drop Rate',d:'+2 % Gear Drop Rate',c:150,g:1.5,max:50,p:.02},
  {id:'rs',n:'Enemy Respawn Speed',d:'+3 % schneller',c:120,g:1.4,max:60,p:.03}];
@@ -82,28 +83,35 @@ const PERM=[
  {id:'gear',n:'Gear Drop Rate',d:'Gear Drop Rate +10 %',p:1/350,w:.1},{id:'chest',n:'Chest Drop Rate',d:'Chest Drop Rate +10 %',p:1/500,w:.1},
  {id:'hits',n:'Multi-Hit',d:'+1 Treffer je Angriff',p:1/1000,w:1},{id:'kills',n:'Multi-Kill',d:'+1 Belohnung je Sieg',p:1/2000,w:1},
  {id:'stage',n:'Multi-Stage',d:'Überspringt bis zu 2 Stages mehr',p:1/2500,w:2}];
-/* Dungeon Runes, gerollt mit Gems. x: Basis-Chance 1/x (die erste füllt den Rest), b: Bonus je Kopie, cap: so viele Kopien wirken */
+/* Dungeon Runes, gerollt mit Gems. x: Basis-Chance 1/x (die erste füllt den Rest).
+   b: Boni [Wert, Bonus je Kopie, Kopien bis voll], jeder linear mit eigenem Cap, der erste ist der Hauptbonus. Eine Rune ist voll (cap), wenn alle Boni voll sind. */
 const DRUNE=[
- {id:'soldier',n:'Soldier',x:1,b:{dmg:.01},cap:100},{id:'guardian',n:'Guardian',x:4,b:{hp:.01},cap:100},{id:'steel',n:'Steel',x:8,b:{def:.01},cap:100},
- {id:'swift',n:'Swift',x:20,b:{as:.002},cap:100},{id:'hunter',n:'Hunter',x:50,b:{coin:.02},cap:50},{id:'assassin',n:'Assassin',x:120,b:{cc:.002},cap:50},
- {id:'berserker',n:'Berserker',x:300,b:{cd:.02},cap:50},{id:'treasure',n:'Treasure',x:800,b:{chest:.02},cap:25},{id:'monarch',n:'Monarch',x:3000,b:{dmg:.05,hp:.05},cap:20},
- {id:'immortal',n:'Immortal',x:1e4,b:{def:.1,hp:.1},cap:10},{id:'executioner',n:'Executioner',x:4e4,b:{dmg:.1,cd:.1},cap:10},{id:'overlord',n:'Overlord',x:2e5,b:{dmg:.2,hp:.2,coin:.2},cap:10}];
-/* Relic Runes, zweites Pack ab dem ersten Dungeon Rebirth. Je Rune ein Wert k, b: Bonus je Kopie, linear bis cap. Volle Buffs: ×2, ×3 oder ×5, nur die Rückkopplungen
-   (Stones, Rune Effect) sind kleiner. Die erste füllt den Rest auf, wie im ersten Pack.
+ {id:'soldier',n:'Soldier',x:1,b:[['dmg',.01,100]]},{id:'guardian',n:'Guardian',x:4,b:[['hp',.01,100],['def',.005,50]]},{id:'steel',n:'Steel',x:8,b:[['def',.01,100],['hp',.005,50]]},
+ {id:'swift',n:'Swift',x:20,b:[['as',.002,100],['dmg',.005,50]]},{id:'hunter',n:'Hunter',x:50,b:[['coin',.02,50],['gear',.005,40],['dmg',.01,25]]},{id:'assassin',n:'Assassin',x:120,b:[['cc',.002,50],['cd',.01,50],['dmg',.01,25]]},
+ {id:'berserker',n:'Berserker',x:300,b:[['cd',.02,50],['dmg',.01,50],['hp',.01,25]]},{id:'treasure',n:'Treasure',x:800,b:[['chest',.02,25],['coin',.04,25],['gem',.02,25],['gear',.02,10]]},
+ {id:'monarch',n:'Monarch',x:3000,b:[['dmg',.05,20],['hp',.05,20],['def',.05,20],['coin',.1,10]]},{id:'immortal',n:'Immortal',x:1e4,b:[['def',.1,10],['hp',.1,10],['dmg',.1,5],['gear',.05,5]]},
+ {id:'executioner',n:'Executioner',x:4e4,b:[['dmg',.1,10],['cd',.1,10],['cc',.01,10],['as',.02,5],['coin',.2,5]]},{id:'overlord',n:'Overlord',x:2e5,b:[['dmg',.2,10],['hp',.2,10],['coin',.2,10],['def',.2,10],['gem',.1,5],['chest',.1,5]]}];
+/* Relic Runes, zweites Pack ab dem ersten Dungeon Rebirth. Boni wie oben, linear bis zum eigenen Cap. Volle Buffs sind glatt (×2, ×3, ×5),
+   nur die Rückkopplungen (Stones, Gems, Rune Effect) sind kleiner. Die erste füllt den Rest auf, wie im ersten Pack.
    Bei rund 3 Mio. Gems je Stunde und vollen Rune Upgrades: Ethereal nach Stunden, Celestial nach Tagen, Eternal nach Wochen voll, Forgotten und Origin sind Fernziele. */
 const DRELIK=[
- {id:'fragment',n:'Fragment',x:2,k:'dmg',b:.00005,cap:2e4},{id:'ancient',n:'Ancient',x:10,k:'hp',b:.00005,cap:2e4},{id:'sacred',n:'Sacred',x:100,k:'coin',b:.0001,cap:2e4},
- {id:'relic',n:'Relic',x:1e3,k:'gem',b:.0002,cap:5e3},{id:'ethereal',n:'Ethereal',x:1e4,k:'tok',b:.00025,cap:2e3},{id:'phantom',n:'Phantom',x:1e5,k:'gear',b:.002,cap:500},
- {id:'celestial',n:'Celestial',x:1e6,k:'dust',b:.02,cap:100},{id:'seraph',n:'Seraph',x:1e7,k:'luck',b:.02,cap:50},{id:'eternal',n:'Eternal',x:1e8,k:'sing',b:.1,cap:20},
- {id:'forgotten',n:'Forgotten',x:1e9,k:'ench',b:.1,cap:10},{id:'origin',n:'Origin',x:1e11,k:'runeeff',b:.05,cap:5}];
+ {id:'fragment',n:'Fragment',x:2,b:[['dmg',.00005,2e4]]},{id:'ancient',n:'Ancient',x:10,b:[['hp',.00005,2e4],['def',.0001,1e4]]},{id:'sacred',n:'Sacred',x:100,b:[['coin',.0001,2e4],['hp',.0001,1e4]]},
+ {id:'relic',n:'Relic',x:1e3,b:[['gem',.0002,5e3],['coin',.0004,5e3],['def',.0004,2500]]},{id:'ethereal',n:'Ethereal',x:1e4,b:[['tok',.00025,2e3],['dmg',.001,1e3],['gem',.00025,1e3]]},
+ {id:'phantom',n:'Phantom',x:1e5,b:[['gear',.002,500],['chest',.002,250],['dmg',.004,250],['coin',.004,500]]},{id:'celestial',n:'Celestial',x:1e6,b:[['dust',.02,100],['frost',.04,100],['hp',.04,50],['def',.04,50]]},
+ {id:'seraph',n:'Seraph',x:1e7,b:[['luck',.02,50],['credit',.08,50],['dmg',.08,25],['hp',.08,25],['tok',.01,25]]},{id:'eternal',n:'Eternal',x:1e8,b:[['sing',.1,20],['trans',.1,20],['coin',.2,20],['dmg',.2,10],['gem',.025,20]]},
+ {id:'forgotten',n:'Forgotten',x:1e9,b:[['ench',.1,10],['tok',.05,10],['def',.4,10],['hp',.4,10],['frost',.4,10]]},
+ {id:'origin',n:'Origin',x:1e11,b:[['runeeff',.05,5],['dmg',.8,5],['hp',.8,5],['coin',.8,5],['gem',.1,5],['trans',.8,5]]}];
+for(const r of[...DRUNE,...DRELIK])r.cap=Math.max(...r.b.map(b=>b[2]));
 /* Dungeon-Rune-Packs, s.dg.pack ist das gewählte, nur dieses rollt. rb: ab so vielen Dungeon Rebirths. wartet: ohne Gems hält es an und macht mit neuen weiter. */
 const DPACK=[{id:'dungeon',n:'Dungeon Rune',c:'#ffa03a',kosten:DCFG.rollKosten,runen:DRUNE},{id:'relic',n:'Relic Rune',c:'#b48bff',kosten:1000,runen:DRELIK,rb:1,wartet:1}];
 const packDa=(g,i)=>!!DPACK[i]&&g.rb>=(DPACK[i].rb||0);
 const DRALLE=DPACK.flatMap(p=>p.runen),dgPack=g=>packDa(g,g.pack)?DPACK[g.pack]:DPACK[0];
-/* Bonus der Relic Runes auf einen Wert */
-const RELK=Object.fromEntries(DRELIK.map(r=>[r.k,r])),relikWert=(r,n)=>1+r.b*Math.min(r.cap,n),relik=(g,k)=>{const r=RELK[k],n=r&&g.runen[r.id];return n?relikWert(r,n):1;};
+/* Alle Boni einer Dungeon oder Relic Rune mit n Kopien: [{k, w = Bonus jetzt, cap, voll}]. relik: Faktor aller Relic Runes auf einen Wert, drFaktor: dasselbe für Dungeon Runes */
+const drBoni=(r,n)=>r.b.map(([k,b,c])=>({k,w:b*Math.min(c,n),cap:c,voll:n>=c}));
+const jeWert=l=>{const o={};for(const r of l)for(const[k,b,c]of r.b)(o[k]=o[k]||[]).push([r.id,b,c]);return o;},RELK=jeWert(DRELIK),DRK=jeWert(DRUNE);
+const produkt=(g,l)=>{let f=1;if(l)for(const[id,b,c]of l){const n=g.runen[id];if(n)f*=1+b*Math.min(c,n);}return f;},relik=(g,k)=>produkt(g,RELK[k]),drFaktor=(g,k)=>produkt(g,DRK[k]);
 /* Alle Faktoren auf Gems und Enchant Stones aus Chests */
-const gemMal=g=>(1+permWert(g,'gem'))*relik(g,'gem'),tokMal=g=>rbBoni(g.rb).tok*relik(g,'tok');
+const gemMal=g=>(1+permWert(g,'gem'))*relik(g,'gem')*drFaktor(g,'gem'),tokMal=g=>rbBoni(g.rb).tok*relik(g,'tok');
 const DRUP=[
  {id:'speed',n:'Dungeon Rune Speed',d:'×1,15',c:20,g:1.6,max:30,f:1.15},{id:'luck',n:'Dungeon Rune Luck',d:'×1,1',c:30,g:1.5,max:50,f:1.1},{id:'bulk',n:'Dungeon Rune Bulk',d:'×1,1',c:50,g:1.7,max:30,f:1.1}];
 /* Arena: unsterblicher Gegner, höchstens dauer Sekunden. Die Schwierigkeit ist frei wählbar in Schritten von schritt und entspricht den Gegnern
@@ -182,7 +190,7 @@ const dgPlatz=g=>g.inv.length-Object.keys(g.eq).length;
 let dgVer=0; // steigt bei jeder Änderung am Inventar, damit die Anzeige es nicht ständig neu baut
 let dW=null,dWs=null;
 const dgNeu=()=>{dW=null;dgVer++;};
-function gibCoins(s,c){s.dg.coins=plus(s.dg.coins,c);s.dg.life.coins=plus(s.dg.life.coins,c);}
+function gibCoins(s,c){if(s.dg.al.an)s.dg.al.topf=plus(s.dg.al.topf,c*s.dg.al.ant/100);s.dg.coins=plus(s.dg.coins,c);s.dg.life.coins=plus(s.dg.life.coins,c);}
 function raus(s,it){s.dg.inv.splice(s.dg.inv.indexOf(it),1);dgVer++;}
 /* Score je Item gemerkt, bei großen Loot-Mengen wird er sehr oft verglichen */
 const scM=new WeakMap(),scoreVon=it=>{const m=scM.get(it);if(m&&m.u===it.u)return m.v;const v=iScore(it);scM.set(it,{u:it.u,v});return v;};
@@ -192,12 +200,14 @@ const verkaeuflich=(s,i)=>i.r<DCFG.wertvoll&&!i.lock&&!behaeltE(i)&&darfWeg(s,i)
 function platzMachen(s,l,zu){if(zu<=0)return;if(zu===1&&l.length){let b=l[0];for(const i of l)if(scoreVon(i)<scoreVon(b))b=i;l=[b];}else l.sort((a,b)=>scoreVon(a)-scoreVon(b));for(const i of l.slice(0,zu)){verkaufe(s,i);raus(s,i);}}
 /* Nimmt ein gefundenes Item auf: erst Auto Equip, dann Auto Sell, dann das Limit. Ist das Inventar voll, geht das schwächste freie Item
    unterhalb von wertvoll. Wertvolles darf in die Reserve; ist auch die voll, bleibt alles, wie es war, und es fällt nichts mehr. */
-function gibItem(s,it,out){const g=s.dg,e=aeAn(s)&&aeProbe(s,it);
- if(!e&&autoWeg(s,it)){g.life.items++;verkaufe(s,it);return;}
+function gibItem(s,it,out){const g=s.dg;
+ if(farmSellAn(s)&&dgPlatz(g)>=g.platz)farmSortiere(s);
+ const e=aeAn(s)&&aeProbe(s,it);
+ if(!g.farmSell&&!e&&autoWeg(s,it)){g.life.items++;verkaufe(s,it);return;}
  const alt=g.eq;g.inv.push(it);if(e)g.eq=eqIds(e);
  const viel=dgPlatz(g)-g.platz,l=viel>0?g.inv.filter(i=>verkaeuflich(s,i)):[],zu=Math.max(0,viel-l.length); // zu: so viele blieben auch nach dem Verkauf über dem Limit
  if(zu&&!e&&it.r<DCFG.wertvoll||zu>DCFG.reserve){g.inv.splice(g.inv.indexOf(it),1);g.eq=alt;if(!g.voll&&out)out.push({k:'dgVoll'});g.voll=1;return;}
- platzMachen(s,l,viel);g.life.items++;if(!zu)g.voll=0;dgVer++;if(e)aeNach(s);
+ platzMachen(s,l,viel);g.life.items++;if(!zu)g.voll=0;dgVer++;if(e)aeNach(s);if(g.farmSell)farmSortiere(s);
  if(out&&out.length<2000&&g.inv.includes(it))out.push({k:'dgItem',it,besser:!!e});} // was davon gemeldet wird, entscheidet die Oberfläche
 const eqIds=eq=>{const e={};for(const k in eq)if(eq[k])e[k]=typeof eq[k]==='object'?eq[k].id:eq[k];return e;};
 /* Jeder Wechsel der Ausrüstung läuft hier durch. Er verschiebt nur, verkauft also nie etwas. Abgelegtes darf in die Reserve;
@@ -220,18 +230,17 @@ function dgUpItem(s,id){const it=dgHat(s,id);if(!it||!dgItemUp(s,it))return fals
 /* ---- Werte der Figur ---- */
 const permZahl=(g,id)=>(g.perm[id]||[]).reduce((a,b)=>a+b,0),permWert=(g,id)=>PERM.find(p=>p.id===id).w*permZahl(g,id);
 const DUPI=Object.fromEntries([...DUPS].map(u=>[u.id,u])),DRUPI=Object.fromEntries(DRUP.map(u=>[u.id,u]));
-const runeWirkt=(g,r)=>Math.min(r.cap,g.runen[r.id]||0);
 /* Ab dieser Ascension wird Überschuss 1:1 zu Damage (10 Angriffe/s wie 5/s mit ×2, 130 % Crit Chance wie 100 % mit ×1,3)
    und Upgrades mit frei:1 gehen über ihr max hinaus. lv ist nur Schutz vor Überlauf. */
 const LIMIT={ab:6,lv:3000};
-const upZehn=(g,id)=>Math.pow(DUPI[id].zehn||1,Math.floor((g.up[id]||0)/10));
+const upMeil=(g,id)=>Math.pow(MEIL,(DUPI[id].meil||M2).filter(l=>(g.up[id]||0)>=l).length);
 function dgWerte(s,eq=s.dg.eq){const g=s.dg,i={},r={},u=k=>(DUPI[k].p||0)*(g.up[k]||0),f=k=>Math.pow(DUPI[k].f,g.up[k]||0),al=k=>Math.pow(DUPI[k].alle,g.up[k]||0);
- for(const k in DSTAT)i[k]=0;for(const k of['dmg','hp','def','as','coin','cc','cd','chest'])r[k]=k==='cc'||k==='cd'?0:1;
+ for(const k in DSTAT)i[k]=0;for(const k of['dmg','hp','def','as','coin','cc','cd','chest','gear'])r[k]=k==='cc'||k==='cd'?0:1;
  for(const sl in eq){const it=itemVon(s,eq[sl]);if(it)it.s.forEach((x,j)=>{i[x[0]]+=iWert(it,j);});}
- for(const d of DRUNE){const n=runeWirkt(g,d);if(n)for(const k in d.b)if(k==='cc'||k==='cd')r[k]+=d.b[k]*n;else r[k]*=1+d.b[k]*n;}
- const w={dmg:(DCFG.dmg*f('dmg')+i.fd)*(1+i.md)*al('dmg')*r.dmg,hp:(DCFG.hp*f('hp')+i.fh)*(1+i.mh)*al('hp')*r.hp,def:(DCFG.def*f('def')+i.ff)*(1+i.mf)*al('def')*r.def,
-  asRoh:(DCFG.as+u('as')+i.as)*(1+i.am)*r.as,ccRoh:DCFG.cc+u('cc')+i.cc+r.cc,cd:DCFG.cd+u('cd')+i.cd+r.cd,rs:1+u('rs')+i.rs,
-  coin:(1+u('coin')+i.co)*upZehn(g,'coin')*r.coin*(1+permWert(g,'coin')),gear:(1+u('gear'))*(1+permWert(g,'gear')),chest:(1+u('chest'))*r.chest*(1+permWert(g,'chest')),hits:1+permWert(g,'hits'),kills:1+permWert(g,'kills'),skip:Math.min(DCFG.skipMax,permWert(g,'stage'))};
+ for(const d of DRUNE){const n=g.runen[d.id];if(n)for(const[k,b,c]of d.b)if(k==='cc'||k==='cd')r[k]+=b*Math.min(c,n);else if(k in r)r[k]*=1+b*Math.min(c,n);}
+ const m=k=>upMeil(g,k),w={dmg:(DCFG.dmg*f('dmg')+i.fd)*(1+i.md)*al('dmg')*m('dmg')*r.dmg,hp:(DCFG.hp*f('hp')+i.fh)*(1+i.mh)*al('hp')*m('hp')*r.hp,def:(DCFG.def*f('def')+i.ff)*(1+i.mf)*al('def')*m('def')*r.def,
+  asRoh:(DCFG.as+u('as')+i.as)*(1+i.am)*m('as')*r.as,ccRoh:(DCFG.cc+u('cc')+i.cc+r.cc)*m('cc'),cd:(DCFG.cd+u('cd')+i.cd+r.cd)*m('cd'),rs:(1+u('rs')+i.rs)*m('rs'),
+  coin:(1+u('coin')+i.co)*m('coin')*r.coin*(1+permWert(g,'coin')),gear:(1+u('gear'))*m('gear')*r.gear*(1+permWert(g,'gear')),chest:(1+u('chest'))*m('chest')*r.chest*(1+permWert(g,'chest')),hits:1+permWert(g,'hits'),kills:1+permWert(g,'kills'),skip:Math.min(DCFG.skipMax,permWert(g,'stage'))};
  dgQuellen(s,(k,f)=>{if(k in w||k==='as')w[k==='as'?'asRoh':k]*=f;},eq);w.i=i;w.r=r;
  w.as=Math.min(DCFG.asMax,w.asRoh);w.cc=Math.min(DCFG.ccMax,w.ccRoh);w.limit=s.asc>=LIMIT.ab?Math.max(1,w.asRoh/DCFG.asMax)*(1+Math.max(0,w.ccRoh-DCFG.ccMax)):1;w.dmg*=w.limit;w.dps=w.dmg*w.as*w.hits*(1+w.cc*(w.cd-1));w.respawn=Math.max(DCFG.respawnMin,DCFG.respawn/w.rs);return w;}
 const dgW=s=>{if(!dW||dWs!==s.dg){dW=dgWerte(s);dWs=s.dg;}return dW;};
@@ -254,6 +263,20 @@ const dgUpKauf=(s,u)=>!dgVollUp(s,u)&&s.dg.coins>=lvCost(u,s.dg.up[u.id]||0);
 function dgBuy(s,id){const u=DUPI[id];if(!u||!dgUpKauf(s,u))return false;const l=s.dg.up[id]||0;s.dg.coins-=lvCost(u,l);s.dg.up[id]=l+1;dgNeu();return true;}
 const dgRupKauf=(s,u)=>(s.dg.rup[u.id]||0)<u.max&&s.dg.gems>=lvCost(u,s.dg.rup[u.id]||0);
 function dgBuyR(s,id){const u=DRUPI[id];if(!u||!dgRupKauf(s,u))return false;const l=s.dg.rup[id]||0;s.dg.gems-=lvCost(u,l);s.dg.rup[id]=l+1;return true;}
+
+/* ---- Auto Upgrade und Auto Level (ab Ascension 6) ---- einmal je Sekunde, in jedem Menü und offline
+   g.au: {an, aus: abgeschaltete Upgrades}. Immer das billigste zuerst, so bleibt keine Art liegen.
+   g.al: {an, ant: höchstens so viel Prozent der neuen Coins, topf: davon noch frei}. Nur Getragenes, das höchstens DAUTO.alt Stages unter der höchsten gefallen ist.
+   Auto Upgrade lässt den Topf stehen. Reicht er für nichts, ist er kleiner als der billigste Preis, es wird also nie viel zurückgehalten. */
+const DAUTO={ab:6,alt:25,ant:[10,25,50,100]};
+let dauZ=0;
+const alItems=s=>Object.values(s.dg.eq).map(id=>dgHat(s,id)).filter(it=>it&&it.u<iMax(it)&&it.l0>=s.dg.max-DAUTO.alt);
+function dgAutoStep(s,dt){const g=s.dg;dauZ+=dt;if(dauZ<1)return;dauZ=0;if(!g.au.an&&!g.al.an||s.asc<DAUTO.ab||g.ar||!autosFrei(s))return;
+ if(g.al.an){const l=alItems(s);let topf=Math.min(g.al.topf,g.coins);
+  for(;;){let b=null,c=Infinity;for(const it of l)if(it.u<iMax(it)){const p=iPreis(it);if(p<c){c=p;b=it;}}if(!b){topf=0;break;}if(c>topf)break;topf-=c;g.coins-=c;b.u++;dgNeu();}
+  g.al.topf=topf;}
+ if(g.au.an)for(let n=0;n<500;n++){let b=null,c=Infinity;for(const u of DUPS){if(g.au.aus[u.id]||dgVollUp(s,u))continue;const p=lvCost(u,g.up[u.id]||0);if(p<c){c=p;b=u;}}
+  if(!b||c>g.coins-(g.al.an?g.al.topf:0)||!dgBuy(s,b.id))break;}}
 
 /* ---- Kampf ---- */
 const istBoss=st=>st%DCFG.bossAlle===0,stufeKraft=st=>DCFG.kraft*wuchs('kraft',st);
@@ -325,7 +348,7 @@ function farmSumme(g){const da=farm.g===g,t=Math.max(1,Math.min(60,da?farm.z:0))
  return{t,kills:sum(1)/t,gegner,verkauf,wert,gesamt:plus(gegner,verkauf),bonus:gegner>0?verkauf/gegner:0,wertBonus:gegner>0?wert/gegner:0,gear:sum(3)*m,chests:sum(4)*m};}
 function dgStep(s,dt,out){
  farmUhr(s.dg,dt);
- dgRollen(s,dt,out);eAutoStep(s,dt,out);aufStep(s,dt,out);if(s.dg.ar){arenaStep(s,dt,out);return;}
+ dgRollen(s,dt,out);eAutoStep(s,dt,out);aufStep(s,dt,out);dgAutoStep(s,dt);if(s.dg.ar){arenaStep(s,dt,out);return;}
  const g=s.dg;if(!g.kampf)g.kampf=neuKampf(s);let rest=dt,schutzZ=0;
  while(rest>1e-9&&schutzZ++<500){const k=g.kampf,w=dgW(s);k.hp=Math.min(k.hp,w.hp);k.tS=Math.min(k.tS,1/w.as);
   if(k.re>0){const t=Math.min(k.re,rest);k.re-=t;rest-=t;k.hp=Math.min(w.hp,k.hp+w.hp*DCFG.regen*t);if(k.re<=1e-9){const f=feind(g.stufe);k.re=k.z=k.h=0;k.f=k.fx=f.hp*(spawnData(g).v===4?2:1);k.tS=Math.min(k.tS,1/w.as);k.tF=DCFG.feindTakt;}continue;}

@@ -14,7 +14,7 @@ assert spiel.endswith(ende)
 rumpf = spiel[:-len(ende)] + '\n'
 NEULADEN = """if(!sessionStorage.r){sessionStorage.r=1;s=newState();s.winters=1;s.max[2]=50;s.st[1]=123;s.autoAus={k2:1};s.mode='runes';save();const o=JSON.parse(localStorage.getItem(KEY));o.last-=50000;dead=true;localStorage.setItem(KEY,JSON.stringify(o));location.reload();}
 else setTimeout(()=>fetch('/r',{method:'POST',body:(s.st[1]===123&&tab==='runen'&&s.rolls>60&&s.autoAus.k2?'OK':'FEHLER')+' Neuladen behaelt Stand, Modus und Automation'}),500);"""
-VOLL = """{const n=newState();n.asc=3;n.winters=90;n.st=[3.2e29,4e17,2e10,3e6,900];n.max=[...n.st];n.presses=9000;n.rolls=1e9;TREE.forEach(t=>n.tree[t.id]=1);n.frost=4e19;n.credits=7e11;n.dust=2e18;n.life.dust=9e18;n.mine.d=44;n.mine.at=44;n.trans=5e5;POOLS.forEach((p,i)=>p.runes.forEach((r,j)=>{if(i<3||j<4){n.runes[i+'_'+j]=r[4]*(j<4?60:1);n.disc[i+'_'+j]=1;}}));s=mergeState(n);}"""
+VOLL = """{const n=newState();n.asc=3;n.winters=90;n.st=[3.2e29,4e17,2e10,3e6,900];n.max=[...n.st];n.presses=9000;n.rolls=1e9;TREE.forEach(t=>n.tree[t.id]=1);n.frost=4e19;n.credits=7e11;n.dust=2e18;n.life.dust=9e18;n.mine.d=44;n.mine.at=44;n.trans=5e5;POOLS.forEach((p,i)=>p.runes.forEach((r,j)=>{if(i<3||j<4){n.runes[i+'_'+j]=r.cap*(j<4?60:1);n.disc[i+'_'+j]=1;}}));s=mergeState(n);}"""
 
 VIER = VOLL + "s.asc=4;s.mine.d=s.mine.at=330;E=compute(s);fillGrid(s);[9e5,4e5,2e5,8e4,3e4,9e3,3e3,900,300,90,40,12,8,5,2].forEach((n,i)=>s.index[i]=n);s.index.s=700;"
 DG = VOLL + "s.asc=5;{const g=s.dg;g.max=48;g.stufe=48;g.coins=5e6;g.gems=4200;g.chests=[34,12,3,1,0];g.up={dmg:22,hp:18,def:15,as:6,cc:4,coin:5};g.runen={soldier:812,guardian:600,steel:300,swift:120,hunter:44,assassin:20,berserker:6,treasure:2,monarch:1};g.perm={coin:[1,1,0,0,0],hits:[1,0,0,0,0]};g.arena.best=4.2e5;for(let i=0;i<40;i++)gibItem(s,dgItem(s,30+i%19),null);['WAFFE','helm','brust','hose','stiefel','ring','amulett','schild'].forEach((t,i)=>{if(t!=='schild'||'WAFFE'==='sw1')g.eq[DTYP[t].slot]=(it=>(g.inv.push(it),it.id))(dgItem(s,48,t,2+i%5));});dgNeu();dgStep(s,3.1,null);dgAuswahl=g.inv[4].id;}"
@@ -81,6 +81,8 @@ if sys.argv[1:2] == ['bilder']:
         ('kampf6', DG1 + "s.asc=6;s.dg.stufe=48;s.dg.farm=1;s.dg.ziel=48;dgTod(s);dgSeite='battle';", "'dungeon'"),
         ('asc6', DG1 + "s.dg.max=700;s.ascPP=4e29;", "'asc'"),
         ('cond', DG1 + "s.dust=3e28;s.cond=40;s.condDust=2e26;s.condN=3;rsicht='cond';", "'runen'"),
+        ('runen6', DG1 + "s.asc=6;s.pools=[2,4];sicht=4;POOLS.forEach((p,i)=>p.runes.forEach((r,j)=>{s.runes[i+'_'+j]=Math.ceil(r.cap*[9,2,.6][j%3]);s.disc[i+'_'+j]=1;}));gewaehlt[4]='4_6';s.st[2]=1e9;s.trans=3;", "'runen'"),
+        ('yin', DG1 + "s.asc=6;s.yy.rang=12;s.yy.geld=[3e20,8e19];s.yy.kopien=[[9e3,8e3,4e3,900,70,8,2,1,0],[900,200,90,40,20,4,1,1,1]];s.yy.roll=1;yyPage=3;yyPack=1;yyPick=7;", "'yin'"),
         ('auto', DG1 + "s.dg.life.kills=1.2e4;s.dg.ae={an:1,art:'eigen',w:{dps:2,hp:1}};s.dg.verk=[1,1,0,0,0,0,0];dgSeite='gear';gSicht='auto';", "'dungeon'"), ('idx', VIER + "s.life.ores=1e5;msicht='index';", "'grube'"))]
     if len(sys.argv) > 2: jobs = [j for j in jobs + neu if any(j[0].startswith(a) for a in sys.argv[2:])]
     else: jobs += neu

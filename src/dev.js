@@ -113,17 +113,17 @@ if(DEV_CFG.aktiv)DEV=(()=>{
   frei:['Frei',()=>reihe(knopf('Alle Menüs','alleMenues'),knopf('Alle Runen-Pools','pools','',TEST.pools))
    +teil('Einzeln',FREI.map(([id,n,ist])=>zeile(n,ist()?'frei':'zu',knopf(ist()?'Zurücksetzen':'Freischalten','frei',id))).join(''),'<p>Zurücksetzen nimmt im Baum alles mit, was davon abhängt.</p>')
    +teil('Automatisierungen',reihe(knopf('Alle an','autosAn'),knopf('Alle aus','autosAus',''),`<i>${TEST.autosAus?'angehalten':'laufen, wenn gekauft'}</i>`))],
-  runen:['Runen',()=>`<label>Rune<select id="dv-rune">${alleRunen().map(id=>`<option value="${id}">${runeDef(id)[0]} (${id==='secret'?'geheim':'1/'+kurz(runeDef(id)[1])})</option>`).join('')}</select></label>`
+  runen:['Runen',()=>`<label>Rune<select id="dv-rune">${alleRunen().map(id=>`<option value="${id}">${runeDef(id).n} (${id==='secret'?'geheim':'1/'+kurz(runeDef(id).x)})</option>`).join('')}</select></label>`
    +feld('anzahl','Anzahl','1')+reihe(knopf('Hinzufügen','runeGib'),knopf('Voll','runeVoll'),knopf('Zurücksetzen','runeWeg'),knopf('Beim nächsten Roll','drop'))
-   +(TEST.drop.length?`<p>Wartet auf den nächsten Roll: ${TEST.drop.map(id=>runeDef(id)[0]).join(', ')}</p>`:'')
+   +(TEST.drop.length?`<p>Wartet auf den nächsten Roll: ${TEST.drop.map(id=>runeDef(id).n).join(', ')}</p>`:'')
    +teil('Alle Runen',reihe(knopf('Je 1','runenJe1'),knopf('Alle voll','runenVoll'),knopf('Alle weg','runenWeg')))
-   +teil('Seltener Drop, als wäre es der erste',reihe(...alleRunen().filter(id=>runeDef(id)[1]>=1e5).map(id=>knopf(runeDef(id)[0],'selten',id))))
+   +teil('Seltener Drop, als wäre es der erste',reihe(...alleRunen().filter(id=>runeDef(id).x>=1e5).map(id=>knopf(runeDef(id).n,'selten',id))))
    +teil('Zusatzfaktoren',feld('luck','Luck ×','1'),feld('speed','Speed ×','1'),feld('bulk','Bulk ×','1'),reihe(knopf('Anwenden','faktoren'),knopf('Aufheben','faktorenWeg')),`<p>Aktuell Luck ×${mal(E.luck)}, Speed ${mal(E.speed)}/s, Bulk ×${mal(E.bulk)}</p>`)
    +teil('Sofort rollen',feld('rolls','Rolls','1e6'),reihe(knopf('Rollen','rollen')))
    +teil('Rune Upgrades',reihe(knopf('Alle MAX','dustMax'),knopf('Dust und Upgrades weg','sysWeg','dust')),DUSTUP.map(u=>zeile(u.n,`${s.dustUp[u.id]||0}/${u.max}`,knopf('−','dustMinus',u.id),knopf('+','dustPlus',u.id))).join(''))],
   asc:['Ascension',()=>`<p>Ascension ${s.asc}, ${ascBereit(s)?'Voraussetzungen erfüllt':'Voraussetzungen offen'}</p>`+teil('Level setzen, ohne Reset',reihe(...[0,...ASC.map((_,i)=>i+1)].map(i=>knopf(String(i),'ascLevel',i,s.asc===i))))
    +teil('Reset',reihe(knopf('Voraussetzungen erfüllen','ascFrei'),knopf('Ascension ausführen','ascGeht'),knopf('Nur Reset, gleiches Level','ascReset')))
-   +teil('Rune Retention',reihe(knopf('Testrunen geben und zurücksetzen','retTest')),`<p>${s.asc>=RETENTION.ab?'Bleiben beim nächsten Reset: '+(Object.keys(s.runes).filter(id=>bleibt(s,id)).map(id=>runeDef(id)[0]).join(', ')||'keine'):'Aktiv ab Ascension '+RETENTION.ab+'. Der Test setzt das Level darauf.'}</p>`)
+   +teil('Rune Retention',reihe(knopf('Testrunen geben und zurücksetzen','retTest')),`<p>${s.asc>=RETENTION.ab?'Bleiben beim nächsten Reset: '+(Object.keys(s.runes).filter(id=>bleibt(s,id)).map(id=>runeDef(id).n).join(', ')||'keine'):'Aktiv ab Ascension '+RETENTION.ab+'. Der Test setzt das Level darauf.'}</p>`)
    +teil('Challenges',CHAL.map(c=>zeile(c.n,`${s.chalDone[c.id]||0}/${c.ziel.length}`,knopf('−','chalMinus',c.id),knopf('+','chalPlus',c.id))).join(''))
    +teil('Einzelne Systeme zurücksetzen',reihe(...Object.keys(SYSTEME).map(k=>knopf(SYSTEME[k][0],'sysWeg',k))))],
   ach:['Erfolge',()=>reihe(knopf('Alle nächsten erfüllen','achAlleErf'),knopf('Alles abgeholt','achAlle'),knopf('Zurücksetzen','sysWeg','ach'))
@@ -185,16 +185,16 @@ if(DEV_CFG.aktiv)DEV=(()=>{
   stat(v){stat=v;},plus(v){setze(stat,plus(lies(stat),+v));},setzen(){setze(stat,wert('wert'));},addieren(){setze(stat,plus(lies(stat),wert('wert')));},malnehmen(){setze(stat,lies(stat)*wert('wert'));},null(){setze(stat,0);},alleNull(){for(const k of[...STATS.keys(),...EXTRA.map(x=>x[0])])setze(k,0);},
   alleMenues(){for(const f of FREI.slice(0,2))f[3](true);gibTree('f6');gibTree('f10');s.presses=Math.max(s.presses,10);},
   pools(){TEST.pools=!TEST.pools;s.pools=s.pools.filter(p=>U.pool(s,p));if(!s.pools.length)s.pools=[0];},
-  ascLevel(v){setzeAsc(+v);},ascFrei(){const a=ASC[s.asc];if(!a)throw Error('Höchste Ascension erreicht.');gibTree('f6');if(a.stage){s.dg.max=Math.max(s.dg.max,a.stage);s.ascPP=Math.max(s.ascPP,a.pp);return;}s.ascPP=Math.max(s.ascPP,a.pp);s.mine.d=Math.max(s.mine.d,a.tiefe);},
+  ascLevel(v){setzeAsc(+v);},ascFrei(){const a=ASC[s.asc];if(!a)throw Error('Höchste Ascension erreicht.');gibTree('f6');if(a.stage){s.dg.max=Math.max(s.dg.max,a.stage);if(a.dao)s.yy.rang=Math.max(s.yy.rang,a.dao);s.ascPP=Math.max(s.ascPP,a.pp);return;}s.ascPP=Math.max(s.ascPP,a.pp);s.mine.d=Math.max(s.mine.d,a.tiefe);},
   ascGeht(){if(!ascend(s))throw Error('Die Voraussetzungen fehlen noch.');setzeStand(s);toast(`Ascension ${s.asc}`);},ascReset(){ascReset(s);setzeStand(s);},
   retTest(){s.asc=Math.max(s.asc,RETENTION.ab);const probe=['0_0','0_6','2_6','4_6'],vor=s.dust;for(const id of probe)s.runes[id]=runeCap(s,id)+5;const soll=probe.filter(id=>bleibt(s,id));ascReset(s);setzeStand(s);
-   const ok=probe.every(id=>!!s.runes[id]===soll.includes(id))&&s.dust===0;toast(`${ok?'OK':'FEHLER'}: behalten ${soll.map(id=>runeDef(id)[0]).join(', ')}; Dust ${kurz(vor)} zu ${kurz(s.dust)}`);},
+   const ok=probe.every(id=>!!s.runes[id]===soll.includes(id))&&s.dust===0;toast(`${ok?'OK':'FEHLER'}: behalten ${soll.map(id=>runeDef(id).n).join(', ')}; Dust ${kurz(vor)} zu ${kurz(s.dust)}`);},
   chalPlus(id){s.chalDone[id]=Math.min(CHAL.find(c=>c.id===id).ziel.length,(s.chalDone[id]||0)+1);if(s.chal&&s.chal.id===id)s.chal=null;},chalMinus(id){if((s.chalDone[id]||0)>1)s.chalDone[id]--;else delete s.chalDone[id];},
   sysWeg(k){const n=newState();for(const f of SYSTEME[k][1])s[f]=n[f];E=compute(s);},
   achErf(id){achErfuellen(ACH.find(a=>a.id===id));},achHol(id){if(!achHol(s,id))throw Error('Meilenstein noch nicht erreicht.');},achAlleErf(){ACH.forEach(achErfuellen);},achAlle,
   dustMax,dustPlus(id){s.dustUp[id]=Math.min(DUP[id].max,(s.dustUp[id]||0)+1);},dustMinus(id){if((s.dustUp[id]||0)>1)s.dustUp[id]--;else delete s.dustUp[id];},frei(id){const f=FREI.find(f=>f[0]===id);f[3](!f[2]());},
   autosAn(){for(const x of STATS)if(x.auto)gibTree(x.auto);TEST.autosAus=false;},autosAus(){TEST.autosAus=true;},
-  runeGib(){const id=runeAus(),n=Math.floor(wert('anzahl')),out=[],d=s.dust;gibRune(s,id,n,out);melde(out);toast(`${runeDef(id)[0]}: ${kurz(s.runes[id]||0)} Kopien, ${kurz(Math.min(s.runes[id]||0,runeCap(s,id)))} / ${kurz(runeCap(s,id))} effektiv, +${kurz(s.dust-d)} Dust`);},
+  runeGib(){const id=runeAus(),n=Math.floor(wert('anzahl')),out=[],d=s.dust;gibRune(s,id,n,out);melde(out);toast(`${runeDef(id).n}: ${kurz(s.runes[id]||0)} Kopien, ${kurz(Math.min(s.runes[id]||0,runeCap(s,id)))} / ${kurz(runeCap(s,id))} effektiv, +${kurz(s.dust-d)} Dust`);},
   runeVoll(){runeVoll(runeAus());},runeWeg(){delete s.runes[runeAus()];},
   drop(){TEST.drop.push(runeAus());},selten(id){delete s.runes[id];delete s.disc[id];const out=[];gibRune(s,id,1,out);melde(out);},
   runenJe1(){const out=[];for(const id of alleRunen())gibRune(s,id,1,out);feed=[];},runenVoll:runenMax,runenWeg(){s.runes={};s.fusion={};feed=[];},
@@ -215,7 +215,7 @@ if(DEV_CFG.aktiv)DEV=(()=>{
   dgPermPlus(id){const l=s.dg.perm[id]||(s.dg.perm[id]=CHEST.map(()=>0)),i=l.indexOf(0);if(i>=0)l[i]=1;},dgPermMinus(id){const l=s.dg.perm[id],i=l?l.lastIndexOf(1):-1;if(i>=0)l[i]=0;},
   dgRuneGib(){const id=$('#dv-dgrune').value;s.dg.runen[id]=plus(s.dg.runen[id]||0,Math.floor(wert('dgrn')));},dgRunenVoll(){for(const x of DRALLE)s.dg.runen[x.id]=Math.max(x.cap,s.dg.runen[x.id]||0);},dgRunenWeg(){s.dg.runen={};},
   dgRolls(){const v={...s.dg.runen},n=Math.floor(wert('dgrolls')),p=drChancen(s.dg),vor=s.dg.life.rolls;drRoll(s,n);const g=s.dg.life.rolls-vor;vertDR='<p>Gewürfelt / angezeigt</p>'+dgPack(s.dg).runen.map((x,i)=>zeile(x.n,`${pz(((s.dg.runen[x.id]||0)-(v[x.id]||0))/g)} / ${pz(p[i])}`)).join('');},
-  dgTok(){s.dg.tok=plus(s.dg.tok,wert('rbn'));},dgRb(){const g=s.dg;g.rb=Math.min(RB.max,Math.floor(wert('rbn')));g.rek=Math.max(g.rek,g.max);dgNeu();},dgRbReif(){if(s.asc<6)setzeAsc(6);s.dg.max=Math.max(s.dg.max,rbStage(s.dg));dgNeu();},
+  dgTok(){s.dg.tok=plus(s.dg.tok,wert('rbn'));},dgRb(){const g=s.dg;g.rb=Math.min(RB.max,Math.floor(wert('rbn')));g.rek=Math.max(g.rek,g.max);dgNeu();},dgRbReif(){if(s.asc<RB.asc)setzeAsc(RB.asc);s.dg.max=Math.max(s.dg.max,rbStage(s.dg));dgNeu();},
   dgBesti(){const b=s.dg.best;b.c=b.c.map((n,i)=>Math.max(n,i%6===5?250:1e4));b.v=b.v.map((n,i)=>i?Math.max(n,1e3):0);bestRechne(b);dgNeu();},dgSto(){for(const t in ENCH)for(const r of[5,6,7])eLager(s.dg,t,r);},
   dgKills(){s.dg.life.kills=wert('mkills');},mOres(){s.life.ores=wert('mkills');},
   dgScore(){s.dg.arena.best=wert('dgscore');},dgArenaNun(){const out=[];if(s.dg.ar)arenaEnde(s,out);arenaStart(s,wert('dgdiff'));arenaStep(s,31,out);melde(out);},dgVoll,
