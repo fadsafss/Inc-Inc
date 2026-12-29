@@ -5,19 +5,20 @@
    ========================================================================== */
 /* werte: [Schlüssel, Preis der ersten Einheit, Faktor je Einheit bis 10, Faktor danach]. weg: true = beim Kauf auf 0 wie bei jedem Button,
    'preis' = nur der Preis geht ab (Transcendence ist auch Währung der Void Runes), false = wird nur verlangt.
+   max: Cash stößt zuerst an die Zahlengrenze des Spiels (1e300). Sein Preis bleibt deshalb bei max stehen, die übrigen Werte steigen weiter.
    Singularity entsteht nur durch Fusion. Sie wird deshalb nicht verbraucht, und ab Ascension 8 geht Fusion über Stufe 10 hinaus weiter. */
 const ETERNITY={ab:8,n:'Eternity',basis:2,bulkAb:10,bulkExp:.64,grenze:1e290,
- werte:[{k:'sing',erst:1e8,f:1.6,f2:1.6,weg:false},{k:'trans',erst:1e48,f:2,f2:2,weg:'preis'},
-  {k:4,erst:1e55,f:2.1,f2:2.1,weg:true},{k:3,erst:1e66,f:2.6,f2:2.6,weg:true},{k:2,erst:1e74,f:2.9,f2:2.9,weg:true},{k:1,erst:1e114,f:3.7,f2:3.7,weg:true},{k:0,erst:1e205,f:7.4,f2:7.4,weg:true}]};
+ werte:[{k:'sing',erst:2e23,f:2,f2:2.1,weg:false},{k:'trans',erst:2e74,f:2.2,f2:2.3,weg:'preis'},
+  {k:4,erst:2e85,f:4,f2:3.9,weg:true},{k:3,erst:1e95,f:4,f2:3.9,weg:true},{k:2,erst:1e103,f:4,f2:3.9,weg:true},{k:1,erst:1e154,f:4,f2:3.9,weg:true},{k:0,erst:1e277,f:7,f2:3,weg:true,max:1e290}]};
 const ewName=k=>typeof k==='number'?STATS[k].n:KEYTXT[k];
 const ewHat=(s,k)=>typeof k==='number'?s.st[k]:s[k];
 /* Preis der Einheit n+1 */
-const ewPreis=(w,n)=>w.erst*Math.pow(w.f,Math.min(n,ETERNITY.bulkAb))*Math.pow(w.f2,Math.max(0,n-ETERNITY.bulkAb));
+const ewRoh=(w,n)=>w.erst*Math.pow(w.f,Math.min(n,ETERNITY.bulkAb))*Math.pow(w.f2,Math.max(0,n-ETERNITY.bulkAb)),ewPreis=(w,n)=>Math.min(w.max||Infinity,ewRoh(w,n));
 /* Letzte Einheit, die sich noch genau rechnen lässt: Darüber lägen Preis oder Gewinn an der Zahlengrenze. Der Kauf endet dort, statt etwas zu verschenken. */
-const ewEnde=()=>{let n=0;while(n<2000&&ETERNITY.werte.every(w=>ewPreis(w,n)<ETERNITY.grenze))n++;return n;};
+const ewEnde=()=>{let n=0;while(n<2000&&ETERNITY.werte.every(w=>w.max||ewRoh(w,n)<ETERNITY.grenze))n++;return n;};
 let ewMax=null;const ewGrenze=()=>ewMax===null?ewMax=ewEnde():ewMax;
 /* Summe der Preise von m Einheiten nach n. Geometrische Reihe, höchstens zwei Stücke */
-function ewSumme(w,n,m){const teil=(a,f,c)=>c<=0?0:Math.abs(f-1)<1e-12?a*c:a*(Math.pow(f,c)-1)/(f-1),x=Math.max(0,Math.min(m,ETERNITY.bulkAb-n));return teil(ewPreis(w,n),w.f,x)+teil(ewPreis(w,n+x),w.f2,m-x);}
+function ewSumme(w,n,m){const teil=(a,f,c)=>c<=0?0:Math.abs(f-1)<1e-12?a*c:a*(Math.pow(f,c)-1)/(f-1),x=Math.max(0,Math.min(m,ETERNITY.bulkAb-n));return Math.min(w.max||Infinity,teil(ewRoh(w,n),w.f,x)+teil(ewRoh(w,n+x),w.f2,m-x));}
 const ewReicht=(s,m)=>ETERNITY.werte.every(w=>ewHat(s,w.k)>=ewSumme(w,s.ewig,m)*(1-1e-9));
 /* Voll bezahlbare Einheiten, gesucht mit Halbierung statt einzeln */
 function ewBezahlbar(s){if(s.asc<ETERNITY.ab||s.chal)return 0;let a=0,b=Math.max(0,ewGrenze()-s.ewig);while(a<b){const m=Math.ceil((a+b)/2);if(ewReicht(s,m))a=m;else b=m-1;}return a;}

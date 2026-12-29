@@ -9,7 +9,7 @@ function spaetSpieler(s,J,o={}){
   if(g.rb!==rb){S.rb.push([g.rb,Math.round(s.t),Math.round(s.t-t0),Math.round((tAlt||s.t)-t0),+(dps.reduce((a,b)=>a+b,0)/Math.max(1,dps.length)).toFixed(1),+(ehpS.reduce((a,b)=>a+b,0)/Math.max(1,ehpS.length)).toFixed(1),g.life.kills-k0,g.life.tode-tode]);
    rb=g.rb;t0=s.t;tAlt=0;k0=g.life.kills;tode=g.life.tode;dps=[];ehpS=[];rek=g.rek;}
   if(!tAlt&&g.max>=rek)tAlt=s.t;
-  if(s.t>=wN){wN=s.t+1800;const l=x=>+Math.log10(1+x).toFixed(1);S.werte.push([Math.round(s.t),s.asc,l(s.ascPP),l(s.sing),l(s.trans),...s.max.map(l).reverse(),l(E.luck),l(E.rps),s.ewig,l(E.sing)]);}
+  if(s.t>=wN){wN=s.t+(o.takt8||1800);const l=x=>+Math.log10(1+x).toFixed(1);S.werte.push([Math.round(s.t),s.asc,l(s.ascPP),l(s.sing),l(s.trans),...s.max.map(l).reverse(),l(E.luck),l(E.rps),s.ewig,l(E.sing)]);}
   if(s.t-letzt>=30){letzt=s.t;const w=dgW(s);dps.push(Math.log10(w.dps));ehpS.push(Math.log10(ehp(w,stufeKraft(g.max))));
    for(const id in s.neu)if(!S.neu[id])S.neu[id]=Math.round(s.t);for(const id in s.yy.tree)if(!S.tree[id])S.tree[id]=Math.round(s.t);
    if(s.yy.rang!==rang){rang=s.yy.rang;S.dao[rang]=Math.round(s.t);}
