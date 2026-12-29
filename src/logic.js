@@ -274,7 +274,7 @@ const ASC=[
   neu:['Yin & Yang','Enchantments, Enchant Stones und Storage','Auto Upgrade und Auto Level im Dungeon','Attack Speed über 5/s wird zu Damage','Crit Chance über 100 % wird zu Damage','Base Damage, Health und Defense ohne Level-Grenze','Stats, Runen, Mine und Upgrades bleiben']},
  {n:'Dungeon Rebirth',weich:true,stage:1000,dao:15,pp:4e87,boni:{},
   neu:['Dungeon Rebirth','Relic Runes ab dem ersten Dungeon Rebirth','Zwei neue seltene Runen in jedem Pack','Der Dungeon läuft weiter, nichts wird zurückgesetzt']},
- {n:'Eternity',weich:true,rb:20,dao:20,runen:true,pp:1e137,boni:{},
+ {n:'Eternity',weich:true,rb:20,dao:20,runen:true,pp:1e135,boni:{},
   neu:['Neuer Wert: Eternity','Rune Fusion geht über Stufe 10 hinaus','Nichts wird zurückgesetzt']}
 ];
 /* Ab dieser Ascension behält ein Ascension-Reset seltene Runen. Welche: POOLS[].halten oder h:true/false an der Rune */

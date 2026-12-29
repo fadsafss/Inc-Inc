@@ -10,7 +10,7 @@ Auf `rune-rework-balancing` gilt SV 6. Für diesen Auftrag immer den aktuellen K
 
 - Ascension 6 braucht Stage 250 und 6e61 PP seit Ascension 5. Nur die bestätigte Ascension ruft `dgAscReset` auf. Beim Laden niemals einen Reset nachholen.
 - Ascension 7 braucht Stage 1.000, Dao 15 und 4e87 PP. Der Dungeon läuft weiter. Rebirth bleibt für alte Stände mit mindestens einem Rebirth zugänglich.
-- **Ascension 8** braucht Dungeon Rebirth 20, Dao 20, alle 18 neuen Runen und 1e137 PP. Sie setzt nichts zurück und schaltet Eternity frei. Regeln, Tabellen und Messungen ab Dao 15 stehen in `LATE-GAME-BALANCING.md`.
+- **Ascension 8** braucht Dungeon Rebirth 20, Dao 20, alle 18 neuen Runen und 1e135 PP. Sie setzt nichts zurück und schaltet Eternity frei. Regeln, Tabellen und Messungen ab Dao 15 stehen in `LATE-GAME-BALANCING.md`.
 - Die zehn neuen seltenen Runen im Hauptspiel gibt es nur aus bezahlten Rolls im Runes-Menü, nie aus Geoden oder Erzen. Die Mine darf kein Wartepunkt für Ascensions sein (Wunsch des Nutzers vom 29.12.2026).
 - Festgelegt vom Nutzer: Rebirth bis 41, Auto Rebirth ab 10 und Stopp bei 20, Rebirth 20 nur Platzhalter, kostenloser Enchantment-Transfer, keine Rune oder Weapon Pity, Multi-Stage höchstens 10 mit einer Loot-Auszahlung, die ersten zehn Eternity einzeln.
 - Auto Upgrade und Auto Level ab Ascension 6 auch offline prüfen. Keine doppelte Anwendung der Coin-Meilensteine.

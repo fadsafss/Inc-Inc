@@ -8,8 +8,8 @@
    max: Cash stößt zuerst an die Zahlengrenze des Spiels (1e300). Sein Preis bleibt deshalb bei max stehen, die übrigen Werte steigen weiter.
    Singularity entsteht nur durch Fusion. Sie wird deshalb nicht verbraucht, und ab Ascension 8 geht Fusion über Stufe 10 hinaus weiter. */
 const ETERNITY={ab:8,n:'Eternity',basis:2,bulkAb:10,bulkExp:.64,grenze:1e290,
- werte:[{k:'sing',erst:2e23,f:2,f2:2.1,weg:false},{k:'trans',erst:2e74,f:2.2,f2:2.3,weg:'preis'},
-  {k:4,erst:2e85,f:4,f2:3.9,weg:true},{k:3,erst:1e95,f:4,f2:3.9,weg:true},{k:2,erst:1e103,f:4,f2:3.9,weg:true},{k:1,erst:1e154,f:4,f2:3.9,weg:true},{k:0,erst:1e277,f:7,f2:3,weg:true,max:1e290}]};
+ werte:[{k:'sing',erst:1e23,f:2,f2:2.1,weg:false},{k:'trans',erst:1e73,f:2.2,f2:2.3,weg:'preis'},
+  {k:4,erst:2e83,f:4,f2:3.9,weg:true},{k:3,erst:1e93,f:4,f2:3.9,weg:true},{k:2,erst:1e101,f:4,f2:3.9,weg:true},{k:1,erst:1e152,f:4,f2:3.9,weg:true},{k:0,erst:1e273,f:7,f2:3,weg:true,max:1e290}]};
 const ewName=k=>typeof k==='number'?STATS[k].n:KEYTXT[k];
 const ewHat=(s,k)=>typeof k==='number'?s.st[k]:s[k];
 /* Preis der Einheit n+1 */

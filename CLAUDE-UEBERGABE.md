@@ -34,7 +34,7 @@ Die beiden Commits markieren den Spielcode. Spätere Doku-Commits sind normal. I
 |---|---|---|
 | A5 → A6 | Dungeon Stage 250 und 6e61 PP seit A5 | Bestätigter Aufstieg setzt den Dungeon-Lauf zurück. Damage und Health jeweils ×1,10, Coins ×1,15. Auto Upgrade, Auto Level, Enchantments und Yin & Yang werden frei. |
 | A6 → A7 | Stage 1.000, Dao 15 und 4e87 PP seit A6 | Kein Laufreset. Dungeon Rebirth wird frei. Alte Spieler mit Rebirth behalten Zugriff über rbFrei. |
-| A7 → A8 | Dungeon Rebirth 20, Dao 20, alle 18 neuen Runen und 1e137 PP seit A7 | Kein Reset. Eternity wird frei. |
+| A7 → A8 | Dungeon Rebirth 20, Dao 20, alle 18 neuen Runen und 1e135 PP seit A7 | Kein Reset. Eternity wird frei. |
 
 - A6 beginnt den neuen Lauf wieder bei Stage 1. Die genaue Reset-Grenze steht in DG_LAUF und dgAscReset in src/ausbau.js. Niemals einen Reset beim Laden nachholen. Bereits erreichte Stages, Equipment und Rebirths alter Saves schützen.
 - Auto Level berücksichtigt getragene Items bis 25 Stages Rückstand und nutzt 10/25/50/100 % neuer Coins gemäß Auswahl. Coin-Upgrades erhalten ×1,25 bei Level 10 und 20. Der Coin Multiplier erhält seinen Bonus alle zehn Level genau einmal.
