@@ -23,7 +23,7 @@ const DCFG={ab:5,
  skipMax:10};                              // Multi-Stage überspringt nie mehr als so viele Stufen auf einmal
 /* Wachstum je Stufe als Faktor, gültig ab der genannten Stufe. Items wachsen mit itemW (6,5 %) je Level:
    Gegner müssen auf Dauer nah daran bleiben, sonst entsteht eine Wand. Hinter der letzten Zeile geht es endlos so weiter. */
-const WEG={hp:[[1,1.116],[100,1.113],[250,1.0912],[350,1.081],[500,1.08]],sd:[[1,1.085],[100,1.101],[250,1.088],[350,1.0768],[500,1.0758]],kraft:[[1,1.075],[100,1.099],[250,1.084],[350,1.0768],[500,1.0758]],coins:[[1,1.08],[350,1.0765]]};
+const WEG={hp:[[1,1.121],[100,1.117],[250,1.096],[350,1.085],[500,1.08545],[1000,1.08]],sd:[[1,1.085],[100,1.101],[250,1.088],[350,1.0768],[500,1.0758]],kraft:[[1,1.075],[100,1.099],[250,1.084],[350,1.0768],[500,1.0758]],coins:[[1,1.08],[350,1.0765]]};
 function wuchs(k,st){const t=WEG[k];let x=0;for(let i=0;i<t.length&&st>t[i][0];i++)x+=(Math.min(st,t[i+1]?t[i+1][0]:Infinity)-t[i][0])*Math.log(t[i][1]);return Math.exp(Math.min(x,600));}
 /* Werte auf Items. g: Wert auf Level 1 bei Faktor 1, w: 'flach' wächst mit itemW, sonst Zuschlag je Level bis max,
    s: Gewicht im Equipment Score, p: Anzeige in Prozent */

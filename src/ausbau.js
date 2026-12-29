@@ -240,5 +240,5 @@ function eAutoStep(s,dt,out){const g=s.dg,a=g.ea;if(!a.an||g.ar||!autosFrei(s))r
 /* Preis fürs Anbringen: so viele Minuten normales Farmen auf der höchsten Stufe dieses Laufs, ohne Ausrüstung gerechnet.
    Gewählte Stufe, Loadout und Damage ändern ihn also nicht. */
 const EMIN=[5,10,20];
-function ePreis(s,r){const g=s.dg,w=dgWerte(s,{}),st=Math.max(25,g.max);return glatt(DCFG.coins*wuchs('coins',st)*w.coin*w.kills/(w.respawn+.4)*60*EMIN[r-ENCH_WEG-1]);}
+function ePreis(s,r){const g=s.dg,w=dgWerte(s,{}),st=Math.max(25,g.max);return glatt(DCFG.coins*wuchs('coins',istBoss(st)?st-1:st)*w.coin*w.kills/(w.respawn+1/w.as)*60*EMIN[0])*(EMIN[r-ENCH_WEG-1]/EMIN[0]);}
 function eAn(s,id,r){const g=s.dg,it=dgHat(s,id);if(!it||s.asc<6||g.ar||!(g.sto[it.t+':'+r]>0))return false;const c=ePreis(s,r);if(g.coins<c)return false;g.coins-=c;eRaus(s,it);eLager(g,it.t,r,-1);it.e=r;dgNeu();return true;}

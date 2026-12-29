@@ -63,3 +63,14 @@ body .yy button.yyrise:enabled,.yyranks button[aria-pressed=true]:enabled{--face
  #kopf .yytabs button.klein{font-size:clamp(10px,3vw,14px);padding:0 .12rem}
  .yybal .yyrows{max-height:21rem;overflow:auto}
 }
+
+/* Die sieben Ascension-Stufen brauchen Platz für lange Namen. */
+.ascview .ladder{grid-template-columns:repeat(7,minmax(0,1fr));gap:.35rem}
+.ascview .ladder>div{display:grid;grid-template-columns:1fr;justify-items:center;align-content:center;position:relative;text-align:center;gap:.22rem;padding:.38rem .12rem;font-size:1rem}
+.ascview .ladder span{min-width:0;overflow-wrap:anywhere;line-height:1.15}
+.ascview .ladder .mini{position:absolute;right:.4rem;top:.4rem}
+@media(max-width:900px){
+ .ascview .ladder{grid-template-columns:repeat(24,minmax(0,1fr));gap:.24rem}
+ .ascview .ladder>div{grid-column:span 6;font-size:.88rem}
+ .ascview .ladder>div:nth-child(n+5){grid-column:span 8}
+}

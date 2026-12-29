@@ -19,7 +19,7 @@ function runBot(o){
  const einmal=(k,g=true)=>{if(seen[k])return;seen[k]=1;if(g)G(k);else L(k);ev.push(H()+' '+k);};
  const minenHand=dt=>{const H=PR.hand*dt;for(let h=0;h<H;h++){if(h+1>H&&Math.random()>H-h)break;const m=s.mine,i=m.grid.findIndex(t=>t.hp>0&&t.k!=='g'&&t.k!=='x'||t.hp>0&&t.hp<E.dmg*8);if(i>=0)hit(s,i,E.dmg,true,null);}};
  let dgS=null,yyS=null,mst=0,mz=0,mA=0;const marken=[10,25,50,100,150,200,250,300,350,400,500,600,750,900,1000];if(o.alles)Object.assign(J,{dg:[],dao:[],bed:[],wand:[],ppk:[],start:Math.round(s.t)});let ppN=0;
- let engpass=null,okS=0,okT=0,okM=0;const engAus=[];let ascStart=o.start?s.t-s.ascT:0,wVor=0,cashAsc=0;
+ let engpass=null,okS=0,okT=0,okM=0;const engAus=[];let ascStart=o.start?s.t-s.ascT:0,wVor=0,cashAsc=0;let daoStart=ascStart,yyN=0;
  while(s.t-t0<o.std*3600&&performance.now()<ende){
   const dt=s.asc||s.t>7200?(o.dt||1):.5,z=(s.t%600)/600;
   const pause=PR.von&&s.asc>=(PR.ab||0),zu=pause?s.t%PR.von:0,da=(!pause||zu<PR.an)&&(!PR.reakt||s.t%PR.reakt<dt);
@@ -32,7 +32,7 @@ function runBot(o){
    if(mA!==s.asc){mA=s.asc;mst=0;mz=s.t;}
    if(g.max>mst){if(s.t-mz>600)J.wand.push([s.asc,mst,Math.round(s.t-mz)]);for(const m of marken)if(m>mst&&m<=g.max)J.dg.push([s.asc,m,Math.round(s.t-ascStart),+Math.log10(dgW(s).dps).toFixed(2)]);mst=g.max;mz=s.t;}
    if(s.t>=ppN){ppN=s.t+300;J.ppk.push([s.asc,Math.round(s.t-ascStart),+Math.log10(1+s.ascPP).toFixed(2),g.max,s.yy.rang]);}
-   if(da){dgS(s.t);if(s.asc>=6){if(!yyS)yyS=yySpieler(s,o);if(s.t%5<dt||pause)if(yyS(s.t))J.dao.push(Math.round(s.t-ascStart));}}}
+   if(da){dgS(s.t);if(s.asc>=6){if(!yyS)yyS=yySpieler(s,o);if(pause||s.t>=yyN){yyN=s.t+5;if(yyS(s.t))J.dao.push(Math.round(s.t-daoStart));}}}}
   if(!da){if(akt==='M')minenHand(dt);continue;}
   if(akt==='B'){
    const off=TREE.filter(n=>treeOffen(s,n)&&(s.tree[n.id]||0)<(n.max||1)).map(n=>lvCost(n,s.tree[n.id]||0));
@@ -71,7 +71,7 @@ function runBot(o){
   if(U.mine(s)&&s.mine.d<tiefeMax(s)){const v=overkill(tileHP(s.mine.d));okS+=v*dt;okT+=dt;okM=Math.max(okM,v);}
   if(ASC[s.asc]){if(!engpass)engpass={};ascFordert(s).forEach((x,i)=>{if(x.ok&&engpass[i]===undefined)engpass[i]=s.t;});}
   if(o.tiefen)for(const d of o.tiefen)if(s.mine.d>=d)einmal('T'+d);
-  if(ascBereit(s)){const engZeit={...engpass};{const[p,m]=[engpass[0],engpass[1]].map(x=>x??s.t),h=x=>(x/3600).toFixed(2);engAus.push(`A${s.asc+1} PP ${h(p)} Tiefe ${h(m)} nurMine ${h(Math.max(0,m-p))} okMittel ${(okS/Math.max(1,okT)).toFixed(2)} okMax ${okM.toFixed(2)}`);engpass=null;okS=okT=okM=0;}zeiten.push([`A${s.asc+1}`,H(),'Dauer '+((s.t-ascStart)/3600).toFixed(2)]);J.asc.push(Math.round(s.t));if(o.alles)J.bed.push([s.asc+1,...ascFordert(s).map((x,i)=>Math.round((engZeit[i]??s.t)-ascStart))]);{const v={};jederBonus(s,(k,f,n,g)=>{if(g==='Runes')v[k]=(v[k]||0)+Math.log10(f);});J.anteil.push(v);}ascend(s);ascStart=s.t;ascC=s.life.credits;ascD=s.life.dust;cashAsc=0;G('ASCENSION '+s.asc);ev.push(H()+' === ASC '+s.asc);best=0;rekord=1;wVor=0;}
+  if(ascBereit(s)){const engZeit={...engpass};{const[p,m]=[engpass[0],engpass[1]].map(x=>x??s.t),h=x=>(x/3600).toFixed(2);engAus.push(`A${s.asc+1} PP ${h(p)} Tiefe ${h(m)} nurMine ${h(Math.max(0,m-p))} okMittel ${(okS/Math.max(1,okT)).toFixed(2)} okMax ${okM.toFixed(2)}`);engpass=null;okS=okT=okM=0;}zeiten.push([`A${s.asc+1}`,H(),'Dauer '+((s.t-ascStart)/3600).toFixed(2)]);J.asc.push(Math.round(s.t));if(o.alles)J.bed.push([s.asc+1,...ascFordert(s).map((x,i)=>Math.round((engZeit[i]??s.t)-ascStart))]);{const v={};jederBonus(s,(k,f,n,g)=>{if(g==='Runes')v[k]=(v[k]||0)+Math.log10(f);});J.anteil.push(v);}ascend(s);if(s.asc===6)daoStart=s.t;ascStart=s.t;ascC=s.life.credits;ascD=s.life.dust;cashAsc=0;G('ASCENSION '+s.asc);ev.push(H()+' === ASC '+s.asc);best=0;rekord=1;wVor=0;}
   if(s.t>=next){next+=(o.takt||1800);snaps.push([H(),'A'+s.asc,s.st.map(f).join(' '),'W'+s.winters,'PP'+f(s.ascPP),'L'+f(E.luck),'R'+f(E.rps),'D'+s.mine.d,'MC'+f(s.life.credits),'Dust'+f(s.life.dust),'T'+f(s.trans),'Cond'+f(s.cond)+' n'+s.condN,'Ores'+f(s.life.ores),'Boni c'+f(E.cash)+' m'+f(E.mult)+' r'+f(E.rebirth)+' s'+f(E.super)+' e'+f(E.evo)+' all'+f(E.all)+' pp'+f(E.frost)+' mc'+f(E.credit)+' d'+f(E.dust)+' dmg'+f(E.dmg)+' dr'+f(E.drill)+' re'+f(E.respawn)].join(' | '));}
   if(o.halt!==undefined&&s.asc>=o.halt&&!(o.dao&&s.yy.rang<o.dao))break;
  }

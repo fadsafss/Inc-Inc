@@ -1,12 +1,14 @@
 """Misst das Tempo im Hauptspiel über viele Läufe mit festen Seeds und fasst sie zusammen.
 python -X utf8 src/tempo.py [seeds=30] [ab=1] [profile=aktiv,normal,halb,auto] [halt=5] [std=30] [dir=anderes/src] [aus=datei.json] [patch=datei.js]
     alles=1 halt=7   spielt ab Ascension 5 auch Dungeon, Arena und Yin & Yang, zeigt Stages, Dao und was zuletzt fehlte. dao=20 spielt danach bis zu diesem Dao weiter
+    node=1           führt dieselben Bots ohne Browser in Node.js aus (ms=500000 für lange Läufe)
     dump=ordner      legt die Stände am Ende ab, von=ordner beginnt mit diesen Ständen (gleiche Spielweise, gleicher Seed). yin=1 misst nur Yin & Yang, schau=5
 dir vergleicht eine andere Fassung (Ordner mit logic.js, dungeon.js, ausbau.js) mit denselben Seeds und demselben Bot.
 Läufe, die ihr Ziel nicht erreichen, stehen als offen in der Tabelle und zählen in keinem Mittelwert mit."""
 import subprocess, sys, tempfile, os, json, html, re, statistics as st
 from concurrent.futures import ThreadPoolExecutor
 from browser import EDGE
+NODE=False
 HIER=os.path.dirname(os.path.abspath(__file__))
 # Fassungen vor dem Runen-Umbau: Runen waren Listen mit genau einem Bonus
 ALT="if(Array.isArray(runeDef('0_0')))for(const[id,d]of RUNEDEF)Object.assign(d,{id,n:d[0],x:d[1],all:d[2]==='all',cap:d[4]});"
@@ -14,9 +16,15 @@ ALT="if(Array.isArray(runeDef('0_0')))for(const[id,d]of RUNEDEF)Object.assign(d,
 def seite(dir, aufruf, patch=''):
     lies=lambda d,n:open(os.path.join(d,n),encoding='utf8').read()
     js='\n'.join([lies(dir,n) for n in('logic.js','dungeon.js','ausbau.js')]+[lies(HIER,n) for n in('bot.js','dgbot.js','yybot.js')]+[ALT,patch])
+    if NODE:return js+'\nprocess.stdout.write('+aufruf+')'
     return '<meta charset=utf-8><pre id=o></pre><script>'+js+"\ntry{document.getElementById('o').textContent="+aufruf+"}catch(e){document.getElementById('o').textContent='FEHLER '+e.stack}</script>"
 
 def laufe(text, zeit=170):
+    if NODE:
+        try:
+            r=subprocess.run(['node','-'],input=text,encoding='utf8',capture_output=True,timeout=zeit)
+            return r.stdout if r.returncode==0 else 'FEHLER '+r.stderr[-500:]
+        except subprocess.TimeoutExpired:return 'FEHLER Zeit'
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as p:
         f=os.path.join(p,'s.html');open(f,'w',encoding='utf8').write(text)
         try:r=subprocess.run([EDGE,'--headless','--disable-gpu','--user-data-dir='+os.path.join(p,'x'),'--timeout=160000','--dump-dom','file:///'+f.replace('\\','/')],capture_output=True,timeout=zeit).stdout.decode('utf8','replace')
@@ -36,7 +44,7 @@ def messe(profile, seeds, halt, std, dir=HIER, patch='', ms=100000, mehr={}, von
         o=dict(profil=j[0],seed=j[1],halt=halt,std=std,ms=ms,json=1,runen=.3,mine=.2,**mehr);n='%s_%d.json'%j
         if von:o['start']=json.load(open(os.path.join(von,n),encoding='utf8'))
         if dump:o['dump']=1;del o['json']
-        a=laufe(seite(dir,'runBot('+json.dumps(o)+')',patch))
+        a=laufe(seite(dir,'runBot('+json.dumps(o)+')',patch),max(170,ms/1000+15))
         try:
             r=json.loads(a);r['von']=bool(von)
             if dump:open(os.path.join(dump,n),'w',encoding='utf8').write(a);r=dict(profil=j[0],seed=j[1],asc=[],luecke=[],wart={})
@@ -48,6 +56,11 @@ def strecke(L):
     '''Ab Ascension 5: Stunden seit der jeweiligen Ascension'''
     for a in(5,6):
         for m in dict.fromkeys(y[1] for x in L for y in x.get('dg',[]) if y[0]==a):print('  A%d Stage %4d  %s'%(a,m,tabelle([y[2]/3600 for x in L for y in x['dg'] if y[0]==a and y[1]==m],len(L))))
+    delta=[]
+    for x in L:
+        t={m:z for a,m,z,_ in x.get('dg',[]) if a==6}
+        if 250 in t and 1000 in t:delta.append((t[1000]-t[250])/3600)
+    print('  A6 Stage 250–1000 '+tabelle(delta,len(L)))
     for d in(1,3,5,10,15,20):
         if any(len(x.get('dao',[]))>=d for x in L):print('  Dao %2d         %s'%(d,tabelle([x['dao'][d-1]/3600 for x in L if len(x['dao'])>=d],len(L))))
     for a in(6,7):
@@ -72,6 +85,7 @@ def bericht(l, halt):
 
 if __name__=='__main__':
     a=dict((x.split('=',1)+['1'])[:2] for x in sys.argv[1:])
+    NODE=a.get('node')=='1'
     ab=int(a.get('ab',1))
     if 'yin' in a:
         with ThreadPoolExecutor(8) as e:y=[json.loads(x) for x in e.map(lambda n:laufe(seite(a.get('dir',HIER),'runYin(%s)'%json.dumps(dict(seed=n,schau=int(a.get('schau',5)))))),range(ab,ab+int(a.get('seeds',30))))]
@@ -79,7 +93,7 @@ if __name__=='__main__':
         sys.exit()
     mehr={k:float(a[k]) for k in('alles','dao','dgauto') if k in a}
     if 'dump' in a:os.makedirs(a['dump'],exist_ok=True)
-    l=messe(a.get('profile','aktiv,normal,halb,auto').split(','),range(ab,ab+int(a.get('seeds',30))),int(a.get('halt',5)),float(a.get('std',30)),a.get('dir',HIER),open(a['patch'],encoding='utf8').read() if 'patch' in a else '',mehr=mehr,von=a.get('von'),dump=a.get('dump'))
+    l=messe(a.get('profile','aktiv,normal,halb,auto').split(','),range(ab,ab+int(a.get('seeds',30))),int(a.get('halt',5)),float(a.get('std',30)),a.get('dir',HIER),open(a['patch'],encoding='utf8').read() if 'patch' in a else '',ms=int(a.get('ms',100000)),mehr=mehr,von=a.get('von'),dump=a.get('dump'))
     if 'dump' in a:sys.exit()
     bericht(l,int(a.get('halt',5)))
     if 'aus' in a:json.dump(l,open(a['aus'],'w'))

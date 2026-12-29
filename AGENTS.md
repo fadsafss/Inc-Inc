@@ -2,8 +2,17 @@
 
 Button Runes: 2D-Incremental im Browser, eine HTML-Datei. Claude arbeitet am selben Repo, Regeln für Claude stehen in `CLAUDE.md`. Mit dem Nutzer Deutsch und per Du.
 
+## Entwicklungsstand vom 29.12.2026
+
+Auf `rune-rework-balancing` gilt SV 6. Für diesen Auftrag immer den aktuellen Kopf dieses Zweigs verwenden. `main`, Pages und `index.html` bleiben unberührt. Bei Änderungen am Tempo zuerst die Vergleichsreihen in `RUNE-BALANCING.md` lesen.
+
+- Ascension 6 braucht Stage 250 und 6e61 PP seit Ascension 5. Nur die bestätigte Ascension ruft `dgAscReset` auf. Beim Laden niemals einen Reset nachholen.
+- Ascension 7 braucht Stage 1.000, Dao 15 und 4e87 PP. Der Dungeon läuft weiter. Rebirth bleibt für alte Stände mit mindestens einem Rebirth zugänglich.
+- Auto Upgrade und Auto Level ab Ascension 6 auch offline prüfen. Keine doppelte Anwendung der Coin-Meilensteine.
+- Vergleich mit `src/tempo.py` und `alles=1`, zusätzlich `dgauto=0`. Mit `node=1` läuft der Bot ohne Browser. Bei geänderten Regeln vor Ascension 5 die Startstände neu erspielen.
+
 ## Immer
-1. **Vor der Arbeit synchronisieren:** `git pull --ff-only`. GitHub (`main`) ist die einzige gemeinsame Quelle.
+1. **Vor der Arbeit synchronisieren:** `git pull --ff-only`. Den beauftragten GitHub-Zweig synchronisieren.
 2. **`KONTEXT.md` zuerst lesen** (mit Spoilern), nach größeren Änderungen Stand und Protokoll dort aktualisieren.
 3. **`index.html` nie ohne Freigabe ändern** (zuletzt freigegeben am 28.12.2026). Ein Freund des Nutzers spielt sie live. Neues wird in `src/` gemacht und mit `neu.html` getestet (nur lokal, eigener Speicher, nicht im Repo), bis der Nutzer die Fassung ausdrücklich freigibt.
 4. Entscheidungen zu Spiel und GUI erhalten, Pixel-Art und Aussehen nicht ungefragt umbauen.

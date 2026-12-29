@@ -2,8 +2,17 @@
 
 2D-Incremental im Browser, nur GUI, eine HTML-Datei. Mit dem Nutzer Deutsch und per Du. **In Antworten keine Inhalte spoilern**, die der Nutzer noch nicht kennt (spätere Runen, zweites Pack, tiefe Mine, geheime Rune). Claude und ChatGPT arbeiten beide an dem Spiel.
 
+## Entwicklungsstand vom 29.12.2026
+
+Auf `rune-rework-balancing` gilt SV 6. Für diesen Auftrag immer den aktuellen Kopf dieses Zweigs verwenden. `main`, Pages und `index.html` bleiben unberührt. Bei Änderungen am Tempo zuerst die Vergleichsreihen in `RUNE-BALANCING.md` lesen.
+
+- Ascension 6 braucht Stage 250 und 6e61 PP seit Ascension 5. Nur die bestätigte Ascension ruft `dgAscReset` auf. Beim Laden niemals einen Reset nachholen.
+- Ascension 7 braucht Stage 1.000, Dao 15 und 4e87 PP. Der Dungeon läuft weiter. Rebirth bleibt für alte Stände mit mindestens einem Rebirth zugänglich.
+- Auto Upgrade und Auto Level ab Ascension 6 auch offline prüfen. Keine doppelte Anwendung der Coin-Meilensteine.
+- Vergleich mit `src/tempo.py` und `alles=1`, zusätzlich `dgauto=0`. Mit `node=1` läuft der Bot ohne Browser. Bei geänderten Regeln vor Ascension 5 die Startstände neu erspielen.
+
 ## Immer
-1. **Vor der Arbeit synchronisieren:** `git pull --ff-only`. GitHub (`main`) ist die einzige gemeinsame Quelle.
+1. **Vor der Arbeit synchronisieren:** `git pull --ff-only`. Den beauftragten GitHub-Zweig synchronisieren.
 2. **`KONTEXT.md` zuerst lesen** (mit Spoilern), nach größeren Änderungen Stand und Protokoll dort aktualisieren.
 3. **`index.html` nie ohne Freigabe ändern** (zuletzt freigegeben am 28.12.2026). Ein Freund des Nutzers spielt sie live. Neues wird in `src/` gemacht und mit `neu.html` getestet (nur lokal, eigener Speicher, nicht im Repo), bis der Nutzer die Fassung ausdrücklich freigibt.
 4. Entscheidungen zu Spiel und GUI erhalten, Pixel-Art und Aussehen nicht ungefragt umbauen.
@@ -38,7 +47,7 @@ Node wird nicht gebraucht. Nach jeder Balancing-Änderung das Tempo messen. Neue
 - Prestige richtet sich nach dem aktuellen Cash (ab 1M, 1000-mal Cash = 10-mal Points).
 - Wenig Text: keine Erklärsätze, keine Max-Anzeigen, Buffs erst zeigen, wenn man die Rune hat.
 - Standard-Begriffe (Cash, Multiplier, Rebirth, Prestige, Achievements), kein Pay-to-Win.
-- Tempo: Gesamtzeit etwa 4 h bis Ascension 3, 8 h bis Ascension 5, 30 h bis Stage 1.000. Ascension 6 ab Stage 1.000 und genug Prestige Points. Wände höchstens 20 bis 30 Minuten, kein Zwang zu AFK.
+- Tempo: Gesamtzeit etwa 4 h bis Ascension 3, 8 h bis Ascension 5, weitere 2–3 h bis Ascension 6 und 3,5–4 h bis Ascension 7. Wände höchstens 20 bis 30 Minuten, kein Zwang zu AFK.
 - Automation für fast alles, immer erst freizuschalten: im Hauptspiel bis Ascension 3, dazu über Milestones für Mine und Equipment. Nie automatisch: Fusion, Condense, Dungeon Rebirth, Challenges, Events, Achievements, Prestige auslösen.
 
 Nicht im sichtbaren Browser des Nutzers testen (Spoiler).

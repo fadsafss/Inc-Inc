@@ -1,8 +1,8 @@
 # Button Runes: gemeinsamer Kontext für Claude und ChatGPT
 
-Stand: 28.12.2026, Ascension 1 bis 6 mit Milestones, Condense, Bestiary, Dungeon Rebirth und Enchantments. Was fertig ist und was fehlt: `ROADMAP.md`. **Enthält Spoiler.** Bei Widersprüchen gilt der Code in `src/`.
+Stand 29.12.2026 auf `rune-rework-balancing`. Ascension 1 bis 7, SV 6. Offene Punkte stehen in `ROADMAP.md`.
 
-**GitHub (`main`) ist die einzige gemeinsame Quelle, `index.html` die einzige Spielfassung.** Sie enthält alles Fertige, auch Overkill Mining, Equipment-Verkauf und Coin-Bonus, und ist am 28.12.2026 vom Nutzer als Main-Version bestimmt. Der Freund des Nutzers spielt sie live. Neues wird mit `neu.html` getestet (nur lokal gebaut), bis der Nutzer es ausdrücklich freigibt. Regeln: Abschnitt 6 und 7.
+Die Arbeitsfassung entsteht aus `src/`. `neu.html` nur lokal bauen. `main`, `index.html` und Pages bleiben unverändert.
 
 
 
@@ -19,7 +19,7 @@ Stand: 28.12.2026, Ascension 1 bis 6 mit Milestones, Condense, Bestiary, Dungeon
 - **Namen:** Standard-Begriffe (Cash, Multiplier, Rebirth, Prestige, Achievements). Kein Pay-to-Win.
 - **Look:** dunkel und ruhig, Richtung Roblox-Simulator und Rune-GUI, nicht grell.
 - **Umfang:** nicht alle Features auf einmal, lieber wenige gute und später ausbauen.
-- **Tempo:** Gesamtzeit etwa 4 h bis Ascension 3, 8 h bis Ascension 5, 30 h bis Stage 1.000, dort Ascension 6. Wände von 20 bis 30 Minuten sind okay, länger nicht. Immer ein bisschen Fortschritt, kein Zwang zu AFK.
+- **Tempo** im aktiven Profil ab Ascension 5 ungefähr 2–3 h bis Ascension 6 und danach 3,5–4 h bis Ascension 7. Der Dungeon soll nach dem Reset rund 205 Minuten dauern. Wände möglichst unter 20–30 Minuten halten.
 - **Automation:** fast alles, immer erst freizuschalten: im Hauptspiel bis Ascension 3, dazu über Milestones für Mine und Equipment. Nie automatisch: Fusion, Condense, Dungeon Rebirth, Challenges, Events, Achievements, Prestige auslösen.
 - **Im Chat mit dem Nutzer nicht ungefragt spoilern** (spätere Runen, zweites Pack, tiefe Mine, geheime Rune). In dieser Datei sind Spoiler erlaubt.
 
@@ -62,7 +62,7 @@ Alle Zahlen stehen oben in `src/logic.js` und `src/dungeon.js` in Tabellen und w
 ### Ascension 5: Dungeon (`src/dungeon.js`, Stand in `s.dg`)
 - Läuft in jedem Menü mit, `dgStep()` hängt in `step()`. Sechs Reiter: Battle, Equipment, Upgrades, Chests, Runes, Arena.
 - 3 bis 240 Siege je Stage (steigend, Tabelle `SIEGE`; ihre dritte Spalte sind die Loot-Rolls des Bosses, bewusst viel weniger als die Siege, sonst ist Boss-Farmen am schnellsten), jede 10. ein einzelner Boss. Wer verliert oder nach 45 s nicht fertig ist, fällt eine Stage zurück und versucht es nach 15 Siegen wieder. Nichts geht verloren. Acht Umgebungen (`zone()`), kein Ende bei 1.000: Es geht bis 5.000 weiter (`DCFG.stMax`).
-- **Wachstum je Stage** steht zentral in `WEG` (`wuchs(k, stage)`): Leben ×1,115 → 1,112 (ab 100) → 1,087 (ab 250) → 1,0768 (ab 350) → 1,0758 (ab 500). Schaden ×1,085 → 1,101 → 1,088 → 1,0768 → 1,0758. Stage Power ×1,075 → 1,099 → 1,084 → 1,0768 → 1,0758. Coins ×1,08 → 1,0765 (ab 350). Items ×1,065 je Level.
+- **Wachstum je Stage** steht zentral in `WEG` (`wuchs(k, stage)`): Leben ×1,121 → 1,117 (ab 100) → 1,096 (ab 250) → 1,085 (ab 350) → 1,08545 (ab 500) → 1,08 (ab 1.000). Schaden ×1,085 → 1,101 → 1,088 → 1,0768 → 1,0758. Stage Power ×1,075 → 1,099 → 1,084 → 1,0768 → 1,0758. Coins ×1,08 → 1,0765 (ab 350). Items ×1,065 je Level.
 - Reduktion = Defense / (Defense + Stage Power). Attack Speed höchstens 5/s, Crit Chance 100 %. Überschuss verfällt bis Ascension 6.
 - Base Damage/Health/Defense: bis Level 500 (ab Ascension 6 weiter), je Level Grundwert ×1,08 und der ganze Wert ×1,025.
 - **Acht Slots:** links Helmet, Chestplate, Leggings, Boots, rechts Amulet, Main Hand, Off Hand, Ring. Leggings (`hose`) haben nur Health und Defense. Ohne Leggings zeigt die Figur ihre eigene Stoffhose.
@@ -115,10 +115,12 @@ Rebirths und hohe Stages, je ein Lauf, neuer Bonus und in Klammern der alte:
 
 - **Die alte Formel wuchs schneller als die Coins der Gegner.** Weit oben war Verkaufen fast das ganze Einkommen. Ohne Rebirth senkt die neue Formel es ab etwa Stage 1.750, mit mehr Rebirths später.
 - Tatsächlich verkauft (Auto Equip und Auto Sell behalten Nützliches): bis Stage 25 rund 7 %, Stage 50 bis 100 17 %, Stage 150 bis 200 28 %, Stage 250 bis 750 36 bis 40 %, Stage 1.000 30 % der Gegner-Coins. Früh weniger, weil Funde gebraucht werden und Auto Sell erst ab 100 Kills da ist.
-- **Tempo:** Bis Stage 100, 500 und 1.000 kein sicher messbarer Unterschied (je 18 Läufe, Mittel alt / neu): 2,8 / 2,9 h, 15,7 / 14,8 h, 20,5 / 19,2 h, Unsicherheit 0,2 / 1,4 / 1,6 h. Mehr Coins bringen wenig, weil jedes Upgrade-Level ×1,22 kostet. Stage 1.000 bis 2.500 ohne Rebirth: 10,5 / 11,5 h (je 6 Läufe). Fünf Rebirths ab Stage 1.000: 11,6 / 12,2 h (je 3 Läufe), nicht unterscheidbar.
+- **Historischer Verkaufsvergleich:** Bis Stage 100, 500 und 1.000 kein sicher messbarer Unterschied (je 18 Läufe, Mittel alt / neu): 2,8 / 2,9 h, 15,7 / 14,8 h, 20,5 / 19,2 h, Unsicherheit 0,2 / 1,4 / 1,6 h. Mehr Coins bringen wenig, weil jedes Upgrade-Level ×1,22 kostet. Stage 1.000 bis 2.500 ohne Rebirth: 10,5 / 11,5 h (je 6 Läufe). Fünf Rebirths ab Stage 1.000: 11,6 / 12,2 h (je 3 Läufe), nicht unterscheidbar.
 
 ### Ascension 6: Limit Break (`LIMIT` in `src/dungeon.js`)
-- Voraussetzung: Stage 1.000 (`stage` in `ASC`) und 1e65 Prestige Points seit Ascension 5 (`pp`, vor dem Runen-Umbau 1e32). Der Bot hat sie rund 20 h nach Ascension 5, also etwa mit Stage 1.000. Setzt nichts zurück, gibt PP, Rune Dust und Mining Credits ×1,5. Wer schon in Ascension 6 ist, bleibt es.
+- Stage 250 und 6e61 PP seit Ascension 5. Der aktive Aufstieg setzt nur den Dungeon-Lauf gemäß `DG_LAUF` zurück. Die aktuelle Stage, Coins, Ausrüstung und Coin-Upgrades gehen verloren. Rekord, Chests, Gems, Runen, Bestiary, permanente Funde und Statistiken bleiben. Beim Laden alter Stände wird kein Aufstieg ausgelöst.
+- Dauerhaft Damage und Health ×1,10 und Dungeon Coins ×1,15. Auto Upgrade kauft das jeweils günstigste erlaubte Upgrade. Auto Level investiert 10, 25, 50 oder 100 % neuer Coins in getragene Items bis 25 Stages Rückstand. Beides läuft auch außerhalb des Dungeon-Tabs und offline. Alle Coin-Upgrades erhalten ×1,25 bei Level 10 und 20. Der Coin Multiplier erhält den Faktor einmal alle zehn Level.
+- **Ascension 7** erfordert Stage 1.000, Dao 15 und 4e87 PP seit Ascension 6. Kein Laufreset und keine weiteren Boni. Rebirth ist über `rbFrei` auch mit einem früheren Rebirth zugänglich.
 - Überschuss wird 1:1 zu Damage: Damage × (Attack Speed / 5) × (1 + Crit Chance über 100 %). Attack Speed und Crit Chance bleiben dafür kaufbar.
 - Upgrades mit `frei:1` gehen über Level 500 hinaus. Ohne das endet der Dungeon um Stage 1.520, egal wie lange man spielt.
 - Rune Effect ×1,1 stärkt nur den Teil über ×1 und nicht All-Stats-Runen, wie Rune Power.
@@ -132,7 +134,7 @@ Rebirths und hohe Stages, je ein Lauf, neuer Bonus und in Klammern der alte:
 - **Auto Sell** `g.vf`: Art, Qualität, Score, Werte, „Mögliche Upgrades behalten“. Nie verkauft werden getragene, gesperrte, Loadout-Items und übertragbare Enchantments.
 - **Condense** (`COND`, ab Ascension 3): `cond` hängt nur an der Summe des umgewandelten Dusts, viele kleine Resets bringen nichts extra. Boni logarithmisch ab Schwelle. Setzt Dust und Runen-Kopien zurück, Fusionen bleiben.
 - **Bestiary** (`BEST`): Zähler je Gegner und Variante, kleine additive Boni. Alte Stände: Siege nach Stufen verteilt, Varianten ab 0.
-- **Dungeon Rebirth** (`RB`, Ascension 6): ab Stage 1.000, danach je Rebirth 100 mehr. Belohnungen je Rebirth fest in `RB.lohn`, danach `weiter`, höchstens 41. Nötige Siege: `siegeSoll()`, nicht mehr `dgSiege()`.
+- **Dungeon Rebirth** (`RB`, Ascension 7): ab Stage 1.000, danach je Rebirth 100 mehr. Belohnungen je Rebirth fest in `RB.lohn`, danach `weiter`, höchstens 41. Nötige Siege: `siegeSoll()`, nicht mehr `dgSiege()`.
 - **Enchantments** (`ERAR`, `ENCH`, `TOK`, `EMIN`): Item-Feld `e` (1 bis 7), Storage `g.sto`, Tokens `g.tok`. Ab Legendary Bonus im Hauptspiel, nur getragen. Das bessere bleibt immer, übertragbare gehen nie verloren. Preis fürs Anbringen aus der höchsten Stage dieses Laufs, ohne Ausrüstung.
 - **Dungeon-Faktoren von außen** kommen alle über `dgQuellen()`. So stehen sie automatisch auch im Stat Breakdown. Im Hauptspiel ist das `jederBonus()` mit der Gruppe `gr`.
 - Dazu: automatische Backups (`BACKUP`, vier Zeiten und eines vor einem Update), Performance Mode, Stat Breakdown in den Settings.
@@ -161,7 +163,7 @@ Von Hand: Runes-Menü öffnen, Condense, Dungeon Rebirth, Prestige, Ascension, C
 - **Abwesenheit:** `offline()` rechnet in Häppchen, `abw` hält den Rest, `save()` zieht ihn von `s.last` ab.
 - **Meldungen:** Einstellungen `mItem`, `mRune`, `mChest`, `mEnch` in `OPT`, Gleiches sammelt `toastSammel()`.
 
-### Tempo (Vorgabe des Nutzers: Ascension 3 nach 4 h, Ascension 5 nach 8 h, Stage 1.000 nach 30 h Gesamtzeit)
+### Historische Messungen vor dem neuen Laufreset. Aktuelle Werte stehen in RUNE-BALANCING.md.
 **Aktuell gelten die Zahlen in `RUNE-BALANCING.md` (Zweig `rune-rework-balancing`).** Alles darunter wurde vor dem Runen-Umbau gemessen.
 
 **Stand 28.12.2026, Bot, vier Spielweisen: Ascension 3 nach 2,7 bis 3,3 h, Ascension 5 nach 4,0 bis 4,5 h, Stage 1.000 weitere 15,9 bis 31,5 h später (Mittel 21,4 h).**
@@ -196,7 +198,7 @@ Alte Messung vom 27.12.2026:
 
 Nur neue Ausrüstung erhält feste Hauptwerte und zufällige Nebenwerte aus dem verbleibenden Typ-Pool. Common 1+0, Uncommon 1+1, Rare/Epic 2+1, Legendary/Mythic/Divine 3+1. Bei vier möglichen Werten steht bei vier Slots die Auswahl fest, die Stärke bleibt zufällig. Alte Items, Verkaufsformel und Typgewichte bleiben erhalten. Keine Schwertgarantie und kein Smart Loot.
 
-- Gegner-HP wachsen bis Stage 100 mit Faktor 1,116, danach bis 250 mit 1,113. Ab dort gelten die bisherigen Wachstumsraten auf der höheren Basis.
+- Die früheren Faktoren 1,116 und 1,113 wurden am 29.12. ersetzt. Die aktuelle HP-Kurve steht oben bei WEG.
 - Beim Erreichen von Stage 50 bzw. 100 gibt es den ersten Multi-Hit bzw. Multi-Kill im Wooden-Slot, falls der jeweilige Bonus noch ganz fehlt. Keine zusätzlichen Slots.
 - Pro Kistenart spätestens nach 1.000 Öffnungen Multi-Hit und nach 2.000 Multi-Kill. Normale Chancen bis dahin. Bestehende Zähler und bisherige Höchststufe werden beim Laden berücksichtigt.
 - Bot mit kluger Ausrüstungswahl bis Stage 1000, 36 simulierte Läufe der Variante mit Chest Pity allein: im Mittel 10,11 h, Spanne 8,52 bis 12,78 h. Vier Kontrollläufe mit den eingebauten Regeln reproduzierten die jeweiligen Zeiten.
@@ -209,7 +211,7 @@ Balance, Dao 1–20, Empowerment und zwei eigene Packs ab Dao 5. Taste Y. Produk
 **Balancing (28.12.2026):** Runen mit mehreren Boni, Ziele ab Dao 6 angehoben, gemessen mit `runYin()` in `src/yybot.js`, Zeiten in `RUNE-BALANCING.md`. In src/logic.js stehen die Tabellen in YIN (ziel pro Seite, rang, lokal, emp, empPreis, empAb, skills, odds, cap, dust, runen). Formeln in yyRate, yyDaten, yyChance, yyFaktor, yySpezial und yyTick. Condense verbucht gewichteten Dust beim Umwandeln in src/ausbau.js. GUI in src/ui.js und src/yin.css. Aktiver Test ohne optimierte Käufe erreichte alle 20 Ränge, keine Zeitgarantie. Spätere Balance gegen Main World, Dust und Offline-Ertrag prüfen. Keine Harmony. Bisherige Dungeon- und Ascension-Anforderungen und bisherige Packpreise in dieser Änderung unverändert.
 
 ## 4. Offen
-- **Entscheidung des Nutzers:** Der Auftrag zum Runen-Umbau nennt Ascension 6 ab Stage 250 mit Neustart des Dungeons und Ascension 7 ab Stage 1.000. Im Code gilt weiter Stage 1.000 ohne Neustart.
+- Nach dem Laden älterer Stände kann Zurückgehen im Dungeon nötig sein. Oberhalb von Stage 1.000 wächst das HP-Verhältnis zum Zwischenstand nicht mehr weiter. Messungen in `RUNE-BALANCING.md`.
 - Zweig `rune-rework-balancing` ist nicht freigegeben, `index.html` und `main` sind unverändert.
 - Verkauf von Equipment: Weit oben (ohne Rebirth ab etwa Stage 1.750) gibt es weniger Coins als vor dem Umbau, siehe Abschnitt 3.
 - **Entscheidung des Nutzers:** Ascension 5 kommt nach gut 4 h statt nach 8 h, Ascension 4 bis 5 dauert nur rund 0,2 h. Stellschrauben: Ziele in `ASC`, `quotaPlus`, `quotaQuad`. Nichts geändert.
@@ -315,3 +317,4 @@ python -X utf8 src/sim.py builds=1 arten=x        Builds in der Arena vergleiche
 | 28.12.2026 | Codex | Testzweig Yin & Yang für Ascension 6, vier Ansichten, erste Zahlen und globaler Max-Filter. Live-Fassung unberührt. | Chromium 255 OK-Einträge ohne Fehler, F8, 1600×900, 1280×720 und 390×844, Klicktests und Dao 20 per Simulation. Kein echtes Smartphone. |
 | 28.12.2026 | Claude | Zweig `rune-rework-balancing` auf `yin-yang-ascension-6`: alle Runen mit mehreren Boni und eigenen Caps, Öffnungskosten je Pack, neue Detailansicht, höhere Preise und Ziele, SV 5, Mess-Bot mit Seeds. `main` und `index.html` unverändert | ja, 269 Tests je in Firefox und Edge, Neuladen, Rundgang in vier Größen, Leistung, 240 Läufe im Hauptspiel, 60 im Dungeon (halb alt, halb neu), Yin & Yang mit 30 Seeds je Fassung und Gegenprobe. Nicht auf echtem Gerät, von keinem Menschen durchgespielt |
 | 28.12.2026 bis 29.12.2026 | Claude | **Zwischenstand** auf `rune-rework-balancing`: Ascension 6 ab Stage 250 mit Dungeon-Reset, Ascension 7, Auto Upgrade, Auto Level, Meilensteine der Coin-Upgrades, neue Gegner-HP, SV 6, Bot für den ganzen Ablauf. Balancing und Doku offen, Abschnitte oben beschreiben noch den Stand davor | nein, je Browser 256 Tests OK und 13 Fehler, nicht einzeln untersucht |
+| 29.12.2026 | Codex | Ascension 5–7 auf rune-rework-balancing. HP, PP, Dao-Ziele, Transferpreise, Messbot und Stufenübersicht angepasst. Tests und Messreihen in RUNE-BALANCING.md. |
