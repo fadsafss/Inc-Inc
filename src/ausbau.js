@@ -73,7 +73,7 @@ function mineAutoStep(s,dt){mineAutoZ+=dt;if(mineAutoZ<1)return;mineAutoZ=0;cons
 
 /* ---- Auto Equip ----
    Bewertet jeden Fund einmal, mit den echten Werten der ganzen Ausrüstung danach. Grenzen für Attack Speed und Crit, Upgrades und Enchantments stecken in dgWerte(). */
-const AEQ={score:['Score'],dmg:['Damage',1],dps:['DPS',1],surv:['Survivability',1],farm:['Farming',1],eigen:['Eigene',1]};
+const AEQ={fort:['Fortschritt'],score:['Score'],dmg:['Damage',1],dps:['DPS',1],surv:['Survivability',1],farm:['Farming',1],eigen:['Eigene',1]};
 const AEW={dps:'DPS',dmg:'Damage',hp:'Health',def:'Defense',coin:'Dungeon Coins',rs:'Respawn Speed'}; // Gewichte 0 bis 3 für 'eigen'
 const aeArt=s=>AEQ[s.dg.ae.art][1]&&!mi(s,'aeplus')?'score':s.dg.ae.art;
 /* Boni im Hauptspiel zählen mit: Ein Legendary+ Enchantment weicht nur einem Fund, der deutlich stärker ist. */
@@ -86,6 +86,7 @@ function aeRoh(s,eq,art){
  const w=dgWerte(s,eq),p=stufeKraft(s.dg.stufe),l=Math.log;
  if(art==='dmg')return l(w.dmg);if(art==='dps')return l(w.dps);if(art==='surv')return l(ehp(w,p));
  if(art==='farm'){const f=feind(s.dg.stufe),z=w.respawn+Math.max(1/w.as,f.hp/w.dps);return l(w.coin/z)+.25*l(w.gear*w.chest);}
+ if(art==='fort')return 2*l(w.dps)+l(ehp(w,p))+.05*l(w.coin*w.rs*w.gear*w.chest);
  if(art==='bal')return l(w.dps)+l(ehp(w,p));
  const g=s.dg.ae.w;return Object.keys(AEW).reduce((a,k)=>a+(g[k]||0)*l(Math.max(1e-9,w[k])),0);}
 /* Wert des Getragenen, gemerkt bis sich etwas an der Figur ändert (dgNeu setzt dW zurück) */
@@ -98,7 +99,7 @@ function aeProbe(s,it){
  if(schwaecher(it,dgHat(s,s.dg.eq[DTYP[it.t].slot])))return null;
  const g=s.dg,halt=g.eq.haupt&&dgHat(s,g.eq.haupt),kand=[mitItem(s,g.eq,it)];
  if(halt?.t==='sw2'&&(it.t==='sw1'||it.t==='schild')){const t=it.t==='sw1'?'schild':'sw1';
-  for(const x of g.inv.filter(x=>x.t===t).sort((a,b)=>iScore(b)-iScore(a)).slice(0,3))kand.push(mitItem(s,mitItem(s,g.eq,it),x));}
+  for(const x of g.inv)if(x.t===t)kand.push(mitItem(s,mitItem(s,g.eq,it),x));}
  let v=aeJetzt(s),b=null;for(const e of kand){const x=aeWert(s,e);if(x>v+1e-9){v=x;b=e;}}return b;}
 /* Nach einem Wechsel durch Auto Equip. Ein gespeichertes Loadout ändert sich dabei nur, wenn der Spieler das dort eingeschaltet hat. */
 function aeNach(s){const g=s.dg,l=g.lo[g.loAkt];if(l&&l.auto)l.eq={...g.eq};dgNeu();}
@@ -136,12 +137,39 @@ function autoWeg(s,it){const g=s.dg,v=g.vf;if(!mi(s,'verk')||!autosFrei(s)||!g.v
  if(mi(s,'vq')){if(v.q&&iQual(it)>=v.q)return false;const alt=v.sc&&dgHat(s,g.eq[DTYP[it.t].slot]);if(alt&&iScore(it)>=iScore(alt)*v.sc/100)return false;}
  if(mi(s,'vplus')&&it.s.some(x=>v.st[x[0]]))return false;
  return!(v.besser&&nuetzlich(s,it));}
+// Eigener, ausdrücklich aktivierter Modus. Ein Reserveplatz pro Typ nach ausgebautem Score.
+const farmSellAn=s=>s.dg.farmSell&&mi(s,'verk')&&autosFrei(s)&&!s.dg.ar;
+function farmSortiere(s){
+ if(!farmSellAn(s))return;
+ const g=s.dg,reserve=new Map(),weg=[];
+ for(const it of g.inv){
+  if(!darfWeg(s,it)||behaeltE(it))continue;
+  const alt=reserve.get(it.t);
+  if(!alt){reserve.set(it.t,it);continue;}
+  if(reserveWert(it)>reserveWert(alt)){weg.push(alt);reserve.set(it.t,it);}
+  else weg.push(it);
+ }
+ for(const it of weg){verkaufe(s,it,1);raus(s,it);}
+ if(weg.length)g.voll=0;
+}
+const reserveCache=new WeakMap();
+function reserveWert(it){
+ let x=reserveCache.get(it);
+ if(!x||x.e!==it.e){x={e:it.e,v:iScore(it,it.l0+iMax(it))*eFaktor(it)};reserveCache.set(it,x);}
+ return x.v;
+}
+function farmSellStart(s){
+ if(!mi(s,'verk')||s.dg.ar||!autosFrei(s))return;
+ const g=s.dg;g.farmSell=1;
+ if(mi(s,'ae')){g.ae.an=1;g.ae.art='fort';aeAlles(s);}
+ farmSortiere(s);
+}
 /* Felder in s.dg und ihre Prüfung beim Laden */
-const ausbauNeu=()=>({frei:{},ae:{an:0,art:'score',w:{dps:2,hp:1,def:1}},lo:LONAME.map(n=>({n,eq:{},ae:null,auto:0})),loAkt:-1,loAr:0,loArI:2,vorAr:null,vf:{typ:{},q:0,sc:0,besser:1,st:{}},best:bestNeu(),au:{an:0,aus:{}},al:{an:0,ant:25,topf:0},rb:0,rek:0,tok:0,tokG:0,eN:0,eStat:ERARX.map(()=>0),sto:{},ea:{an:0,id:0,ziel:5,lim:100,n:0}});
+const ausbauNeu=()=>({farmSell:0,frei:{},ae:{an:0,art:'score',w:{dps:2,hp:1,def:1}},lo:LONAME.map(n=>({n,eq:{},ae:null,auto:0})),loAkt:-1,loAr:0,loArI:2,vorAr:null,vf:{typ:{},q:0,sc:0,besser:1,st:{}},best:bestNeu(),au:{an:0,aus:{}},al:{an:0,ant:25,topf:0},rb:0,rek:0,tok:0,tokG:0,eN:0,eStat:ERARX.map(()=>0),sto:{},ea:{an:0,id:0,ziel:5,lim:100,n:0}});
 function ausbauMerge(n,g,roh){
  const ae=x=>{const w={};for(const k in AEW){const v=Math.floor(x&&x.w&&x.w[k]);if(v>0)w[k]=Math.min(3,v);}return{an:x&&x.an?1:0,art:x&&AEQ[x.art]&&Object.hasOwn(AEQ,x.art)?x.art:'score',w};},an=(m,d)=>{const r={};for(const k in m||{})if(Object.hasOwn(d,k)&&m[k])r[k]=1;return r;};
  const eq=e=>{const r={};for(const[k]of SLOTS){const id=e&&e[k];if(Number.isInteger(id)&&id>0)r[k]=id;}return r;};
- n.frei=an(g.frei,MILE);if(roh&&!roh.frei&&n.life.kills>0&&n.verk.some(x=>x))n.frei.verk=1; // hatte Auto Sell schon vor den Milestones
+ n.farmSell=roh?.farmSell===1?1:0;n.frei=an(g.frei,MILE);if(roh&&!roh.frei&&n.life.kills>0&&n.verk.some(x=>x))n.frei.verk=1; // hatte Auto Sell schon vor den Milestones
  if(roh&&roh.ae)n.ae=ae(g.ae);
  n.lo=n.lo.map((l,i)=>{const x=g.lo&&g.lo[i];return x&&typeof x==='object'?{n:typeof x.n==='string'&&x.n.trim()?x.n.trim().slice(0,16):l.n,eq:eq(x.eq),ae:x.ae?ae(x.ae):null,auto:x.auto?1:0}:l;});
  n.loAkt=[0,1,2].includes(g.loAkt)?g.loAkt:-1;n.loAr=g.loAr?1:0;n.loArI=[0,1,2].includes(g.loArI)?g.loArI:2;
@@ -237,8 +265,4 @@ const EAUTO=100;let eZ=0;
 function eAutoStart(s,id){const g=s.dg,it=dgHat(s,id);if(!it||s.asc<6||g.ar||g.tok<1||(it.e||0)>=g.ea.ziel)return false;Object.assign(g.ea,{an:1,id,n:0});eZ=0;return true;}
 function eAutoStep(s,dt,out){const g=s.dg,a=g.ea;if(!a.an||g.ar||!autosFrei(s))return;const it=dgHat(s,a.id);eZ+=dt*EAUTO;let n=Math.min(5000,Math.floor(eZ));eZ%=1;
  while(n-->0){if(!it||(it.e||0)>=a.ziel||g.tok<1||a.lim&&a.n>=a.lim){a.an=0;if(out)out.push({k:'dgEnch',it,n:a.n});return;}eWurf(s,it);a.n++;}}
-/* Preis fürs Anbringen: so viele Minuten normales Farmen auf der höchsten Stufe dieses Laufs, ohne Ausrüstung gerechnet.
-   Gewählte Stufe, Loadout und Damage ändern ihn also nicht. */
-const EMIN=[5,10,20];
-function ePreis(s,r){const g=s.dg,w=dgWerte(s,{}),st=Math.max(25,g.max);return glatt(DCFG.coins*wuchs('coins',istBoss(st)?st-1:st)*w.coin*w.kills/(w.respawn+1/w.as)*60*EMIN[0])*(EMIN[r-ENCH_WEG-1]/EMIN[0]);}
-function eAn(s,id,r){const g=s.dg,it=dgHat(s,id);if(!it||s.asc<6||g.ar||!(g.sto[it.t+':'+r]>0))return false;const c=ePreis(s,r);if(g.coins<c)return false;g.coins-=c;eRaus(s,it);eLager(g,it.t,r,-1);it.e=r;dgNeu();return true;}
+function eAn(s,id,r){const g=s.dg,it=dgHat(s,id);if(!it||s.asc<6||g.ar||!(g.sto[it.t+':'+r]>0))return false;if(![5,6,7].includes(r)||it.e===r)return false;eRaus(s,it);eLager(g,it.t,r,-1);it.e=r;dgNeu();return true;}

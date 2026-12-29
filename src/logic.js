@@ -388,7 +388,10 @@ function yyLesen(o){
  return y;
 }
 /* yyFaktor: Bonus b der Rune i auf Seite j, 0 = Hauptbonus. yyProd: alle Runen zusammen auf die Produktion einer Seite */
-const yyFaktor=(y,j,i,b=0)=>{const[,f,c]=YIN.runen[j][i][1][b];return 1+(f-1)*Math.min(1,(y.kopien[j][i]||0)/c);};
+const yyFaktor=(y,j,i,b=0)=>{const[k,f,c]=YIN.runen[j][i][1][b],n=Math.min(c,y.kopien[j][i]||0);
+ // Nur lokale Produktion vorziehen. Ab der zweiten Kopie bis zum bisherigen Maximum weiter steigern.
+ if(n>0&&c>1&&(k==='yin'||k==='yang'||k==='beide'))return 1+(f-1)*(.25+.75*(n-1)/(c-1));
+ return 1+(f-1)*n/c;};
 const YYPROD=[0,1].map(z=>YIN.runen.flatMap((l,j)=>l.flatMap((r,i)=>r[1].flatMap(([k],b)=>k==='beide'||k===(z?'yang':'yin')?[[j,i,b]]:[]))));
 const yyProd=(y,z)=>YYPROD[z].reduce((p,[j,i,b])=>y.kopien[j][i]?p*yyFaktor(y,j,i,b):p,1);
 const yyPermanent=[{beide:1}];
