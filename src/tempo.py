@@ -1,5 +1,7 @@
 """Misst das Tempo im Hauptspiel über viele Läufe mit festen Seeds und fasst sie zusammen.
 python -X utf8 src/tempo.py [seeds=30] [ab=1] [profile=aktiv,normal,halb,auto] [halt=5] [std=30] [dir=anderes/src] [aus=datei.json] [patch=datei.js]
+    alles=1 halt=7   spielt ab Ascension 5 auch Dungeon, Arena und Yin & Yang, zeigt Stages, Dao und was zuletzt fehlte. dao=20 spielt danach bis zu diesem Dao weiter
+    dump=ordner      legt die Stände am Ende ab, von=ordner beginnt mit diesen Ständen (gleiche Spielweise, gleicher Seed). yin=1 misst nur Yin & Yang, schau=5
 dir vergleicht eine andere Fassung (Ordner mit logic.js, dungeon.js, ausbau.js) mit denselben Seeds und demselben Bot.
 Läufe, die ihr Ziel nicht erreichen, stehen als offen in der Tabelle und zählen in keinem Mittelwert mit."""
 import subprocess, sys, tempfile, os, json, html, re, statistics as st
@@ -11,7 +13,7 @@ ALT="if(Array.isArray(runeDef('0_0')))for(const[id,d]of RUNEDEF)Object.assign(d,
 
 def seite(dir, aufruf, patch=''):
     lies=lambda d,n:open(os.path.join(d,n),encoding='utf8').read()
-    js='\n'.join([lies(dir,n) for n in('logic.js','dungeon.js','ausbau.js')]+[lies(HIER,n) for n in('bot.js','dgbot.js')]+[ALT,patch])
+    js='\n'.join([lies(dir,n) for n in('logic.js','dungeon.js','ausbau.js')]+[lies(HIER,n) for n in('bot.js','dgbot.js','yybot.js')]+[ALT,patch])
     return '<meta charset=utf-8><pre id=o></pre><script>'+js+"\ntry{document.getElementById('o').textContent="+aufruf+"}catch(e){document.getElementById('o').textContent='FEHLER '+e.stack}</script>"
 
 def laufe(text, zeit=170):
@@ -28,19 +30,38 @@ def tabelle(werte, n):
     q=lambda p:v[min(len(v)-1,max(0,round(p*(len(v)-1))))]
     return 'Mittel %6.2f  Median %6.2f  schnellster %6.2f  P10 %6.2f  P90 %6.2f  langsamster %6.2f  Streuung %5.2f  offen %d'%(st.mean(v),st.median(v),v[0],q(.1),q(.9),v[-1],st.pstdev(v),n-len(v))
 
-def messe(profile, seeds, halt, std, dir=HIER, patch='', ms=60000):
+def messe(profile, seeds, halt, std, dir=HIER, patch='', ms=100000, mehr={}, von=None, dump=None):
     jobs=[(p,x) for p in profile for x in seeds]
     def eins(j):
-        o=dict(profil=j[0],seed=j[1],halt=halt,std=std,ms=ms,json=1,runen=.3,mine=.2)
+        o=dict(profil=j[0],seed=j[1],halt=halt,std=std,ms=ms,json=1,runen=.3,mine=.2,**mehr);n='%s_%d.json'%j
+        if von:o['start']=json.load(open(os.path.join(von,n),encoding='utf8'))
+        if dump:o['dump']=1;del o['json']
         a=laufe(seite(dir,'runBot('+json.dumps(o)+')',patch))
-        try:return json.loads(a)
+        try:
+            r=json.loads(a);r['von']=bool(von)
+            if dump:open(os.path.join(dump,n),'w',encoding='utf8').write(a);r=dict(profil=j[0],seed=j[1],asc=[],luecke=[],wart={})
+            return r
         except ValueError:return dict(profil=j[0],seed=j[1],asc=[],fehler=a[:300],fertig=0,luecke=[],kurve=[],tree={},erst={},wart={},anteil=[])
     with ThreadPoolExecutor(min(10,max(2,(os.cpu_count() or 4)-2))) as e:return list(e.map(eins,jobs))
+
+def strecke(L):
+    '''Ab Ascension 5: Stunden seit der jeweiligen Ascension'''
+    for a in(5,6):
+        for m in dict.fromkeys(y[1] for x in L for y in x.get('dg',[]) if y[0]==a):print('  A%d Stage %4d  %s'%(a,m,tabelle([y[2]/3600 for x in L for y in x['dg'] if y[0]==a and y[1]==m],len(L))))
+    for d in(1,3,5,10,15,20):
+        if any(len(x.get('dao',[]))>=d for x in L):print('  Dao %2d         %s'%(d,tabelle([x['dao'][d-1]/3600 for x in L if len(x['dao'])>=d],len(L))))
+    for a in(6,7):
+        B=[y for x in L for y in x.get('bed',[]) if y[0]==a]
+        if B:
+            print('  Ascension %d nach  %s'%(a,tabelle([max(y[1:])/3600 for y in B],len(L))))
+            for i,n in enumerate(['Stage','PP'] if a==6 else ['Stage','Dao','PP']):print('     %-5s erfüllt  %s, zuletzt in %d Läufen'%(n,tabelle([y[1+i]/3600 for y in B],len(L)),sum(y[1+i]==max(y[1:]) for y in B)))
+    w=[y for x in L for y in x.get('wand',[])];print('  Dungeon ohne neue Stage über 10 min: %d, längste %s min%s'%(len(w),round(max([y[2] for y in w],default=0)/60),''.join(', A%d St. %d %d min'%(y[0],y[1],y[2]/60) for y in sorted(w,key=lambda y:-y[2])[:5])))
 
 def bericht(l, halt):
     for p in dict.fromkeys(x['profil'] for x in l):
         L=[x for x in l if x['profil']==p];print('== %s, %d Läufe'%(p,len(L)))
-        for a in range(halt):print('  Ascension %d  %s'%(a+1,tabelle([x['asc'][a]/3600 for x in L if len(x['asc'])>a],len(L))))
+        if any(x.get('dg') for x in L):strecke(L)
+        for a in range(0 if any(x.get('von') for x in L) else halt):print('  Ascension %d  %s'%(a+1,tabelle([x['asc'][a]/3600 for x in L if len(x['asc'])>a],len(L))))
         g=[y[2] for x in L for y in x['luecke']];print('  Pausen ab 12 min zwischen großen Fortschritten: %d, längste %s min'%(len(g),max(g,default=0)))
         w={}
         for x in L:
@@ -51,6 +72,14 @@ def bericht(l, halt):
 
 if __name__=='__main__':
     a=dict((x.split('=',1)+['1'])[:2] for x in sys.argv[1:])
-    ab=int(a.get('ab',1));l=messe(a.get('profile','aktiv,normal,halb,auto').split(','),range(ab,ab+int(a.get('seeds',30))),int(a.get('halt',5)),float(a.get('std',30)),a.get('dir',HIER),open(a['patch'],encoding='utf8').read() if 'patch' in a else '')
+    ab=int(a.get('ab',1))
+    if 'yin' in a:
+        with ThreadPoolExecutor(8) as e:y=[json.loads(x) for x in e.map(lambda n:laufe(seite(a.get('dir',HIER),'runYin(%s)'%json.dumps(dict(seed=n,schau=int(a.get('schau',5)))))),range(ab,ab+int(a.get('seeds',30))))]
+        for d in range(20):print('Dao %2d  %s'%(d+1,tabelle([x['zeit'][d]/60 for x in y if len(x['zeit'])>d],len(y))),'(Minuten)')
+        sys.exit()
+    mehr={k:float(a[k]) for k in('alles','dao','dgauto') if k in a}
+    if 'dump' in a:os.makedirs(a['dump'],exist_ok=True)
+    l=messe(a.get('profile','aktiv,normal,halb,auto').split(','),range(ab,ab+int(a.get('seeds',30))),int(a.get('halt',5)),float(a.get('std',30)),a.get('dir',HIER),open(a['patch'],encoding='utf8').read() if 'patch' in a else '',mehr=mehr,von=a.get('von'),dump=a.get('dump'))
+    if 'dump' in a:sys.exit()
     bericht(l,int(a.get('halt',5)))
     if 'aus' in a:json.dump(l,open(a['aus'],'w'))

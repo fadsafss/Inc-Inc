@@ -1,7 +1,7 @@
 /* ==========================================================================
    DUNGEON (ab Ascension 5) ohne Oberfläche. Läuft in step() mit und hält nichts außerhalb von s.dg fest.
-   Balancing: DCFG, WEG, DSTAT, DTYP, DRAR, LOOT, SELL, DUPS, CHEST, CHESTW, PERM, DRUNE, DPACK, DRUP, ARENA.
-   s.dg gilt für immer, keine Ascension setzt es zurück, nur der Dungeon Rebirth einen Teil davon. Alle Zahlen sind erste Schätzungen.
+   Balancing: DCFG, WEG, DSTAT, DTYP, DRAR, LOOT, SELL, DUPS, CHEST, CHESTW, PERM, DRUNE, DPACK, DRUP, DAUTO, ARENA.
+   s.dg gilt für immer. Nur Ascension 6 (dgAscReset) und der Dungeon Rebirth setzen den laufenden Durchgang zurück (DG_LAUF). Alle Zahlen sind erste Schätzungen.
    Der Dungeon wirkt auf den Rest des Spiels über Arena (dgBoni), Bestiary, Rebirth, Enchantments und Relic Runes, der Rest auf den Dungeon nur über Condensed Dust.
    ========================================================================== */
 const DCFG={ab:5,
@@ -23,7 +23,7 @@ const DCFG={ab:5,
  skipMax:10};                              // Multi-Stage überspringt nie mehr als so viele Stufen auf einmal
 /* Wachstum je Stufe als Faktor, gültig ab der genannten Stufe. Items wachsen mit itemW (6,5 %) je Level:
    Gegner müssen auf Dauer nah daran bleiben, sonst entsteht eine Wand. Hinter der letzten Zeile geht es endlos so weiter. */
-const WEG={hp:[[1,1.116],[100,1.113],[250,1.087],[350,1.0768],[500,1.0758]],sd:[[1,1.085],[100,1.101],[250,1.088],[350,1.0768],[500,1.0758]],kraft:[[1,1.075],[100,1.099],[250,1.084],[350,1.0768],[500,1.0758]],coins:[[1,1.08],[350,1.0765]]};
+const WEG={hp:[[1,1.116],[100,1.113],[250,1.0912],[350,1.081],[500,1.08]],sd:[[1,1.085],[100,1.101],[250,1.088],[350,1.0768],[500,1.0758]],kraft:[[1,1.075],[100,1.099],[250,1.084],[350,1.0768],[500,1.0758]],coins:[[1,1.08],[350,1.0765]]};
 function wuchs(k,st){const t=WEG[k];let x=0;for(let i=0;i<t.length&&st>t[i][0];i++)x+=(Math.min(st,t[i+1]?t[i+1][0]:Infinity)-t[i][0])*Math.log(t[i][1]);return Math.exp(Math.min(x,600));}
 /* Werte auf Items. g: Wert auf Level 1 bei Faktor 1, w: 'flach' wächst mit itemW, sonst Zuschlag je Level bis max,
    s: Gewicht im Equipment Score, p: Anzeige in Prozent */
@@ -62,7 +62,8 @@ const LOOT=[[1,[80,17,2.8,.2,0,0,0]],[25,[50,30,15,4,.9,.1,0]],[100,[20,30,28,15
 const CHESTW=[[1,[97,3,0,0,0]],[25,[80,17,3,0,0]],[100,[45,35,16,3.8,.2]],[500,[10,25,35,24,6]],[1000,[3,14,33,35,15]]];
 function mischung(tab,st){let i=0;while(i<tab.length-2&&st>tab[i+1][0])i++;const[a,x]=tab[i],[b,y]=tab[i+1],t=Math.max(0,Math.min(1,(st-a)/(b-a))),w=x.map((v,j)=>v+(y[j]-v)*t),sum=w.reduce((p,q)=>p+q,0);return w.map(v=>v/sum);}
 function ziehe(w){let r=Math.random();for(let i=0;i<w.length;i++){r-=w[i];if(r<0)return i;}return w.reduce((b,v,i)=>v>0?i:b,0);}
-/* Upgrades für Dungeon Coins. p: Zuschlag je Level, f: Faktor je Level, zehn: zusätzlicher Faktor alle 10 Level, hart: nicht mehr kaufbar, sobald dieser Wert am Limit ist */
+/* Upgrades für Dungeon Coins. p: Zuschlag je Level, f: Faktor je Level, meil: Level, die den ganzen Wert je ×MEIL geben, hart: nicht mehr kaufbar, sobald dieser Wert am Limit ist */
+const MEIL=1.25,M2=[10,20];
 const DUPS=[
  {id:'dmg',n:'Base Damage',d:'Base Damage ×1,08, Damage ×1,025',c:15,g:1.22,max:500,frei:1,f:1.08,alle:1.025},
  {id:'hp',n:'Base Health',d:'Base Health ×1,08, Health ×1,025',c:15,g:1.22,max:500,frei:1,f:1.08,alle:1.025},
@@ -70,7 +71,7 @@ const DUPS=[
  {id:'as',n:'Attack Speed',d:'+0,03 Angriffe/s',c:60,g:1.5,max:40,p:.03,hart:'as'},
  {id:'cc',n:'Crit Chance',d:'+1 %',c:80,g:1.45,max:50,p:.01,hart:'cc'},
  {id:'cd',n:'Crit Damage',d:'+5 %',c:80,g:1.35,max:100,p:.05},
- {id:'coin',n:'Coin Multiplier',d:'+5 %, alle 10 Level ×1,25',c:100,g:1.4,max:100,p:.05,zehn:1.25},
+ {id:'coin',n:'Coin Multiplier',d:'+5 %, alle 10 Level ×1,25',c:100,g:1.4,max:100,p:.05,meil:[10,20,30,40,50,60,70,80,90,100]},
  {id:'chest',n:'Chest Drop Rate',d:'+2 % Chest Drop Rate',c:150,g:1.5,max:50,p:.02},
  {id:'gear',n:'Gear Drop Rate',d:'+2 % Gear Drop Rate',c:150,g:1.5,max:50,p:.02},
  {id:'rs',n:'Enemy Respawn Speed',d:'+3 % schneller',c:120,g:1.4,max:60,p:.03}];
@@ -189,7 +190,7 @@ const dgPlatz=g=>g.inv.length-Object.keys(g.eq).length;
 let dgVer=0; // steigt bei jeder Änderung am Inventar, damit die Anzeige es nicht ständig neu baut
 let dW=null,dWs=null;
 const dgNeu=()=>{dW=null;dgVer++;};
-function gibCoins(s,c){s.dg.coins=plus(s.dg.coins,c);s.dg.life.coins=plus(s.dg.life.coins,c);}
+function gibCoins(s,c){if(s.dg.al.an)s.dg.al.topf=plus(s.dg.al.topf,c*s.dg.al.ant/100);s.dg.coins=plus(s.dg.coins,c);s.dg.life.coins=plus(s.dg.life.coins,c);}
 function raus(s,it){s.dg.inv.splice(s.dg.inv.indexOf(it),1);dgVer++;}
 /* Score je Item gemerkt, bei großen Loot-Mengen wird er sehr oft verglichen */
 const scM=new WeakMap(),scoreVon=it=>{const m=scM.get(it);if(m&&m.u===it.u)return m.v;const v=iScore(it);scM.set(it,{u:it.u,v});return v;};
@@ -230,14 +231,14 @@ const DUPI=Object.fromEntries([...DUPS].map(u=>[u.id,u])),DRUPI=Object.fromEntri
 /* Ab dieser Ascension wird Überschuss 1:1 zu Damage (10 Angriffe/s wie 5/s mit ×2, 130 % Crit Chance wie 100 % mit ×1,3)
    und Upgrades mit frei:1 gehen über ihr max hinaus. lv ist nur Schutz vor Überlauf. */
 const LIMIT={ab:6,lv:3000};
-const upZehn=(g,id)=>Math.pow(DUPI[id].zehn||1,Math.floor((g.up[id]||0)/10));
+const upMeil=(g,id)=>Math.pow(MEIL,(DUPI[id].meil||M2).filter(l=>(g.up[id]||0)>=l).length);
 function dgWerte(s,eq=s.dg.eq){const g=s.dg,i={},r={},u=k=>(DUPI[k].p||0)*(g.up[k]||0),f=k=>Math.pow(DUPI[k].f,g.up[k]||0),al=k=>Math.pow(DUPI[k].alle,g.up[k]||0);
  for(const k in DSTAT)i[k]=0;for(const k of['dmg','hp','def','as','coin','cc','cd','chest','gear'])r[k]=k==='cc'||k==='cd'?0:1;
  for(const sl in eq){const it=itemVon(s,eq[sl]);if(it)it.s.forEach((x,j)=>{i[x[0]]+=iWert(it,j);});}
  for(const d of DRUNE){const n=g.runen[d.id];if(n)for(const[k,b,c]of d.b)if(k==='cc'||k==='cd')r[k]+=b*Math.min(c,n);else if(k in r)r[k]*=1+b*Math.min(c,n);}
- const w={dmg:(DCFG.dmg*f('dmg')+i.fd)*(1+i.md)*al('dmg')*r.dmg,hp:(DCFG.hp*f('hp')+i.fh)*(1+i.mh)*al('hp')*r.hp,def:(DCFG.def*f('def')+i.ff)*(1+i.mf)*al('def')*r.def,
-  asRoh:(DCFG.as+u('as')+i.as)*(1+i.am)*r.as,ccRoh:DCFG.cc+u('cc')+i.cc+r.cc,cd:DCFG.cd+u('cd')+i.cd+r.cd,rs:1+u('rs')+i.rs,
-  coin:(1+u('coin')+i.co)*upZehn(g,'coin')*r.coin*(1+permWert(g,'coin')),gear:(1+u('gear'))*r.gear*(1+permWert(g,'gear')),chest:(1+u('chest'))*r.chest*(1+permWert(g,'chest')),hits:1+permWert(g,'hits'),kills:1+permWert(g,'kills'),skip:Math.min(DCFG.skipMax,permWert(g,'stage'))};
+ const m=k=>upMeil(g,k),w={dmg:(DCFG.dmg*f('dmg')+i.fd)*(1+i.md)*al('dmg')*m('dmg')*r.dmg,hp:(DCFG.hp*f('hp')+i.fh)*(1+i.mh)*al('hp')*m('hp')*r.hp,def:(DCFG.def*f('def')+i.ff)*(1+i.mf)*al('def')*m('def')*r.def,
+  asRoh:(DCFG.as+u('as')+i.as)*(1+i.am)*m('as')*r.as,ccRoh:(DCFG.cc+u('cc')+i.cc+r.cc)*m('cc'),cd:(DCFG.cd+u('cd')+i.cd+r.cd)*m('cd'),rs:(1+u('rs')+i.rs)*m('rs'),
+  coin:(1+u('coin')+i.co)*m('coin')*r.coin*(1+permWert(g,'coin')),gear:(1+u('gear'))*m('gear')*r.gear*(1+permWert(g,'gear')),chest:(1+u('chest'))*m('chest')*r.chest*(1+permWert(g,'chest')),hits:1+permWert(g,'hits'),kills:1+permWert(g,'kills'),skip:Math.min(DCFG.skipMax,permWert(g,'stage'))};
  dgQuellen(s,(k,f)=>{if(k in w||k==='as')w[k==='as'?'asRoh':k]*=f;},eq);w.i=i;w.r=r;
  w.as=Math.min(DCFG.asMax,w.asRoh);w.cc=Math.min(DCFG.ccMax,w.ccRoh);w.limit=s.asc>=LIMIT.ab?Math.max(1,w.asRoh/DCFG.asMax)*(1+Math.max(0,w.ccRoh-DCFG.ccMax)):1;w.dmg*=w.limit;w.dps=w.dmg*w.as*w.hits*(1+w.cc*(w.cd-1));w.respawn=Math.max(DCFG.respawnMin,DCFG.respawn/w.rs);return w;}
 const dgW=s=>{if(!dW||dWs!==s.dg){dW=dgWerte(s);dWs=s.dg;}return dW;};
@@ -260,6 +261,20 @@ const dgUpKauf=(s,u)=>!dgVollUp(s,u)&&s.dg.coins>=lvCost(u,s.dg.up[u.id]||0);
 function dgBuy(s,id){const u=DUPI[id];if(!u||!dgUpKauf(s,u))return false;const l=s.dg.up[id]||0;s.dg.coins-=lvCost(u,l);s.dg.up[id]=l+1;dgNeu();return true;}
 const dgRupKauf=(s,u)=>(s.dg.rup[u.id]||0)<u.max&&s.dg.gems>=lvCost(u,s.dg.rup[u.id]||0);
 function dgBuyR(s,id){const u=DRUPI[id];if(!u||!dgRupKauf(s,u))return false;const l=s.dg.rup[id]||0;s.dg.gems-=lvCost(u,l);s.dg.rup[id]=l+1;return true;}
+
+/* ---- Auto Upgrade und Auto Level (ab Ascension 6) ---- einmal je Sekunde, in jedem Menü und offline
+   g.au: {an, aus: abgeschaltete Upgrades}. Immer das billigste zuerst, so bleibt keine Art liegen.
+   g.al: {an, ant: höchstens so viel Prozent der neuen Coins, topf: davon noch frei}. Nur Getragenes, das höchstens DAUTO.alt Stages unter der höchsten gefallen ist.
+   Auto Upgrade lässt den Topf stehen. Reicht er für nichts, ist er kleiner als der billigste Preis, es wird also nie viel zurückgehalten. */
+const DAUTO={ab:6,alt:25,ant:[10,25,50,100]};
+let dauZ=0;
+const alItems=s=>Object.values(s.dg.eq).map(id=>dgHat(s,id)).filter(it=>it&&it.u<iMax(it)&&it.l0>=s.dg.max-DAUTO.alt);
+function dgAutoStep(s,dt){const g=s.dg;dauZ+=dt;if(dauZ<1)return;dauZ=0;if(!g.au.an&&!g.al.an||s.asc<DAUTO.ab||g.ar||!autosFrei(s))return;
+ if(g.al.an){const l=alItems(s);let topf=Math.min(g.al.topf,g.coins);
+  for(;;){let b=null,c=Infinity;for(const it of l)if(it.u<iMax(it)){const p=iPreis(it);if(p<c){c=p;b=it;}}if(!b){topf=0;break;}if(c>topf)break;topf-=c;g.coins-=c;b.u++;dgNeu();}
+  g.al.topf=topf;}
+ if(g.au.an)for(let n=0;n<500;n++){let b=null,c=Infinity;for(const u of DUPS){if(g.au.aus[u.id]||dgVollUp(s,u))continue;const p=lvCost(u,g.up[u.id]||0);if(p<c){c=p;b=u;}}
+  if(!b||c>g.coins-(g.al.an?g.al.topf:0)||!dgBuy(s,b.id))break;}}
 
 /* ---- Kampf ---- */
 const istBoss=st=>st%DCFG.bossAlle===0,stufeKraft=st=>DCFG.kraft*wuchs('kraft',st);
@@ -331,7 +346,7 @@ function farmSumme(g){const da=farm.g===g,t=Math.max(1,Math.min(60,da?farm.z:0))
  return{t,kills:sum(1)/t,gegner,verkauf,wert,gesamt:plus(gegner,verkauf),bonus:gegner>0?verkauf/gegner:0,wertBonus:gegner>0?wert/gegner:0,gear:sum(3)*m,chests:sum(4)*m};}
 function dgStep(s,dt,out){
  farmUhr(s.dg,dt);
- dgRollen(s,dt,out);eAutoStep(s,dt,out);aufStep(s,dt,out);if(s.dg.ar){arenaStep(s,dt,out);return;}
+ dgRollen(s,dt,out);eAutoStep(s,dt,out);aufStep(s,dt,out);dgAutoStep(s,dt);if(s.dg.ar){arenaStep(s,dt,out);return;}
  const g=s.dg;if(!g.kampf)g.kampf=neuKampf(s);let rest=dt,schutzZ=0;
  while(rest>1e-9&&schutzZ++<500){const k=g.kampf,w=dgW(s);k.hp=Math.min(k.hp,w.hp);k.tS=Math.min(k.tS,1/w.as);
   if(k.re>0){const t=Math.min(k.re,rest);k.re-=t;rest-=t;k.hp=Math.min(w.hp,k.hp+w.hp*DCFG.regen*t);if(k.re<=1e-9){const f=feind(g.stufe);k.re=k.z=k.h=0;k.f=k.fx=f.hp*(spawnData(g).v===4?2:1);k.tS=Math.min(k.tS,1/w.as);k.tF=DCFG.feindTakt;}continue;}

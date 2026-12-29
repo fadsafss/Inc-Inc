@@ -21,11 +21,11 @@ function breakdown(s,k){
 const BD_DG=['dmg','hp','def','as','cc','cd','coin','gear','chest'],BD_DGN={dmg:'Damage',hp:'Health',def:'Defense',as:'Attack Speed',cc:'Crit Chance',cd:'Crit Damage',coin:'Dungeon Coins',gear:'Gear Drop Rate',chest:'Chest Drop Rate'};
 function dgBreakdown(s,k){
  const g=s.dg,w=dgWerte(s),i=w.i,r=w.r,l=[],u=x=>(DUPI[x].p||0)*(g.up[x]||0),z=(n,art,v)=>{if(art==='+'?v:v!==1)l.push({n,art,v});};
- const flach={dmg:'fd',hp:'fh',def:'ff'}[k],proz={dmg:'md',hp:'mh',def:'mf'}[k];
- if(flach){z('Base','+',DCFG[k]);z('Upgrades','×',Math.pow(DUPI[k].f,g.up[k]||0));z('Equipment','+',i[flach]);z('Equipment %','×',1+i[proz]);z('Upgrades %','×',Math.pow(DUPI[k].alle,g.up[k]||0));z('Dungeon Runes','×',r[k]);}
- else if(k==='as'){z('Base','+',DCFG.as);z('Upgrades','+',u('as'));z('Equipment','+',i.as);z('Equipment %','×',1+i.am);z('Dungeon Runes','×',r.as);}
- else if(k==='cc'||k==='cd'){z('Base','+',DCFG[k]);z('Upgrades','+',u(k));z('Equipment','+',i[k]);z('Dungeon Runes','+',r[k]);}
- else{z('Base','+',1);z('Upgrades','+',u(k));if(k==='coin'){z('Equipment','+',i.co);z('Upgrades alle 10 Level','×',upZehn(g,k));}z('Dungeon Runes','×',r[k]);z('Chests','×',1+permWert(g,k));}
+ const mei=()=>z('Upgrade Milestones','×',upMeil(g,k)),flach={dmg:'fd',hp:'fh',def:'ff'}[k],proz={dmg:'md',hp:'mh',def:'mf'}[k];
+ if(flach){z('Base','+',DCFG[k]);z('Upgrades','×',Math.pow(DUPI[k].f,g.up[k]||0));z('Equipment','+',i[flach]);z('Equipment %','×',1+i[proz]);z('Upgrades %','×',Math.pow(DUPI[k].alle,g.up[k]||0));mei();z('Dungeon Runes','×',r[k]);}
+ else if(k==='as'){z('Base','+',DCFG.as);z('Upgrades','+',u('as'));z('Equipment','+',i.as);z('Equipment %','×',1+i.am);mei();z('Dungeon Runes','×',r.as);}
+ else if(k==='cc'||k==='cd'){z('Base','+',DCFG[k]);z('Upgrades','+',u(k));z('Equipment','+',i[k]);z('Dungeon Runes','+',r[k]);mei();}
+ else{z('Base','+',1);z('Upgrades','+',u(k));if(k==='coin')z('Equipment','+',i.co);mei();z('Dungeon Runes','×',r[k]);z('Chests','×',1+permWert(g,k));}
  dgQuellen(s,(b,f,n)=>{if(b===k)z(n,'×',f);},g.eq);
  let v=0;for(const x of l)v=x.art==='+'?v+x.v:v*x.v;
  if((k==='as'||k==='cc')&&v>w[k]){z('Höchstwert','×',w[k]/v);v=w[k];}
@@ -33,6 +33,7 @@ function dgBreakdown(s,k){
  return{n:BD_DGN[k],teile:l,wert:v,ist:w[k]};}
 /* Dauerhafte Dungeon-Boni von außerhalb der Ausrüstung: fn(Wert, Faktor, Herkunft). dgWerte() multipliziert sie. */
 function dgQuellen(s,fn,eq){const g=s.dg;
+ for(let i=0;i<s.asc;i++)if(ASC[i].dg)for(const k in ASC[i].dg)fn(k,ASC[i].dg[k],'Ascension '+(i+1));
  for(const k in g.best.f)fn(k,g.best.f[k],'Bestiary');
  if(g.rb){const r=rbBoni(g.rb);for(const k of['dmg','hp','coin'])if(r[k]!==1)fn(k,r[k],'Rebirth');}
  for(const k of['dmg','hp','def','coin','gear','chest']){const f=relik(g,k);if(f!==1)fn(k,f,'Relic Runes');}
@@ -136,7 +137,7 @@ function autoWeg(s,it){const g=s.dg,v=g.vf;if(!mi(s,'verk')||!autosFrei(s)||!g.v
  if(mi(s,'vplus')&&it.s.some(x=>v.st[x[0]]))return false;
  return!(v.besser&&nuetzlich(s,it));}
 /* Felder in s.dg und ihre Prüfung beim Laden */
-const ausbauNeu=()=>({frei:{},ae:{an:0,art:'score',w:{dps:2,hp:1,def:1}},lo:LONAME.map(n=>({n,eq:{},ae:null,auto:0})),loAkt:-1,loAr:0,loArI:2,vorAr:null,vf:{typ:{},q:0,sc:0,besser:1,st:{}},best:bestNeu(),rb:0,rek:0,tok:0,tokG:0,eN:0,eStat:ERARX.map(()=>0),sto:{},ea:{an:0,id:0,ziel:5,lim:100,n:0}});
+const ausbauNeu=()=>({frei:{},ae:{an:0,art:'score',w:{dps:2,hp:1,def:1}},lo:LONAME.map(n=>({n,eq:{},ae:null,auto:0})),loAkt:-1,loAr:0,loArI:2,vorAr:null,vf:{typ:{},q:0,sc:0,besser:1,st:{}},best:bestNeu(),au:{an:0,aus:{}},al:{an:0,ant:25,topf:0},rb:0,rek:0,tok:0,tokG:0,eN:0,eStat:ERARX.map(()=>0),sto:{},ea:{an:0,id:0,ziel:5,lim:100,n:0}});
 function ausbauMerge(n,g,roh){
  const ae=x=>{const w={};for(const k in AEW){const v=Math.floor(x&&x.w&&x.w[k]);if(v>0)w[k]=Math.min(3,v);}return{an:x&&x.an?1:0,art:x&&AEQ[x.art]&&Object.hasOwn(AEQ,x.art)?x.art:'score',w};},an=(m,d)=>{const r={};for(const k in m||{})if(Object.hasOwn(d,k)&&m[k])r[k]=1;return r;};
  const eq=e=>{const r={};for(const[k]of SLOTS){const id=e&&e[k];if(Number.isInteger(id)&&id>0)r[k]=id;}return r;};
@@ -147,6 +148,7 @@ function ausbauMerge(n,g,roh){
  const v=roh&&roh.vf;if(v)n.vf={typ:an(v.typ,DTYP),q:VFQ.includes(v.q)?v.q:0,sc:VFS.includes(v.sc)?v.sc:0,besser:v.besser?1:0,st:an(v.st,DSTAT)};else if(n.frei.verk)n.vf.besser=0;
  const z=(v,d=0)=>typeof v==='number'&&v>=0?Math.min(Math.floor(v),1e15):d;
  if(roh&&roh.best){for(const k of['c','v'])n.best[k]=n.best[k].map((_,i)=>z(g.best&&g.best[k]&&g.best[k][i]));}else bestSchaetzen(n);bestRechne(n.best);
+ if(g.au)n.au={an:g.au.an?1:0,aus:an(g.au.aus,DUPI)};if(g.al)n.al={an:g.al.an?1:0,ant:DAUTO.ant.includes(g.al.ant)?g.al.ant:25,topf:typeof g.al.topf==='number'&&g.al.topf>=0?Math.min(g.al.topf,n.coins):0};
  n.rb=Math.min(RB.max,z(g.rb));n.rek=Math.min(DCFG.stMax,z(g.rek));n.tok=z(g.tok);n.tokG=z(g.tokG);n.eN=z(g.eN);n.eStat=n.eStat.map((_,i)=>z(g.eStat&&g.eStat[i]));
  for(const t in ENCH)for(let r=ENCH_WEG+1;r<=ERARX.length;r++){const x=z(g.sto&&g.sto[t+':'+r]);if(x)n.sto[t+':'+r]=x;}
  if(g.ea)n.ea={an:0,id:0,ziel:Math.min(7,Math.max(2,z(g.ea.ziel,5))),lim:z(g.ea.lim,100),n:0};}
@@ -183,19 +185,24 @@ function bestZaehl(s,st){const g=s.dg,b=g.best,v=spawnData(g).v,i=zone(st)*6+(is
 function bestSchaetzen(n){if(!(n.life.kills>0))return;const w=n.best.c.map(()=>0),bw=w.slice();let sum=0,bs=0;for(let st=1;st<n.max;st++){const z=zone(st)*6;if(istBoss(st)){bw[z+5]++;bs++;}else{const k=dgSiege(st)/5;for(let m=0;m<5;m++)w[z+m]+=k;sum+=k*5;}}
  const mobs=Math.max(0,n.life.kills-n.life.boss);n.best.c=w.map((x,i)=>i%6===5?(bs?Math.floor(n.life.boss*bw[i]/bs):0):sum?Math.floor(mobs*x/sum):0);}
 
-/* ---- Dungeon Rebirth (ab Ascension 6) ----
+/* ---- Dungeon Rebirth (ab Ascension 7) ----
    lohn[i]: Belohnung des (i+1)-ten Rebirths, bleibt für immer. Danach gibt jeder weitere noch einmal weiter. start gilt der höchste Wert, der Rest multipliziert sich.
    sieg: Anteil der nötigen Siege auf Stufen, die schon einmal geschafft sind. qual: hebt jeden Wurf auf neuen Items. */
-const RB={max:41,ab:1000,plus:100,lohn:[{start:25,dmg:1.5,hp:1.5},{start:50,coin:2,tok:1.25},{dmg:1.5,hp:1.5,qual:.1,dust:1.5},{start:100,coin:2,credit:1.5},{sieg:.8,dmg:1.5,hp:1.5,tok:1.25},{start:150,qual:.1,coin:2}],weiter:{dmg:1.2,hp:1.2,coin:1.2}};
+const RB={asc:7,max:41,ab:1000,plus:100,lohn:[{start:25,dmg:1.5,hp:1.5},{start:50,coin:2,tok:1.25},{dmg:1.5,hp:1.5,qual:.1,dust:1.5},{start:100,coin:2,credit:1.5},{sieg:.8,dmg:1.5,hp:1.5,tok:1.25},{start:150,qual:.1,coin:2}],weiter:{dmg:1.2,hp:1.2,coin:1.2}};
 const rbLohn=n=>RB.lohn[n-1]||RB.weiter;
 let rbM={n:-1};
 function rbBoni(n){if(rbM.n===n)return rbM.v;const v={dmg:1,hp:1,coin:1,tok:1,dust:1,credit:1,sieg:1,start:1,qual:0};for(let i=1;i<=n;i++){const l=rbLohn(i);for(const k in l)if(k==='start')v.start=Math.max(v.start,l.start);else if(k==='qual')v.qual+=l.qual;else v[k]=Math.min(1e100,v[k]*l[k]);}rbM={n,v};return v;}
-const dgRek=g=>Math.max(g.rek,g.max),rbStage=g=>RB.ab+RB.plus*g.rb,rbGeht=s=>s.asc>=6&&!s.dg.ar&&s.dg.rb<RB.max&&s.dg.max>=rbStage(s.dg);
+/* rbFrei: Wer schon einen Rebirth hatte, bevor er auf Ascension 7 rückte, darf weitermachen */
+const dgRek=g=>Math.max(g.rek,g.max),rbStage=g=>RB.ab+RB.plus*g.rb,rbFrei=s=>s.asc>=RB.asc||s.dg.rb>0,rbGeht=s=>rbFrei(s)&&!s.dg.ar&&s.dg.rb<RB.max&&s.dg.max>=rbStage(s.dg);
 /* Nötige Siege auf einer Stufe. dgSiege() ist der Grundwert. */
 const siegeSoll=(g,st)=>istBoss(st)?1:Math.max(1,Math.ceil(dgSiege(st)*(g.rb&&st<=g.rek?rbBoni(g.rb).sieg:1)));
+/* Was ein Durchgang im Dungeon ist. Alles andere in s.dg bleibt: Runes, Gems, Chests und ihre Boni, Bestiary, Arena, Zähler, Automation, Rebirths. */
+const DG_LAUF=['sieg','farm','zurueck','coins','up','inv','eq','voll','ein','paid','rolls','kampf','spawn','skip','ziel','fehl','halt','stufe','max'];
+function dgLaufNeu(s){const g=s.dg,n=dgNeuStand();g.ar=null;g.rek=dgRek(g);for(const k of DG_LAUF)g[k]=n[k];g.al.topf=0;g.ea.an=0;g.ea.id=0;g.vorAr=null;for(const l of g.lo)l.eq={};g.loAkt=-1;dgNeu();}
+/* Ascension 6: der Dungeon beginnt wieder bei Stage 1, ohne Belohnung aus dem Rebirth */
+function dgAscReset(s){for(const it of s.dg.inv)eRaus(s,it);dgLaufNeu(s);}
 /* Setzt den Lauf zurück. Übertragbare Enchantments kommen vorher ins Storage, auch von abgelegten Items. */
-function dgRebirth(s){if(!rbGeht(s))return false;const g=s.dg,n=dgNeuStand();for(const it of g.inv)eRaus(s,it);
- g.rek=dgRek(g);g.rb++;for(const k of['sieg','farm','zurueck','coins','up','inv','eq','voll','ein','paid','rolls','kampf','spawn','skip','ziel','fehl','halt'])g[k]=n[k];g.ea.an=0;g.ea.id=0;g.vorAr=null;for(const l of g.lo)l.eq={};g.loAkt=-1;
+function dgRebirth(s){if(!rbGeht(s))return false;const g=s.dg;for(const it of g.inv)eRaus(s,it);dgLaufNeu(s);g.rb++;
  const st=rbBoni(g.rb).start;g.max=g.stufe=st;dgNeu();const c=dgW(s).coin;let x=0;for(let i=1;i<st;i++)x+=siegeSoll(g,i)*feind(i).coins*c;gibCoins(s,x);E=compute(s);return true;}
 function rbHaupt(s,fn){const r=rbBoni(s.dg.rb);for(const k of['dust','credit'])if(r[k]!==1)fn(k,r[k],'Rebirth');}
 

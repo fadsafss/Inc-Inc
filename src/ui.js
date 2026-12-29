@@ -480,27 +480,30 @@ const KOPF={yin:yyHead,
 };
 /* Ascension, Transcendence, Challenges */
 const boniText=m=>Object.entries(m).map(([k,f])=>`${KEYTXT[k]} ×${mal(f)}`).join(', ');
+const dgBoniText=a=>a.dg?Object.entries(a.dg).map(([k,f])=>`${BD_DGN[k]} ×${mal(f)}`).join(', '):'',alleBoniText=a=>[boniText(a.boni),dgBoniText(a)].filter(Boolean).join(', ');
 const ulist=l=>`<ul class="alist">${l.map(x=>`<li>${x}</li>`).join('')}</ul>`;
 function ascText(){const a=ASC[s.asc],halt=Object.keys(s.runes).filter(id=>bleibt(s,id));
- return`${Object.keys(a.boni).length?`<h3>Dauerhafte Boni</h3><p>${boniText(a.boni)}</p>`:''}<h3>Neu</h3>${ulist(a.neu)}${a.weich?'<h3>Bleibt</h3><p class="matt">Alles. Nur der Zähler für die nächste Ascension beginnt bei 0.</p>':`<h3>Wird zurückgesetzt</h3><p class="matt">${STATS.filter((_,i)=>U.stat(s,i)).map(x=>x.n).join(', ')}, Prestige Points, Prestige Tree, Runen-Kopien und ihre Buffs, Rune Dust und Rune Upgrades, Mining Credits, Tiefe und Mine Upgrades${s.asc>=TRANS.ab?', Transcendence':''}${s.asc>=FUSION.ab?', Singularity und Fusionen':''}</p>
+ return`${Object.keys(a.boni).length?`<h3>Dauerhafte Boni</h3><p>${alleBoniText(a)}</p>`:''}<h3>Neu</h3>${ulist(a.neu)}${a.dgReset?`<h3>Wird zurückgesetzt</h3><p class="matt">Dungeon: Stage, Dungeon Coins, Coin Upgrades und das ganze Equipment, auch gesperrte Items und Loadouts</p><h3>Bleibt</h3><p class="matt">Das ganze Hauptspiel. Im Dungeon: Runes und ihre Upgrades, Gems, Chests und ihre dauerhaften Funde, Bestiary, Arena, Milestones, Automation und Statistiken</p>`:a.weich?'<h3>Bleibt</h3><p class="matt">Alles. Nur der Zähler für die nächste Ascension beginnt bei 0.</p>':`<h3>Wird zurückgesetzt</h3><p class="matt">${STATS.filter((_,i)=>U.stat(s,i)).map(x=>x.n).join(', ')}, Prestige Points, Prestige Tree, Runen-Kopien und ihre Buffs, Rune Dust und Rune Upgrades, Mining Credits, Tiefe und Mine Upgrades${s.asc>=TRANS.ab?', Transcendence':''}${s.asc>=FUSION.ab?', Singularity und Fusionen':''}</p>
 <h3>Bleibt</h3><p class="matt">Ascension und ihre Boni, Achievements und Belohnungen, ${s.asc>=2?'geschaffte Challenges, ':''}Statistiken, entdeckte Runen, Einstellungen</p>${s.asc>=RETENTION.ab?`<p>Rune Retention: ${halt.length?halt.map(id=>runeDef(id).n).join(', '):'noch keine seltene Rune'}</p>`:''}`}`;}
 /* Nur Ansichtsstatus. Spielstände enthalten keine UI-Reiter. */
 let ascPage='overview';
 const displayName=k=>({frost:'Prestige',credit:'Credits',dmg:'Schaden',speed:'Speed',luck:'Luck',bulk:'Bulk',dust:'Dust'})[k]||KEYTXT[k];
 const bonusTiles=m=>`<div class="bonuses">${Object.entries(m).map(([k,v])=>`<div>${sym(signs[k]||k)}<span>${displayName(k)}<strong>×${mal(v)}</strong></span></div>`).join('')}</div>`;
+const dgBonusTiles=m=>m&&Object.keys(m).length?`<div class="bonuses">${Object.entries(m).map(([k,v])=>`<div>${sym(DGSIGN[k])}<span>${BD_DGN[k]}<strong>×${mal(v)}</strong></span></div>`).join('')}</div>`:'';
 const scaleBoni=(table,n)=>bonusTiles(Object.fromEntries(Object.entries(table).map(([k,v])=>[k,1+v*Math.log10(1+n)])));
 const currentAscBoni=()=>ASC.slice(0,s.asc).reduce((m,a)=>{for(const [k,v] of Object.entries(a.boni))m[k]=(m[k]||1)*v;return m},{});
+const currentAscDg=()=>ASC.slice(0,s.asc).reduce((m,a)=>{for(const k in a.dg||{})m[k]=(m[k]||1)*a.dg[k];return m},{});
 function ascOverview(){
- const a=ASC[s.asc],tiers=ASC.map((x,i)=>`<div class="${i<s.asc?'owned':i===s.asc?'upcoming':''}">${sym(['evo','trans','sing','index','menu-Dungeon','dr_overlord'][i])}<span>${i+1} · ${i<=s.asc?x.n:'???'}</span>${i<s.asc?sym('ok','mini'):''}</div>`).join('');
+ const a=ASC[s.asc],tiers=ASC.map((x,i)=>`<div class="${i<s.asc?'owned':i===s.asc?'upcoming':''}">${sym(['evo','trans','sing','index','menu-Dungeon','dr_overlord','rebirth'][i])}<span>${i+1} · ${i<=s.asc?x.n:'???'}</span>${i<s.asc?sym('ok','mini'):''}</div>`).join('');
  const header=`<div class="ladder">${tiers}</div>`;
- if(!a)return header+`<div class="finalStage">${sym('asc')}<div><h3>Alle Ascensions erreicht</h3><p>Aktive permanente Boni</p></div></div>${bonusTiles(currentAscBoni())}`;
- const unlocks=[['evo','pack2','menu-Mine','krone','steine'],['trans','pack3','challenge','automation','menu-Mine'],['sing','pack4','challenge','k1','menu-Mine','maxed'],['ores','menu-Mine','index','ok'],['menu-Dungeon','brust_2','dr_monarch','menu-Achievements','ok'],['rebirth','ench','blitz','dr_assassin','brust_2','ok']][s.asc];
+ if(!a)return header+`<div class="finalStage">${sym('asc')}<div><h3>Alle Ascensions erreicht</h3><p>Aktive permanente Boni</p></div></div>${bonusTiles(currentAscBoni())}${dgBonusTiles(currentAscDg())}`;
+ const unlocks=[['evo','pack2','menu-Mine','krone','steine'],['trans','pack3','challenge','automation','menu-Mine'],['sing','pack4','challenge','k1','menu-Mine','maxed'],['ores','menu-Mine','index','ok'],['menu-Dungeon','brust_2','dr_monarch','menu-Achievements','ok'],['evo','ench','automation','blitz','dr_assassin','brust_2','ok'],['rebirth','dr_overlord','ok']][s.asc];
  return header+`<div class="requirements">${ascFordert(s).map((f,i,l)=>`<section${l.length<2?' style="grid-column:1/-1"':''}>${f.k} <strong>${kurz(f.hat)} / ${kurz(f.soll)} ${f.ok?'✓':''}</strong>${f.ok?'<div class="bar"><i style="transform:scaleX(1)"></i></div>':bar('a:'+i)}</section>`).join('')}</div>
- <div class="ascbody">${Object.keys(a.boni).length?`<section><h3>Permanente Boni</h3>${bonusTiles(a.boni)}</section>`:''}
+ <div class="ascbody">${Object.keys(a.boni).length?`<section><h3>Permanente Boni</h3>${bonusTiles(a.boni)}${dgBonusTiles(a.dg)}</section>`:''}
  <section><h3>Freischaltungen</h3>${a.neu.map((n,i)=>`<p>${sym(unlocks[i])}${n}</p>`).join('')}</section></div>
  <button class="gross" data-a="ascend" ${ascBereit(s)?'':'disabled'}>Ascension prüfen ›</button>
- <details><summary>${a.weich?'Details':'Reset und bleibende Fortschritte'}</summary>${ascText()}</details>
- ${s.asc?`<details><summary>Bisherige Boni</summary>${bonusTiles(currentAscBoni())}</details>`:''}`;
+ <details><summary>${a.weich&&!a.dgReset?'Details':'Reset und bleibende Fortschritte'}</summary>${ascText()}</details>
+ ${s.asc?`<details><summary>Bisherige Boni</summary>${bonusTiles(currentAscBoni())}${dgBonusTiles(currentAscDg())}</details>`:''}`;
 }
 function transPage(){
  const pct=x=>Math.round(x*100)+' %',t=s.transAn,tr=transSumme(s),next=TRANS.stufen.find(v=>v.bei>tr);
@@ -748,7 +751,7 @@ const ACT={yy:yyClick,
   dialog({titel:`Ascension ${n} · ${a.n}`,ja:`Ascension ${n}`,gefahr:true,
    text:()=>`<p class="matt">Jetzt: Ascension ${s.asc}. Danach: Ascension ${n}</p>${ascFordert(s).map(f=>`<p class="c0 afarbe">${f.n}: ${kurz(Math.floor(f.hat))} / ${kurz(f.soll)}</p>`).join('')}${ascText()}<p class="matt">Dein jetziger Stand kommt vorher in die Sicherungen.</p>`,
    tat(){gesichert('asc',`vor Ascension ${n}`,()=>{if(!ascend(s))return;setzeStand(s);save();
-    modal(`<h2>Ascension ${n} · ${a.n}</h2><p>${boniText(a.boni)}</p>${ulist(a.neu)}<button class="gross" data-a="zu">Weiter</button>`);});}});},
+    modal(`<h2>Ascension ${n} · ${a.n}</h2>${alleBoniText(a)?`<p>${alleBoniText(a)}</p>`:''}${ulist(a.neu)}<button class="gross" data-a="zu">Weiter</button>`);});}});},
  tiefe(d){handTiefe(+d.v);},forge(d){buyForge(s,d.v);},zu(){if(!offen||!offen.fest)dialogZu();},
  ja(){if(!offen||Date.now()-offen.seit<SPERRE)return;const t=offen.tat;dialogZu();t();},
  opt(d){setzeOpt(d.k,d.v==='true'?true:d.v==='false'?false:d.v);},
