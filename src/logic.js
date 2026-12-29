@@ -242,15 +242,15 @@ const WEATHER=[
    stage, dao: Stage im Dungeon und Dao-Rang statt der Tiefe. dg: dauerhafte Faktoren im Dungeon. dgReset: der Dungeon-Lauf beginnt neu (dgAscReset).
    runeeff stärkt nur den Teil eines Runen-Buffs über ×1. Eine weitere Zeile genügt für die nächste Ascension. */
 const ASC=[
- {n:'Evolution',pp:3e9,tiefe:25,boni:{cash:5,mult:3,rebirth:2,frost:2,luck:3,speed:1.25,bulk:1.5,dmg:3,credit:1.5},
+ {n:'Evolution',pp:2e10,tiefe:18,boni:{cash:5,mult:3,rebirth:2,frost:2,luck:3,speed:1.25,bulk:1.5,dmg:3,credit:1.5},
   neu:['Neuer Wert: Evolution','Volcanic Runes','Neue Erze und Mine bis Tiefe 100','Neue Prestige-Upgrades und Auto Mine','Neue Rune Upgrades']},
- {n:'Transcendence',pp:1e30,tiefe:100,boni:{cash:3,rebirth:2,super:1.5,frost:2,luck:1.5,speed:1.25,bulk:1.5,dmg:3,credit:1.5,dust:1.5},
+ {n:'Transcendence',pp:1e30,tiefe:80,boni:{cash:3,rebirth:2,super:1.5,frost:2,luck:1.5,speed:1.25,bulk:1.5,dmg:3,credit:1.5,dust:1.5},
   neu:['Transcendence','Celestial Runes','Challenges','Auto Evolution, Auto Dust, Auto Tree, Triple Runes','Neue Erze und Mine bis Tiefe 250']},
- {n:'Singularity',pp:2e39,tiefe:240,boni:{cash:5,super:2,evo:1.5,frost:2,luck:1.5,speed:1.25,bulk:1.5,dmg:8,credit:3,dust:1.5},
+ {n:'Singularity',pp:2e39,tiefe:180,boni:{cash:5,super:2,evo:1.5,frost:2,luck:1.5,speed:1.25,bulk:1.5,dmg:8,credit:3,dust:1.5},
   neu:['Singularity durch Rune Fusion','Void Runes','Neue Challenges','Passive Prestige','Neue Erze und Mine bis Tiefe 1.000','Rune Retention für spätere Ascensions']},
- {n:'Mining Expansion',weich:true,pp:5e50,tiefe:440,boni:{dmg:2,credit:2,resp:1.5,oreluck:1.5,dust:1.25},
+ {n:'Mining Expansion',weich:true,pp:5e51,tiefe:290,boni:{dmg:2,credit:2,resp:1.5,oreluck:1.5,dust:1.25},
   neu:['Sechs neue Erze','Mine bis Tiefe 2.500','Ore Luck, Multi Mine, Double Ore, Critical Mine, Ore Magnet, Index Power','Stats, Runen, Mine und Upgrades bleiben']},
- {n:'Dungeon',weich:true,pp:1e58,tiefe:1200,boni:{luck:2,speed:1.5,bulk:1.5,dust:2,runeeff:1.1},
+ {n:'Dungeon',weich:true,pp:1e58,tiefe:750,boni:{luck:2,speed:1.5,bulk:1.5,dust:2,runeeff:1.1},
   neu:['Dungeon mit Bossen','Equipment und Chests','Dungeon Runes','Arena','Stats, Runen, Mine und Upgrades bleiben']},
  {n:'Limit Break',weich:true,dgReset:true,stage:250,pp:6e61,boni:{frost:1.5,dust:1.5,credit:1.5},dg:{dmg:1.1,hp:1.1,coin:1.15}, // Wirkung im Dungeon außerdem: LIMIT in dungeon.js
   neu:['Yin & Yang','Enchantments, Enchant Stones und Storage','Auto Upgrade und Auto Level im Dungeon','Attack Speed über 5/s wird zu Damage','Crit Chance über 100 % wird zu Damage','Base Damage, Health und Defense ohne Level-Grenze','Stats, Runen, Mine und Upgrades bleiben']},
@@ -323,8 +323,9 @@ function ziele4(n){const a=ASC[n.asc],y=n.yy;if(a&&n.ascPP>=ZIEL4.pp[n.asc])n.as
  if(n.cond>0)n.condDust=Math.max(n.condDust,COND.start*Math.pow(n.cond,1/COND.exp)); // Condense beginnt seit SV 5 später, alte Punkte bleiben und es geht direkt danach weiter
  if(y.rang<YIN.ziel.length&&Math.min(...y.geld)>=ZIEL4.dao[y.rang])y.geld=y.geld.map(v=>Math.max(v,YIN.ziel[y.rang]));}
 /* Ziele von Ascension 1 bis 5 bis zum 29.12.2026 [Prestige Points, Tiefe]. Wer sie beim ersten Laden danach schon erfüllt hatte, darf diese eine Ascension
-   noch zu den alten Zielen auslösen (zielAlt = Nummer der Ascension, für die sie gelten, 0 = keine). zielV fehlt in Ständen von davor. */
-const ZIEL6=[[6e7,18],[2e29,58],[2e37,108],[4e50,136],[2.5e51,170]];
+   noch zu den alten Zielen auslösen (zielAlt = Nummer der Ascension, für die sie gelten, 0 = keine). zielV fehlt in Ständen von davor.
+   ZIEL7 galt wenige Stunden (zielV 1). Dort war bei Ascension 1 und 4 die Tiefe die letzte Hürde, das soll sie nie sein: Die Mine läuft nebenbei, gewartet wird auf Prestige Points. */
+const ZIEL6=[[6e7,18],[2e29,58],[2e37,108],[4e50,136],[2.5e51,170]],ZIEL7=[[3e9,25],[1e30,100],[2e39,240],[5e50,440],[1e58,1200]],ZIELV=2;
 const ascZiel=s=>{const a=ASC[s.asc],z=s.zielAlt===s.asc+1&&ZIEL6[s.asc];return z?{...a,pp:z[0],tiefe:z[1]}:a;};
 /* Yin & Yang – vorläufige Balance. Preise pro Seite, Reihenfolge ist Teil des Saves. */
 const YIN={
@@ -498,7 +499,7 @@ function newState(){return{yy:yyNeu(),v:FV,sv:SV,mode:'stats',t:0,last:Date.now(
  winters:0,frost:0,frostTot:0,tree:{},runes:{},pools:[0],rolls:0,acc:0,
  mine:{d:1,at:1,q:0,ores:ORES.map(()=>0),up:{},grid:[],geo:0,broken:0,tgt:null},credits:0,index:{},dg:dgNeuStand(),
  dust:0,dustUp:{},disc:{},ach:{},life:{copies:0,ores:0,geo:0,credits:0,dust:0,depth:0,maxed:0},
- asc:0,ascFrei:0,zielV:1,zielAlt:0,ascPP:0,ascT:0,trans:0,transTot:0,transAn:0,sing:0,fusion:{},chal:null,chalDone:{},autoAus:{},mineAuto:{ziel:'',idx:0},cond:0,condDust:0,condN:0,
+ asc:0,ascFrei:0,zielV:ZIELV,zielAlt:0,ascPP:0,ascT:0,trans:0,transTot:0,transAn:0,sing:0,fusion:{},chal:null,chalDone:{},autoAus:{},mineAuto:{ziel:'',idx:0},cond:0,condDust:0,condN:0,
  wth:null,wNext:CFG.weatherFirst,wcaught:0};}
 
 /* Sieht das nach einem Spielstand aus? (Import und Start) */
@@ -554,7 +555,7 @@ function mergeState(o){
  n.index=stufen(n.index,k=>(k==='s'||/^\d+$/.test(k)&&!!ORES[k])&&ZMAX);
  n.yy=yyLesen(o.yy);if(!(o.sv>=5))ziele4(n);n.dg=dgMerge(n.dg,o.dg);m.broken=zahl(m.broken);
  m.d=ganz(m.d,1,CFG.tiefeMax[CFG.tiefeMax.length-1]);m.at=ganz(m.at,1,m.d);m.q=Math.min(zahl(m.q),quota(m.d));m.grid=wandPruef(m.grid);m.tgt=null;
- {const z=ZIEL6[n.asc];const erfuellt=o.zielV>=1?n.zielAlt===n.asc+1:!!z&&n.ascPP>=z[0]&&m.d>=z[1];n.zielAlt=z&&erfuellt?n.asc+1:0;n.zielV=1;}
+ {const z=(o.zielV>=1?ZIEL7:ZIEL6)[n.asc];const erfuellt=o.zielV>=1&&n.zielAlt===n.asc+1||!(o.zielV>=ZIELV)&&!!z&&n.ascPP>=z[0]&&m.d>=z[1];n.zielAlt=z&&erfuellt?n.asc+1:0;n.zielV=ZIELV;}
  if(alt){ // Erze werden zu Mining Credits, die Lebenszeit-Werte starten mit dem, was der alte Stand noch weiß
   const c=Math.floor(m.ores.reduce((a,x,i)=>a+x*(ORES[i]?ORES[i].wert:0),0));n.credits=zahl(c);m.ores=ORES.map(()=>0);
   let kopien=0;for(const k in n.runes)kopien+=n.runes[k];
