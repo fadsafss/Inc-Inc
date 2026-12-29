@@ -323,3 +323,6 @@ python -X utf8 src/sim.py builds=1 arten=x        Builds in der Arena vergleiche
 
 ## 29.12.2026 – Gerätewechsel
 Auf Wunsch beide Pages-Fassungen und die private Spielseite gemeinsam aktualisieren. index.html und neu.html behalten getrennte lokale Schlüssel. In Settings gibt es einen komprimierten Transferlink mit Vorschau und Sicherung vor Übernahme. Privat halten, der Link enthält den Stand. Auf der privaten Spielseite zusätzlich freiwilliger Konto-Sync über /api/spielstand mit Versionsvergleich alle 30 s. Bei Konflikten bleibt der lokale Stand erhalten. F8 ist ausgeschlossen. SV 6 bleibt unverändert.
+
+## Dao-Automatik
+Ab Dao 5 startet 50/50, einseitiger Fokus bleibt bis Dao 9 möglich. Ab Dao 10 produzieren beide Seiten gleichzeitig zu je 100 %. Auto Buy kauft jede Sekunde Upgrades mit Freischaltung vor Dao 10. Die drei Schalter bleiben beim Aufstieg erhalten. Ab 95 % des Ziels pausieren automatische Käufe für die betreffende Seite. Runenrollen und Dao-Aufstieg bleiben separate Aktionen.

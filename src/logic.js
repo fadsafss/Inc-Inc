@@ -324,14 +324,14 @@ function ziele4(n){const a=ASC[n.asc],y=n.yy;if(a&&n.ascPP>=ZIEL4.pp[n.asc])n.as
  if(y.rang<YIN.ziel.length&&Math.min(...y.geld)>=ZIEL4.dao[y.rang])y.geld=y.geld.map(v=>Math.max(v,YIN.ziel[y.rang]));}
 /* Yin & Yang – vorläufige Balance. Preise pro Seite, Reihenfolge ist Teil des Saves. */
 const YIN={
- ab:6, packs:5, balance:10,
+ ab:6, packs:5, balance:5, voll:10,
  ziel:[2500,1.6e6,8.4e9,8.1e10,4e11,3.5e14,3e15,1e17,2.5e20,2.5e21,2.8e22,4.5e25,7e26,2.5e27,1.15e28,3e31,1e32,3e32,1.1e33,4e33],
  // Produktion, permanente Boni, Freischaltung
  rang:[
  [3,{cash:3,mult:2}],[3,{rebirth:2,super:2}],[4,{frost:2,credit:2},'Empowerment'],
- [3,{luck:2,speed:1.5,dust:2}],[5,{evo:2,frost:2},'Yin & Yang Runes'],
+ [3,{luck:2,speed:1.5,dust:2}],[5,{evo:2,frost:2},'Yin & Yang Runes · 50 / 50'],
  [3,{yl:2,bulk:1.5,cash:5}],[4,{dmg:2,credit:3,resp:1.25}],[3,{trans:2,evo:3,super:3}],
- [4,{dust:3,luck:2,runeeff:1.15}],[5,{ys:2,frost:3},'50 / 50'],
+ [4,{dust:3,luck:2,runeeff:1.15}],[5,{ys:2,frost:3},'Je 100 % Produktion · Auto Buy'],
  [3,{sing:2,trans:2,evo:5}],[4,{yb:2,luck:3,speed:2}],[3,{dmg:5,credit:5,resp:1.25}],
  [4,{cash:10,mult:5,rebirth:5,super:5}],[5,{cond:2,runeeff:1.2},'Erweiterte Upgrades'],
  [3,{yl:3,ys:2,dust:5}],[4,{frost:5,trans:3,sing:2}],[4,{bulk:3,luck:5,speed:3}],
@@ -370,11 +370,12 @@ const YIN={
  ['Eternal Day',[['yin',2,2],['yang',3,2],['mult',100,2],['super',25,2],['evo',10,1],['dmg',5,1]]],
  ['Primordial Yang',[['beide',3,1],['yang',3,1],['cash',1e6,1],['mult',1e3,1],['rebirth',100,1],['super',50,1],['evo',10,1]]]]]
 };
-const yyNeu=()=>({rang:0,seite:0,geld:[0,0],up:[[],[]],emp:[[],[]],skill:[],kopien:[[],[]],roll:-1,rest:0});
+const yyNeu=()=>({rang:0,seite:0,auto:[true,true,true],autoZeit:0,geld:[0,0],up:[[],[]],emp:[[],[]],skill:[],kopien:[[],[]],roll:-1,rest:0});
 function yyLesen(o){
  const y=yyNeu();if(!o||typeof o!=='object')o={};
  const z=(v,max=ZMAX)=>Number.isFinite(v)?Math.min(max,Math.max(0,v)):0;
- y.rang=Math.floor(z(o.rang,YIN.ziel.length));y.seite=Math.floor(z(o.seite,y.rang>=YIN.balance?2:1));
+ y.rang=Math.floor(z(o.rang,YIN.ziel.length));y.seite=y.rang>=YIN.voll||y.rang>=YIN.balance&&!Array.isArray(o.auto)?2:Math.floor(z(o.seite,y.rang>=YIN.balance?2:1));
+ y.auto=y.auto.map((_,i)=>o.auto?.[i]!==false);y.autoZeit=z(o.autoZeit,1);
  for(const j of [0,1]){
   y.geld[j]=z(o.geld?.[j]);
   y.up[j]=YIN.lokal.map((a,i)=>y.rang>=a[4]?Math.floor(z(o.up?.[j]?.[i],a[3])):0);
@@ -425,9 +426,31 @@ function yyDaten(y){
  return {luck:1.15**(a[0]||0)*(p.yl||1),speed:1.1**(a[1]||0)*(p.ys||1),bulk:(1+(a[2]||0))*(p.yb||1),preis:Math.round(YIN.ziel[YIN.packs-1]*(1-.01*(a[3]||0)))};
 }
 const yyChance=(i,l)=>Math.min(1,(i===8?Math.min(l,2):l)/YIN.odds[i]);
+function yyAnteil(y,j){
+ if(y.rang>=YIN.voll)return 1;
+ return y.seite===2&&y.rang>=YIN.balance?.5:+(y.seite===j);
+}
+// Nur vor Dao 10 freigeschaltete Käufe. Produktionsaufbau zuerst,
+// Nebenkäufe aus kleinem Budget. Die letzten 5 % jeder Seite bleiben geschützt.
+function yyAuto(y){
+ const ziel=YIN.ziel[y.rang]||Infinity;
+ const frei=j=>y.geld[j]<ziel*.95;
+ if(y.auto[0])for(let j=0;j<2;j++)if(frei(j))yyAlle(y,j,YIN.voll);
+ const budget=y.geld.map((v,j)=>frei(j)?v*.05:0);
+ if(y.auto[1])for(let j=0;j<2;j++)for(let i=0;i<YIN.empAb.length;i++){
+  if(YIN.empAb[i]>=YIN.voll)continue;
+  const q=yyAngebot(y,'emp',j,i);
+  if(q.preis<=budget[j]&&yyKauf(y,'emp',j,i))budget[j]-=q.preis;
+ }
+ if(y.auto[2])for(let i=0;i<YIN.skills.length;i++){
+  const q=yyAngebot(y,'skill',0,i);
+  if(q.preis<=Math.min(...budget)&&yyKauf(y,'skill',0,i)){budget[0]-=q.preis;budget[1]-=q.preis;}
+ }
+}
 function yyTick(s,dt){
  const y=s.yy;
- for(const j of [0,1])if(y.seite===2||j===y.seite)y.geld[j]=plus(y.geld[j],dt*yyRate(y,j)*(y.seite===2?.5:1));
+ for(const j of [0,1])if(yyAnteil(y,j))y.geld[j]=plus(y.geld[j],dt*yyRate(y,j)*yyAnteil(y,j));
+ if(y.rang>=YIN.voll&&(y.autoZeit+=dt)>=1){y.autoZeit%=1;yyAuto(y);}
  const j=y.roll;if(j<0||y.rang<YIN.packs)return;
  const d=yyDaten(y),a=y.rest+dt*d.speed*d.bulk,n=Math.min(Math.floor(a),Math.floor(y.geld[j]/d.preis));
  y.rest=Math.min(1,a-n);if(n<1)return;
@@ -442,7 +465,7 @@ function yyTick(s,dt){
 const yyBereit=y=>y.rang<YIN.ziel.length&&Math.min(...y.geld)>=YIN.ziel[y.rang];
 function yyRang(s){
  const y=s.yy;if(s.asc<YIN.ab||!yyBereit(y))return false;
- s.yy={...yyNeu(),rang:y.rang+1,seite:y.seite,kopien:y.kopien};E=compute(s);return true;
+ s.yy={...yyNeu(),rang:y.rang+1,auto:y.auto,seite:y.rang+1===YIN.balance||y.rang+1>=YIN.voll?2:y.seite,kopien:y.kopien};E=compute(s);return true;
 }
 function yyAngebot(y,typ,j,i){
  const skill=typ==='skill',a=skill?y.skill:y[typ][j],l=a[i]||0;
@@ -456,10 +479,11 @@ function yyKauf(y,typ,j,i){
  const q=yyAngebot(y,typ,j,i);if(!q.kann)return false;
  y.geld[j]-=q.preis;if(typ==='skill')y.geld[1-j]-=q.preis;q.a[i]=q.l+1;return true;
 }
-function yyAlle(y,j){
+function yyAlle(y,j,bis=Infinity){
  for(;;){
   let pick=-1,best=Infinity;
   for(let i=0;i<YIN.lokal.length;i++){
+   if(YIN.lokal[i][4]>=bis)continue;
    const q=yyAngebot(y,'up',j,i);if(q.kann&&q.preis<best){best=q.preis;pick=i;}
   }
   if(pick<0)break;yyKauf(y,'up',j,pick);
