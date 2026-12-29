@@ -54,11 +54,11 @@ if(DEV_CFG.aktiv)DEV=(()=>{
  const dustMax=()=>{for(const u of DUSTUP)if(frei(u))s.dustUp[u.id]=u.max;};
  /* Yin & Yang samt Dao Tree und Harmony River. an=false leert wieder */
  const neuAlle=an=>{s.neu={};if(an)for(const r of NEUE)neuFund(s,r.id);};
- function yyRang(v){const y=s.yy;y.rang=Math.max(0,Math.min(YIN.ziel.length,Math.floor(v)));if(s.asc<YIN.ab)setzeAsc(YIN.ab);}
- function daoBaum(an){s.yy.tree=an?Object.fromEntries(DAO_TREE.map(n=>[n.id,1])):{};if(an)yyRang(Math.max(s.yy.rang,20));}
- function fluss(an){const f=s.yy.fluss;f.b=HARMONY.becken.map(b=>an?[...b.k]:[0,0]);s.yy.fluss={...f};if(an)yyRang(Math.max(s.yy.rang,HARMONY.ab));}
+ function setzeDao(v){const y=s.yy;y.rang=Math.max(0,Math.min(YIN.ziel.length,Math.floor(v)));if(s.asc<YIN.ab)setzeAsc(YIN.ab);}
+ function daoBaum(an){s.yy.tree=an?Object.fromEntries(DAO_TREE.map(n=>[n.id,1])):{};if(an)setzeDao(Math.max(s.yy.rang,20));}
+ function fluss(an){const f=s.yy.fluss;f.b=HARMONY.becken.map(b=>an?[...b.k]:[0,0]);s.yy.fluss={...f};if(an)setzeDao(Math.max(s.yy.rang,HARMONY.ab));}
  const yyRunen=an=>{s.yy.kopien=[0,1].map(j=>an?YIN.cap.map((c,i)=>Math.max(c,s.yy.kopien[j][i]||0)):[]);if(an)for(const r of NEUE)if(/^y\d/.test(r.id))neuFund(s,r.id);};
- function yyVoll(){yyRang(20);daoBaum(1);fluss(1);yyRunen(1);s.yy.geld=[1e40,1e40];}
+ function yyVoll(){setzeDao(20);daoBaum(1);fluss(1);yyRunen(1);s.yy.geld=[1e40,1e40];}
  /* Dungeon: hohe Stufe, volle Ausrüstung, alle Upgrades und Funde */
  function dgVoll(){const g=s.dg;g.max=g.stufe=250;g.kampf=null;g.coins=1e15;g.gems=1e7;for(const u of DUPS)g.up[u.id]=Math.min(u.max,150);for(const u of DRUP)g.rup[u.id]=u.max;for(const x of DRUNE)g.runen[x.id]=x.cap*3;for(const p of PERM)g.perm[p.id]=CHEST.map(()=>1);g.chests=CHEST.map(()=>25);
   for(const t in DTYP)for(let i=0;i<3;i++)gibItem(s,dgItem(s,250,t,4+i));dgNeu();dgEquipBest(s);}
@@ -202,7 +202,7 @@ if(DEV_CFG.aktiv)DEV=(()=>{
   alleMenues(){for(const f of FREI.slice(0,2))f[3](true);gibTree('f6');gibTree('f10');s.presses=Math.max(s.presses,10);},
   pools(){TEST.pools=!TEST.pools;s.pools=s.pools.filter(p=>U.pool(s,p));if(!s.pools.length)s.pools=[0];},
   ascLevel(v){setzeAsc(+v);},ascFrei(){const a=ASC[s.asc];if(!a)throw Error('Höchste Ascension erreicht.');gibTree('f6');if(a.stage){s.dg.max=Math.max(s.dg.max,a.stage);if(a.dao)s.yy.rang=Math.max(s.yy.rang,a.dao);s.ascPP=Math.max(s.ascPP,a.pp);return;}
-   if(a.rb){s.dg.rb=Math.max(s.dg.rb,a.rb);dgNeu();yyRang(Math.max(s.yy.rang,a.dao));neuAlle(1);s.ascPP=Math.max(s.ascPP,a.pp);return;}s.ascPP=Math.max(s.ascPP,a.pp);s.mine.d=Math.max(s.mine.d,a.tiefe);},
+   if(a.rb){s.dg.rb=Math.max(s.dg.rb,a.rb);dgNeu();setzeDao(Math.max(s.yy.rang,a.dao));neuAlle(1);s.ascPP=Math.max(s.ascPP,a.pp);return;}s.ascPP=Math.max(s.ascPP,a.pp);s.mine.d=Math.max(s.mine.d,a.tiefe);},
   ascGeht(){if(!ascend(s))throw Error('Die Voraussetzungen fehlen noch.');setzeStand(s);toast(`Ascension ${s.asc}`);},ascReset(){ascReset(s);setzeStand(s);},
   retTest(){s.asc=Math.max(s.asc,RETENTION.ab);const probe=['0_0','0_6','2_6','4_6'],vor=s.dust;for(const id of probe)s.runes[id]=runeCap(s,id)+5;const soll=probe.filter(id=>bleibt(s,id));ascReset(s);setzeStand(s);
    const ok=probe.every(id=>!!s.runes[id]===soll.includes(id))&&s.dust===0;toast(`${ok?'OK':'FEHLER'}: behalten ${soll.map(id=>runeDef(id).n).join(', ')}; Dust ${kurz(vor)} zu ${kurz(s.dust)}`);},
@@ -230,7 +230,7 @@ if(DEV_CFG.aktiv)DEV=(()=>{
   dgItems(){const n=Math.min(200,Math.floor(wert('dganz'))),t=$('#dv-dgtyp').value,r=$('#dv-dgrar').value,out=[];for(let i=0;i<n;i++)gibItem(s,dgItem(s,Math.max(1,wert('dglv')),t,r===''?-1:+r),n<4?out:null);melde(out);},
   dgLeer(){s.dg.inv=[];s.dg.eq={};s.dg.voll=0;},dgChest(i){s.dg.chests[i]+=Math.floor(wert('dgch'));},
   dgPermPlus(id){const l=s.dg.perm[id]||(s.dg.perm[id]=CHEST.map(()=>0)),i=l.indexOf(0);if(i>=0)l[i]=1;},dgPermMinus(id){const l=s.dg.perm[id],i=l?l.lastIndexOf(1):-1;if(i>=0)l[i]=0;},
-  yyRang(){yyRang(wert('dao'));},yyGeld(v){const m=wert('yymenge');s.yy.geld=s.yy.geld.map((x,j)=>+v===j||+v===2?plus(x,m):x);},daoAlle(v){daoBaum(!!v);},daoKnoten(id){const t={...s.yy.tree};if(t[id])delete t[id];else t[id]=1;s.yy.tree=t;},
+  yyRang(){setzeDao(wert('dao'));},yyGeld(v){const m=wert('yymenge');s.yy.geld=s.yy.geld.map((x,j)=>+v===j||+v===2?plus(x,m):x);},daoAlle(v){daoBaum(!!v);},daoKnoten(id){const t={...s.yy.tree};if(t[id])delete t[id];else t[id]=1;s.yy.tree=t;},
   fluss(v){fluss(!!v);},becken(i){const f=s.yy.fluss,b=HARMONY.becken[+i],voll=beckenVoll(s.yy,+i);s.yy.fluss={...f,b:f.b.map((x,j)=>j===+i?voll?[0,0]:[...b.k]:x)};},yyRunen(v){yyRunen(!!v);},neuAlle(v){neuAlle(!!v);},yyVoll,
   ewigSetzen(){setze('ewig',wert('ewign'));},ewigReif(){if(s.asc<ETERNITY.ab)setzeAsc(ETERNITY.ab);for(const w of ETERNITY.werte)setze(w.k,Math.max(ewHat(s,w.k),ewPreis(w,s.ewig)));},
   dgRuneGib(){const id=$('#dv-dgrune').value;if(NEUIDS.has('d:'+id))neuFund(s,'d:'+id);s.dg.runen[id]=plus(s.dg.runen[id]||0,Math.floor(wert('dgrn')));},dgRunenVoll(){for(const x of DRALLE)if(NEUIDS.has('d:'+x.id))neuFund(s,'d:'+x.id);for(const x of DRALLE)s.dg.runen[x.id]=Math.max(x.cap,s.dg.runen[x.id]||0);},dgRunenWeg(){s.dg.runen={};},
