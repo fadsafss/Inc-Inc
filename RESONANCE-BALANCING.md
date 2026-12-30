@@ -170,6 +170,6 @@ Node, ein Kern, während andere Messungen liefen:
 | ein Bild, später Stand mit allem | – | 0,25 ms |
 | Spielstand | 27 KB | 20 bis 37 KB |
 
-12 h offline: Derselbe Stand direkt nach Ascension 8 brauchte vorher 10,9 s und mit den neuen Systemen 17,4 s, ein später Stand 69 s. Fast alles davon war die Prüfung einzelner Funde. Sie rechnet jetzt nur noch das neue Item statt der ganzen Ausrüstung, eine Stunde dauert beim späten Stand 5,0 statt 7,5 s, mit demselben Ergebnis bis auf die letzte Stelle. Zum Schluss ohne andere Last gemessen: 15,7 s direkt nach Ascension 8 und 34,0 s beim späten Stand. Ähnlich späte Stände lagen vor Resonance bei 38,9 s. Direkt nach Ascension 8 bleibt es damit spürbar langsamer als vorher.
+12 h offline, Stand direkt nach Ascension 8, je zwölf Läufe unter gleicher Last (drei parallel): vor Resonance Median 13,9 s (5,9 bis 24,8), jetzt 14,6 s (4,6 bis 22,6). Ein Unterschied ist nicht nachweisbar, die Dauer hängt fast nur vom Zufall des Laufs ab. Frühere Einzelwerte (10,9 gegen 17,4 s) waren deshalb nicht aussagekräftig. Ein später Stand brauchte in einer Einzelmessung 34,0 s, einen sauberen Vergleich mit der alten Fassung gibt es dafür nicht. Die Prüfung einzelner Funde rechnet jetzt nur noch das neue Item statt der ganzen Ausrüstung, beim späten Stand 5,0 statt 7,5 s je Stunde mit bitgleichem Ergebnis.
 
 Erzvarianten brauchen höchstens vier Ziehungen je Schritt, Eggs eine, Unique Runes eine je fehlender Rune.
