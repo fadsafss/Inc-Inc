@@ -10,7 +10,7 @@ Planungsmaterial für Button Runes, Stand 30.12.2026, Grundlage `main` `aa97b14`
 2. **Vier Mängel, die nichts mit neuem Inhalt zu tun haben:** „Nächstes Ziel“ ist nach Ascension 8 leer. Condense ist der stärkste Hebel und wirkt wie eine Falle. Die hohen Bestiary-Stufen sind praktisch unerreichbar. Prestige Points stehen bei rund 1e160 still, weil Cash am Zahlendeckel hängt.
    Dazu ein Rechenfehler: Ab etwa Eternity 130 verliert der Multiplier durch einen Zahlenüberlauf seinen Softcap ([11](11-TECHNISCHE-GRENZEN.md)).
 3. **Der Vorschlag.** Erst Klarheit schaffen, dann Eternity Milestones und einen Spätzweig im Prestige Tree, dann die Mine Reforge ab Dungeon Rebirth 20, dann die neue Zahlenrechnung, dann Ascension 9 und 10.
-4. **Ascension 9 „Confluence“** bei Eternity 125, ohne Reset. **Ascension 10 „Zenith“** mit vier frei gewählten von sieben Siegeln.
+4. **Ascension 9 „Confluence“** bei Eternity 125 und Dungeon Rebirth 40, ohne Reset. **Ascension 10 „Zenith“** mit vier frei gewählten von sieben Siegeln.
 5. **Kein neues Hauptmenü, keine neue Währung, kein weiterer Button.**
 
 ## Navigation
