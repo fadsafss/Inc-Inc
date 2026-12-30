@@ -10,13 +10,13 @@ Das Spiel läuft bereits. Lies diese Übergabe, dann CLAUDE.md, AGENTS.md und di
 
 **Neu am 30.12.2026, Optimierungs-Update:** Offline deutlich schneller, Performance Mode mit Automatik, Eternity ab 60 und Rebirth 15 bis 20 geglättet, Übersichten für Automation, Spielzeiten und Offline-Bericht, Fehler beim Laden behoben. Messwerte, offene Punkte, Risiken für Ascension 9 und Code-Stellen für neue GUI-Elemente: [OPTIMIERUNG-BERICHT.md](OPTIMIERUNG-BERICHT.md).
 
-**Als Nächstes:** das Spielgefühl ab Dao 15 mit echtem Spielen bewerten, Platzhalter-Icons ersetzen, die private Spielseite aktualisieren.
+**Als Nächstes:** das Spielgefühl ab Dao 15 mit echtem Spielen bewerten, Eternity ab 125 beobachten, die private Spielseite aktualisieren.
 
 | Zweck | Stand beim letzten Spielupdate |
 |---|---|
 | Repository | [fadsafss/Inc-Inc](https://github.com/fadsafss/Inc-Inc) |
 | Entwicklung | [rune-rework-balancing](https://github.com/fadsafss/Inc-Inc/tree/rune-rework-balancing), Spielcommit [47c8cc6](https://github.com/fadsafss/Inc-Inc/commit/47c8cc6) |
-| Auslieferung | [main](https://github.com/fadsafss/Inc-Inc/tree/main), Spielcommit [6e3f66d](https://github.com/fadsafss/Inc-Inc/commit/6e3f66dd9e3b0f7c98fe3f6a63739db27330cb0f) |
+| Auslieferung | [main](https://github.com/fadsafss/Inc-Inc/tree/main), Spielcommit [24e8d8c](https://github.com/fadsafss/Inc-Inc/commit/24e8d8cadd254c90f1c8525d05fb61896aeb5df4) |
 | Spielen | [neu.html](https://fadsafss.github.io/Inc-Inc/neu.html) · [Hauptfassung](https://fadsafss.github.io/Inc-Inc/) |
 
 Die beiden Commits markieren den Spielcode. Spätere Doku-Commits sind normal. Immer mit dem neuesten Zweig arbeiten. Alte Protokolle enthalten inzwischen überholte Angaben zu Stage 1.000 für A6, kostenpflichtigem Enchantment-Transfer, 50/50 erst ab Dao 10 und einer rein lokalen neu.html.
