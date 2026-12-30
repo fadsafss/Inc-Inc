@@ -16,7 +16,7 @@ Alle Zeiten stammen aus Bot-Läufen mit den echten Spielregeln. Ein Mensch brauc
 - **424 Tage für Worldtree sind richtig gerechnet**, aber nur eine Momentaufnahme. Luck × Rolls wächst danach bis zum Fund im Median noch um das 35.000-Fache.
 - **Dao 19 auf 20:** 33 statt 44 min, die längste Pause ohne Kauf 5,5 statt 33,7 min.
 - **Fehler gefunden und behoben:** Mit Auto Fill auf 100 % rollten Yin- und Yang-Runen ab Dao 20 nicht mehr.
-- **Die Arena ist der größte Hebel** für das Runen-Tempo nach Ascension 7. Das ist im Spiel kaum erkennbar.
+- **Die Arena ist der größte Hebel** für das Runen-Tempo nach Ascension 7. Das Arena-Menü zeigt die Boni, im Runes-Menü weist aber nichts darauf hin.
 
 ## 1. Rune-ETA
 
@@ -266,7 +266,7 @@ Bis Dao 19 sind beide Fassungen gleich, danach würfeln sie anders. Unterschiede
 
 ## 9. Offen
 
-- **Arena:** Ihr Einfluss auf Runen ist groß und nirgends beschrieben. Ein Hinweis im Spiel wäre sinnvoll.
+- **Arena:** Sie steht mit ihren Boni im Arena-Menü. Dass sich regelmäßige neue Rekorde für die Runen so stark lohnen, sieht man im Runes-Menü nicht. Ein Hinweis dort wäre sinnvoll.
 - **Boundless Essence und Rune Memory** sind leicht zu übersehen.
 - **Dao 19 ohne Primordial** bleibt über 60 min.
 - **ETA mit Mine:** normale Runen haben keine Angabe für Geoden und Erze, nur den Hinweis.

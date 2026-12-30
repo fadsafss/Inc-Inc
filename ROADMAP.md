@@ -45,7 +45,7 @@ Alte Fassung gegen neue (28.12.2026, unsichtbares Edge): in Mine und Arena über
 
 ## Offen
 - **Eternity** ab etwa 125 mit einzelnen langen Pausen, ab etwa 180 sehr zäh. Cash steht dort an der Zahlengrenze, siehe Plan in `OPTIMIERUNG-BERICHT.md`
-- **Einfluss der Arena auf die Runen** ist im Spiel kaum erkennbar, ohne Arena dauern die 18 neuen Runen rund 2,5-mal so lange. Hinweis im Spiel prüfen.
+- **Einfluss der Arena auf die Runen** steht nur im Arena-Menü, ohne Arena dauern die 18 neuen Runen rund 2,5-mal so lange. Hinweis im Runes-Menü prüfen.
 - **Dao 19 ohne Primordial-Rune** dauert noch rund 73 min.
 - Was Rebirth 20 freischaltet, ist offen. Im Spiel steht dort nur ein Platzhalter.
 - Condense nimmt die Kopien der neuen Runen mit. Prüfen, ob das so bleiben soll.
