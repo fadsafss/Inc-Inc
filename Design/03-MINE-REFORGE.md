@@ -62,20 +62,29 @@ Preis in Mining Credits, die im Lauf seit dem letzten Reforge verdient wurden. Z
 
 | Reforge | Preis | Neuer Baustein | Was man sofort merkt | Zeit (Modell) |
 |---|---|---|---|---|
-| **1** | 1e47 | **Schichten** (M2): Glutfels unter Tiefe 2.500. **Eternium-Spur** (M18): bekannte Tiefen zählen zehnfach | nach einer Minute wieder unten, neue Farbe der Wand | T1 |
-| **2** | 3e48 | Copper und Iron verschwinden, ihr Index gilt als voll. **Adern** (M4) | erste Entscheidung in der Mine | T2 |
-| **3** | 9e49 | **Ore Bulk** (M3): Overkill gibt mehrere Erze. **Resonanzfelder** (M11) | Wand bricht in Gruppen | T3 |
-| **4** | 2,7e51 | Silver und Gold verschwinden, zwei neue Erze. **Ore Index Stufen 8 bis 10** (M5) | 1e8 liegende Erze zählen auf einen Schlag | T4 |
-| **5** | 8e52 | **Auto Reforge** (Q31), zweite Schicht: Sternenkruste | letzter Klick für Wiederholungen | T5 |
-| **6** | 2,4e54 | **Geoden mit Inhalt** (M8): Dust, Stones, Gems, Credits | Geoden sind wieder ein Fund | T6 |
-| **7** | 7e55 | **Gegenläufiger Stollen** (M16): von unten nach oben | alte Tiefen mit anderer Erztabelle | T7 |
-| **8** | 2,2e57 | **Erzvarianten** (M6): geadert, glänzend, perfekt, eigene Sammelspalte | Sammeln beginnt neu | T8 |
-| **9** | 6,6e58 | Zwei Adern zugleich, dritte Schicht: Leerengestein | Strategie wird Kombination | T9 |
-| **10** | 2e60 | **Meistermine:** Reforge setzt die Tiefe nicht mehr zurück, Starttiefe frei wählbar | der Reset ist überwunden | T10 |
+| **1** | 1e47 | **Schichten** (M2): Glutfels unter Tiefe 2.500. **Eternium-Spur** (M18): bekannte Tiefen zählen zehnfach | nach einer Minute wieder unten, neue Farbe der Wand | 0,7 h |
+| **2** | 3e48 | Copper und Iron verschwinden, ihr Index gilt als voll. **Adern** (M4) | erste Entscheidung in der Mine | 1,6 h |
+| **3** | 9e49 | **Ore Bulk** (M3): Overkill gibt mehrere Erze. **Resonanzfelder** (M11) | Wand bricht in Gruppen | 3,0 h |
+| **4** | 2,7e51 | Silver und Gold verschwinden, zwei neue Erze. **Ore Index Stufen 8 bis 10** (M5) | 1e8 liegende Erze zählen auf einen Schlag | 4,0 h |
+| **5** | 8e52 | **Auto Reforge** (Q31), zweite Schicht: Sternenkruste | letzter Klick für Wiederholungen | 5,3 h |
+| **6** | 2,4e54 | **Geoden mit Inhalt** (M8): Dust, Stones, Gems, Credits | Geoden sind wieder ein Fund | 7,1 h |
+| **7** | 7e55 | **Gegenläufiger Stollen** (M16): von unten nach oben | alte Tiefen mit anderer Erztabelle | 9,1 h |
+| **8** | 2,2e57 | **Erzvarianten** (M6): geadert, glänzend, perfekt, eigene Sammelspalte | Sammeln beginnt neu | 11,4 h |
+| **9** | 6,6e58 | Zwei Adern zugleich, dritte Schicht: Leerengestein | Strategie wird Kombination | 17,8 (13/24) h |
+| **10** | 2e60 | **Meistermine:** Reforge setzt die Tiefe nicht mehr zurück, Starttiefe frei wählbar | der Reset ist überwunden | 31,4 (6/24) h |
 
-Die neuen Dinge je Stufe zusammen sollen die Credits etwa **verzehnfachen**. Ohne diesen Zuwachs kommt man mit einem festen Preis nicht über Reforge 5 hinaus, mit mehr sind alle zehn in einer guten Stunde vorbei. Diese Abhängigkeit ist die wichtigste Stellschraube:
+Die neuen Dinge je Stufe zusammen sollen die Credits etwa **verzehnfachen**. Ohne Zuwachs kommt man im gemessenen Zeitraum nur bis Reforge 3 oder 4. Beim Dreißigfachen sind alle zehn nach drei Stunden vorbei. Diese Abhängigkeit ist die wichtigste Stellschraube:
 
-E10TAB
+| | R1 | R2 | R3 | R4 | R5 | R6 | R7 | R8 | R9 | R10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| kein Zuwachs | 0,7 | 3,9 | 8,7 | 30,0 (6/24) | – | – | – | – | – | – |
+| Credits ×3 | 0,7 | 2,8 | 5,2 | 9,0 | 18,9 (12/24) | – | – | – | – | – |
+| Credits ×5 | 0,7 | 2,2 | 4,1 | 6,5 | 9,8 | 17,3 (13/24) | – | – | – | – |
+| **Credits ×10** | 0,7 | 1,6 | 3,0 | 4,0 | 5,3 | 7,1 | 9,1 | 11,4 | 17,8 (13/24) | 31,4 (6/24) |
+| Credits ×20 | 0,7 | 1,3 | 1,8 | 2,5 | 3,1 | 3,6 | 4,0 | 4,3 | 4,9 | 5,5 |
+| Credits ×30 | 0,7 | 1,2 | 1,5 | 1,8 | 2,0 | 2,3 | 2,5 | 2,8 | 2,9 | 3,1 |
+
+In Klammern: nur so viele von 24 Läufen kamen im gemessenen Zeitraum so weit.
 
 ### Reforge 11 bis 25 (Zukunft, grobe Designannahme)
 

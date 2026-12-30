@@ -4,7 +4,7 @@ Gerechnet mit den echten Formeln und mit Ständen aus eigenen Simulationen, sieh
 
 ## Kurzfassung
 
-- **Die Grenze ist schon erreicht, nicht erst in Ascension 10.** Cash steht ab etwa Eternity 21 am Deckel von 1e300, der Multiplier ab etwa Eternity 150, Rebirth teils vor 175.
+- **Die Grenze ist schon erreicht, nicht erst in Ascension 10.** Cash steht vor Eternity 25 am Deckel von 1e300. Zwischen 125 und 150 springt auch der Multiplier dorthin, aber durch einen **Rechenfehler**, siehe unten.
 - **Folge, die bisher nirgends steht: Prestige Points sättigen bei rund 1e160.** Points folgen aus der Kubikwurzel von Cash. Bei Cash 1e300 sind höchstens 1e98 mal PP-Bonus möglich. Eine PP-Anforderung oberhalb davon ist unerreichbar.
 - **Empfehlung:** Umstellung als eigenes Update, **nach** Reforge und QoL, **vor** den neuen Hauptspiel-Multiplikatoren von Ascension 9. Nur fünf Button-Werte, ihre Boni und PP als Logarithmus speichern, mit rund 1 KB eigenem Code. Keine Bibliothek.
 
@@ -14,10 +14,10 @@ JavaScript-Zahlen enden bei 1,8e308. Das Spiel deckelt mit `ZMAX` bei 1e300 (`sr
 
 | Wert | bei Ascension 8 | Eternity 50 | Eternity 150 | Grenze | Zeitpunkt |
 |---|---|---|---|---|---|
-| **Cash** | 1e262 | 1e300 | 1e300 | 1e300 | ab Eternity ~21 |
-| **Multiplier** | 1e146 | 1e190 | 1e300 | 1e300 | um Eternity 150 |
-| **Rebirth** | 1e96 | 1e135 | 1e205 | 1e300 | in einem Teil der Läufe vor 175 |
-| Super Rebirth | 1e89 | 1e128 | 1e183 | 1e300 | Eternity ~330 |
+| **Cash** | 1e262 | 1e300 | 1e300 | 1e300 | zwischen Eternity 10 und 25 |
+| **Multiplier** | 1e146 | 1e189 | 1e300 (richtig wären rund 1e220) | 1e300 | Sprung zwischen 125 und 150, Rechenfehler |
+| **Rebirth** | 1e97 | 1e135 | 1e204 | 1e300 | bei 12 von 24 Läufen am Ende, vermutlich derselbe Fehler |
+| Super Rebirth | 1e88 | 1e128 | 1e183 | 1e300 | Eternity ~330 |
 | Evolution | 1e79 | 1e119 | 1e175 | 1e300 | Eternity ~330 |
 | **Prestige Points** | 1e137 | 1e158 | 1e160 | **~1e160**, durch Cash | ab Eternity ~50 |
 | Dungeon Coins | bis 1e118 | bis 1e130 | 1e182 | 1e300 | erst über Stage 7.500 |
@@ -25,7 +25,18 @@ JavaScript-Zahlen enden bei 1,8e308. Das Spiel deckelt mit `ZMAX` bei 1e300 (`sr
 | Mining Credits | 1e45 | 1e49 | 1e50 | 1e300 | nicht absehbar |
 | Transcendence, Singularity | 1e71, 1e21 | 1e96, 1e39 | 1e128, 1e69 | 1e300 | Kauf endet bei Einheit 334 |
 
-Werte aus einem Lauf (aktiv), gerundet. Andere Läufe liegen nahe daran.
+Höchstwerte der Buttons als Median über 24 Läufe, der Rest aus einem aktiven Lauf, gerundet. Der Cash-Preis von Eternity bleibt ab Einheit 28 bei 1e290 stehen.
+
+### Gefundener Rechenfehler: der Softcap verschwindet
+
+`btnGain` in `src/logic.js` rechnet `Math.min(ZMAX, ertrag^k * statMul * softMul)`. Ab etwa Eternity 130 übersteigt `ertrag^k * statMul` beim Multiplier 1e308 und wird zu Unendlich. Der Softcap kommt erst danach und kann Unendlich nicht mehr verkleinern. Der Deckel macht daraus 1e300.
+
+| Stand | Multiplier in der Hand | ohne Softcap | Softcap | richtig | Spiel |
+|---|---|---|---|---|---|
+| Eternity 100 | 1e180 | 1e291 | 1e-87 | 1e205 | 1e205 |
+| **Eternity 150** | 1e180 | **1e315** | 1e-87 | **1e228** | **1e300** |
+
+Folge: Der Multiplier ist ab da als Eternity-Preis bedeutungslos. Eternity selbst wird kaum schneller, weil Singularity der Engpass ist. Kleine Lösung ohne Umbau: zuerst `statMul * softMul` rechnen, dann mit `ertrag^k` malnehmen. Das hilft bis ungefähr Eternity 200, die eigentliche Lösung ist der Logarithmus. **Nicht behoben**, dieser Auftrag erlaubt keine Spieländerung. Nach der Korrektur den Verlauf ab Eternity 125 neu messen.
 
 **Zwischenergebnisse sind schon jetzt unendlich.** Bei Eternity 150 ergibt `statMul` für Cash `Infinity`. `Math.min(ZMAX, …)` fängt das ab. Gefährlich wird es dort, wo Unendlich durch Unendlich geteilt oder mit 0 multipliziert wird, dann entsteht `NaN`. Neue Formeln mit Verhältnissen von Button-Werten sind deshalb heikel.
 
@@ -48,7 +59,7 @@ Eine Zahl hat rund 16 Stellen. Was mehr als 16 Zehnerpotenzen kleiner ist, versc
 | Was | Warum | Folge |
 |---|---|---|
 | Alles auf Cash | Deckel | wirkungslos, der Spieler sieht keinen Unterschied |
-| Neuer Button über Eternity (H7) | hebt sieben Werte noch schneller | Multiplier und Rebirth stehen Stunden früher am Deckel |
+| Neuer Button über Eternity (H7) | hebt sieben Werte noch schneller | Überlauf bei Multiplier und Rebirth Stunden früher |
 | Faktoren auf Singularity | Eternity-Preis wächst kaum schneller als der eigene Bonus | Kurve kippt, siehe [02](02-IDEENSAMMLUNG.md) |
 | Rune Effect | wirkt auf jeden Bonus einzeln | ×1,1 hebt Cash ×12 und Singularity ×2 |
 | Weitere Stages ab 7.500 | Deckel in `wuchsRoh` | Gegner bleiben gleich, Ausrüstung wächst weiter |
@@ -60,7 +71,7 @@ Eine Zahl hat rund 16 Stellen. Was mehr als 16 Zehnerpotenzen kleiner ist, versc
 | Ascension 9 bei Eternity 100, Reforge, Rebirth | ja | ja, solange die Belohnungen Regeln und neue Inhalte sind |
 | Ascension 9 mit neuen Cash-, Multiplier- oder PP-Boni | ja | **nein**, die Wirkung ist nicht zu sehen |
 | PP-Ziel über 1e160 | **nein** | |
-| Ascension 10 um Eternity 200 | Preise bleiben unter 1e290 | **nein**, drei von fünf Buttons stehen am Deckel |
+| Ascension 10 um Eternity 200 | Preise bleiben unter 1e290 | **nein**, Cash steht am Deckel, Multiplier und Rebirth rechnen falsch |
 
 ## Vergleich der Möglichkeiten
 
@@ -108,14 +119,14 @@ Messung: eigener kleiner Test in Node, 2 Mio. Rechnungen je Fall, Median aus fü
 |---|---|---|
 | Offline | wenige zusätzliche Additionen je Schritt, `compute` eher schneller | Hypothese, messen |
 | Simulatoren | Bot liest `s.st` direkt, Anpassung an rund zehn Stellen | aus dem Code |
-| Eternity | Der Cash-Preis kann wieder wachsen. Preise ab Einheit 21 müssen neu gemessen werden | sicher |
+| Eternity | Der Cash-Preis kann wieder wachsen. Preise ab Einheit 28 müssen neu gemessen werden | sicher |
 | Alte Stände am Deckel | behalten 1e300 und wachsen von dort weiter, niemand verliert etwas | sicher |
 
 ## Wann?
 
 | Zeitpunkt | Für | Gegen |
 |---|---|---|
-| sofort | Eternity ab 21 wird wieder echt | blockiert neue Inhalte |
+| sofort | Cash als Preis ab Einheit 28 wird wieder echt | blockiert neue Inhalte |
 | **zwischen Reforge-Update und Ascension 9** | Reforge, QoL und Milestones brauchen sie nicht. Ascension 9 kann danach echte Multiplikatoren geben | ein Update ohne sichtbaren Inhalt |
 | mit Ascension 10 | | Ascension 9 müsste ohne spürbare Hauptspiel-Boni auskommen |
 | mit dem großen Reset | ein Umbruch für alles | zwei große Risiken im selben Update |

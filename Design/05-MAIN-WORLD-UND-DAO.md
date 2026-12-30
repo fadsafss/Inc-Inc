@@ -8,8 +8,8 @@ Ideen H, P und Y aus [02](02-IDEENSAMMLUNG.md) im Zusammenhang. Messwerte aus [0
 
 | Wert | Rolle ab Ascension 8 | Problem |
 |---|---|---|
-| Cash | Quelle für PP, Eternity-Preis | Deckel ab Eternity ~21 |
-| Multiplier | Eternity-Preis | Deckel um Eternity 150 |
+| Cash | Quelle für PP, Eternity-Preis | Deckel ab Eternity ~25 |
+| Multiplier | Eternity-Preis | ab etwa Eternity 130 Rechenfehler, siehe [11](11-TECHNISCHE-GRENZEN.md) |
 | Rebirth, Super, Evolution | Eternity-Preis | selten Engpass, füllen sich in Sekunden |
 | Transcendence | Eternity-Preis | Schwellen längst durch |
 | **Singularity** | **einziger Engpass** | hängt nur an Fuse All |
@@ -45,7 +45,16 @@ Alte Stände kennen nur die Gesamtzahl der eigenen Drücke. Die Zähler beginnen
 
 # Teil 2 · Eternity
 
-E05TAB
+Gemessen, Stunden nach Ascension 8 (Median, je sechs Läufe):
+
+| Einheit | 10 | 25 | 50 | 75 | 100 | 125 | 150 | 175 |
+|---|---|---|---|---|---|---|---|---|
+| aktiv | 0,8 | 2,4 | 4,4 | 5,6 | 7,6 | 9,3 | 10,7 | 14,5 |
+| normal | 1,0 | 3,3 | 5,4 | 7,4 | 8,7 | 9,8 | 11,5 | 14,3 |
+| halb | 1,3 | 3,3 | 6,3 | 8,8 | 11,6 | 14,2 | 19,0 | 26,8 |
+| auto | 1,5 | 4,6 | 8,0 | 11,6 | 14,0 | 18,1 | 28,3 | 36,5 |
+
+Bei auto erreichten Einheit 150 fünf und 175 nur drei von sechs Läufen in der erlaubten Rechenzeit.
 
 ## Untersuchung
 
@@ -53,10 +62,12 @@ E05TAB
 |---|---|
 | Ab Eternity 10 | Ein Kauf alle 5 bis 10 Minuten. Immer dieselbe Folge: Fuse All, auffüllen, drücken |
 | Wartezeiten ab 125 | Nicht der Preis wird steiler, sondern die Helfer sind verbraucht: Rebirth 41, Becken, Arena stehen. Aktiv bleiben Pausen unter einer halben Stunde, wer selten schaut, wartet ein bis zwei Stunden |
-| Grenze ab 180 | Cash seit 21, Multiplier seit etwa 150 am Deckel. Verkauft wird bis Einheit 334 |
+| Grenze ab 180 | Cash seit etwa 25 am Deckel, sein Preis steht ab Einheit 28 fest. Multiplier durch den Rechenfehler ab etwa 130 kein Hindernis mehr. Verkauft wird bis Einheit 334 |
 | ×2 je Einheit | gleicht den Preisanstieg (×2,1, ab 60 ×1,98) fast genau aus. Deshalb läuft die Kurve gleichmäßig und deshalb reagiert sie so empfindlich |
 | Bulk (Zehnerpotenz über Preis hoch 0,64, ab 10) | funktioniert, zeigt aber kaum jemandem, dass Warten auf zwei Einheiten keinen Nachteil hat |
-| Neue Enchantments | wirken auf Rune Luck, Speed, Bulk, PP, Credits, nie direkt auf Singularity. Einfluss in [09](09-SIMULATIONEN.md) |
+| Neue Enchantments | wirken nicht direkt auf Singularity. Am stärksten ist überraschend das **Amulett**: Yin- und Yang-Produktion ×5 füllt den Harmony River früher und brachte nach drei Stunden im Mittel 33 Eternity mehr. Speed und Bulk brachten je 5, Luck 2, PP und Credits nichts. Tabelle in [09](09-SIMULATIONEN.md) |
+
+**Eternity kann davonlaufen.** Bis Einheit 60 steigt der Singularity-Preis je Einheit um ×2,1, danach nur um ×1,98. Eine Einheit selbst verdoppelt Singularity. Ohne Condense fällt das nicht auf, weil man dem Preis hinterherläuft. Mit Condense hat man Vorsprung, und dann vergehen von Eternity 100 bis 175 aktiv nur noch rund 1,2 statt 7 Stunden. Vorschlag: Preise bis Einheit 175 unverändert lassen und erst **ab 176** mit mehr als ×2 je Einheit steigen lassen. Das ist eine höhere Anforderung an neue Einheiten und nimmt niemandem etwas weg.
 
 **Empfindlichkeit gegen Singularity** (Spielsimulation, je drei Läufe ab Eternity 10, vier Stunden):
 
@@ -76,7 +87,7 @@ Wer irgendwo ein ×3 auf Singularity verschenkt, verschiebt Eternity um mehrere 
 | 25 | Auto Eternity, einstellbar ab Bulk 1, 2, 5, 10 | Fuse All ist noch Handarbeit |
 | 50 | Ewige Werte: überholte Preise nehmen nur die Wurzel weg | PP und Cash bremsen nicht mehr |
 | 75 | Auto Fuse All | größte Erleichterung, dann erst |
-| 100 | Vierte Hand im Runes-Menü | spürbar außerhalb von Eternity |
+| 100 | Auto Eternity und Auto Fuse All laufen auch offline | ab hier werden die Pausen zwischen Käufen lang |
 | 125 | Rolls kosten nichts mehr | Kosten sind ohnehin bedeutungslos, die Anzeige wird ruhiger |
 | 150 | Eternity lässt sich auch in Challenges kaufen, heute ist das gesperrt | öffnet P4 und P6 |
 
@@ -127,6 +138,8 @@ Alle Ziele sind grobe Designannahmen. Vor dem Bau mit dem Bot spielen, vor allem
 ## Was nach dem vollen Harmony River passiert
 
 Nichts. Produktion und Kasse wachsen weiter (1e39 bei Ascension 8, 1e42 bei Eternity 175), Ausgaben gibt es keine. Der Fluss ist 5 bis 8 Stunden nach Ascension 8 voll.
+
+Bis dahin ist der Fluss wichtiger, als er aussieht: Er ist in den ersten Stunden nach Ascension 8 der verdeckte Engpass von Eternity (Messung in [09](09-SIMULATIONEN.md)). Der Spieler erfährt das nirgends. Die Engpass-Anzeige (Q1) sollte deshalb auch das nächste Becken nennen.
 
 ## Drei Erweiterungen, die zusammengehören
 

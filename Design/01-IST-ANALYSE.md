@@ -8,11 +8,13 @@ Grundlage: Quellcode von `main` (Stand `aa97b14`) und eigene Läufe mit den Bots
 |---|---|---|---|
 | 1 | **Rund 8 bis 10 h nach Ascension 8 ist fast alles außer Eternity fertig.** Rebirth 41, Stage 5.000, 14 Becken, alle Tree-, Mine- und Dust-Upgrades | Spielsimulation | echtes Problem |
 | 2 | **Prestige Points wachsen ab Eternity 50 kaum noch** (1e158 bis 1e160), weil Cash am Zahlendeckel steht | Formel und Simulation | echtes Problem |
-| 3 | **Condense ist der stärkste ungenutzte Hebel.** Ein einziger Klick kurz nach Ascension 8 verdoppelt ungefähr das Eternity-Tempo, das Spiel weist nirgends darauf hin | Spielsimulation | echtes Problem |
+| 3 | **Condense ist der stärkste ungenutzte Hebel.** Wer ihn ab Ascension 8 regelmäßig nutzt, erreicht Eternity 175 aktiv nach 5,8 statt 14,5 h. Das Spiel weist nirgends darauf hin | Spielsimulation | echtes Problem |
 | 4 | **Das Bestiary ist nicht fertig, sondern unerreichbar.** Nach 31 h hat ein Gegner aus Zone 1 rund 80 Siege, die letzte Stufe verlangt 100.000. Ab Rebirth 17 startet man bei Stage 500 und sieht die Zonen 1 bis 5 nie wieder. Multi-Kills zählen nicht mit | Spielstand und Code | echtes Problem |
 | 5 | **„Nächstes Ziel“ ist nach Ascension 8 leer** | Code `ziel()` | Fehler in der Führung |
 | 6 | **Mine und Main-Upgrades sind schon bei Ascension 8 voll.** Das teuerste Mine Upgrade kostet 1e23, vorhanden sind 1e45 Credits | Rechnung | echtes Problem |
 | 7 | **Die Arena entscheidet über das Runen-Tempo, zeigt das aber nur in der Arena** | frühere Messung: 22,8 h ohne, 9,2 h mit Arena | Transparenz |
+
+Dazu kommt ein **Rechenfehler**: Ab etwa Eternity 130 verschwindet der Softcap des Multipliers durch einen Zahlenüberlauf. Einzelheiten in [11](11-TECHNISCHE-GRENZEN.md).
 
 Kein Problem, obwohl es so aussieht: Forest bis Celestial Runes, frühe Erze, Common- bis Epic-Enchantments und Gems verlieren Bedeutung. Das ist gewollter Fortschritt.
 
@@ -22,8 +24,8 @@ Kein Problem, obwohl es so aussieht: Forest bis Celestial Runes, frühe Erze, Co
 
 | System | Frei ab | Stark | Verliert Gewicht | Voll | Besuch danach | Überschuss | Schnell egal | Ausbaubar? | Zu komplex? | Unangetastet? |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Cash | Start | bis A3, dann als Quelle für PP | Eternity ~21 (Deckel) | Eternity ~21 | nie | ja, Deckel | – | erst nach neuer Zahlenrechnung | nein | vorerst ja |
-| Multiplier bis Evolution | Start bis A1 | bis A3, wieder ab A8 als Eternity-Preis | A4 bis A8 | nie, Deckel ab E150 | jeder Eternity-Kauf | ja | Buttons 1 bis 4 von Hand | **ja** | nein | nein |
+| Cash | Start | bis A3, dann als Quelle für PP | Eternity ~25 (Deckel) | Eternity ~25 | nie | ja, Deckel | – | erst nach neuer Zahlenrechnung | nein | vorerst ja |
+| Multiplier bis Evolution | Start bis A1 | bis A3, wieder ab A8 als Eternity-Preis | A4 bis A8 | nie, ab E130 Rechenfehler | jeder Eternity-Kauf | ja | Buttons 1 bis 4 von Hand | **ja** | nein | nein |
 | Prestige Points | Start | jede Ascension | Eternity 50 | ~1e160 | nie | 1e87 über dem teuersten Knoten | Starter Boost, Lucky | **ja** | nein | nein |
 | Prestige Tree | erste Prestige | bis A3 | A3 | A3, 26 von 26 | nie | PP | alle Autos sind dann selbstverständlich | **ja** | nein | alte Knoten ja |
 | Transcendence | A2 | A2 bis A3 | Schwellen enden bei 1e10 | Schwellen kurz nach A2 | nie | 1e71 bei A8 | alle fünf Stufen | ja, Schwellen | nein | nein |
@@ -39,7 +41,7 @@ Kein Problem, obwohl es so aussieht: Forest bis Celestial Runes, frühe Erze, Co
 | Challenges | A2, A3 | A2 bis A4 | A6 | 18 von 18 vor A8 | nie | – | Inflation | **ja** | nein | alte ja |
 | Dungeon Stages | A5 | bis Rebirth 41 | Stage 5.000 | **7 bis 10 h** | nie | Coins 1e180 | erste 500 Stages je Lauf | ja | nahe daran | Grundregeln ja |
 | Equipment | A5 | A5 bis Stage 5.000 | danach nur noch Hauptspielboni | letzter Drop bei Stage 5.000 | nur Meldungen | 3 bis 6 Mio. Drops | Common bis Epic | ja | **nahe an der Grenze** | keine neuen Slots, keine neuen Werte |
-| Enchantments | A6, C/E ab RB 5 | um A8 | volles Eternal-Set | 6 bis 14 h | selten | doppelte Celestial, Divine | Common bis Legendary | ja | nein | Chancen ja |
+| Enchantments | A6, C/E ab RB 5 | um A8 | volles Eternal-Set | 5 bis 14 h | selten | doppelte Celestial, Divine | Common bis Legendary | ja | nein | Chancen ja |
 | Rebirths | A7 | RB 1 bis 20 | RB 20 bis 41 je nur ×1,2 | **RB 41 nach 7 bis 10 h** | nie, Auto Rebirth | – | – | **ja** | nein | Maximum 41 ja |
 | Dungeon, Relic Runes | A5, A7 | A6 bis A8 | 13 von 13 Relic | Relic nach 5 h, Dungeon 12 von 14 | nie | Kopien über Cap | – | ja | nein | ja |
 | Arena | A5 | **A6 bis Eternity 100** | Eternity ~125 | Score ab 1e234 fast still | vergessen | – | Schwierigkeit 1 | **ja** | Einfluss versteckt | Formel ja |

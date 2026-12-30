@@ -27,7 +27,7 @@ Ideen R, D und E aus [02](02-IDEENSAMMLUNG.md), hier mit Ablauf und Begründung.
 
 **Empfehlung:** R14 sofort, R1 als kleines Update, R2 mit Ascension 9, S16 frühestens mit Ascension 10.
 
-**Vorsicht beim Bau.** Wer Condense entdeckt, erreicht Eternity 100 viel früher (Messung in [09](09-SIMULATIONEN.md)). Neue Anforderungen immer mit Condense messen, sonst sind sie zu klein.
+**Vorsicht beim Bau.** Wer Condense entdeckt, erreicht Eternity 100 nach 4,6 statt 7,6 h und Eternity 175 nach 5,8 statt 14,5 h (aktiv, [09](09-SIMULATIONEN.md)). Neue Anforderungen immer mit Condense messen, sonst sind sie zu klein.
 
 ## Volle Packs wieder interessant machen
 

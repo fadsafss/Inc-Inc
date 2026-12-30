@@ -32,12 +32,12 @@
 | Idee | Was sie tut | Heute | Art | Frei ab | Nimmt sie aktives Spiel zu früh? | Aufwand | Note | Punkte |
 |---|---|---|---|---|---|---|---|---|
 | **Q5 Auto Arena einstellen** | Abstand, Schwierigkeit nach Prognose oder fest, eigenes Loadout. | Arena alle halbe Stunde von Hand | Automation | 100 Versuche oder Rebirth 10 | nein, 100 Versuche zeigen, dass man die Arena kennt | mittel | 9 | 82 |
-| **Q6 Auto Fuse All** | Fusioniert, sobald eine Stufe geht. | Fusion ist der Engpass von Eternity und reine Handarbeit | Automation | Eternity 25 | nein, erst wenn Fusion Routine ist | klein | 9 | 82 |
+| **Q6 Auto Fuse All** | Fusioniert, sobald eine Stufe geht. | Fusion ist der Engpass von Eternity und reine Handarbeit | Automation | Eternity 75 | nein, erst wenn Fusion Routine ist | klein | 9 | 82 |
 | **Q7 Reserven je Währung** | Autos lassen einen einstellbaren Betrag oder Anteil stehen. | Autos geben Geld aus, das man für ein Ziel spart | Einstellung | Ascension 6 | nein | klein | 8 | 76 |
 | **Q8 Auto Pack** | Wählt offene Packs nach Regel: neue Rune, nicht volle Rune, meister Dust. | Bei drei Händen und fünf Packs ständig umschalten | Automation | Ascension 5 | gering, Packwahl bleibt bei neuen Runen spannend, deshalb erst ab Ascension 5 | klein | 8 | 78 |
 | **Q9 Prioritäten für Auto Upgrade** | Reihenfolge im Dungeon nach Ziel: Push, Farm oder günstigstes zuerst. | Auto Upgrade kauft immer das Billigste | Einstellung | Rebirth 5 | nein | klein | 7 | 74 |
 | **Q10 Auto Enchant auf alle Slots** | Arbeitet die getragenen Teile der Reihe nach bis zum Ziel ab. | Ziel muss je Item neu gewählt werden | Automation | Rebirth 5 | nein, Auto Enchant gibt es schon je Teil | klein | 9 | 82 |
-| **Q31 Auto Reforge und Starttiefe** | Ziel, Ader und Prägung vorwählen. | Ab Reforge 5 gleiche Klicks | Automation | Reforge 5 | nein, ab dem fünften Mal | klein | 8 | 76 |
+| **Q31 Auto Reforge und Starttiefe** | Ziel und Ader vorwählen, mehrere Stufen nacheinander. | Ab Reforge 5 gleiche Klicks | Automation | Reforge 5 | nein, ab dem fünften Mal | klein | 8 | 76 |
 | **Q37 Alles automatisch ab Ascension 6** ✗ | Ein Schalter spielt das Spiel. | – | Automation | Ascension 6 | ja, vollständig | groß | 1 | 36 |
 
 ## Transparenz
