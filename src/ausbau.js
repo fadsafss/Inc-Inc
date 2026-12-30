@@ -110,10 +110,20 @@ function aeJetzt(s){const w=dgW(s),st=aeStufe(s),a=aeArt(s);if(aeM.w!==w||aeM.st
 /* Ist a in keinem Wert besser als b (gleiche Art)? Dann erübrigt sich die volle Rechnung, das trifft bei vielen Funden zu. */
 function schwaecher(a,b){if(!b||a.t!==b.t||(a.e||0)>(b.e||0))return false;for(let i=0;i<a.s.length;i++){const j=b.s.findIndex(x=>x[0]===a.s[i][0]);if(j<0||iWert(a,i)>iWert(b,j))return false;}return true;}
 /* Beste Ausrüstung mit diesem Item, oder null. Einhänder und Schild gegen Zweihänder wird immer als Paar verglichen. */
-/* Ein übertragbares Enchantment des Getragenen zieht kostenlos mit um. Aus einem Loadout oder von einem gesperrten Item wird nichts genommen. */
-const eMit=(s,alt,it)=>!!alt&&alt!==it&&alt.t===it.t&&behaeltE(alt)&&(it.e||0)<alt.e&&!alt.lock&&!imLoadout(s.dg,alt.id)&&!(s.dg.ea.an&&s.dg.ea.id===alt.id);
-/* Nach dem Anlegen: tauscht die beiden Enchantments, es geht also nichts verloren und nichts doppelt */
-function eZieh(s,eqAlt,it){const alt=dgHat(s,eqAlt[DTYP[it.t].slot]);if(eMit(s,alt,it)){const e=it.e||0;it.e=alt.e;alt.e=e;dgNeu();}}
+/* Beim direkten Wechsel bleibt der stärkere Rang am getragenen Typ. Auch bei Loadouts.
+   Nur die Vorschau arbeitet mit Kopien. Erst nach erfolgreichem Wechsel wirklich tauschen. */
+const eMit=(s,alt,it)=>!!alt&&alt!==it&&alt.t===it.t&&(it.e||0)<(alt.e||0);
+function eVorschau(s,eq){let neu=eq;for(const k in eq){
+ if(eq[k]===s.dg.eq[k]||!s.dg.eq[k])continue;
+ const it=itemVon(s,eq[k]),alt=dgHat(s,s.dg.eq[k]);
+ if(it&&eMit(s,alt,it)){if(neu===eq)neu={...eq};neu[k]={...it,e:alt.e};}}
+ return neu;}
+function eWechsel(s,vor){const g=s.dg;for(const k in vor){
+ if(!g.eq[k]||g.eq[k]===vor[k])continue;
+ const alt=dgHat(s,vor[k]),it=dgHat(s,g.eq[k]);if(!alt||!it||alt.t!==it.t)continue;
+ if(eMit(s,alt,it))[it.e,alt.e]=[alt.e,it.e||0];
+ if(g.ea.an&&g.ea.id===alt.id)g.ea.id=it.id;
+ }}
 function aeProbe(s,it){
  const da=dgHat(s,s.dg.eq[DTYP[it.t].slot]),e0=it.e;if(!eMit(s,da,it))return aeProbeRoh(s,it);
  it.e=da.e;const b=aeProbeRoh(s,it);if(e0)it.e=e0;else delete it.e;return b;}
@@ -127,7 +137,7 @@ function aeProbeRoh(s,it){
 function aeNach(s){const g=s.dg,l=g.lo[g.loAkt];if(l&&l.auto)l.eq={...g.eq};dgNeu();}
 const aeAn=s=>!!s.dg.ae.an&&mi(s,'ae')&&!s.dg.ar&&autosFrei(s);
 /* Einmal das ganze Inventar, nur nach dem Einschalten oder einer neuen Priorität */
-function aeAlles(s){if(!aeAn(s))return;const b=dgBest(s,eq=>aeWert(s,eq));if(aeWert(s,b)>aeWert(s,s.dg.eq)+AEMIN&&tausche(s,b))aeNach(s);}
+function aeAlles(s){if(!aeAn(s))return;const b=dgBest(s,eq=>aeWert(s,eVorschau(s,eq)));if(aeWert(s,eVorschau(s,b))>aeWert(s,s.dg.eq)+AEMIN&&tausche(s,b))aeNach(s);}
 
 /* ---- Loadouts ---- lo: [{n, eq, ae, auto: 1 = Auto Equip aktualisiert es}], loAkt: zuletzt geladenes, loAr: 1 = für die Arena wechseln, vorAr: Ausrüstung vor der Arena */
 const LOMAX=3,LONAME=['Progression','Farming','Arena'],loFrei=(s,i)=>mi(s,'lo'+(i+1));
@@ -163,15 +173,15 @@ const autoWeg=(s,it)=>filterWeg(s,it)&&!behaeltE(it)&&!(s.dg.vf.besser&&nuetzlic
 function filterWeg(s,it){const g=s.dg,v=g.vf;if(!mi(s,'verk')||!autosFrei(s)||!g.verk[it.r]||v.typ[it.t]||it.lock)return false;
  if(mi(s,'vq')){if(v.q&&iQual(it)>=v.q)return false;const alt=v.sc&&dgHat(s,g.eq[DTYP[it.t].slot]);if(alt&&iScore(it)>=iScore(alt)*v.sc/100)return false;}
  return!(mi(s,'vplus')&&it.s.some(x=>v.st[x[0]]));}
-/* Verkauft ein freies Item von selbst. Ein übertragbares Enchantment kommt vorher ins Storage. Geht das nicht, bleibt das Item. */
-function autoVerkauf(s,it){if(!darfWeg(s,it)||behaeltE(it)&&!eRaus(s,it))return false;verkaufe(s,it,1);raus(s,it);return true;}
+/* Verkauft ein freies Item von selbst. Übertragbare Enchantments bleiben bis zum Reset am Item. */
+function autoVerkauf(s,it){if(!darfWeg(s,it)||behaeltE(it))return false;verkaufe(s,it,1);raus(s,it);return true;}
 /* Räumt auf, was die Filter verkaufen dürfen: Je Art bleiben die besten vf.res Items, die voll ausgebaut noch etwas brächten. Mit res -1 nur bei vollem Inventar und mit 5.
    Läuft höchstens einmal je Sekunde Spielzeit umsonst, art: nur diese Art prüfen */
 const VFR=[-1,0,1,3,5];let ssM={};
 function sellSortiere(s,art){const g=s.dg;if(g.farmSell||g.ar||!g.verk.some(Boolean)||!mi(s,'verk')||!autosFrei(s))return;
  const eng=dgPlatz(g)>=g.platz;if(!art&&(!eng||ssM.g===g&&farm.z-ssM.z<1&&farm.z>=ssM.z))return;
  const n=g.vf.res>=0?g.vf.res:5,je={};let weg=0;
- for(const it of g.inv)if((!art||it.t===art)&&darfWeg(s,it)&&filterWeg(s,it))(je[it.t]=je[it.t]||[]).push(it);
+ for(const it of g.inv)if((!art||it.t===art)&&darfWeg(s,it)&&!behaeltE(it)&&filterWeg(s,it))(je[it.t]=je[it.t]||[]).push(it);
  for(const t in je){let b=0;for(const it of je[t].sort((x,y)=>reserveWert(y)-reserveWert(x)))if(b<n&&g.vf.besser&&nuetzlich(s,it))b++;else if(autoVerkauf(s,it))weg++;}
  if(!art&&!weg)ssM={g,z:farm.z};if(weg)g.voll=0;}
 // Eigener, ausdrücklich aktivierter Modus. Reserve pro Typ nach ausgebautem Score, einer oder so viele wie in vf.res.
@@ -180,7 +190,7 @@ const farmSellAn=s=>s.dg.farmSell&&mi(s,'verk')&&autosFrei(s)&&!s.dg.ar,farmRes=
 function farmSortiere(s,art){
  if(!farmSellAn(s))return;
  const g=s.dg,n=farmRes(g),je=new Map();
- for(const it of g.inv)if((!art||it.t===art)&&darfWeg(s,it)&&!(behaeltE(it)&&!sGeht(s,it)))je.has(it.t)?je.get(it.t).push(it):je.set(it.t,[it]);
+ for(const it of g.inv)if((!art||it.t===art)&&darfWeg(s,it)&&!behaeltE(it))je.has(it.t)?je.get(it.t).push(it):je.set(it.t,[it]);
  let weg=0;for(const l of je.values()){if(l.length<=n)continue;if(n)l.sort((a,b)=>reserveWert(b)-reserveWert(a));for(const it of l.slice(n))if(autoVerkauf(s,it))weg++;}
  if(weg)g.voll=0;
 }

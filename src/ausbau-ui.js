@@ -85,6 +85,7 @@ function vEnchant(){const g=s.dg,it=eWahl(),a=g.ea;if(!it)return'<p class="muted
  return`<div class="dgkampf gleich ench"><section class="pane">${eItems()}
  <div class="ditemkopf" style="--r:${DRAR[it.r].c}">${gearIcon(it)}<div><h3>${itemName(it)}</h3>${e?`<p><b>${eName(it.t,e)}</b></p><p>${[eWirkt(it.t,e),...eMain(it.t,e)].join('<br>')}</p>`:'<p class="muted">Kein Enchantment</p>'}</div></div>
  <button class="gross pp" data-a="eWurf"${g.tok>=1&&!g.ar&&!lauf?'':' disabled'}>Enchant <b>1</b> ${sym('dtok','mini')}</button>
+ <p class="muted">Beim Wechsel zum gleichen Itemtyp zieht das stärkere Enchantment mit. Auto Enchant folgt dem neuen Item.</p>
  <h3>Auto Enchant</h3><div class="wahl"><small>Ziel</small>${[2,3,4,5,6,7].map(r=>`<button style="color:${DRAR[r-1].c}" data-a="eZiel" data-v="${r}" aria-pressed="${a.ziel===r}"${lauf?' disabled':''}>${DRAR[r-1].n}</button>`).join('')}</div>
  <div class="wahl"><small>Höchstens</small>${ELIM.map(x=>wk('eLim',x,x?kurz(x):'Alle',a.lim===x,lauf?' disabled':'')).join('')}</div>
  <button class="gross" data-a="eAuto"${lauf||g.tok>=1&&!g.ar&&e<a.ziel?'':' disabled'}>${lauf?`Stoppen · ${kurz(a.n)}`:'Starten'}</button></section>

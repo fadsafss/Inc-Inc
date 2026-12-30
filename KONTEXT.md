@@ -300,3 +300,6 @@ Auf Wunsch beide Pages-Fassungen und die private Spielseite gemeinsam aktualisie
 
 ## Dao-Automatik
 Ab Dao 5 startet 50/50, einseitiger Fokus bleibt bis Dao 9 möglich. Ab Dao 10 produzieren beide Seiten gleichzeitig zu je 100 %. Auto Buy kauft jede Sekunde Upgrades mit Freischaltung vor Dao 10. Die drei Schalter bleiben beim Aufstieg erhalten. Ab 95 % des Ziels pausieren automatische Käufe für die betreffende Seite. Runenrollen und Dao-Aufstieg bleiben separate Aktionen.
+
+### Enchantments beim Wechsel
+Bei direktem Wechsel desselben Typs zieht der höhere Rang mit, auch bei Loadouts, Locks und Auto Equip. Laufendes Auto Enchant folgt. Farm-Modus und Auto Sell behalten Items mit übertragbaren Enchantments. Beim Dungeon-Reset landen diese wie bisher ab Legendary im Storage.

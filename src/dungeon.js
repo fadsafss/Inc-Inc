@@ -212,12 +212,12 @@ function gibItem(s,it,out){const g=s.dg;
  const alt=g.eq;g.inv.push(it);if(e)g.eq=eqIds(e);
  const viel=dgPlatz(g)-g.platz,l=viel>0?g.inv.filter(i=>verkaeuflich(s,i)):[],zu=Math.max(0,viel-l.length); // zu: so viele blieben auch nach dem Verkauf über dem Limit
  if(zu&&!e&&it.r<DCFG.wertvoll||zu>DCFG.reserve){g.inv.splice(g.inv.indexOf(it),1);g.eq=alt;if(!g.voll&&out)out.push({k:'dgVoll'});g.voll=1;return;}
- platzMachen(s,l,viel);g.life.items++;if(!zu)g.voll=0;dgVer++;if(e){eZieh(s,alt,it);aeNach(s);}if(g.farmSell)farmSortiere(s,e?'':it.t);else if(g.vf.res>=0)sellSortiere(s,it.t);
+ if(e)eWechsel(s,alt);platzMachen(s,l,viel);g.life.items++;if(!zu)g.voll=0;dgVer++;if(e)aeNach(s);if(g.farmSell)farmSortiere(s,e?'':it.t);else if(g.vf.res>=0)sellSortiere(s,it.t);
  if(out&&out.length<2000&&g.inv.includes(it))out.push({k:'dgItem',it,besser:!!e});} // was davon gemeldet wird, entscheidet die Oberfläche
 const eqIds=eq=>{const e={};for(const k in eq)if(eq[k])e[k]=typeof eq[k]==='object'?eq[k].id:eq[k];return e;};
 /* Jeder Wechsel der Ausrüstung läuft hier durch. Er verschiebt nur, verkauft also nie etwas. Abgelegtes darf in die Reserve;
    passt es auch dort nicht, bleibt alles, wie es war. */
-function tausche(s,eq){const g=s.dg,e=eqIds(eq),vor=dgPlatz(g),nach=g.inv.length-Object.keys(e).length;if(g.ar||nach>vor&&nach>g.platz+DCFG.reserve)return false;g.eq=e;dgNeu();return true;}
+function tausche(s,eq){const g=s.dg,e=eqIds(eq),vor=dgPlatz(g),nach=g.inv.length-Object.keys(e).length;if(g.ar||nach>vor&&nach>g.platz+DCFG.reserve)return false;const vorEq=g.eq;g.eq=e;eWechsel(s,vorEq);dgNeu();return true;}
 /* Zweihänder und Schild schließen sich aus. Das verdrängte Item bleibt immer im Inventar. */
 function mitItem(s,eq,it){const e={...eq},sl=DTYP[it.t].slot;e[sl]=dgHat(s,it.id)===it?it.id:it;if(it.t==='sw2')delete e.neben;if(it.t==='schild'&&e.haupt&&itemVon(s,e.haupt)?.t==='sw2')delete e.haupt;return e;}
 /* In einer Ausrüstung stehen Item-IDs, beim Ausprobieren auch Items selbst */
@@ -261,7 +261,7 @@ function dgBest(s,wert=prioWert(s)){const g=s.dg;
   if(v>bw){bw=v;best=eq;}}
  return best;}
 /* Gleichwertiges bleibt liegen, sonst ginge es bei jedem Klick hin und her */
-function dgEquipBest(s){const w=prioWert(s),b=dgBest(s,w);return!s.dg.ar&&w(b)>w(s.dg.eq)+1e-9&&tausche(s,b);}
+function dgEquipBest(s){const wert=prioWert(s),w=eq=>wert(eVorschau(s,eq)),b=dgBest(s,w);return!s.dg.ar&&w(b)>w(s.dg.eq)+1e-9&&tausche(s,b);}
 /* Coin- und Gem-Upgrades */
 const dgVollUp=(s,u)=>(s.dg.up[u.id]||0)>=(u.frei&&s.asc>=LIMIT.ab?LIMIT.lv:u.max)||s.asc<LIMIT.ab&&(u.hart==='as'&&dgW(s).asRoh>=DCFG.asMax||u.hart==='cc'&&dgW(s).ccRoh>=DCFG.ccMax);
 const dgUpKauf=(s,u)=>!dgVollUp(s,u)&&s.dg.coins>=lvCost(u,s.dg.up[u.id]||0);
