@@ -62,7 +62,8 @@ const ABW=[
 /* Fortschritt: [Name, Wert, Art] mit Art 'zu' = vorher → nachher, 'plus' = Zuwachs */
 const ABWF=[
  ['Runen gerollt',s=>s.rolls,'plus'],['Tiefe der Mine',s=>s.life.depth,'zu'],['Dungeon-Siege',s=>s.dg.life.kills,'plus'],['Höchste Stage',s=>dgRek(s.dg),'zu'],['Dungeon Rebirth',s=>s.dg.rb,'zu'],['Ancient Drops',s=>s.dg.ancS.n,'plus'],[ETERNITY.n,s=>s.ewig,'zu'],
- ['Chests gefunden',s=>s.dg.life.chests,'plus'],['Permanente Chest-Funde',s=>PERM.reduce((a,p)=>a+permZahl(s.dg,p.id),0),'plus'],['Dao',s=>s.asc>=YIN.ab?s.yy.rang:0,'zu'],['Volle '+HARMONY.name+'s',s=>s.asc>=YIN.ab&&s.yy.rang>=HARMONY.ab?flussBoni(s.yy).n:0,'plus']];
+ ['Chests gefunden',s=>s.dg.life.chests,'plus'],['Permanente Chest-Funde',s=>PERM.reduce((a,p)=>a+permZahl(s.dg,p.id),0),'plus'],['Dao',s=>s.asc>=YIN.ab?s.yy.rang:0,'zu'],['Volle '+HARMONY.name+'s',s=>s.asc>=YIN.ab&&s.yy.rang>=HARMONY.ab?flussBoni(s.yy).n:0,'plus'],
+ ['Erzvarianten',s=>variSumme(s),'plus'],['Besondere Geoden',s=>s.res.geo.reduce((a,b)=>a+b,0),'plus'],['Eggs',s=>s.dg.comp.eN.reduce((a,b)=>a+b,0),'plus'],['Geschlüpft',s=>s.dg.comp.hN.reduce((a,b)=>a+b,0),'plus'],['Neue Companions',s=>compZahl(s.dg),'plus'],['Unique Runes',s=>uniZahl(s),'plus']];
 const abwStand=()=>({w:ABW.map(x=>[x[2](s),x[3]?x[3](s):0]),f:ABWF.map(x=>x[1](s)),disc:{...s.disc},runes:{...s.runes}});
 const ganz=x=>x<1e6?x.toLocaleString('de-DE'):kurz(x);
 function abwBericht(b){const L=[],z=(n,t)=>L.push(`<div><dt>${n}</dt><dd>${t}</dd></div>`);
