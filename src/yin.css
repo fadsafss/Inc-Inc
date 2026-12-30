@@ -159,3 +159,32 @@ body .ewkopf .gross:enabled{--face:#6d5a34;--base:#46391f;--edge:#ffe0a0;--ink:#
 .condWarn b{color:#ffaaa2}
 @media(min-width:901px){.fluss .beckend{position:sticky;top:.2rem}}
 @media(max-width:900px){.bassin{width:8rem}.flusskopf,.dtkopf{gap:.3rem .6rem;font-size:.98rem}.ewkopf>div{overflow-wrap:anywhere}.ewliste>div>b{white-space:normal;overflow-wrap:anywhere}}
+
+/* Dropzeit, Kosten, bezahlte Runen und Dao-Restzeit */
+.rune{position:relative}
+.rune .paid{position:absolute;top:.35rem;right:.35rem;width:1.55rem;height:1.55rem}
+#inhalt .rdetail .eta dd,.yydetail .eta dd,.daorest .eta dd{color:#8fe3ff}
+#inhalt .rdetail .eta.voll dd,.yydetail .eta.voll dd{color:var(--gold)}
+#inhalt .rdetail>:is(.etaMehr,.etaHin,.bezahlt),.yydetail>:is(.etaMehr,.etaHin){grid-column:1/-1}
+#inhalt :is(.etaHin,.reicht,.bezahlt){margin:0}
+.etaHin{font-size:.98rem;color:var(--matt);text-align:left}
+#inhalt .etaMehr{margin:0;padding:.4rem .7rem;border-radius:.7rem;background:#15162480;text-align:left}
+#inhalt .etaMehr summary{font-size:1.02rem;color:#b9d8f2;margin:0}
+#inhalt .etaMehr dl{margin:.4rem 0;display:grid;grid-template-columns:minmax(0,1fr);gap:.1rem}
+#inhalt .etaMehr dl div{display:flex;justify-content:space-between;gap:.6rem}
+#inhalt .etaMehr :is(dt,dd){font-size:1rem;line-height:1.35rem}
+#inhalt .etaMehr dd{text-align:right}
+.etaMehr p{margin:.25rem 0 0;font-size:.95rem;line-height:1.2rem;color:var(--matt)}
+.bezahlt{display:flex;align-items:center;gap:.55rem;margin:0;text-align:left;font-size:1.05rem;color:#ffe0a2}
+.bezahlt .ic{width:1.9rem;height:1.9rem;flex:none}
+.bezahlt small{display:block;font-size:.95rem;color:var(--matt)}
+.reicht{margin:0;text-align:center;font-size:1rem;color:var(--matt)}.reicht.knapp{color:#ffb66e}
+.yycard .reicht{margin-top:-.2rem}
+.daorest{margin:0;width:100%;max-width:24rem;display:grid;gap:.1rem;font-size:1.15rem}
+.daorest div{display:flex;justify-content:space-between;gap:.8rem}.daorest dd{margin:0}
+.daorest .side0 dt,.daorest .side1 dt{color:var(--yy)}
+.yycenter>.etaHin{text-align:center;color:#ffb66e}
+.rollstat{grid-column:1/-1}
+.rollstat table{width:100%;border-collapse:collapse;font-size:1.05rem}
+.rollstat :is(th,td){padding:.22rem .3rem;text-align:right;border-top:1px solid #ffffff12;overflow-wrap:anywhere}
+.rollstat th{color:var(--matt);font-weight:inherit;border:0;overflow-wrap:normal}.rollstat .muted{margin:.5rem 0 0}@media(max-width:420px){.rollstat table{font-size:.94rem}}.rollstat :is(th,td):first-child{text-align:left}
