@@ -1,6 +1,6 @@
 # Button Runes: gemeinsamer Kontext für Claude und ChatGPT
 
-Stand 30.12.2026 auf `rune-rework-balancing`. Ascension 1 bis 8, SV 6. Letztes Update mit Messwerten: [OPTIMIERUNG-BERICHT.md](OPTIMIERUNG-BERICHT.md). Alles ab Dao 15 steht in [LATE-GAME-BALANCING.md](LATE-GAME-BALANCING.md). Offene Punkte stehen in `ROADMAP.md`.
+Stand 30.12.2026 auf `rune-rework-balancing`. Ascension 1 bis 8, SV 6. Letztes Update mit Messwerten: [DAO19-UND-ETA.md](DAO19-UND-ETA.md), davor [OPTIMIERUNG-BERICHT.md](OPTIMIERUNG-BERICHT.md). Alles ab Dao 15 steht in [LATE-GAME-BALANCING.md](LATE-GAME-BALANCING.md). Offene Punkte stehen in `ROADMAP.md`.
 
 [Session-Übergabe](CLAUDE-UEBERGABE.md) · Aus `src/` bauen. Auf main sind beide HTML-Fassungen live.
 
@@ -240,6 +240,8 @@ Balance, Dao 1–20, Empowerment und zwei eigene Packs ab Dao 5. Taste Y. Produk
 | `src/dungeon.js`, `src/dungeon-ui.js` | Dungeon: Regeln und Tabellen, Oberfläche |
 | `src/ausbau.js`, `src/ausbau-ui.js` | Milestones, Auto Equip, Loadouts, Auto Sell, Condense, Bestiary, Rebirth, Enchantments: Regeln, Oberfläche |
 | `src/uebersicht-ui.js` | Automationsübersicht, Spielzeiten, Offline-Bericht |
+| `src/eta.js`, `src/eta-ui.js` | Dropzeit, Kosten und Dao-Restzeit: Rechnung, Anzeige samt Roll-Statistik |
+| `DAO19-UND-ETA.md` | Bericht zu Rune-ETA, Progression ab Ascension 7, Dao 19 |
 | `src/mine-ui.js` | Mine: Ansicht, Felder, Eingabe mit Maus und Touch |
 | `src/ui.js`, `src/dev.js` | übrige Oberfläche, Spielschleife, Speichern; Testmodus (F8) |
 | `src/rahmen.html` | HTML, CSS, Bilder und Schrift, mit Platzhaltern für die JS-Dateien |
@@ -302,6 +304,8 @@ python -X utf8 src/sim.py builds=1 arten=x        Builds in der Arena vergleiche
 - 29.12.2026 · Late-Game-Update: Rebirth 1 bis 20, neue Runen, Dao Tree, Harmony River, Ascension 8 mit Eternity, Milestones, Auto Sell mit Reserve. Tiefen für Ascension 1 bis 5 gesenkt, damit nicht die Mine die letzte Hürde ist. Gegner-HP von Stage 350 bis 1.100 anders verteilt. SV 6 unverändert, neue Felder sind optional.
 
 - 30.12.2026 · Optimierungs-Update: Offline 3- bis 16-mal schneller, Performance Mode mit Automatik, Eternity ab 60 geglättet, Rebirth 15 bis 20 gleichmäßiger, zwei Becken günstiger, Übersichten für Automation, Zeiten und Offline-Bericht. Mehrere Fehler beim Laden behoben. SV 6 unverändert, neues Feld `zeit` ist optional.
+
+- 30.12.2026 · Rune-ETA-Update: durchschnittliche Dropzeit und Kosten bei jeder Rune, goldenes Kennzeichen für Runen aus bezahlten Rolls, Rolls nach Quelle und Pack (`s.rz`, optional, SV 6 unverändert), Restzeit bis zum nächsten Dao, Upgrade Eternal Flow in Dao 19. Behoben: Auto Fill 100 % stoppte die Yin- und Yang-Rolls, Kostenanzeige im Dungeon rechnete je Roll statt je Bulk.
 
 ## 29.12.2026 – Gerätewechsel
 Auf Wunsch beide Pages-Fassungen und die private Spielseite gemeinsam aktualisieren. index.html und neu.html behalten getrennte lokale Schlüssel. In Settings gibt es einen komprimierten Transferlink mit Vorschau und Sicherung vor Übernahme. Privat halten, der Link enthält den Stand. Auf der privaten Spielseite zusätzlich freiwilliger Konto-Sync über /api/spielstand mit Versionsvergleich alle 30 s. Bei Konflikten bleibt der lokale Stand erhalten. F8 ist ausgeschlossen. SV 6 bleibt unverändert.

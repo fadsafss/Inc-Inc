@@ -10,6 +10,8 @@ Das Spiel läuft bereits. Lies diese Übergabe, dann CLAUDE.md, AGENTS.md und di
 
 **Neu am 30.12.2026, Optimierungs-Update:** Offline deutlich schneller, Performance Mode mit Automatik, Eternity ab 60 und Rebirth 15 bis 20 geglättet, Übersichten für Automation, Spielzeiten und Offline-Bericht, Fehler beim Laden behoben. Messwerte, offene Punkte, Risiken für Ascension 9 und Code-Stellen für neue GUI-Elemente: [OPTIMIERUNG-BERICHT.md](OPTIMIERUNG-BERICHT.md).
 
+**Neu am 30.12.2026, Rune-ETA-Update:** Dropzeit und Kosten bei jeder Rune, Kennzeichen für bezahlte Runen, Roll-Statistik, Dao-Restzeit, Eternal Flow in Dao 19. Bericht mit Ablauf ab Ascension 7: [DAO19-UND-ETA.md](DAO19-UND-ETA.md). Wichtigster Befund: Die Arena ist der größte Hebel für das Runen-Tempo, im Spiel ist das kaum erkennbar.
+
 **Als Nächstes:** das Spielgefühl ab Dao 15 mit echtem Spielen bewerten, Eternity ab 125 beobachten, die private Spielseite aktualisieren.
 
 | Zweck | Stand beim letzten Spielupdate |
