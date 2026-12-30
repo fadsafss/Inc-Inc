@@ -1,8 +1,8 @@
 # Late Game ab Dao 15: Regeln, Werte und Messungen
 
-Stand 29.12.2026 · Zweig `rune-rework-balancing` · SV 6, FV 2 · **Enthält Spoiler**
+Stand 30.12.2026 · Zweig `rune-rework-balancing` · SV 6, FV 2 · **Enthält Spoiler**
 
-Gemessen wird mit Bots, die nach den echten Regeln spielen. Kein Mensch hat diesen Abschnitt durchgespielt, ein Spieler braucht eher länger. Ganze Läufe und isolierte Messungen stehen getrennt. Die isolierten Messungen zu Dao, Rebirth 21 bis 41, Equipment, Offline und Leistung stammen von vor der letzten Senkung der PP für Ascension 8 und der Eternity-Preise. Beides berührt diese Bereiche nicht direkt.
+Gemessen wird mit Bots, die nach den echten Regeln spielen. Kein Mensch hat diesen Abschnitt durchgespielt, ein Spieler braucht eher länger. Ganze Läufe und isolierte Messungen stehen getrennt. Die isolierte Messung zu Dao 15 bis 20 stammt vom 29.12.2026, an Yin & Yang bis Dao 20 hat sich seitdem nichts geändert. Alles Weitere zum Update vom 30.12.2026, auch der Vergleich mit vorher, steht in [OPTIMIERUNG-BERICHT.md](OPTIMIERUNG-BERICHT.md).
 
 ## Auf einen Blick
 
@@ -22,7 +22,7 @@ Ascension 8 braucht Dungeon Rebirth 20, Dao 20, alle 18 neuen Runen je einmal un
 
 ## Messungen bis Ascension 8
 
-Vier Spielweisen, Seeds ab 401. Von Null bis Ascension 7 ist jeder Lauf am Stück gespielt. Ab Ascension 7 beginnen die Läufe bei genau diesen erspielten Ständen, teils mehrmals mit anderen Seeds. Nötig war das, weil die PP für Ascension 8 nach der ersten Messung von 1e137 auf 1e135 gesenkt wurden: Vorher warteten aktive Läufe zuletzt 20 bis 119 Minuten nur auf PP. Nichts ist geschenkt. **aktiv** schaut laufend hin, **normal** seltener und mit schlechteren Käufen, **halb** alle 15 Minuten, **auto** nutzt freigeschaltete Automationen und greift nur in großen Abständen ein. Pflichtklicks (Ascension, Dao-Aufstieg, erste Rebirths) macht der Bot nur, wenn er gerade hinschaut. Kein Profil ist ein reiner AFK-Spieler. Bei „fertig“ steht, wie viele Läufe das Ziel erreicht haben. Nicht erreichte Ziele zählen in keinem Mittelwert mit, stehen aber in dieser Spalte.
+Vier Spielweisen, je 30 Läufe mit den neuen Seeds 501 bis 530. Jeder Lauf ist von Null bis nach zehn Eternity am Stück gespielt, nichts ist geschenkt. **aktiv** schaut laufend hin, **normal** seltener und mit schlechteren Käufen, **halb** alle 15 Minuten, **auto** nutzt freigeschaltete Automationen und greift nur in großen Abständen ein. Pflichtklicks (Ascension, Dao-Aufstieg, erste Rebirths) macht der Bot nur, wenn er gerade hinschaut. Kein Profil ist ein reiner AFK-Spieler. Bei „fertig“ steht, wie viele Läufe das Ziel erreicht haben. Nicht erreichte Ziele zählen in keinem Mittelwert mit, stehen aber in dieser Spalte.
 
 ### Bis Ascension 7
 
@@ -30,62 +30,62 @@ Vier Spielweisen, Seeds ab 401. Von Null bis Ascension 7 ist jeder Lauf am Stüc
 
 | Abschnitt | fertig | Mittel | Median | P10 | P90 | Min | Max | Std-Abw. |
 |---|---|---|---|---|---|---|---|---|
-| Start → A1 | 7 / 7 | 1,03 | 1,08 | 0,92 | 1,16 | 0,58 | 1,25 | 0,22 |
-| Start → A5 | 7 / 7 | 4,97 | 4,92 | 4,81 | 5,15 | 4,76 | 5,21 | 0,19 |
-| A5 → A6 | 7 / 7 | 2,31 | 2,04 | 1,85 | 2,70 | 1,74 | 3,34 | 0,58 |
-| A6 → A7 | 7 / 7 | 3,29 | 3,25 | 3,11 | 3,43 | 3,01 | 3,72 | 0,23 |
+| Start → A1 | 30 / 30 | 1,01 | 1,02 | 0,79 | 1,25 | 0,75 | 1,25 | 0,16 |
+| Start → A5 | 30 / 30 | 4,93 | 4,96 | 4,68 | 5,12 | 4,47 | 5,49 | 0,21 |
+| A5 → A6 | 30 / 30 | 2,22 | 2,11 | 1,67 | 2,85 | 1,55 | 3,54 | 0,51 |
+| A6 → A7 | 30 / 30 | 3,26 | 3,23 | 3,10 | 3,56 | 2,91 | 3,69 | 0,18 |
 
 **normal** (Stunden)
 
 | Abschnitt | fertig | Mittel | Median | P10 | P90 | Min | Max | Std-Abw. |
 |---|---|---|---|---|---|---|---|---|
-| Start → A1 | 6 / 6 | 1,26 | 1,26 | 1,09 | 1,43 | 1,09 | 1,44 | 0,15 |
-| Start → A5 | 6 / 6 | 5,07 | 5,07 | 4,79 | 5,23 | 4,79 | 5,29 | 0,19 |
-| A5 → A6 | 6 / 6 | 2,05 | 1,89 | 1,58 | 2,52 | 1,58 | 2,70 | 0,47 |
-| A6 → A7 | 6 / 6 | 3,23 | 3,23 | 2,80 | 3,55 | 2,80 | 3,57 | 0,31 |
+| Start → A1 | 30 / 30 | 1,34 | 1,30 | 1,09 | 1,59 | 0,93 | 1,59 | 0,18 |
+| Start → A5 | 30 / 30 | 5,14 | 5,15 | 4,79 | 5,43 | 4,63 | 5,60 | 0,24 |
+| A5 → A6 | 30 / 30 | 2,18 | 2,05 | 1,69 | 2,61 | 1,53 | 4,40 | 0,53 |
+| A6 → A7 | 30 / 30 | 3,35 | 3,33 | 2,99 | 3,70 | 2,84 | 3,85 | 0,26 |
 
 **halb** (Stunden)
 
 | Abschnitt | fertig | Mittel | Median | P10 | P90 | Min | Max | Std-Abw. |
 |---|---|---|---|---|---|---|---|---|
-| Start → A1 | 2 / 2 | 2,00 | 2,00 | 1,75 | 2,25 | 1,75 | 2,25 | 0,35 |
-| Start → A5 | 2 / 2 | 8,00 | 8,00 | 7,25 | 8,75 | 7,25 | 8,75 | 1,06 |
-| A5 → A6 | 2 / 2 | 3,15 | 3,15 | 2,54 | 3,75 | 2,54 | 3,75 | 0,85 |
-| A6 → A7 | 2 / 2 | 4,74 | 4,74 | 4,46 | 5,01 | 4,46 | 5,01 | 0,39 |
+| Start → A1 | 30 / 30 | 2,08 | 2,25 | 1,76 | 2,25 | 1,75 | 2,50 | 0,23 |
+| Start → A5 | 30 / 30 | 7,67 | 7,50 | 7,00 | 8,75 | 6,75 | 9,00 | 0,68 |
+| A5 → A6 | 30 / 30 | 3,01 | 3,00 | 2,75 | 3,26 | 2,50 | 4,25 | 0,37 |
+| A6 → A7 | 30 / 30 | 4,76 | 4,76 | 4,51 | 5,01 | 4,25 | 5,26 | 0,23 |
 
 **auto** (Stunden)
 
 | Abschnitt | fertig | Mittel | Median | P10 | P90 | Min | Max | Std-Abw. |
 |---|---|---|---|---|---|---|---|---|
-| Start → A1 | 2 / 2 | 1,38 | 1,38 | 1,31 | 1,46 | 1,31 | 1,46 | 0,11 |
-| Start → A5 | 2 / 2 | 6,63 | 6,63 | 6,25 | 7,00 | 6,25 | 7,00 | 0,53 |
-| A5 → A6 | 2 / 2 | 4,00 | 4,00 | 3,50 | 4,50 | 3,50 | 4,50 | 0,71 |
-| A6 → A7 | 2 / 2 | 6,50 | 6,50 | 6,50 | 6,50 | 6,50 | 6,50 | 0,00 |
+| Start → A1 | 30 / 30 | 1,22 | 1,25 | 0,96 | 1,42 | 0,89 | 1,48 | 0,20 |
+| Start → A5 | 30 / 30 | 6,47 | 6,50 | 6,00 | 7,00 | 5,75 | 7,25 | 0,49 |
+| A5 → A6 | 30 / 30 | 3,76 | 3,75 | 3,50 | 4,25 | 3,25 | 4,50 | 0,32 |
+| A6 → A7 | 30 / 30 | 6,43 | 6,50 | 6,25 | 6,75 | 6,01 | 7,01 | 0,21 |
 
 
 ### Ascension 7 bis 8 (Stunden)
 
 | Spielweise | Startstände | fertig | Mittel | Median | P10 | P90 | Min | Max | Std-Abw. |
 |---|---|---|---|---|---|---|---|---|---|
-| aktiv | 7 | 14 / 14 | 9,53 | 9,58 | 8,33 | 10,63 | 7,68 | 10,65 | 0,90 |
-| normal | 6 | 12 / 12 | 9,30 | 9,50 | 8,49 | 10,11 | 6,93 | 10,78 | 0,95 |
-| halb | 2 | 4 / 4 | 18,31 | 15,89 | 10,99 | 30,50 | 10,99 | 30,50 | 8,62 |
-| auto | 2 | 4 / 4 | 14,81 | 14,00 | 12,25 | 19,00 | 12,25 | 19,00 | 2,94 |
+| aktiv | 30 | 30 / 30 | 9,83 | 9,89 | 8,40 | 10,97 | 8,18 | 12,57 | 1,16 |
+| normal | 30 | 30 / 30 | 10,13 | 9,70 | 8,94 | 11,85 | 8,65 | 12,92 | 1,20 |
+| halb | 30 | 30 / 30 | 13,21 | 12,99 | 10,99 | 15,99 | 8,31 | 18,77 | 2,14 |
+| auto | 30 | 30 / 30 | 14,63 | 13,75 | 11,74 | 18,99 | 10,24 | 24,25 | 3,43 |
 
 
 | Spielweise | Läufe | Ascension 8 erreicht | Eternity 10 erreicht | nicht fertig |
 |---|---|---|---|---|
-| aktiv | 14 | 14 | 14 | 0 |
-| normal | 12 | 12 | 12 | 0 |
-| halb | 4 | 4 | 4 | 0 |
-| auto | 4 | 4 | 4 | 0 |
+| aktiv | 30 | 30 | 30 | 0 |
+| normal | 30 | 30 | 30 | 0 |
+| halb | 30 | 30 | 30 | 0 |
+| auto | 30 | 30 | 30 | 0 |
 
 Zuletzt fehlte für Ascension 8:
 
-- aktiv: PP 8, Dungeon Rebirth 20 3, alle Runen 3
-- normal: PP 6, alle Runen 4, Dungeon Rebirth 20 2
-- halb: alle Runen 3, PP 1
-- auto: alle Runen 4
+- aktiv: PP 20, alle Runen 9, Dungeon Rebirth 20 1
+- normal: PP 22, alle Runen 7, Dungeon Rebirth 20 1
+- halb: alle Runen 26, PP 4
+- auto: alle Runen 27, PP 2, Dungeon Rebirth 20 1
 
 ### Dungeon nach Ascension 6
 
@@ -93,46 +93,48 @@ Zuletzt fehlte für Ascension 8:
 
 | Stage | fertig | Mittel | Median | P10 | P90 | Min | Max | Std-Abw. |
 |---|---|---|---|---|---|---|---|---|
-| 100 | 7 / 7 | 8 | 8 | 8 | 8 | 8 | 9 | 0 |
-| 250 | 7 / 7 | 22 | 22 | 22 | 23 | 17 | 23 | 2 |
-| 500 | 7 / 7 | 51 | 54 | 46 | 61 | 31 | 63 | 11 |
-| 750 | 7 / 7 | 98 | 102 | 87 | 109 | 79 | 109 | 11 |
-| 1000 | 7 / 7 | 197 | 195 | 187 | 206 | 181 | 223 | 14 |
+| 100 | 30 / 30 | 6 | 7 | 3 | 8 | 3 | 8 | 2 |
+| 250 | 30 / 30 | 17 | 19 | 9 | 23 | 7 | 24 | 6 |
+| 500 | 30 / 30 | 47 | 44 | 33 | 63 | 22 | 81 | 15 |
+| 750 | 30 / 30 | 93 | 92 | 76 | 110 | 62 | 117 | 13 |
+| 1000 | 30 / 30 | 196 | 194 | 186 | 214 | 175 | 221 | 11 |
 
 **normal** (Minuten ab A6)
 
 | Stage | fertig | Mittel | Median | P10 | P90 | Min | Max | Std-Abw. |
 |---|---|---|---|---|---|---|---|---|
-| 100 | 6 / 6 | 7 | 7 | 5 | 8 | 5 | 8 | 1 |
-| 250 | 6 / 6 | 20 | 21 | 15 | 22 | 15 | 22 | 3 |
-| 500 | 6 / 6 | 55 | 53 | 36 | 68 | 36 | 82 | 18 |
-| 750 | 6 / 6 | 103 | 102 | 74 | 124 | 74 | 134 | 23 |
-| 1000 | 6 / 6 | 193 | 194 | 164 | 213 | 164 | 214 | 20 |
+| 100 | 30 / 30 | 6 | 7 | 3 | 8 | 2 | 9 | 2 |
+| 250 | 30 / 30 | 17 | 20 | 9 | 23 | 4 | 24 | 6 |
+| 500 | 30 / 30 | 50 | 44 | 26 | 69 | 17 | 112 | 22 |
+| 750 | 30 / 30 | 99 | 99 | 72 | 126 | 52 | 144 | 22 |
+| 1000 | 30 / 30 | 201 | 200 | 180 | 222 | 170 | 231 | 16 |
 
 **halb** (Minuten ab A6)
 
 | Stage | fertig | Mittel | Median | P10 | P90 | Min | Max | Std-Abw. |
 |---|---|---|---|---|---|---|---|---|
-| 100 | 2 / 2 | 6 | 6 | 6 | 7 | 6 | 7 | 1 |
-| 250 | 2 / 2 | 19 | 19 | 17 | 21 | 17 | 21 | 3 |
-| 500 | 2 / 2 | 60 | 60 | 57 | 62 | 57 | 62 | 4 |
-| 750 | 2 / 2 | 107 | 107 | 106 | 108 | 106 | 108 | 2 |
-| 1000 | 2 / 2 | 278 | 278 | 262 | 293 | 262 | 293 | 22 |
+| 100 | 30 / 30 | 7 | 8 | 5 | 9 | 2 | 14 | 2 |
+| 250 | 30 / 30 | 20 | 22 | 13 | 24 | 6 | 28 | 5 |
+| 500 | 30 / 30 | 55 | 53 | 38 | 73 | 33 | 80 | 13 |
+| 750 | 30 / 30 | 100 | 96 | 84 | 115 | 78 | 141 | 14 |
+| 1000 | 30 / 30 | 273 | 276 | 245 | 299 | 228 | 307 | 22 |
 
 **auto** (Minuten ab A6)
 
 | Stage | fertig | Mittel | Median | P10 | P90 | Min | Max | Std-Abw. |
 |---|---|---|---|---|---|---|---|---|
-| 100 | 2 / 2 | 15 | 15 | 14 | 16 | 14 | 16 | 1 |
-| 250 | 2 / 2 | 29 | 29 | 29 | 30 | 29 | 30 | 1 |
-| 500 | 2 / 2 | 61 | 61 | 53 | 70 | 53 | 70 | 12 |
-| 750 | 2 / 2 | 113 | 113 | 110 | 116 | 110 | 116 | 4 |
-| 1000 | 2 / 2 | 367 | 367 | 349 | 384 | 349 | 384 | 25 |
+| 100 | 30 / 30 | 11 | 10 | 7 | 16 | 3 | 16 | 4 |
+| 250 | 30 / 30 | 24 | 23 | 19 | 30 | 7 | 30 | 6 |
+| 500 | 30 / 30 | 66 | 64 | 52 | 78 | 32 | 133 | 17 |
+| 750 | 30 / 30 | 113 | 111 | 94 | 131 | 71 | 176 | 19 |
+| 1000 | 30 / 30 | 355 | 356 | 336 | 373 | 325 | 392 | 16 |
 
 
 Ziele: Stage 100 nach 7–10 min, Stage 250 nach 17–25 min, 250 bis 1.000 in rund 3 h.
 
-**Gegner-HP angepasst.** Eternal Night und Eternal Day geben jetzt auch globale Runen-Stats und werden oft schon vor Ascension 7 gefunden. Dadurch fiel Stage 1.000 im Mittel nach 137 statt früher 196 Minuten (8 gegen 20 Läufe, aktiv). Das Wachstum je Stage steigt deshalb von 1,085 auf 1,0875 (ab 350) und von 1,08545 auf 1,0901 (ab 500), dafür sinkt es zwischen 1.000 und 1.100 von 1,14 auf 1,112. Ab Stage 1.100 sind die HP wie vorher.
+**Gegner-HP angepasst.** Eternal Night und Eternal Day geben jetzt auch globale Runen-Stats und werden oft schon vor Ascension 7 gefunden. Dadurch fiel Stage 1.000 im Mittel nach 137 statt früher 196 Minuten (8 gegen 20 Läufe, aktiv). Das Wachstum je Stage steigt deshalb von 1,085 auf 1,0875 (ab 350) und von 1,08545 auf 1,0901 (ab 500), dafür sinkt es zwischen 1.000 und 1.100 von 1,14 auf 1,112. Das war am 29.12.2026, danach kam die zweite Anpassung:
+
+**Stage 1.100 bis 3.500, 30.12.2026:** Wachstum je Stage 1,0814 (ab 1.100), 1,087 (ab 2.100), 1,0835 (ab 2.300), 1,0795 (ab 2.900) und 1,078 (ab 3.500). Rebirth 14 bis 16 waren zu schnell, 18 bis 20 zu langsam.
 
 ### Yin & Yang ab Ascension 6
 
@@ -140,48 +142,48 @@ Ziele: Stage 100 nach 7–10 min, Stage 250 nach 17–25 min, 250 bis 1.000 in r
 
 | Dao | fertig | Mittel | Median | P10 | P90 | Min | Max | Std-Abw. |
 |---|---|---|---|---|---|---|---|---|
-| 5 | 7 / 7 | 45 | 45 | 45 | 45 | 45 | 45 | 0 |
-| 10 | 7 / 7 | 115 | 115 | 107 | 121 | 106 | 122 | 6 |
-| 15 | 7 / 7 | 172 | 171 | 169 | 176 | 162 | 184 | 7 |
-| 16 | 7 / 7 | 202 | 200 | 195 | 214 | 175 | 223 | 15 |
+| 5 | 30 / 30 | 45 | 45 | 45 | 45 | 45 | 45 | 0 |
+| 10 | 30 / 30 | 115 | 115 | 109 | 120 | 103 | 126 | 6 |
+| 15 | 30 / 30 | 170 | 173 | 154 | 184 | 129 | 198 | 16 |
+| 16 | 30 / 30 | 192 | 192 | 167 | 215 | 131 | 237 | 24 |
 
 **normal** (Minuten ab A6)
 
 | Dao | fertig | Mittel | Median | P10 | P90 | Min | Max | Std-Abw. |
 |---|---|---|---|---|---|---|---|---|
-| 5 | 6 / 6 | 45 | 45 | 45 | 45 | 45 | 45 | 0 |
-| 10 | 6 / 6 | 115 | 113 | 106 | 120 | 106 | 126 | 7 |
-| 15 | 6 / 6 | 173 | 170 | 161 | 186 | 161 | 189 | 12 |
-| 16 | 6 / 6 | 197 | 202 | 174 | 208 | 174 | 210 | 14 |
+| 5 | 30 / 30 | 45 | 45 | 45 | 45 | 45 | 45 | 0 |
+| 10 | 30 / 30 | 116 | 116 | 107 | 126 | 98 | 129 | 8 |
+| 15 | 30 / 30 | 176 | 176 | 160 | 191 | 150 | 202 | 13 |
+| 16 | 30 / 30 | 202 | 203 | 176 | 227 | 163 | 241 | 22 |
 
 **halb** (Minuten ab A6)
 
 | Dao | fertig | Mittel | Median | P10 | P90 | Min | Max | Std-Abw. |
 |---|---|---|---|---|---|---|---|---|
-| 5 | 2 / 2 | 89 | 89 | 87 | 90 | 87 | 90 | 2 |
-| 10 | 2 / 2 | 217 | 217 | 207 | 227 | 207 | 227 | 14 |
-| 15 | 2 / 2 | 284 | 284 | 267 | 301 | 267 | 301 | 24 |
-| 16 | 2 / 2 | 314 | 314 | 282 | 345 | 282 | 345 | 44 |
+| 5 | 30 / 30 | 90 | 90 | 88 | 90 | 87 | 101 | 2 |
+| 10 | 30 / 30 | 209 | 210 | 197 | 225 | 195 | 239 | 11 |
+| 15 | 30 / 30 | 284 | 285 | 271 | 301 | 255 | 316 | 14 |
+| 16 | 30 / 30 | 320 | 315 | 300 | 345 | 270 | 360 | 19 |
 
 **auto** (Minuten ab A6)
 
 | Dao | fertig | Mittel | Median | P10 | P90 | Min | Max | Std-Abw. |
 |---|---|---|---|---|---|---|---|---|
-| 5 | 2 / 2 | 165 | 165 | 165 | 165 | 165 | 165 | 0 |
-| 10 | 2 / 2 | 315 | 315 | 315 | 315 | 315 | 315 | 0 |
-| 15 | 2 / 2 | 390 | 390 | 390 | 390 | 390 | 390 | 0 |
-| 16 | 2 / 2 | 405 | 405 | 405 | 405 | 405 | 405 | 0 |
+| 5 | 30 / 30 | 165 | 165 | 165 | 165 | 164 | 165 | 0 |
+| 10 | 30 / 30 | 309 | 315 | 300 | 315 | 285 | 330 | 10 |
+| 15 | 30 / 30 | 386 | 390 | 375 | 405 | 361 | 421 | 13 |
+| 16 | 30 / 30 | 414 | 405 | 390 | 450 | 390 | 450 | 21 |
 
 
 **aktiv** (Stunden ab A7). Wer einen Rang schon vor A7 hatte, zählt hier nicht mit.
 
 | Dao | fertig | Mittel | Median | P10 | P90 | Min | Max | Std-Abw. |
 |---|---|---|---|---|---|---|---|---|
-| 16 | 8 / 14 | 0,27 | 0,30 | 0,02 | 0,47 | 0,02 | 0,47 | 0,18 |
-| 17 | 12 / 14 | 0,74 | 0,63 | 0,31 | 1,47 | 0,26 | 1,57 | 0,41 |
-| 18 | 14 / 14 | 1,53 | 1,29 | 0,28 | 2,70 | 0,28 | 3,33 | 0,93 |
-| 19 | 14 / 14 | 2,17 | 1,93 | 0,91 | 3,33 | 0,91 | 3,97 | 0,93 |
-| 20 | 14 / 14 | 2,91 | 2,67 | 1,65 | 4,08 | 1,65 | 4,70 | 0,93 |
+| 16 | 17 / 30 | 0,24 | 0,26 | 0,03 | 0,41 | 0,02 | 0,48 | 0,16 |
+| 17 | 22 / 30 | 0,57 | 0,53 | 0,16 | 1,12 | 0,14 | 1,21 | 0,34 |
+| 18 | 28 / 30 | 1,16 | 1,19 | 0,37 | 1,94 | 0,17 | 2,35 | 0,65 |
+| 19 | 30 / 30 | 1,70 | 1,70 | 0,93 | 2,58 | 0,25 | 2,98 | 0,72 |
+| 20 | 30 / 30 | 2,44 | 2,44 | 1,68 | 3,32 | 0,99 | 3,73 | 0,72 |
 
 
 **Isoliert gemessen**, nur Yin & Yang, je 16 Seeds. Minuten für den einzelnen Schritt, Mittel / Median:
@@ -204,32 +206,32 @@ Profil aktiv, Dauer in Minuten. Rebirth 1 ist im Augenblick von Ascension 7 mög
 
 | Rebirth | Stage | fertig | Mittel | Median | P10 | P90 | Min | Max | Std-Abw. | davon bis zur alten Bestmarke, Median | seit A7 (h), Median |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | 1000 | 14 / 14 | 0,0 | 0,0 | 0,0 | 0,0 | 0,0 | 0,0 | 0,0 | 0,0 | 0,00 |
-| 2 | 1100 | 14 / 14 | 28,4 | 27,8 | 23,9 | 35,5 | 22,3 | 35,7 | 4,4 | 12,0 | 0,46 |
-| 3 | 1200 | 14 / 14 | 44,3 | 43,6 | 30,2 | 60,7 | 29,7 | 74,6 | 12,0 | 19,4 | 1,22 |
-| 4 | 1300 | 14 / 14 | 27,0 | 26,8 | 23,8 | 31,8 | 22,0 | 33,0 | 3,2 | 20,7 | 1,67 |
-| 5 | 1400 | 14 / 14 | 30,3 | 29,7 | 26,6 | 33,4 | 26,6 | 35,2 | 2,8 | 23,5 | 2,19 |
-| 6 | 1500 | 14 / 14 | 26,9 | 26,2 | 25,2 | 29,6 | 25,2 | 36,2 | 3,0 | 21,9 | 2,62 |
-| 7 | 1600 | 14 / 14 | 26,0 | 25,0 | 22,2 | 31,7 | 22,2 | 31,7 | 3,4 | 20,4 | 3,02 |
-| 8 | 1700 | 14 / 14 | 23,4 | 21,9 | 20,3 | 28,2 | 20,2 | 30,1 | 3,0 | 18,2 | 3,44 |
-| 9 | 1800 | 14 / 14 | 21,9 | 20,8 | 18,8 | 25,7 | 18,8 | 27,8 | 2,8 | 16,6 | 3,81 |
-| 10 | 1900 | 14 / 14 | 25,8 | 22,2 | 21,7 | 33,2 | 20,2 | 36,8 | 5,4 | 18,5 | 4,20 |
-| 11 | 2000 | 14 / 14 | 22,1 | 18,7 | 17,1 | 28,1 | 17,1 | 39,4 | 6,4 | 14,6 | 4,49 |
-| 12 | 2100 | 14 / 14 | 19,8 | 19,7 | 18,3 | 22,7 | 18,3 | 23,0 | 1,5 | 15,2 | 4,81 |
-| 13 | 2200 | 14 / 14 | 23,0 | 17,8 | 16,4 | 41,6 | 16,1 | 64,2 | 13,5 | 14,5 | 5,31 |
-| 14 | 2300 | 14 / 14 | 20,2 | 18,7 | 17,0 | 27,6 | 17,0 | 31,0 | 4,2 | 14,0 | 5,64 |
-| 15 | 2400 | 14 / 14 | 20,6 | 15,8 | 14,2 | 23,0 | 13,9 | 72,3 | 15,1 | 11,6 | 5,96 |
-| 16 | 2500 | 14 / 14 | 26,1 | 17,7 | 15,3 | 44,3 | 14,5 | 53,2 | 13,2 | 12,9 | 6,36 |
-| 17 | 2600 | 14 / 14 | 28,2 | 25,7 | 16,7 | 40,6 | 15,5 | 44,0 | 10,2 | 13,4 | 6,80 |
-| 18 | 2700 | 14 / 14 | 35,2 | 29,5 | 15,7 | 65,8 | 14,8 | 77,3 | 20,4 | 12,9 | 7,34 |
-| 19 | 2800 | 14 / 14 | 45,6 | 42,2 | 16,6 | 76,1 | 15,1 | 79,2 | 18,9 | 14,7 | 8,07 |
-| 20 | 2900 | 14 / 14 | 29,6 | 28,7 | 17,2 | 47,4 | 17,1 | 56,2 | 11,3 | 13,8 | 8,55 |
+| 1 | 1000 | 30 / 30 | 0,0 | 0,0 | 0,0 | 0,0 | 0,0 | 0,0 | 0,0 | 0,0 | 0,00 |
+| 2 | 1100 | 30 / 30 | 30,8 | 30,4 | 24,3 | 33,5 | 23,4 | 47,2 | 5,1 | 13,5 | 0,51 |
+| 3 | 1200 | 30 / 30 | 41,5 | 38,7 | 32,9 | 55,8 | 30,8 | 62,8 | 8,1 | 19,9 | 1,17 |
+| 4 | 1300 | 30 / 30 | 28,3 | 27,1 | 23,5 | 33,2 | 21,9 | 41,8 | 4,7 | 20,2 | 1,67 |
+| 5 | 1400 | 30 / 30 | 35,8 | 29,6 | 27,0 | 49,6 | 26,0 | 85,7 | 13,9 | 23,3 | 2,21 |
+| 6 | 1500 | 30 / 30 | 28,0 | 26,0 | 25,2 | 31,2 | 23,7 | 44,2 | 5,2 | 21,9 | 2,67 |
+| 7 | 1600 | 30 / 30 | 29,7 | 26,1 | 23,7 | 43,7 | 22,2 | 66,9 | 9,9 | 20,4 | 3,24 |
+| 8 | 1700 | 30 / 30 | 24,8 | 22,7 | 20,5 | 28,3 | 20,2 | 48,9 | 6,8 | 18,6 | 3,62 |
+| 9 | 1800 | 30 / 30 | 26,1 | 20,3 | 18,8 | 48,0 | 18,8 | 57,2 | 11,3 | 17,1 | 4,00 |
+| 10 | 1900 | 30 / 30 | 23,8 | 22,0 | 20,6 | 29,3 | 20,2 | 34,8 | 3,6 | 18,5 | 4,37 |
+| 11 | 2000 | 30 / 30 | 21,6 | 18,7 | 17,2 | 28,6 | 17,1 | 66,7 | 9,5 | 15,5 | 4,67 |
+| 12 | 2100 | 30 / 30 | 22,6 | 20,0 | 18,5 | 27,6 | 18,3 | 69,6 | 9,6 | 16,7 | 4,99 |
+| 13 | 2200 | 30 / 30 | 23,0 | 18,0 | 16,4 | 34,9 | 16,1 | 58,6 | 11,0 | 13,3 | 5,33 |
+| 14 | 2300 | 30 / 30 | 27,8 | 20,1 | 17,2 | 43,7 | 17,0 | 70,4 | 13,6 | 15,4 | 5,74 |
+| 15 | 2400 | 30 / 30 | 23,4 | 19,5 | 14,3 | 37,5 | 13,9 | 51,2 | 10,8 | 12,3 | 6,24 |
+| 16 | 2500 | 30 / 30 | 22,2 | 18,0 | 14,8 | 31,1 | 14,8 | 51,0 | 10,4 | 11,8 | 6,61 |
+| 17 | 2600 | 30 / 30 | 29,2 | 23,8 | 16,6 | 51,2 | 15,2 | 75,6 | 15,3 | 13,7 | 7,22 |
+| 18 | 2700 | 30 / 30 | 26,5 | 20,0 | 15,7 | 46,0 | 14,2 | 78,3 | 14,7 | 12,7 | 7,79 |
+| 19 | 2800 | 30 / 30 | 23,3 | 18,4 | 15,8 | 39,7 | 15,1 | 57,9 | 11,0 | 13,2 | 8,26 |
+| 20 | 2900 | 30 / 30 | 22,8 | 19,9 | 16,9 | 31,3 | 15,6 | 50,5 | 7,8 | 13,8 | 8,69 |
 
 
-- aktiv: Rebirth 20 nach 8,74 h im Mittel, Median 8,55, 6,74 bis 10,65 (14 / 14)
-- normal: Rebirth 20 nach 8,47 h im Mittel, Median 8,61, 6,93 bis 9,23 (12 / 12)
-- halb: Rebirth 20 nach 8,88 h im Mittel, Median 8,72, 8,70 bis 9,36 (4 / 4)
-- auto: Rebirth 20 nach 8,57 h im Mittel, Median 8,48, 7,65 bis 9,67 (4 / 4)
+- aktiv: Rebirth 20 nach 8,52 h im Mittel, Median 8,69, 6,85 bis 10,89 (30 / 30)
+- normal: Rebirth 20 nach 8,85 h im Mittel, Median 8,79, 7,04 bis 12,41 (30 / 30)
+- halb: Rebirth 20 nach 9,07 h im Mittel, Median 9,10, 7,42 bis 11,31 (30 / 30)
+- auto: Rebirth 20 nach 8,96 h im Mittel, Median 8,72, 7,47 bis 11,20 (30 / 30)
 
 Die Tabelle nennt die Dauer seit dem Rebirth davor. „Alte Bestmarke“ ist die Stage, die vor dem Rebirth schon erreicht war.
 
@@ -259,7 +261,7 @@ Die Tabelle nennt die Dauer seit dem Rebirth davor. „Alte Bestmarke“ ist die
 
 - **Bremse:** Bis zur alten Bestmarke vor allem die Zahl der nötigen Siege, danach Damage gegen die neuen 100 Stages.
 - **Automatik:** 1 bis 9 von Hand. Ab 10 läuft Auto Rebirth, wenn es eingeschaltet ist. Es wartet bei gesperrten Items, laufendem Auto Enchant und vollem Enchantment Storage und schaltet sich bei 20 ab. 21 bis 41 gehen nur von Hand.
-- **21 bis 41** (ein Lauf nur mit dem Dungeon, ab einem Stand mit Rebirth 23): je 16 bis 47 min, Median 24. Rebirth 41 nach weiteren 8,6 h, keine Sackgasse.
+- **21 bis 41** isoliert ab Rebirth 20, drei Läufe: 16 min bei Rebirth 23, langsam steigend auf 28 min bei Rebirth 40, keine Wand.
 
 ## Neue Runen
 
@@ -298,53 +300,53 @@ Eternal Day: Yin ×2 (2), Yang ×3 (2), Multiplier ×100 (2), Super Rebirth ×25
 
 | Rune | Pack | fertig | Mittel | Median | P10 | P90 | Min | Max | Std-Abw. |
 |---|---|---|---|---|---|---|---|---|---|
-| Verdant Crown | Forest Rune | 14 / 14 | 2,8 | 2,8 | 1,8 | 3,7 | 1,8 | 3,8 | 0,7 |
-| Worldtree | Forest Rune | 14 / 14 | 6,9 | 6,9 | 6,1 | 7,8 | 5,7 | 8,1 | 0,7 |
-| Charybdis | Abyss Rune | 14 / 14 | 3,9 | 4,0 | 2,6 | 4,7 | 2,0 | 4,7 | 0,8 |
-| Poseidon | Abyss Rune | 14 / 14 | 7,2 | 7,1 | 6,4 | 7,9 | 6,1 | 8,0 | 0,6 |
-| Worldforge | Volcanic Rune | 14 / 14 | 4,9 | 5,1 | 4,3 | 5,4 | 3,5 | 6,0 | 0,6 |
-| Ragnarok | Volcanic Rune | 14 / 14 | 7,7 | 7,8 | 6,1 | 9,2 | 6,0 | 10,0 | 1,2 |
-| Hypernova | Celestial Rune | 14 / 14 | 5,5 | 5,8 | 4,4 | 6,4 | 4,0 | 6,6 | 0,8 |
-| Firmament | Celestial Rune | 14 / 14 | 7,5 | 7,6 | 6,3 | 8,7 | 6,1 | 9,0 | 0,9 |
-| Vacuum Decay | Void Rune | 14 / 14 | 6,1 | 6,0 | 5,3 | 7,1 | 3,7 | 7,8 | 0,9 |
-| Nonbeing | Void Rune | 14 / 14 | 7,7 | 7,7 | 6,5 | 9,2 | 6,2 | 9,4 | 1,0 |
-| Warlord | Dungeon Rune | 14 / 14 | 4,5 | 4,8 | 1,8 | 7,0 | 1,4 | 7,0 | 1,9 |
-| Godslayer | Dungeon Rune | 14 / 14 | 5,3 | 5,5 | 2,4 | 9,1 | 1,5 | 9,1 | 2,5 |
-| Samsara | Relic Rune | 14 / 14 | 4,0 | 4,1 | 1,3 | 6,8 | 0,7 | 8,5 | 2,2 |
-| Akasha | Relic Rune | 14 / 14 | 7,5 | 7,8 | 5,2 | 9,6 | 1,8 | 10,0 | 2,2 |
-| Hollow Moon | Yin Rune | 14 / 14 | 5,4 | 5,4 | 4,2 | 6,7 | 1,3 | 8,4 | 1,6 |
-| Tai Yin | Yin Rune | 14 / 14 | 7,5 | 8,4 | 3,9 | 9,3 | 3,3 | 10,1 | 2,1 |
-| Zenith Crown | Yang Rune | 14 / 14 | 5,4 | 5,4 | 3,3 | 7,3 | 2,7 | 7,5 | 1,5 |
-| Tai Yang | Yang Rune | 14 / 14 | 7,5 | 8,2 | 4,7 | 9,6 | 3,8 | 9,9 | 2,0 |
+| Verdant Crown | Forest Rune | 30 / 30 | 2,6 | 2,7 | 1,8 | 3,3 | 1,2 | 3,7 | 0,6 |
+| Worldtree | Forest Rune | 30 / 30 | 7,4 | 7,3 | 6,3 | 8,6 | 5,9 | 9,2 | 0,9 |
+| Charybdis | Abyss Rune | 30 / 30 | 3,8 | 3,8 | 2,9 | 4,6 | 2,2 | 5,2 | 0,7 |
+| Poseidon | Abyss Rune | 30 / 30 | 7,4 | 7,3 | 6,2 | 9,1 | 5,3 | 10,0 | 1,2 |
+| Worldforge | Volcanic Rune | 30 / 30 | 4,4 | 4,4 | 3,7 | 5,4 | 2,2 | 6,5 | 0,9 |
+| Ragnarok | Volcanic Rune | 30 / 30 | 7,5 | 7,2 | 6,1 | 9,0 | 3,9 | 10,6 | 1,4 |
+| Hypernova | Celestial Rune | 30 / 30 | 5,7 | 5,8 | 4,5 | 6,9 | 3,5 | 8,1 | 1,0 |
+| Firmament | Celestial Rune | 30 / 30 | 7,8 | 7,6 | 6,4 | 9,3 | 5,7 | 11,3 | 1,3 |
+| Vacuum Decay | Void Rune | 30 / 30 | 6,3 | 6,1 | 5,2 | 7,5 | 4,8 | 8,4 | 0,9 |
+| Nonbeing | Void Rune | 30 / 30 | 8,1 | 8,0 | 6,8 | 9,7 | 6,4 | 10,1 | 1,1 |
+| Warlord | Dungeon Rune | 30 / 30 | 4,2 | 4,0 | 1,2 | 7,3 | 0,7 | 7,8 | 2,0 |
+| Godslayer | Dungeon Rune | 30 / 30 | 5,6 | 6,1 | 2,1 | 8,4 | 1,0 | 9,2 | 2,4 |
+| Samsara | Relic Rune | 30 / 30 | 4,9 | 4,5 | 2,9 | 7,5 | 1,1 | 9,1 | 1,9 |
+| Akasha | Relic Rune | 30 / 30 | 6,9 | 7,3 | 4,4 | 8,9 | 1,1 | 12,6 | 2,3 |
+| Hollow Moon | Yin Rune | 30 / 30 | 4,9 | 4,7 | 3,4 | 6,5 | 2,9 | 8,7 | 1,5 |
+| Tai Yin | Yin Rune | 30 / 30 | 8,0 | 8,6 | 4,6 | 10,4 | 2,7 | 12,1 | 2,5 |
+| Zenith Crown | Yang Rune | 30 / 30 | 5,2 | 4,7 | 2,7 | 7,7 | 1,6 | 10,2 | 2,2 |
+| Tai Yang | Yang Rune | 30 / 30 | 6,8 | 6,7 | 3,8 | 10,3 | 2,4 | 12,1 | 2,7 |
 
 
 ### Zeit bis alle 18 gefunden sind (Stunden ab A7, echte Läufe)
 
 | Spielweise | fertig | Mittel | Median | P10 | P90 | Min | Max | Std-Abw. |
 |---|---|---|---|---|---|---|---|---|
-| aktiv | 14 / 14 | 9,21 | 9,31 | 8,33 | 9,95 | 7,46 | 10,05 | 0,74 |
-| normal | 12 / 12 | 8,74 | 9,00 | 7,59 | 9,98 | 6,63 | 10,11 | 1,06 |
-| halb | 4 / 4 | 18,19 | 15,89 | 10,64 | 30,36 | 10,64 | 30,36 | 8,65 |
-| auto | 4 / 4 | 14,72 | 13,97 | 12,06 | 18,86 | 12,06 | 18,86 | 2,93 |
+| aktiv | 30 / 30 | 9,47 | 9,57 | 7,98 | 10,96 | 7,38 | 12,58 | 1,35 |
+| normal | 30 / 30 | 9,63 | 9,15 | 8,48 | 11,83 | 7,54 | 12,93 | 1,38 |
+| halb | 30 / 30 | 13,13 | 12,89 | 10,94 | 15,91 | 7,89 | 18,78 | 2,18 |
+| auto | 30 / 30 | 14,45 | 13,25 | 11,65 | 18,81 | 9,09 | 24,13 | 3,51 |
 
 
-Zuletzt gefunden: Akasha 5, Tai Yin 3, Nonbeing 3, Tai Yang 2, Ragnarok 1 (aktiv). Tai Yin 3, Tai Yang 3, Godslayer 2, Hollow Moon 1, Ragnarok 1, Nonbeing 1 (normal).
+Zuletzt gefunden: Tai Yin 13, Tai Yang 6, Akasha 5, Nonbeing 3, Poseidon 1, Firmament 1 (aktiv). Tai Yang 6, Tai Yin 6, Nonbeing 6, Akasha 4, Ragnarok 2, Godslayer 2 (normal).
 
 ### Verteilung mit 100.000 Ziehungen
 
 Rolls mal Luck je Pack stammen aus den echten Läufen. Je Ziehung wird eine dieser Kurven gewählt und für jede Rune unabhängig gewürfelt.
 
 ```
-aktiv: 14 echte Kurven, 100000 Ziehungen, Mittel 12.65 h, Std-Abw. 4.74, P5 8.2 P10 8.8 P25 9.8 P50 11.4 P75 14.1 P90 17.9 P95 21.2 P99 31.1, max 80, offen nach 80 h: 0.00%
-  Anteil länger als 10 h: 70.0%, 15 h: 19.8%, 20 h: 6.4%, 30 h: 1.2%, 50 h: 0.1%
-  zuletzt Nonbeing 20%, Tai Yin 16%, Tai Yang 16%, Firmament 14%, Akasha 14%, Ragnarok 8%, Godslayer 4%, Poseidon 3%
-  Median je Rune Verdant Crown 2.9, Worldtree 7.1, Charybdis 3.8, Poseidon 7.4, Worldforge 4.4, Ragnarok 7.6, Hypernova 5.4, Firmament 7.9, Vacuum Decay 5.8, Nonbeing 8.1, Warlord 4.1, Godslayer 5.8, Samsara 4.6, Akasha 7.1, Hollow Moon 5.4, Tai Yin 7.9, Zenith Crown 5.4, Tai Yang 7.9
-  zum Vergleich echte Läufe: 14/14, Mittel 9.21, Median 9.31, 7.5 bis 10.1
-normal: 12 echte Kurven, 100000 Ziehungen, Mittel 11.74 h, Std-Abw. 3.46, P5 7.9 P10 8.6 P25 9.4 P50 10.9 P75 13.1 P90 16.1 P95 18.4 P99 24.4, max 49, offen nach 80 h: 0.00%
-  Anteil länger als 10 h: 64.8%, 15 h: 13.7%, 20 h: 3.2%, 30 h: 0.2%, 50 h: 0.0%
-  zuletzt Nonbeing 18%, Tai Yin 18%, Tai Yang 18%, Akasha 15%, Firmament 13%, Ragnarok 7%, Godslayer 4%, Poseidon 3%
-  Median je Rune Verdant Crown 2.6, Worldtree 6.9, Charybdis 3.4, Poseidon 7.1, Worldforge 4.1, Ragnarok 7.4, Hypernova 5.2, Firmament 7.8, Vacuum Decay 5.6, Nonbeing 8.1, Warlord 3.9, Godslayer 5.6, Samsara 4.4, Akasha 6.8, Hollow Moon 5.1, Tai Yin 7.9, Zenith Crown 5.1, Tai Yang 7.9
-  zum Vergleich echte Läufe: 12/12, Mittel 8.74, Median 9.00, 6.6 bis 10.1
+aktiv: 30 echte Kurven, 100000 Ziehungen, Mittel 12.52 h, Std-Abw. 3.88, P5 8.4 P10 8.9 P25 9.9 P50 11.6 P75 13.9 P90 17.2 P95 19.9 P99 26.9, max 62, offen nach 80 h: 0.00%
+  Anteil länger als 10 h: 74.5%, 15 h: 18.4%, 20 h: 4.8%, 30 h: 0.5%, 50 h: 0.0%
+  zuletzt Nonbeing 22%, Firmament 16%, Akasha 14%, Tai Yin 13%, Tai Yang 13%, Ragnarok 10%, Poseidon 4%, Godslayer 4%
+  Median je Rune Verdant Crown 2.6, Worldtree 7.4, Charybdis 3.8, Poseidon 7.8, Worldforge 4.2, Ragnarok 8.1, Hypernova 5.4, Firmament 8.4, Vacuum Decay 5.9, Nonbeing 8.8, Warlord 4.1, Godslayer 5.6, Samsara 4.4, Akasha 7.1, Hollow Moon 4.9, Tai Yin 7.8, Zenith Crown 4.9, Tai Yang 7.8
+  zum Vergleich echte Läufe: 30/30, Mittel 9.47, Median 9.57, 7.4 bis 12.6
+normal: 30 echte Kurven, 100000 Ziehungen, Mittel 12.56 h, Std-Abw. 3.99, P5 8.4 P10 8.9 P25 9.9 P50 11.6 P75 13.9 P90 17.2 P95 20.1 P99 27.2, max 62, offen nach 80 h: 0.00%
+  Anteil länger als 10 h: 73.8%, 15 h: 18.9%, 20 h: 5.1%, 30 h: 0.6%, 50 h: 0.0%
+  zuletzt Nonbeing 18%, Tai Yin 17%, Tai Yang 17%, Akasha 14%, Firmament 13%, Ragnarok 8%, Godslayer 4%, Poseidon 3%
+  Median je Rune Verdant Crown 2.6, Worldtree 7.6, Charybdis 3.8, Poseidon 7.8, Worldforge 4.2, Ragnarok 8.1, Hypernova 5.4, Firmament 8.2, Vacuum Decay 5.9, Nonbeing 8.6, Warlord 4.1, Godslayer 5.8, Samsara 4.4, Akasha 7.1, Hollow Moon 4.9, Tai Yin 8.1, Zenith Crown 4.9, Tai Yang 8.1
+  zum Vergleich echte Läufe: 30/30, Mittel 9.63, Median 9.15, 7.5 bis 12.9
 ```
 
 Packs mit fehlenden Runen teilen sich die gemessene Rollzeit, fertige geben ihre ab. Nicht enthalten ist, dass gefundene Runen die nächsten beschleunigen. Die Rechnung liegt deshalb etwas über den echten Läufen (letzte Zeile). Sie ist eine Hochrechnung, keine Messung, und zeigt vor allem Streuung und Pech.
@@ -410,8 +412,8 @@ Einzahlen geht in Teilen, eingezahltes bleibt beim Becken. Auto Fill nimmt 10 bi
 | Miners Basin | 3 | 1,6e39 | 4,8e39 | Damage ×3, Mining Credits ×3 |
 | Merchant Basin | 3 | 9e39 | 9e39 | Dungeon Coins ×1,5 |
 | Warrior Basin | 3 | 1,4e39 | 1,26e40 | Dungeon Damage ×1,5, Dungeon Health ×1,25 |
-| Singular Well | 6 | 3,24e40 | 3,6e39 | Singularity ×2, Prestige Points ×3 |
-| Transcendent Well | 6 | 4e39 | 3,6e40 | Transcendence ×3 |
+| Singular Well | 6 | 2,2e40 | 3,6e39 | Singularity ×2, Prestige Points ×3 |
+| Transcendent Well | 6 | 4e39 | 3e40 | Transcendence ×3 |
 | Overflowing Lake | 6 | 2,5e40 | 2,5e40 | Global Rune Bulk ×1,25 |
 | Twin Lake | 9 | 3,2e40 | 3,2e40 | Yin und Yang ×2 |
 | Mirror Lake | 9 | 6,3e40 | 7e39 | Global Rune Effect ×1,1 |
@@ -419,11 +421,11 @@ Einzahlen geht in Teilen, eingezahltes bleibt beim Becken. Auto Fill nimmt 10 bi
 
 | Ereignis | fertig | Mittel | Median | P10 | P90 | Min | Max | Std-Abw. |
 |---|---|---|---|---|---|---|---|---|
-| Dao Tree vollständig | 14 / 14 | 2,80 | 2,56 | 1,54 | 3,97 | 1,54 | 4,59 | 0,93 |
-| 1. Becken voll | 14 / 14 | 3,02 | 2,78 | 1,77 | 4,19 | 1,77 | 4,82 | 0,93 |
-| 3. Becken voll | 14 / 14 | 3,41 | 3,18 | 2,16 | 4,58 | 2,16 | 5,11 | 0,92 |
-| 7. Becken voll | 14 / 14 | 9,10 | 9,00 | 8,02 | 10,44 | 7,87 | 10,49 | 0,83 |
-| 14. Becken voll | 0 / 14 | – | – | – | – | – | – | – |
+| Dao Tree vollständig | 30 / 30 | 2,33 | 2,33 | 1,57 | 3,21 | 0,88 | 3,62 | 0,72 |
+| 1. Becken voll | 30 / 30 | 2,56 | 2,55 | 1,79 | 3,43 | 1,11 | 3,84 | 0,72 |
+| 3. Becken voll | 30 / 30 | 2,94 | 2,95 | 2,18 | 3,83 | 1,50 | 4,23 | 0,72 |
+| 7. Becken voll | 30 / 30 | 8,77 | 8,77 | 7,41 | 10,24 | 5,84 | 10,99 | 1,16 |
+| 14. Becken voll | 0 / 30 | – | – | – | – | – | – | – |
 
 
 ## Eternity
@@ -431,62 +433,62 @@ Einzahlen geht in Teilen, eingezahltes bleibt beim Becken. Auto Fill nimmt 10 bi
 - Eine Einheit verlangt alle sieben Werte zugleich. Jede Einheit verdoppelt den Gewinn dieser sieben Werte, `2^n`.
 - Beim Kauf gehen Cash bis Evolution auf 0, von Transcendence geht nur der Preis ab, Singularity wird nur verlangt.
 - Die ersten zehn gibt es einzeln. Danach werden aus `k` bezahlbaren Einheiten `floor(1 + (k − 1)^0,64)`: aus 5 werden 3, aus 10 werden 5, aus 100 werden 19. Bezahlt wird genau, was es gibt.
-- Preis der Einheit n+1: `erste × f^min(n,10) × f2^max(0,n−10)`.
+- Preis der Einheit n+1: `erste × f^min(n,10) × f2^max(0,n−10)`. Ab Einheit 60 (`knick`) gilt für Singularity, Rebirth und Multiplier der flachere Faktor `f3`. Vorher stand der Kauf ab etwa 95 still, weil diese Preise schneller stiegen als die Produktion.
 
-| Wert | 1. Einheit | ×/Einheit bis 10 | ×/Einheit danach | beim Kauf |
-| --- | --- | --- | --- | --- |
-| Singularity | 1e23 | 2 | 2,1 | bleibt |
-| Transcendence | 1e73 | 2,2 | 2,3 | nur der Preis geht ab |
-| Evolution | 2e83 | 4 | 3,9 | auf 0 |
-| Super Rebirth | 1e93 | 4 | 3,9 | auf 0 |
-| Rebirth | 1e101 | 4 | 3,9 | auf 0 |
-| Multiplier | 1e152 | 4 | 3,9 | auf 0 |
-| Cash | 1e273 | 7 | 3 | auf 0 |
+| Wert | 1. Einheit | ×/Einheit bis 10 | ×/Einheit danach | ab Einheit 60 | beim Kauf |
+| --- | --- | --- | --- | --- | --- |
+| Singularity | 1e23 | 2 | 2,1 | 1,98 | bleibt |
+| Transcendence | 1e73 | 2,2 | 2,3 | gleich | nur der Preis geht ab |
+| Evolution | 2e83 | 4 | 3,9 | gleich | auf 0 |
+| Super Rebirth | 1e93 | 4 | 3,9 | gleich | auf 0 |
+| Rebirth | 1e101 | 4 | 3,9 | 3,4 | auf 0 |
+| Multiplier | 1e152 | 4 | 3,9 | 2 | auf 0 |
+| Cash | 1e273 | 7 | 3 | gleich | auf 0 |
 
-Letzte rechenbare Einheit: 234
+Letzte rechenbare Einheit: 334
 
 **aktiv** (Stunden ab A8)
 
 | Eternity | fertig | Mittel | Median | P10 | P90 | Min | Max | Std-Abw. |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 14 / 14 | 0,13 | 0,11 | 0,01 | 0,26 | 0,01 | 0,26 | 0,09 |
-| 2 | 14 / 14 | 0,14 | 0,12 | 0,02 | 0,26 | 0,01 | 0,26 | 0,09 |
-| 3 | 14 / 14 | 0,18 | 0,17 | 0,03 | 0,42 | 0,01 | 0,46 | 0,14 |
-| 5 | 14 / 14 | 0,41 | 0,32 | 0,14 | 0,77 | 0,13 | 0,77 | 0,25 |
-| 10 | 14 / 14 | 1,33 | 1,42 | 0,59 | 1,85 | 0,52 | 1,92 | 0,48 |
+| 1 | 30 / 30 | 0,10 | 0,06 | 0,01 | 0,24 | 0,00 | 0,26 | 0,08 |
+| 2 | 30 / 30 | 0,12 | 0,10 | 0,02 | 0,24 | 0,00 | 0,33 | 0,09 |
+| 3 | 30 / 30 | 0,14 | 0,11 | 0,04 | 0,26 | 0,01 | 0,49 | 0,11 |
+| 5 | 30 / 30 | 0,38 | 0,35 | 0,13 | 0,69 | 0,07 | 0,92 | 0,22 |
+| 10 | 30 / 30 | 1,27 | 1,11 | 0,65 | 2,29 | 0,21 | 2,91 | 0,69 |
 
 **normal** (Stunden ab A8)
 
 | Eternity | fertig | Mittel | Median | P10 | P90 | Min | Max | Std-Abw. |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 12 / 12 | 0,14 | 0,19 | 0,03 | 0,24 | 0,03 | 0,25 | 0,09 |
-| 2 | 12 / 12 | 0,16 | 0,19 | 0,04 | 0,24 | 0,03 | 0,25 | 0,08 |
-| 3 | 12 / 12 | 0,18 | 0,20 | 0,09 | 0,26 | 0,08 | 0,35 | 0,08 |
-| 5 | 12 / 12 | 0,45 | 0,40 | 0,23 | 0,57 | 0,08 | 1,02 | 0,23 |
-| 10 | 12 / 12 | 1,36 | 1,27 | 0,60 | 2,03 | 0,33 | 3,12 | 0,73 |
+| 1 | 30 / 30 | 0,10 | 0,09 | 0,02 | 0,24 | 0,01 | 0,28 | 0,08 |
+| 2 | 30 / 30 | 0,12 | 0,11 | 0,02 | 0,24 | 0,01 | 0,28 | 0,08 |
+| 3 | 30 / 30 | 0,16 | 0,15 | 0,03 | 0,28 | 0,01 | 0,46 | 0,10 |
+| 5 | 30 / 30 | 0,43 | 0,42 | 0,15 | 0,76 | 0,06 | 1,11 | 0,25 |
+| 10 | 30 / 30 | 1,22 | 1,24 | 0,56 | 1,84 | 0,33 | 2,30 | 0,54 |
 
 **halb** (Stunden ab A8)
 
 | Eternity | fertig | Mittel | Median | P10 | P90 | Min | Max | Std-Abw. |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 4 / 4 | 0,14 | 0,14 | 0,02 | 0,25 | 0,02 | 0,25 | 0,11 |
-| 2 | 4 / 4 | 0,18 | 0,23 | 0,02 | 0,25 | 0,02 | 0,25 | 0,11 |
-| 3 | 4 / 4 | 0,19 | 0,23 | 0,02 | 0,26 | 0,02 | 0,26 | 0,11 |
-| 5 | 4 / 4 | 0,31 | 0,24 | 0,02 | 0,75 | 0,02 | 0,75 | 0,31 |
-| 10 | 4 / 4 | 0,75 | 0,73 | 0,04 | 1,50 | 0,04 | 1,50 | 0,60 |
+| 1 | 30 / 30 | 0,09 | 0,04 | 0,00 | 0,25 | 0,00 | 0,25 | 0,10 |
+| 2 | 30 / 30 | 0,11 | 0,05 | 0,00 | 0,25 | 0,00 | 0,26 | 0,11 |
+| 3 | 30 / 30 | 0,14 | 0,06 | 0,00 | 0,25 | 0,00 | 0,50 | 0,13 |
+| 5 | 30 / 30 | 0,32 | 0,25 | 0,01 | 0,69 | 0,00 | 1,00 | 0,25 |
+| 10 | 30 / 30 | 0,95 | 0,72 | 0,29 | 1,94 | 0,01 | 3,50 | 0,76 |
 
 **auto** (Stunden ab A8)
 
 | Eternity | fertig | Mittel | Median | P10 | P90 | Min | Max | Std-Abw. |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 4 / 4 | 0,13 | 0,13 | 0,00 | 0,25 | 0,00 | 0,25 | 0,14 |
-| 2 | 4 / 4 | 0,13 | 0,13 | 0,00 | 0,25 | 0,00 | 0,25 | 0,14 |
-| 3 | 4 / 4 | 0,13 | 0,13 | 0,00 | 0,25 | 0,00 | 0,25 | 0,14 |
-| 5 | 4 / 4 | 0,13 | 0,13 | 0,01 | 0,26 | 0,01 | 0,26 | 0,14 |
-| 10 | 4 / 4 | 0,63 | 0,63 | 0,26 | 1,00 | 0,26 | 1,00 | 0,32 |
+| 1 | 30 / 30 | 0,14 | 0,24 | 0,00 | 0,25 | 0,00 | 0,26 | 0,13 |
+| 2 | 30 / 30 | 0,15 | 0,24 | 0,00 | 0,25 | 0,00 | 0,50 | 0,14 |
+| 3 | 30 / 30 | 0,17 | 0,25 | 0,00 | 0,25 | 0,00 | 0,51 | 0,15 |
+| 5 | 30 / 30 | 0,28 | 0,25 | 0,00 | 0,51 | 0,00 | 1,01 | 0,28 |
+| 10 | 30 / 30 | 0,85 | 0,50 | 0,01 | 1,75 | 0,01 | 4,50 | 0,93 |
 
 
-**Langfristig**, ein einzelner Lauf über 60 h ab Ascension 8 (aktiv, Minuten): Eternity 10 nach 38, 20 nach 111, 30 nach 160, 40 nach 248, 50 nach 310, 75 nach 518, 90 nach 818, 95 nach 998. Danach wird es sehr zäh, nach 60 h stand der Lauf bei 97. Der Start gehört zu den schnelleren, im Mittel dauern zehn Eternity länger (Tabellen oben).
+**Langfristig**, zwei aktive Läufe über 60 h ab Ascension 8. Tabelle mit Zeit, Engpass und Preisen in [OPTIMIERUNG-BERICHT.md](OPTIMIERUNG-BERICHT.md), Abschnitt 7. Einheit 100 fällt nach rund 11 h, 150 nach 17 bis 23 h, dazwischen gab es eine Pause von knapp 6 h. Ab etwa 180 wird es sehr zäh.
 
 **Technische Grenze:** Zahlen enden im Spiel bei 1e300 (`ZMAX`). Cash erreicht diese Grenze zuerst, sein Preis bleibt deshalb bei 1e290 stehen, die übrigen Werte steigen weiter. Der Kauf endet bei der letzten Einheit, deren Preis noch genau rechenbar ist.
 
@@ -519,34 +521,34 @@ Letzte rechenbare Einheit: 234
 | Ores Mined | 6e8 | Transcendence ×2 |
 | Ores Mined | 1e9 | Singularity ×1,5 |
 
-Bei Ascension 8 sind im Mittel 28 % der neuen Stufen noch offen (Ziel 20 bis 30 %). `k` = Dungeon Kills, `o` = Ores Mined, jeweils in der Reihenfolge der Tabelle.
+Bei Ascension 8 sind im Mittel 27 % der neuen Stufen noch offen (Ziel 20 bis 30 %). `k` = Dungeon Kills, `o` = Ores Mined, jeweils in der Reihenfolge der Tabelle.
 
 | Stufe | erreicht bis A8 (aktiv) |
 |---|---|
-| k1 | 14 / 14 |
-| k2 | 14 / 14 |
-| k3 | 14 / 14 |
-| k4 | 14 / 14 |
-| k5 | 14 / 14 |
-| k6 | 14 / 14 |
-| k7 | 14 / 14 |
-| k8 | 13 / 14 |
-| k9 | 6 / 14 |
-| k10 | 0 / 14 |
-| k11 | 0 / 14 |
-| k12 | 0 / 14 |
-| o1 | 14 / 14 |
-| o2 | 14 / 14 |
-| o3 | 14 / 14 |
-| o4 | 14 / 14 |
-| o5 | 14 / 14 |
-| o6 | 14 / 14 |
-| o7 | 14 / 14 |
-| o8 | 14 / 14 |
-| o9 | 13 / 14 |
-| o10 | 0 / 14 |
-| o11 | 0 / 14 |
-| o12 | 0 / 14 |
+| k1 | 30 / 30 |
+| k2 | 30 / 30 |
+| k3 | 30 / 30 |
+| k4 | 30 / 30 |
+| k5 | 30 / 30 |
+| k6 | 30 / 30 |
+| k7 | 30 / 30 |
+| k8 | 30 / 30 |
+| k9 | 16 / 30 |
+| k10 | 0 / 30 |
+| k11 | 0 / 30 |
+| k12 | 0 / 30 |
+| o1 | 30 / 30 |
+| o2 | 30 / 30 |
+| o3 | 30 / 30 |
+| o4 | 30 / 30 |
+| o5 | 30 / 30 |
+| o6 | 30 / 30 |
+| o7 | 30 / 30 |
+| o8 | 30 / 30 |
+| o9 | 30 / 30 |
+| o10 | 3 / 30 |
+| o11 | 0 / 30 |
+| o12 | 0 / 30 |
 
 ## Equipment und Auto Sell
 
@@ -568,19 +570,11 @@ Belastungstest mit echten Ständen, Farm-Modus, je 30 min auf einer Stage. Der e
 
 Der Verkauf liegt damit an der Obergrenze des Ziels von 20 bis 50 %.
 
-Zeit mit vollem Inventar seit Ascension 7, Median: aktiv 3,0 min, normal 2,2 min, halb 4,2 min, auto 13,5 min.
+Zeit mit vollem Inventar seit Ascension 7, Median: aktiv 2,5 min, normal 1,2 min, halb 2,0 min, auto 0,0 min.
 
 ## Offline
 
-Stand mit Ascension 8 und Rebirth 28, offline gegen dieselbe Zeit am Stück gerechnet. Je ein Lauf, also mit Zufall:
-
-| Dauer | Gegner offline / am Stück | höchste Stage | Erze | Rechenzeit offline |
-|---|---|---|---|---|
-| 1 h | 6.664 / 6.734 | 4.281 / 4.287 | 23,4 Mio / 24,0 Mio | 3,2 s |
-| 4 h | 21.702 / 21.408 | 4.784 / 4.836 | 97,0 Mio / 98,4 Mio | 5,8 s |
-| 12 h | 60.454 / nicht gerechnet | 5.000 | 294 Mio | 34 s |
-
-Die 12 Stunden dauerten vor einer Verbesserung der Farm-Sortierung 48 s. Gemessen auf einem ausgelasteten Rechner. Das Spiel rechnet lange Abwesenheit in Teilen mit Fortschrittsanzeige. Das Limit von 12 Stunden ist unverändert.
+Laufzeiten und Vergleich mit online stehen in [OPTIMIERUNG-BERICHT.md](OPTIMIERUNG-BERICHT.md), Abschnitt 4. Das Spiel rechnet lange Abwesenheit in Teilen mit Fortschrittsanzeige. Das Limit von 12 Stunden ist unverändert.
 
 ## Technik und Tests
 
@@ -608,6 +602,9 @@ Keine Toleranz wurde erhöht. Geändert wurde nur, wo eine neue Regel es verlang
 | Auto Drill, Ertrag | beginnt mit erreichten Ore-Milestones | sonst springt der Ertrag mitten in der Messung |
 | Neue Runen rollbar | bezahlte Rolls, dazu Prüfung, dass Gratis-Rolls keine bringen | neue Regel |
 | Abwesenheit gleich viel wie am Stück | Mittel aus acht festen Seeds statt eines Zufallslaufs | ein einzelner Lauf streut bis 4 %, die Grenze bleibt 2 % |
+| Verkauf offline wie online | zählt zusätzlich `verkaufeMenge` | Gruppen gleicher Items laufen nicht mehr einzeln über `verkaufe`, Sollwert und Grenze bleiben |
+| Stat Breakdown | erwartet auch die sieben Werte aus `BD_MEHR` | neue Werte |
+| Ascension 4 und 5 behalten alles, Grenze bei Rebirth | Statistikfeld `zeit` ausgenommen | es soll sich dort ändern |
 | Testrahmen `run.py` | „hängt“ erst nach 30 s ohne neuen Test statt nach 30 s insgesamt | die Testreihe ist länger geworden |
 
 ## Was ChatGPT übernehmen kann
@@ -621,14 +618,14 @@ Keine Toleranz wurde erhöht. Geändert wurde nur, wo eine neue Regel es verlang
 
 - **Condense nimmt auch die neuen Runen mit.** Die Entdeckung für Ascension 8 bleibt, der Buff geht verloren. Der Bot verzichtet auf Condense, sobald er eine neue Rune hat.
 - Echte Handys und Firefox sind nicht geprüft.
-- **Eternity ab etwa 95** steht fast still, siehe dort. Vor einem Inhalt nach Eternity müsste das neu eingestellt werden.
+- **Eternity ab etwa 180** wird sehr zäh, siehe dort. Rechenbar sind 334 Einheiten.
 - **Ascension 6 bis 7** liegt in den Bots mit gut drei Stunden etwas unter dem Ziel von 3,5 bis 4 h.
-- **halb und auto** haben nur wenige Läufe, ein Lauf brauchte wegen Pech bei einer Rune 30 h bis Ascension 8.
+- **Einzelne Runen** können viel Pech bringen, siehe Verteilung. Gewollt ohne Pity.
 - Was Rebirth 20 freischaltet, ist noch nicht entschieden.
 
 ## Messungen wiederholen
 
 ```
-python -X utf8 src/tempo.py seeds=30 ab=401 profile=aktiv,normal,halb,auto halt=8 alles=1 node=1 std=45 ms=2400000
+python -X utf8 src/tempo.py seeds=30 ab=501 profile=aktiv,normal,halb,auto halt=8 alles=1 node=1 std=45 ms=2400000
 python -X utf8 src/tempo.py yin=1 seeds=30 node=1
 ```

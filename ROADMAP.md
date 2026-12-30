@@ -1,6 +1,6 @@
 # Roadmap Button Runes
 
-Stand 29.12.2026 auf `rune-rework-balancing`. Enthält Spoiler. Funktionsweise in `KONTEXT.md`, Messwerte in `RUNE-BALANCING.md`.
+Stand 30.12.2026 auf `rune-rework-balancing`. Enthält Spoiler. Funktionsweise in `KONTEXT.md`, Messwerte in `RUNE-BALANCING.md`.
 [Session-Übergabe](CLAUDE-UEBERGABE.md) · Beide Pages-Fassungen enthalten Ascension 7 und die Dao-Automatik.
 
 ## Fertig
@@ -22,6 +22,8 @@ Stand 29.12.2026 auf `rune-rework-balancing`. Enthält Spoiler. Funktionsweise i
 - **18 neue seltene Runen** ab Ascension 7, **Dao Tree** ab Dao 15, **Harmony River** ab Dao 20
 - **Ascension 8 mit Eternity**, 24 neue Milestones, Reserve für Auto Sell. Alles in `LATE-GAME-BALANCING.md`
 
+- **Optimierungs-Update 30.12.2026:** schnelleres Offline, Performance Mode automatisch, Übersichten für Automation, Zeiten und Offline-Bericht, Eternity und Rebirth geglättet. Alles in `OPTIMIERUNG-BERICHT.md`
+
 ## Zuletzt übernommen
 - **Overkill Mining:** Überschüssiger Mining Damage bringt mehr Tiefe. Schalter `OVERKILL.an` in `logic.js`
 
@@ -41,9 +43,10 @@ Stand 29.12.2026 auf `rune-rework-balancing`. Enthält Spoiler. Funktionsweise i
 Alte Fassung gegen neue (28.12.2026, unsichtbares Edge): in Mine und Arena überall 60 Bilder je Sekunde ohne Aussetzer, beim schnellen Ziehen alle 28 Felder getroffen, 12 h Offline in 3,2 s. Kein messbarer Unterschied.
 
 ## Offen
+- **Eternity** ab etwa 125 mit einzelnen langen Pausen, ab etwa 180 sehr zäh. Cash steht dort an der Zahlengrenze, siehe Plan in `OPTIMIERUNG-BERICHT.md`
 - Was Rebirth 20 freischaltet, ist offen. Im Spiel steht dort nur ein Platzhalter.
 - Condense nimmt die Kopien der neuen Runen mit. Prüfen, ob das so bleiben soll.
-- Private Spielseite mit dem Late-Game-Update aktualisieren.
+- Private Spielseite mit dem Late-Game-Update und dem Optimierungs-Update aktualisieren.
 - Endgültige Icons für neue Runen, Eternity, Dao Tree und Harmony River (`src/spaet-ui.js`).
 - Cloud-Konflikte auf zwei echten Geräten und Gesamtzeiten A5–A7 nach Auto Buy prüfen.
 - **Tempo bis Ascension 5** ist auf rund 5 h gestreckt. Spielgefühl und einzelne Pausen von bis zu 30 Minuten zwischen großen Fortschritten mit echtem Spielen prüfen
