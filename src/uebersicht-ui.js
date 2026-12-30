@@ -21,6 +21,7 @@ const AUTOLISTE=()=>{const g=s.dg,y=s.yy,dg=U.dungeon(s),yy=s.asc>=YIN.ab,k=s.ko
  {gr:'Dungeon',n:'Auto Enchant',b:'fuse',da:s.asc>=6&&g.ea.an,an:1,a:'eAuto'},
  {gr:'Dungeon',n:'Auto Enchant All',b:'ench',da:eaaDa(s),an:g.eaa.an,a:'eaaAn',v:g.eaa.an?'':'1'},
  {gr:'Dungeon',n:'Auto Arena',b:'menu-Achievements',da:aaDa(s),an:g.aa.an,a:'aaAn',v:g.aa.an?'':'1',z:g.aa.takt+' min'},
+ {gr:'Dungeon',n:'Auto Hatch',b:'egg2',da:resDa(s)&&mi(s,'chA'),an:g.comp.auto,a:'chAuto',v:g.comp.auto?'':'1'},
  {gr:'Dungeon',n:'Auto Dungeon Rebirth',b:'rebirth',da:dg&&autoRbFrei(g),an:g.autoRb,a:'dgAutoRb',v:g.autoRb?'':'1'},
  ...['Produktion','Empowerment','Runen-Upgrades'].map((n,i)=>({gr:'Yin & Yang',n,b:['balken','power','blitz'][i],da:yy&&y.rang>=YIN.voll,an:yy&&y.auto[i],a:'yy',v:'auto:'+i})),
  {gr:'Yin & Yang',n:'Pack wechseln',b:'wind',da:yy&&!!dtBoni(y).auto.pack,an:yy&&y.wechsel,a:'yy',v:'wechsel'},

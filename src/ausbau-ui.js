@@ -67,20 +67,20 @@ function vBestiary(){const g=s.dg,b=g.best,da=z=>[0,1,2,3,4,5].some(i=>b.c[z*6+i
 const bonusTilesDg=f=>Object.keys(f).length?`<dl class="fliste dgwerte">${Object.keys(BESTKEY).filter(k=>f[k]).map(k=>dgZeile(BESTKEY[k],'+'+prozent(f[k]-1))).join('')}</dl>`:'';
 
 /* ---- Dungeon Rebirth (Reiter unter Battle) ---- */
-const RBTXT={start:v=>`Start ab Stage ${v}`,dmg:v=>`Dungeon Damage ${faktor(v)}`,hp:v=>`Dungeon Health ${faktor(v)}`,coin:v=>`Dungeon Coins ${faktor(v)}`,tok:v=>`Enchant Stones ${faktor(v)}`,sieg:v=>`${prozent(1-v)} weniger Kills bis zur höchsten Stage`,qual:v=>`Roll Quality +${prozent(v)}`,dust:v=>`Rune Dust ${faktor(v)}`,credit:v=>`Mining Credits ${faktor(v)}`};
+const RBTXT={start:v=>`Start ab Stage ${v}`,dmg:v=>`Dungeon Damage ${faktor(v)}`,hp:v=>`Dungeon Health ${faktor(v)}`,coin:v=>`Dungeon Coins ${faktor(v)}`,tok:v=>`Enchant Stones ${faktor(v)}`,sieg:v=>`${prozent(1-v)} weniger Kills bis zur höchsten Stage`,qual:v=>`Roll Quality +${prozent(v)}`,dust:v=>`Rune Dust ${faktor(v)}`,credit:v=>`Mining Credits ${faktor(v)}`,frost:v=>`Prestige Points ${faktor(v)}`,scrap:v=>`Scrap ${faktor(v)}`,egg:v=>`Egg Drop Rate ${faktor(v)}`};
 const rbText=l=>Object.entries(RBTXT).filter(([k])=>k in l&&!(l[k]===1&&k!=='qual')&&l[k]).map(([k,f])=>f(l[k]));
-const rbZeilen=i=>[...rbText(rbLohn(i)),...(i===ERAB?['Celestial und Eternal Enchantments']:[]),...(i===RB.neu?['Ancient Equipment','Scrap']:[])];
+const rbZeilen=i=>[...rbText(rbLohn(i)),...(i===ERAB?['Celestial und Eternal Enchantments']:[]),...(i===RB.neu?['Ancient Equipment','Scrap']:[]),...(resDa(s)&&i===RUECK.ab?['Schneller zurück zur Bestmarke']:[]),...(resDa(s)&&i===RF.ab?['Reinforced Enchantments','Auto Rebirth über '+RB.neu+' hinaus']:[])];
 function vRebirth(){const g=s.dg,n=g.rb,voll=n>=RB.max,ziel=voll?DCFG.stMax:rbStage(g),zeig=[...RB.lohn.keys()].map(i=>i+1).concat(n>=RB.lohn.length&&!voll?[n+1]:[]);
  return`<div class="dgkampf gleich"><section class="pane"><div class="hero">${sym('rebirth')}<span>Rebirths<strong>${n} / ${RB.max}</strong></span></div><div class="fuseTitle"><small>Stage</small><small>${g.max} / ${ziel}</small></div>${bar('rb')}
- <button class="gross pp" data-a="dgRebirth"${rbGeht(s)?'':' disabled'}>${voll?'MAX':'Dungeon Rebirth'}</button><dl class="fliste dgwerte">${dgZeile('Höchste Stage',dgRek(g))}</dl>${n>=RB.auto?n<RB.neu?`<div class="fuseTitle"><h3>Auto Rebirth</h3>${wk('dgAutoRb',g.autoRb?'':'1',g.autoRb?'An':'Aus',g.autoRb,' class="klein"')}</div><p class="muted">${g.autoRb&&autoRbHalt(s)?'Wartet: '+autoRbHalt(s):`Bis Rebirth ${RB.neu}`}</p>`:`<button class="rbneu" data-a="ancSicht">${gearIcon({t:'sw2',r:ANC.r})}<div><b>Ancient Equipment</b><small>${g.anc.length} ${g.anc.length===1?'Item':'Items'} · ${scrapText(g.scrap)}</small></div></button>`:''}${n?`<h3>Boni</h3>${rbText(rbBoni(n)).map(t=>`<p class="mint">${t}</p>`).join('')}`:''}</section>
+ <button class="gross pp" data-a="dgRebirth"${rbGeht(s)?'':' disabled'}>${voll?'MAX':'Dungeon Rebirth'}</button><dl class="fliste dgwerte">${dgZeile('Höchste Stage',dgRek(g))}</dl>${n>=RB.auto?n<rbEnde(g)||g.rb>=RBAB&&!voll?`<div class="fuseTitle"><h3>Auto Rebirth</h3>${wk('dgAutoRb',g.autoRb?'':'1',g.autoRb?'An':'Aus',g.autoRb,' class="klein"')}</div><p class="muted">${g.autoRb&&autoRbHalt(s)?'Wartet: '+autoRbHalt(s):g.rb>=RBAB?'':`Bis Rebirth ${RB.neu}`}</p>${g.rb>=RBAB?`<div class="wahl"><small>Bis Rebirth</small>${RBBIS.filter(x=>x>RB.neu).map(x=>wk('rbBis',x,x,g.rbBis===x)).join('')}</div>`:''}`:`<button class="rbneu" data-a="ancSicht">${gearIcon({t:'sw2',r:ANC.r})}<div><b>Ancient Equipment</b><small>${g.anc.length} ${g.anc.length===1?'Item':'Items'} · ${scrapText(g.scrap)}</small></div></button>`:''}${n?`<h3>Boni</h3>${rbText(rbBoni(n)).map(t=>`<p class="mint">${t}</p>`).join('')}`:''}</section>
  <section class="pane">${zeig.map(i=>`<div class="milestone ${i<=n?'hit':i===n+1?'next':''}">${sym(i<=n?'ok':'schloss')}<span>${rbZeilen(i).join('<br>')}<small>Rebirth ${i}</small></span></div>`).join('')}</section></div>`;}
 
 /* ---- Enchantments ---- */
 let eSicht='ench',eItem=null;
 const eFarbe=e=>EDR[e-1].f||EDR[e-1].c,eGlanz=e=>e>7?` class="e${e}"`:'',ELAG=[9,8,7,6,5];
-const eName=(t,e)=>`<span${eGlanz(e)} style="color:${EDR[e-1].c}">${EDR[e-1].n} ${ENCH[t].n}</span>`;
-const eWirkt=(t,e)=>`${BESTKEY[ENCH[t].k]||{def:'Defense',as:'Attack Speed',cd:'Crit Damage'}[ENCH[t].k]} ${faktor(ENCH[t].w[e-1])}`;
-const eMain=(t,e)=>eHaupt(t,e).map(([k,f])=>`${KEYTXT[k]} ${faktor(f)}`);
+const eName=(t,e,rf=0)=>`<span${eGlanz(e)} style="color:${EDR[e-1].c}">${EDR[e-1].n} ${ENCH[t].n}${rfText(rf)}</span>`;
+const eWirkt=(t,e,rf=0)=>`${BESTKEY[ENCH[t].k]||{def:'Defense',as:'Attack Speed',cd:'Crit Damage'}[ENCH[t].k]} ${faktor(eStark(t,e,rf))}`;
+const eMain=(t,e,rf=0)=>eHaupt(t,e,rf).map(([k,f])=>`${KEYTXT[k]} ${faktor(f)}`);
 const hauptMap=eq=>{const m={};enchBoni(s,(k,f)=>{m[k]=(m[k]||1)*f;},eq);return m;};
 const eWahl=()=>{const g=s.dg;let it=eItem&&dgHat(s,eItem);if(!it){it=g.eq.haupt?dgHat(s,g.eq.haupt):g.inv[0]||g.anc[0];eItem=it?it.id:null;}return it;};
 const ELIM=[100,1e3,1e4,0];
@@ -89,17 +89,17 @@ const ePunkt=it=>it.e?`<i class="epunkt" style="--e:${eFarbe(it.e)}" title="${ED
 function vEnchant(){const g=s.dg,it=eWahl(),a=g.ea;if(!it)return'<p class="muted">Kein Equipment</p>';
  if(eSicht==='lager')return vLager(it);const e=it.e||0,lauf=a.an;
  return`<div class="ench kompaktEnch"><section class="pane">${eItems()}
- <div class="ditemkopf" style="--r:${rarVon(it).c}">${gearIcon(it)}<div><h3>${itemName(it)}</h3>${e?`<p><b>${eName(it.t,e)}</b></p><p>${[eWirkt(it.t,e),...eMain(it.t,e)].join('<br>')}</p>`:'<p class="muted">Kein Enchantment</p>'}</div></div>
+ <div class="ditemkopf" style="--r:${rarVon(it).c}">${gearIcon(it)}<div><h3>${itemName(it)}</h3>${e?`<p><b>${eName(it.t,e,it.rf)}</b></p><p>${[eWirkt(it.t,e,it.rf),...eMain(it.t,e,it.rf)].join('<br>')}</p>`:'<p class="muted">Kein Enchantment</p>'}</div></div>
  <button class="gross pp" data-a="eWurf"${g.tok>=1&&!g.ar&&!lauf?'':' disabled'}>Enchant <b>1</b> ${sym('dtok','mini')}</button>
  <h3>Auto Enchant</h3><div class="wahl bzonen"><button aria-label="Niedrigeres Ziel" data-a="eZiel" data-v="${a.ziel-1}"${lauf||a.ziel<=2?' disabled':''}>‹</button><b style="color:${EDR[a.ziel-1].c}">Ziel · ${EDR[a.ziel-1].n}</b><button aria-label="Höheres Ziel" data-a="eZiel" data-v="${a.ziel+1}"${lauf||a.ziel>=eMax(g)?' disabled':''}>›</button></div>
  <div class="wahl"><small>Höchstens</small>${ELIM.map(x=>wk('eLim',x,x?kurz(x):'Alle',a.lim===x,lauf?' disabled':'')).join('')}</div>
- <button class="gross" data-a="eAuto"${lauf||g.tok>=1&&!g.ar&&e<a.ziel?'':' disabled'}>${lauf?`Stoppen · ${kurz(a.n)}`:'Starten'}</button>${vEnchAlle()}</section>
+ <button class="gross" data-a="eAuto"${lauf||g.tok>=1&&!g.ar&&e<a.ziel?'':' disabled'}>${lauf?`Stoppen · ${kurz(a.n)}`:'Starten'}</button>${vReinforce(it)}${vEnchAlle()}</section>
 </div>`;}
-function vLager(it){const g=s.dg,l=Object.keys(ENCH).flatMap(t=>ELAG.map(r=>[t,r,g.sto[t+':'+r]||0])).filter(x=>x[2]);
- return`<div class="dgkampf gleich ench"><section class="pane">${eItems()}<div class="ditemkopf" style="--r:${rarVon(it).c}">${gearIcon(it)}<div><h3>${itemName(it)}</h3><p>${it.e?`<b>${eName(it.t,it.e)}</b>`:'Kein Enchantment'}</p></div></div>
- ${ELAG.filter(r=>g.sto[it.t+':'+r]).map(r=>{return`<div class="up"><i class="epunkt weit" style="--e:${eFarbe(r)}"></i><div><b>${eName(it.t,r)}</b><small>${[eWirkt(it.t,r),...eMain(it.t,r)].join('<br>')}</small></div><button data-a="eAn" data-v="${r}"${!g.ar&&it.e!==r?'':' disabled'}>Gratis anbringen</button></div>`;}).join('')||`<p class="muted">Nichts für ${DTYP[it.t].n} im Storage</p>`}
+function vLager(it){const g=s.dg,stufen=[5,4,3,2,1,0],lag=t=>ELAG.flatMap(r=>stufen.map(q=>[t,r,g.sto[eKey(t,r,q)]||0,q])).filter(x=>x[2]),l=Object.keys(ENCH).flatMap(lag);
+ return`<div class="dgkampf gleich ench"><section class="pane">${eItems()}<div class="ditemkopf" style="--r:${rarVon(it).c}">${gearIcon(it)}<div><h3>${itemName(it)}</h3><p>${it.e?`<b>${eName(it.t,it.e,it.rf)}</b>`:'Kein Enchantment'}</p></div></div>
+ ${lag(it.t).map(([,r,,q])=>{return`<div class="up"><i class="epunkt weit" style="--e:${eFarbe(r)}"></i><div><b>${eName(it.t,r,q)}</b><small>${[eWirkt(it.t,r,q),...eMain(it.t,r,q)].join('<br>')}</small></div><button data-a="eAn" data-v="${r}" data-k="${q}"${!g.ar&&(it.e!==r||(it.rf||0)!==q)?'':' disabled'}>Gratis anbringen</button></div>`;}).join('')||`<p class="muted">Nichts für ${DTYP[it.t].n} im Storage</p>`}
  <button class="gross" data-a="eRaus"${behaeltE(it)&&!g.ar?'':' disabled'}>Ins Storage lösen</button></section>
- <section class="pane"><h3>Storage</h3>${l.map(([t,r,n])=>`<div class="milestone">${gearIcon({t,r:Math.min(6,r-1)})}<span><b>${eName(t,r)}</b><small>${DTYP[t].n}, ${[eWirkt(t,r),...eMain(t,r)].join(', ')}</small></span><b class="mini">${kurz(n)}</b></div>`).join('')||'<p class="muted">Leer</p>'}</section></div>`;}
+ <section class="pane"><h3>Storage</h3>${l.map(([t,r,n,q])=>`<div class="milestone">${gearIcon({t,r:Math.min(6,r-1)})}<span><b>${eName(t,r,q)}</b><small>${DTYP[t].n}, ${[eWirkt(t,r,q),...eMain(t,r,q)].join(', ')}</small></span><b class="mini">${kurz(n)}</b></div>`).join('')||'<p class="muted">Leer</p>'}</section></div>`;}
 
 const AUSBAUACT={
  bSicht(d){bSicht=d.v;$('#inhalt').scrollTop=0;},bZone(d){bZone=+d.v;},
@@ -109,8 +109,8 @@ const AUSBAUACT={
  eSicht(d){eSicht=d.v;$('#inhalt').scrollTop=0;},eItem(d){if(!s.dg.ea.an)eItem=+d.v;},dgEnch(d){eItem=+d.v;eSicht='ench';dgSeite='ench';$('#inhalt').scrollTop=0;},
  eWurf(){const it=eWahl(),vor=it&&it.e||0,r=eWurf(s,it);if(r>ENCH_WEG)toast(`${EDR[r-1].n} ${ENCH[it.t].n}!${r<=vor?' Im Storage.':''}`);},
  eZiel(d){if(!s.dg.ea.an&&+d.v>=2&&+d.v<=eMax(s.dg))s.dg.ea.ziel=+d.v;},eLim(d){s.dg.ea.lim=+d.v;},eAuto(){const a=s.dg.ea,it=eWahl();if(a.an)a.an=0;else if(it)eAutoStart(s,it.id);},
- eRaus(){eRaus(s,eWahl());},eAn(d){const it=eWahl(),r=+d.v,tat=()=>{if(it&&eAn(s,it.id,r))toast(`${EDR[r-1].n} ${ENCH[it.t].n} angebracht`);};if(!it||(it.e||0)<=r)return tat();
-  dialog({titel:'Besseres Enchantment ersetzen?',ja:'Ersetzen',text:`<p>${eName(it.t,it.e)} kommt ins Storage, ${eName(it.t,r)} kommt auf das Item.</p>`,tat});},
+ eRaus(){eRaus(s,eWahl());},eAn(d){const it=eWahl(),r=+d.v,q=+d.k||0,tat=()=>{if(it&&eAn(s,it.id,r,q))toast(`${EDR[r-1].n} ${ENCH[it.t].n} angebracht`);};if(!it||eRang(it)<=r+q/10)return tat();
+  dialog({titel:'Besseres Enchantment ersetzen?',ja:'Ersetzen',text:`<p>${eName(it.t,it.e,it.rf)} kommt ins Storage, ${eName(it.t,r,q)} kommt auf das Item.</p>`,tat});},
  condense(){const g=condPlus(s);if(!condGeht(s))return;const l=COND.boni.filter(b=>s.cond+g>=b.ab),v=condVorschau(s),oc=condOver().length;
   dialog({titel:'Condense?',gefahr:v.schlecht<.75,ja:'Condense',
   text:`<dl class="fliste">${condZeile('Condensed Dust',fmt(s.cond,0),fmt(s.cond+g,0))}${l.map(b=>condZeile(condName(b.key),faktor(condBonus(s.cond,b)),faktor(condBonus(s.cond+g,b)))).join('')}</dl>${condStats(v)?'<h3>Danach</h3>'+condStats(v):''}<p><b>Verbraucht:</b> Rune Dust und ${fmt(v.kopien,0)} Kopien über dem Cap${oc?`, dazu der Overcap von ${oc} ${oc===1?'Rune':'Runen'}`:''}.</p><p><b>Bleibt:</b> alle Kopien bis zum Cap, Fusionen, Rune Upgrades, Entdeckungen und Statistiken.</p>`,

@@ -67,7 +67,7 @@ if(DEV_CFG.aktiv)DEV=(()=>{
  function achErfuellen(a){const z=achZiel(s,a);if(!a.feld||z===undefined)return;const p=a.feld.split('.'),k=p.pop(),o=p.reduce((o,k)=>o[k],s);o[k]=Math.max(o[k],z);}
  /* Einzelne Systeme zurücksetzen: [Name, Felder aus newState()] */
  const SYSTEME={baum:['Prestige Tree',['tree','frost','pools']],runen:['Runen',['runes','fusion']],disc:['Runen-Index',['disc']],dust:['Rune Dust',['dust','dustUp']],mine:['Mine',['mine','credits']],
-  trans:['Transcendence',['trans','transAn']],sing:['Singularity und Fusion',['sing','fusion']],chal:['Challenges',['chal','chalDone']],ach:['Achievements',['ach']],index:['Ore Index',['index']],dungeon:['Dungeon',['dg']],yin:['Yin & Yang',['yy']],ewig:['Eternity',['ewig','komfort']],neu:['Neue Runen',['neu']],life:['Lebenszeit-Werte',['life','max','presses','rolls','wcaught']]};
+  trans:['Transcendence',['trans','transAn']],sing:['Singularity und Fusion',['sing','fusion']],chal:['Challenges',['chal','chalDone']],ach:['Achievements',['ach']],index:['Ore Index',['index']],dungeon:['Dungeon',['dg']],yin:['Yin & Yang',['yy']],res:['Resonance',['res']],ewig:['Eternity',['ewig','komfort']],neu:['Neue Runen',['neu']],life:['Lebenszeit-Werte',['life','max','presses','rolls','wcaught']]};
  const setzeAsc=v=>{s.asc=Math.max(0,Math.min(ASC.length,Math.floor(v)));dgNeu();if(s.chal&&s.asc<2)s.chal=null;s.pools=s.pools.filter(p=>U.pool(s,p)).slice(0,U.hands(s));if(!s.pools.length)s.pools=[0];};
  const FREI=[
   ['runen','Runes',()=>U.runes(s),an=>{if(an)s.max[2]=Math.max(s.max[2],CFG.runeAt);else{s.max[2]=s.st[2]=0;s.winters=0;}}],
@@ -174,6 +174,18 @@ if(DEV_CFG.aktiv)DEV=(()=>{
    +teil(`Eternity ${s.ewig}`,feld('ewign','Einheiten','10'),reihe(knopf('Setzen','ewigSetzen'),knopf('Nächste bezahlbar','ewigReif'),...EWM.map(x=>knopf(x[0],'ewigStufe',x[0]))),EWM.map(x=>zeile(x[2],ewM(s,x[1])?'an':'Eternity '+x[0])).join(''))
    +teil(`Overcap und Condense, Stärke ${ocStaerke(s)}`,feld('ocx','Kopien als Vielfaches vom Cap','1M'),reihe(knopf('Runen setzen','ocSetzen'),knopf('Condense','ocCond'),knopf('Tree-Erweiterung','ewBaum')))
    +reihe(knopf('Yin & Yang voll','yyVoll'),knopf('Zurücksetzen','sysWeg','yin'));}],
+  res:['Resonance',()=>{const r=s.res,C=s.dg.comp,d=r.dao;
+   return(resDa(s)?'':reihe('<i>Ab Ascension 8</i>',knopf('Ascension 8 setzen','ascLevel',8)))
+   +teil(`Mine Reforge ${r.ref}`,reihe(...[0,...REF.map((_,i)=>i+1)].map(i=>knopf(String(i),'resRef',i,r.ref===i))))
+   +teil('Erzvarianten',VARI.map((v,i)=>zeile(v.n,`${variArten(s,i)}/${ORES.length}`,knopf('−','resVari',i+':0'),knopf('+1','resVari',i+':1'),knopf('Alle','resVari',i+':2'))).join(''))
+   +teil('Besondere Geoden',reihe(...GEO.map((g,i)=>knopf(`${g.n} (${kurz(r.geo[i])})`,'resGeo',i))))
+   +teil(`Unique Runes ${uniZahl(s)}/${UNI.length}`,reihe(knopf('Alle','resUniAlle',1),knopf('Keine','resUniAlle')),UNI.map(u=>zeile(u.n,r.uni.hat[u.id]?'gefunden':'1/'+kurz(u.x0),knopf(r.uni.hat[u.id]?'−':'+','resUni',u.id))).join(''))
+   +teil(`Eggs, Hatch-Slots ${hatchSlots(s)}`,reihe(...EGG.map((e,i)=>knopf(`${e.n} (${C.egg[i]})`,'resEgg',i))),reihe(knopf('Alles ausbrüten','resHatch')))
+   +teil(`Companions ${compZahl(s.dg)}/${COMP.length}, XP ${kurz(C.xp)}`,reihe(knopf('Alle','resCompAlle',1),knopf('Keine','resCompAlle'),knopf('+10.000 XP','resXP')),COMP.map(c=>zeile(c.n,C.hat[c.id]?'Lv. '+C.hat[c.id].lv:'',knopf('+1','resComp',c.id),knopf('Lv. +5','resCompLv',c.id))).join(''))
+   +teil('Reinforcement, getragenes Equipment',reihe(...[0,1,2,3,4,5].map(i=>knopf(String(i),'resRf',i))))
+   +teil(`Dao ${daoRang(s)}`,reihe(...[0,...DAOCH.map((_,i)=>i+1)].map(i=>knopf('Dao '+(20+i),'resDao',i,d.n===i))),reihe(...DAOCH.map((c,i)=>knopf(c.n+' starten','resDaoLos',i))))
+   +teil('Dungeon Rebirth',reihe(knopf('Rückkehr ab Rebirth 30','resRueck',30),knopf('Rebirth 40','resRueck',40)))
+   +reihe(knopf('Alle Milestones','resMiles'),knopf('Ascension 9 möglich','res9'),knopf('Zurücksetzen','sysWeg','res'));}],
   events:['Events',()=>WEATHER.map(w=>zeile(w.n,s.wth&&s.wth.id===w.id?Math.ceil(s.wth.left)+' s':'',knopf('Starten','event',w.id))).join('')
    +reihe(knopf('Event beenden','eventEnde'))
    +teil('Dauer',feld('dauer','Sekunden',CFG.weatherDur),reihe(knopf('Anwenden','dauer'),knopf('Standard','dauerWeg'),`<i>${TEST.dauer||CFG.weatherDur} s</i>`))
@@ -208,7 +220,7 @@ if(DEV_CFG.aktiv)DEV=(()=>{
   stat(v){stat=v;},plus(v){setze(stat,plus(lies(stat),+v));},setzen(){setze(stat,wert('wert'));},addieren(){setze(stat,plus(lies(stat),wert('wert')));},malnehmen(){setze(stat,lies(stat)*wert('wert'));},null(){setze(stat,0);},alleNull(){for(const k of[...STATS.keys(),...EXTRA.map(x=>x[0])])setze(k,0);},
   alleMenues(){for(const f of FREI.slice(0,2))f[3](true);gibTree('f6');gibTree('f10');s.presses=Math.max(s.presses,10);},
   pools(){TEST.pools=!TEST.pools;s.pools=s.pools.filter(p=>U.pool(s,p));if(!s.pools.length)s.pools=[0];},
-  ascLevel(v){setzeAsc(+v);},ascFrei(){const a=ASC[s.asc];if(!a)throw Error('Höchste Ascension erreicht.');gibTree('f6');if(a.stage){s.dg.max=Math.max(s.dg.max,a.stage);if(a.dao)s.yy.rang=Math.max(s.yy.rang,a.dao);s.ascPP=Math.max(s.ascPP,a.pp);return;}
+  ascLevel(v){setzeAsc(+v);},ascFrei(){const a=ASC[s.asc];if(!a)throw Error('Höchste Ascension erreicht.');gibTree('f6');if(a.ewig)return D.res9();if(a.stage){s.dg.max=Math.max(s.dg.max,a.stage);if(a.dao)s.yy.rang=Math.max(s.yy.rang,a.dao);s.ascPP=Math.max(s.ascPP,a.pp);return;}
    if(a.rb){s.dg.rb=Math.max(s.dg.rb,a.rb);dgNeu();setzeDao(Math.max(s.yy.rang,a.dao));neuAlle(1);s.ascPP=Math.max(s.ascPP,a.pp);return;}s.ascPP=Math.max(s.ascPP,a.pp);s.mine.d=Math.max(s.mine.d,a.tiefe);},
   ascGeht(){if(!ascend(s))throw Error('Die Voraussetzungen fehlen noch.');setzeStand(s);toast(`Ascension ${s.asc}`);},ascReset(){ascReset(s);setzeStand(s);},
   retTest(){s.asc=Math.max(s.asc,RETENTION.ab);const probe=['0_0','0_6','2_6','4_6'],vor=s.dust;for(const id of probe)s.runes[id]=runeCap(s,id)+5;const soll=probe.filter(id=>bleibt(s,id));ascReset(s);setzeStand(s);
@@ -241,6 +253,15 @@ if(DEV_CFG.aktiv)DEV=(()=>{
   ancLevelAuf(v){const g=s.dg,w=ancWahl&&g.anc.find(i=>i.id===ancWahl)||g.anc[g.anc.length-1];if(w)w.al=+v;},ancRollFrei(i){const g=s.dg,w=ancWahl&&g.anc.find(x=>x.id===ancWahl)||g.anc[g.anc.length-1];if(w){g.scrap=plus(g.scrap,ANC.roll);ancReroll(s,w.id,+i);}},
   ancProbe(){const n=Math.floor(wert('ancprobe')),k=sample(n,ANC.chance),z={},e={};for(let i=0;i<2e4;i++){const it=ancItem(s);s.dg.nid--;z[it.s.length]=(z[it.s.length]||0)+1;e[it.t]=(e[it.t]||0)+1;}vertA=`<p>${kurz(k)} Drops, erwartet ${kurz(n*ANC.chance)}</p>`+ANC.slots.map(([x,p])=>zeile(x+' Slots',`${pz((z[x]||0)/2e4)} / ${pz(p)}`)).join('')+Object.keys(DTYP).map(t=>zeile(DTYP[t].n,pz((e[t]||0)/2e4))).join('');},
   ewigStufe(v){if(s.asc<ETERNITY.ab)setzeAsc(ETERNITY.ab);setze('ewig',+v);},ocSetzen(){const x=wert('ocx');for(const d of RUNEN)if(s.disc[d.id])s.runes[d.id]=Math.min(ZMAX,Math.floor(runeCap(s,d.id)*x));},ocCond(){const g=condense(s);toast(g?`+${kurz(g)} Condensed Dust`:'Kein Gewinn');},ewBaum(){for(const n of TREE)if(n.ew&&n.ew<=s.ewig)gibTree(n.id,n.max||1);},
+  resRef(v){s.res.ref=+v;s.res.refT=s.res.refT.slice(0,+v);resGeaendert(s);},resVari(v){const[i,n]=v.split(':').map(Number),l=s.res.erz[i];if(!n)l.fill(0);else if(n===2)l.forEach((x,k)=>{l[k]=Math.max(1,x);});else{const k=l.indexOf(0);if(k>=0)l[k]=1;}resGeaendert(s);},
+  resGeo(i){const out=[];geoOeffnen(s,+i,1,out);melde(out);},resUni(id){const u=s.res.uni;if(u.hat[id]){delete u.hat[id];u.eq=u.eq.filter(x=>x!==id);}else u.hat[id]=Math.max(1,Math.round(s.t));resGeaendert(s);},resUniAlle(v){const u=s.res.uni;u.hat={};if(v)for(const x of UNI)u.hat[x.id]=Math.max(1,Math.round(s.t));else u.eq=[];resGeaendert(s);},
+  resEgg(i){const C=s.dg.comp;C.egg[+i]++;C.eN[+i]++;},resHatch(){const C=s.dg.comp,out=[];C.slot.forEach((x,i)=>{if(x){C.slot[i]=0;schluepfe(s,x.r,out);}});C.egg.forEach((n,r)=>{for(let k=Math.min(n,500);k>0;k--){C.egg[r]--;schluepfe(s,r,out);}});melde(out);resGeaendert(s);},
+  resComp(id){const out=[];gibComp(s,id,out);melde(out);resGeaendert(s);},resCompLv(id){const x=s.dg.comp.hat[id];if(x){x.lv=Math.min(CLV.max,x.lv+5);resGeaendert(s);}},resCompAlle(v){const C=s.dg.comp;if(v)for(const c of COMP){if(!C.hat[c.id])gibComp(s,c.id,null);}else{C.hat={};C.eq=[];}resGeaendert(s);},resXP(){s.dg.comp.xp+=1e4;s.dg.comp.xpG+=1e4;},
+  resRf(v){for(const id of Object.values(s.dg.eq)){const it=dgHat(s,id);if(it&&behaeltE(it))eSetz(it,it.e,+v);}dgNeu();},resDao(v){if(+v)setzeDao(20);s.res.dao.n=+v;resGeaendert(s);},
+  resDaoLos(i){setzeDao(20);s.res.dao.n=Math.max(s.res.dao.n,+i);resGeaendert(s);tab='yin';yyPage=6;RESACT.dcStart({v:+i});ME.offen=false;},
+  resRueck(v){const g=s.dg;g.rb=+v-1;g.max=g.stufe=Math.max(g.max,rbStage(g));g.farm=0;g.ar=null;dgNeu();dgRebirth(s);toast(`Dungeon Rebirth ${g.rb}, Bestmarke ${dgRek(g)}`);},
+  resMiles(){s.dg.life.kills=1e15;s.life.ores=1e15;s.dg.rb=Math.max(s.dg.rb,41);D.resRef(10);for(const i of[0,1,2,3])D.resVari(i+':2');s.res.geo=s.res.geo.map(()=>1e6);D.resUniAlle(1);D.resCompAlle(1);const C=s.dg.comp;for(const id in C.hat)C.hat[id].lv=CLV.max;C.hN=C.hN.map(()=>1e6);s.res.uni.rolls=1e60;s.dg.ancS.n=1e6;s.dg.rfS.n=40;dgNeu();resGeaendert(s);},
+  res9(){if(s.asc!==8)setzeAsc(8);const a=ASC[8];s.ewig=Math.max(s.ewig,a.ewig);s.dg.rb=Math.max(s.dg.rb,a.rb);s.res.ref=Math.max(s.res.ref,a.ref);setzeDao(20);s.res.dao.n=Math.max(s.res.dao.n,a.dao-20);s.ascPP=Math.max(s.ascPP,a.pp);dgNeu();resGeaendert(s);},
   dgLeer(){s.dg.inv=[];s.dg.eq={};s.dg.voll=0;},dgChest(i){s.dg.chests[i]+=Math.floor(wert('dgch'));},
   dgPermPlus(id){const l=s.dg.perm[id]||(s.dg.perm[id]=CHEST.map(()=>0)),i=l.indexOf(0);if(i>=0)l[i]=1;},dgPermMinus(id){const l=s.dg.perm[id],i=l?l.lastIndexOf(1):-1;if(i>=0)l[i]=0;},
   yyRang(){setzeDao(wert('dao'));},yyGeld(v){const m=wert('yymenge');s.yy.geld=s.yy.geld.map((x,j)=>+v===j||+v===2?plus(x,m):x);},daoAlle(v){daoBaum(!!v);},daoKnoten(id){const t={...s.yy.tree};if(t[id])delete t[id];else t[id]=1;s.yy.tree=t;},

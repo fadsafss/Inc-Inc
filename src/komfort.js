@@ -69,7 +69,7 @@ function aaStep(s,dt){const g=s.dg,a=g.aa;if(!a.an||!aaDa(s)||g.ar||!autosFrei(s
 let eaaZ=0;
 function eaaStep(s,dt,out){const g=s.dg,a=g.eaa;if(!a.an||!eaaDa(s)||g.ar||g.ea.an||!autosFrei(s)){eaaZ=0;return;}
  const ziel=Math.min(a.ziel,eMax(g)),l=Object.values(g.eq).map(id=>dgHat(s,id)).filter(it=>it&&(it.e||0)<ziel);if(!l.length)return;
- for(const it of l)for(let r=ERARX.length;r>Math.max(ENCH_WEG,it.e||0);r--)if(g.sto[it.t+':'+r]>0){eAn(s,it.id,r);break;}
+ for(const it of l){const b=eBestes(g,it.t);if(b&&b[0]>(it.e||0))eAn(s,it.id,...b);}
  eaaZ+=dt*EAUTO;let n=Math.floor(eaaZ+1e-6);eaaZ=Math.max(0,eaaZ-n);n=Math.min(n,Math.floor(g.tok-a.res),a.lim?a.lim-a.n:Infinity);
  for(const it of l.sort((x,y)=>(x.e||0)-(y.e||0))){if(!(n>0))break;const w=eBulk(s,it,n,ziel);n-=w;a.n+=w;}
  if(a.lim&&a.n>=a.lim){a.an=0;if(out)out.push({k:'dgEnchAll',n:a.n});}}
