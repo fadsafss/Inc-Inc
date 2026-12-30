@@ -57,7 +57,10 @@ const bestBar=(a,n)=>{const l=bestStufe(a,n);return a.z[l]?n/a.z[l]:1;};
 function bestKarte(bild,name,n,a,key){const l=bestStufe(a,n),w=bestWert(a,n),z=a.z[l];
  return`<div class="pane${n?'':' leer'}">${bild}<div><h3>${n?name:'???'}</h3><b class="mint">${n?`${BESTKEY[a.k]} ${w?'+'+prozent(w):''}`:'&nbsp;'}</b><p>${kurz(n)} Kills</p></div>${n?`<footer>${breit(key,z?kurz(n)+' / '+kurz(z):kurz(n))}${z?`<small>Dann +${prozent(bestWert(a,z))}</small>`:''}</footer>`:''}</div>`;}
 function vBestiary(){const g=s.dg,b=g.best,da=z=>[0,1,2,3,4,5].some(i=>b.c[z*6+i]),v=b.v.some(x=>x),akt=bZone===null?Math.min(zone(g.stufe),7):bZone,summe=bonusTilesDg(b.f);
- return`<div class="dgkampf best"><div><div class="wahl bzonen">${worlds.map((n,z)=>wk('bZone',z,da(z)?n:'???',akt===z,da(z)?'':' disabled')).join('')}${wk('bZone',8,v?'Varianten':'???',akt===8,v?'':' disabled')}</div>
+ const zonen=worlds.map((_,z)=>z).filter(da);if(v)zonen.push(8);
+ if(!zonen.includes(akt))zonen.push(akt);zonen.sort((a,b)=>a-b);
+ const p=zonen.indexOf(akt),pfeil=d=>`<button data-a="bZone" data-v="${zonen[p+d]??akt}" aria-label="${d<0?'Vorherige':'Nächste'} Zone" ${zonen[p+d]===undefined?'disabled':''}>${d<0?'‹':'›'}</button>`;
+ return`<div class="dgkampf best"><div><div class="wahl bzonen">${pfeil(-1)}<b>${akt===8?'Varianten':worlds[akt]}</b>${pfeil(1)}</div>
  <div class="oindex">${akt===8?rareNames.map((n,i)=>i?bestKarte(`<i class="bbild sprite${i-1} mod${i}"></i>`,n,b.v[i],bestVar(i),'best:v'+i):'').join(''):[0,1,2,3,4,5].map(i=>{const j=akt*6+i;return bestKarte(`<i class="bbild sprite${j}"></i>`,creatures[j]+(i===5?' <small class="gold">Boss</small>':''),b.c[j],bestArt(j),'best:c'+j);}).join('')}</div></div>
  <section class="pane"><h3>Boni</h3>${summe||'<p class="muted">Noch keine</p>'}</section></div>`;}
 const bonusTilesDg=f=>Object.keys(f).length?`<dl class="fliste dgwerte">${Object.keys(BESTKEY).filter(k=>f[k]).map(k=>dgZeile(BESTKEY[k],'+'+prozent(f[k]-1))).join('')}</dl>`:'';
