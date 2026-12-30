@@ -268,7 +268,7 @@ function ausbauMerge(n,g,roh){
  if(g.au)n.au={an:g.au.an?1:0,aus:an(g.au.aus,DUPI)};if(g.al)n.al={an:g.al.an?1:0,ant:DAUTO.ant.includes(g.al.ant)?g.al.ant:25,topf:typeof g.al.topf==='number'&&g.al.topf>=0?Math.min(g.al.topf,n.coins):0};
  n.rb=Math.min(RB.max,z(g.rb));n.autoRb=g.autoRb&&autoRbFrei(n)?1:0;n.rek=Math.min(DCFG.stMax,z(g.rek));n.tok=z(g.tok);n.tokG=z(g.tokG);n.eN=z(g.eN);n.eStat=n.eStat.map((_,i)=>z(g.eStat&&g.eStat[i]));
  for(const t in ENCH)for(let r=ENCH_WEG+1;r<=ERARX.length;r++){const x=z(g.sto&&g.sto[t+':'+r]);if(x)n.sto[t+':'+r]=x;}
- if(g.ea)n.ea={an:0,id:0,ziel:Math.min(7,Math.max(2,z(g.ea.ziel,5))),lim:z(g.ea.lim,100),n:0};}
+ if(g.ea)n.ea={an:0,id:0,ziel:Math.min(eMax(n),Math.max(2,z(g.ea.ziel,5))),lim:z(g.ea.lim,100),n:0};}
 
 /* ---- Condensed Rune Dust (ab Ascension 3) ----
    Hängt nur an der Summe des je umgewandelten Dusts: cond = (Summe / start)^exp, abgerundet. Viele kleine Resets bringen also nie mehr als ein großer.
@@ -333,22 +333,31 @@ function autoRebirth(s,out){const g=s.dg;if(!g.autoRb)return false;if(!autoRbFre
 function rbHaupt(s,fn){const r=rbBoni(s.dg.rb);for(const k of['dust','credit'])if(r[k]!==1)fn(k,r[k],'Rebirth');}
 
 /* ---- Enchantments (ab Ascension 6) ----
-   Item-Feld e: 0 keins, 1 bis 7 = Common bis Divine. k: Wert im Dungeon, w: Faktor je Rarity.
+   Item-Feld e: 0 keins, 1 bis 7 = Common bis Divine, 8 Celestial, 9 Eternal (beide ab Dungeon Rebirth ERAB). k: Wert im Dungeon, w: Faktor je Rarity.
    haupt: Boni im Hauptspiel ab Legendary (m, für starke Werte s), nur solange das Item getragen wird. Der Zweihänder ersetzt auch den Schild und trägt dessen Bonus mit. */
 /* Grundchancen je Wurf als 1 zu x, Common bekommt den Rest. Bei rund 2.000 bis 5.000 Stones je Stunde im späten Farmen ergibt das ein Divine alle 10 bis 20 Stunden. */
-const ERARX=[0,25,150,750,2500,1e4,7e4];
-/* Echte Chancen, Summe genau 1. L hebt alles über Common an, zusammen höchstens auf die Hälfte. */
-function eChancen(L=1){const p=ERARX.map(x=>x?L/x:0),sum=p.reduce((a,b)=>a+b,0),k=Math.min(1,.5/sum);for(let i=1;i<p.length;i++)p[i]*=k;p[0]=1-p.slice(1).reduce((a,b)=>a+b,0);return p;}
+const ERARX=[0,25,150,750,2500,1e4,7e4,1e6,1e7],ERAB=5;
+const eMax=g=>g.rb>=ERAB?ERARX.length:7;
+/* Namen und Farben der Enchantments. Items selbst gibt es weiter nur bis Divine. */
+const EDR=[...DRAR.map(x=>({n:x.n,c:x.c})),{n:'Celestial',c:'#cfe6ff',f:'linear-gradient(135deg,#fff,#8fc4ff)'},{n:'Eternal',c:'#fff1bd',f:'linear-gradient(135deg,#fff 20%,#ffd15c)'}];
+/* Echte Chancen, Summe genau 1. L hebt alles über Common an, bis Divine zusammen höchstens auf die Hälfte.
+   hoch: Celestial und Eternal kommen dazu, ihr Anteil geht nur von Common ab, alle anderen Chancen bleiben gleich. */
+function eChancen(L=1,hoch=false){const p=ERARX.slice(0,hoch?9:7).map(x=>x?L/x:0),sum=p.slice(0,7).reduce((a,b)=>a+b,0),k=Math.min(1,.5/sum);for(let i=1;i<p.length;i++)p[i]*=k;p[0]=1-p.slice(1).reduce((a,b)=>a+b,0);return p;}
 const eLuck=s=>relik(s.dg,'ench'); // Relic Rune
 let eCM=[-1];
-const eCh=s=>{const L=eLuck(s);if(eCM[0]!==L)eCM=[L,eChancen(L)];return eCM[1];};
+const eCh=s=>{const L=eLuck(s),h=eMax(s.dg)>7;if(eCM[0]!==L||eCM[1]!==h)eCM=[L,h,eChancen(L,h)];return eCM[2];};
 const EW={dmg:[1.05,1.1,1.2,1.35,1.55,1.8,2.25],zwei:[1.07,1.14,1.28,1.5,1.8,2.2,2.9],schutz:[1.04,1.08,1.16,1.3,1.5,1.7,2],as:[1.02,1.04,1.07,1.1,1.15,1.2,1.3],cd:[1.03,1.06,1.1,1.16,1.24,1.34,1.5],m:[1.1,1.25,1.5],s:[1.05,1.12,1.25]};
+for(const k of['dmg','zwei','schutz','as','cd'])EW[k].push(...[1.02,1.05].map(f=>+(EW[k][6]*f).toFixed(6)));
 const ENCH={sw1:{n:'Sharpness',k:'dmg',w:EW.dmg,haupt:{cash:EW.m}},sw2:{n:'Brutality',k:'dmg',w:EW.zwei,haupt:{cash:EW.m,credit:EW.m}},schild:{n:'Protection',k:'def',w:EW.schutz,haupt:{credit:EW.m}},
  helm:{n:'Vitality',k:'hp',w:EW.schutz,haupt:{luck:EW.m}},brust:{n:'Fortitude',k:'def',w:EW.schutz,haupt:{frost:EW.m}},hose:{n:'Endurance',k:'hp',w:EW.schutz,haupt:{dust:EW.m}},stiefel:{n:'Swiftness',k:'as',w:EW.as,haupt:{speed:EW.s}},
  ring:{n:'Precision',k:'cd',w:EW.cd,haupt:{bulk:EW.s}},amulett:{n:'Fortune',k:'coin',w:EW.dmg,haupt:{sing:EW.s}}};
+/* Celestial und Eternal: zusätzlich zum vollen Divine-Bonus im Hauptspiel */
+const ENEU={sw1:{cash:[3,10]},sw2:{cash:[3,10],credit:[2,5]},schild:{credit:[2,5]},helm:{luck:[2,5]},brust:{frost:[2,5]},hose:{dmg:[2,5]},stiefel:{speed:[1.5,3]},ring:{bulk:[1.5,3]},amulett:{dao:[2,5]}};
 const eFaktor=it=>it.e?ENCH[it.t].w[it.e-1]:1;
 /* Boni im Hauptspiel eines Items: [[Wert, Faktor], ...] */
-const eHaupt=(t,e)=>e>ENCH_WEG?Object.entries(ENCH[t].haupt).map(([k,l])=>[k,l[e-ENCH_WEG-1]]):[];
+function eHauptRechne(t,e){const m={};for(const k in ENCH[t].haupt)m[k]=ENCH[t].haupt[k][Math.min(e,7)-ENCH_WEG-1];if(e>7)for(const k in ENEU[t])m[k]=(m[k]||1)*ENEU[t][k][e-8];return Object.entries(m);}
+const EHAUPT=Object.fromEntries(Object.keys(ENCH).map(t=>[t,ERARX.map((_,i)=>i>=ENCH_WEG?eHauptRechne(t,i+1):[])]));
+const eHaupt=(t,e)=>e>ENCH_WEG?EHAUPT[t][e-1]:[];
 function enchBoni(s,fn,eq=s.dg.eq){for(const sl in eq){const it=itemVon(s,eq[sl]);if(it&&it.e)for(const[k,f]of eHaupt(it.t,it.e))fn(k,f,ENCH[it.t].n);}}
 /* Enchant Stones (im Code tok) je Chest: Chance, von, bis */
 const TOK=[[.05,1,1],[.1,1,1],[.25,1,1],[.5,1,1],[1,1,3]],tokSchnitt=i=>TOK[i][0]*(TOK[i][1]+TOK[i][2])/2;
@@ -361,11 +370,21 @@ function eRaus(s,it){if(!it||!behaeltE(it)||!sGeht(s,it))return false;eLager(s.d
 /* Ein Wurf. Das bessere bleibt auf dem Item, ein übertragbares verdrängtes oder schwächeres kommt ins Storage. */
 function eWurf(s,it){const g=s.dg;if(s.asc<6||g.ar||!it||g.tok<1)return 0;g.tok--;g.eN++;const r=ziehe(eCh(s))+1;g.eStat[r-1]++;const weg=r>(it.e||0)?it.e||0:r;if(r>(it.e||0)){it.e=r;dgNeu();}if(weg>ENCH_WEG)eLager(g,it.t,weg);return r;}
 /* Auto Enchant: höchstens EAUTO Würfe je Sekunde, endet am Ziel, am Limit oder ohne Stones */
-const EAUTO=100;let eZ=0;
-function eAutoStart(s,id){const g=s.dg,it=dgHat(s,id);if(!it||s.asc<6||g.ar||g.tok<1||(it.e||0)>=g.ea.ziel)return false;Object.assign(g.ea,{an:1,id,n:0});eZ=0;return true;}
-function eAutoStep(s,dt,out){const g=s.dg,a=g.ea;if(!a.an||g.ar||!autosFrei(s))return;const it=dgHat(s,a.id);eZ+=dt*EAUTO;let n=Math.min(5000,Math.floor(eZ));eZ%=1;
- while(n-->0){if(!it||(it.e||0)>=a.ziel||g.tok<1||a.lim&&a.n>=a.lim){a.an=0;if(out)out.push({k:'dgEnch',it,n:a.n});return;}eWurf(s,it);a.n++;}}
-function eAn(s,id,r){const g=s.dg,it=dgHat(s,id);if(!it||s.asc<6||g.ar||!(g.sto[it.t+':'+r]>0))return false;if(![5,6,7].includes(r)||it.e===r)return false;eRaus(s,it);eLager(g,it.t,r,-1);it.e=r;dgNeu();return true;}
+const EAUTO=1e4;let eZ=0;
+/* Bis zu n Würfe auf einmal, gleichwertig zu einzelnen: Erst wird gezogen, der wievielte Wurf das Ziel trifft, danach verteilen sich die Würfe davor
+   auf alles unter dem Ziel. Nach dem Treffer fällt kein Wurf und kein Stone mehr an. Das Beste bleibt auf dem Item, der Rest ab Legendary kommt ins Storage. */
+function eBulk(s,it,n,ziel){const g=s.dg,p=eCh(s),e0=it.e||0;n=Math.min(n,Math.floor(g.tok));if(!(n>0)||e0>=ziel)return 0;
+ const z=p.map(()=>0),P=p.slice(ziel-1).reduce((a,b)=>a+b,0),k=P>0?Math.floor(Math.log(1-Math.random())/Math.log1p(-P)):Infinity,da=k<n,vor=da?k:n;
+ if(vor>0)verteile(vor,p.slice(0,ziel-1).map(x=>x/(1-P)),(i,c)=>{z[i]+=c;});
+ if(da)z[ziehe(p.slice(ziel-1).map(x=>x/P))+ziel-1]++;
+ const w=vor+(da?1:0);g.tok-=w;g.eN+=w;let top=e0;z.forEach((c,i)=>{g.eStat[i]+=c;if(c&&i+1>top)top=i+1;});
+ if(e0)z[e0-1]++;z[top-1]--;for(let i=ENCH_WEG;i<z.length;i++)if(z[i]>0)eLager(g,it.t,i+1,z[i]);
+ if(top>e0){it.e=top;dgNeu();}return w;}
+function eAutoStart(s,id){const g=s.dg,it=dgHat(s,id);g.ea.ziel=Math.min(g.ea.ziel,eMax(g));if(!it||s.asc<6||g.ar||g.tok<1||(it.e||0)>=g.ea.ziel)return false;Object.assign(g.ea,{an:1,id,n:0});eZ=0;return true;}
+function eAutoStep(s,dt,out){const g=s.dg,a=g.ea;if(!a.an||g.ar||!autosFrei(s))return;const it=dgHat(s,a.id),ziel=Math.min(a.ziel,eMax(g));
+ eZ+=dt*EAUTO;const n=Math.floor(eZ+1e-6);eZ=Math.max(0,eZ-n);if(it&&n>0)a.n+=eBulk(s,it,a.lim?Math.min(n,a.lim-a.n):n,ziel);
+ if(!it||(it.e||0)>=ziel||g.tok<1||a.lim&&a.n>=a.lim){a.an=0;if(out)out.push({k:'dgEnch',it,n:a.n});}}
+function eAn(s,id,r){const g=s.dg,it=dgHat(s,id);if(!it||s.asc<6||g.ar||!(g.sto[it.t+':'+r]>0))return false;if(!(r>ENCH_WEG&&r<=ERARX.length)||it.e===r)return false;eRaus(s,it);eLager(g,it.t,r,-1);it.e=r;dgNeu();return true;}
 
 /* ---- Neue seltene Runen (ab Ascension 7) ---- */
 /* Alle neuen Runen: Hauptspiel mit ihrer Id, Dungeon und Relic mit 'd:'+Id, Yin und Yang mit 'y'+Seite+'_'+Platz. pack zählt Hauptpacks, Dungeon, Relic, Yin, Yang durch. */

@@ -153,6 +153,7 @@ if(DEV_CFG.aktiv)DEV=(()=>{
    +teil('Equipment',opt('dgtyp','Typ',[['','Zufall'],...Object.keys(DTYP).map(t=>[t,DTYP[t].n])]),opt('dgrar','Rarity',[['','Zufall'],...DRAR.map((x,i)=>[i,x.n])]),feld('dglv','Level','50'),feld('dganz','Anzahl','1'),reihe(knopf('Erzeugen','dgItems'),knopf('Inventar leeren','dgLeer')))
    +teil(`Milestones, ${kurz(g.life.kills)} Kills, ${kurz(s.life.ores)} Ores`,feld('mkills','Anzahl','100K'),reihe(knopf('Kills setzen','dgKills'),knopf('Ores setzen','mOres')))
    +teil(`Rebirth ${g.rb}, Stones ${kurz(g.tok)}`,feld('rbn','Anzahl','1000'),reihe(knopf('Stones dazu','dgTok'),knopf('Rebirths setzen','dgRb'),knopf('Rebirth möglich','dgRbReif'),knopf('Bestiary füllen','dgBesti'),knopf('Storage füllen','dgSto')))
+   +teil('Enchantments',opt('dgench','Rarity',[[0,'Keins'],...EDR.map((x,i)=>[i+1,x.n])]),reihe(knopf('Auf getragenes Equipment','dgEnchGib')),feld('dgenchn','Rolls ohne Stones','10M'),reihe(knopf('Chancen prüfen','dgEnchProbe')),vertE||'')
    +teil('Chests',feld('dgch','Anzahl','10'),reihe(...CHEST.map((c,i)=>knopf(`${c.n.split(' ')[0]} (${kurz(g.chests[i])})`,'dgChest',i))))
    +teil('Permanente Upgrades',PERM.map(p=>zeile(p.n,`${permZahl(g,p.id)}/5`,knopf('−','dgPermMinus',p.id),knopf('+','dgPermPlus',p.id))).join(''))
    +teil('Dungeon Runes',opt('dgrune','Rune',DRALLE.map(x=>[x.id,x.n])),feld('dgrn','Anzahl','10'),reihe(knopf('Hinzufügen','dgRuneGib'),knopf('Alle voll','dgRunenVoll'),knopf('Alle weg','dgRunenWeg')),feld('dgrolls','Rolls ohne Gems','10K'),reihe(knopf('Rollen','dgRolls')),vertDR||'')
@@ -194,7 +195,7 @@ if(DEV_CFG.aktiv)DEV=(()=>{
  }
 
  /* ---- Aktionen (data-d) ---- */
- let verteilt='',vertDR='';
+ let verteilt='',vertDR='',vertE='';
  const runeAus=()=>$('#dv-rune').value,melde=out=>events(out);
  const D={
   panel(){ME.offen=!ME.offen;},start:starten,verlassen,kat(v){kat=v;panel.innerHTML='';panel._h=null;}, // leeren, damit getippte Werte nicht in fremde Felder rutschen
@@ -236,7 +237,9 @@ if(DEV_CFG.aktiv)DEV=(()=>{
   dgRuneGib(){const id=$('#dv-dgrune').value;if(NEUIDS.has('d:'+id))neuFund(s,'d:'+id);s.dg.runen[id]=plus(s.dg.runen[id]||0,Math.floor(wert('dgrn')));},dgRunenVoll(){for(const x of DRALLE)if(NEUIDS.has('d:'+x.id))neuFund(s,'d:'+x.id);for(const x of DRALLE)s.dg.runen[x.id]=Math.max(x.cap,s.dg.runen[x.id]||0);},dgRunenWeg(){s.dg.runen={};},
   dgRolls(){const v={...s.dg.runen},n=Math.floor(wert('dgrolls')),p=drChancen(s.dg),vor=s.dg.life.rolls;drRoll(s,n);const g=s.dg.life.rolls-vor;vertDR='<p>Gewürfelt / angezeigt</p>'+dgPack(s.dg).runen.map((x,i)=>zeile(x.n,`${pz(((s.dg.runen[x.id]||0)-(v[x.id]||0))/g)} / ${pz(p[i])}`)).join('');},
   dgTok(){s.dg.tok=plus(s.dg.tok,wert('rbn'));},dgRb(){const g=s.dg;g.rb=Math.min(RB.max,Math.floor(wert('rbn')));g.rek=Math.max(g.rek,g.max);dgNeu();},dgRbReif(){if(s.asc<RB.asc)setzeAsc(RB.asc);s.dg.max=Math.max(s.dg.max,rbStage(s.dg));dgNeu();},
-  dgBesti(){const b=s.dg.best;b.c=b.c.map((n,i)=>Math.max(n,i%6===5?250:1e4));b.v=b.v.map((n,i)=>i?Math.max(n,1e3):0);bestRechne(b);dgNeu();},dgSto(){for(const t in ENCH)for(const r of[5,6,7])eLager(s.dg,t,r);},
+  dgBesti(){const b=s.dg.best;b.c=b.c.map((n,i)=>Math.max(n,i%6===5?250:1e4));b.v=b.v.map((n,i)=>i?Math.max(n,1e3):0);bestRechne(b);dgNeu();},dgSto(){for(const t in ENCH)for(const r of[5,6,7,8,9])eLager(s.dg,t,r);},
+  dgEnchGib(){const e=+$('#dv-dgench').value;for(const id of Object.values(s.dg.eq)){const it=dgHat(s,id);if(it)it.e=e;}dgNeu();},
+  dgEnchProbe(){const n=Math.floor(wert('dgenchn')),p=eCh(s),z=p.map(()=>0);verteile(n,p,(i,c)=>{z[i]+=c;});vertE='<p>Gewürfelt / angezeigt</p>'+p.map((x,i)=>zeile(EDR[i].n,`${kurz(z[i])} / ${kurz(n*x)}`)).join('');},
   dgKills(){s.dg.life.kills=wert('mkills');},mOres(){s.life.ores=wert('mkills');},
   dgScore(){s.dg.arena.best=wert('dgscore');},dgArenaNun(){const out=[];if(s.dg.ar)arenaEnde(s,out);arenaStart(s,wert('dgdiff'));arenaStep(s,31,out);melde(out);},dgVoll,
   geoden(){const m=s.mine;if(m.grid.length!==CFG.felder)fillGrid(s);for(let i=0;i<3;i++)m.grid[Math.floor(Math.random()*CFG.felder)]=mkGeode(m.at);},
