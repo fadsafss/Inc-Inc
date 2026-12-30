@@ -13,28 +13,28 @@ Alle Texte, Noten und Punkte sind **eigene Einschätzung**, keine Messung. Freis
 | 1 | **H1 Eternity Milestones** | Hauptspiel, Buttons, Eternity | 92 | 10 |
 | 2 | **P1 Spätzweig im Prestige Tree** | Prestige Tree und Challenges | 88 | 10 |
 | 3 | **M1 Reforge: Erz einschmelzen** | Mining | 88 | 9 |
-| 4 | **D1 Rebirth 20 öffnet die Reforge** | Dungeon, Arena, Bestiary | 86 | 9 |
-| 5 | **Y3 Strömung wählen** | Yin & Yang, Dao, Harmony River | 86 | 9 |
-| 6 | **S12 Milestones quer durchs Spiel** | Verbindungen zwischen Systemen | 86 | 9 |
-| 7 | **D3 Auto Arena** | Dungeon, Arena, Bestiary | 86 | 10 |
-| 8 | **H4 Button-Meisterschaft** | Hauptspiel, Buttons, Eternity | 86 | 9 |
-| 9 | **R4 Pack-Meisterschaft** | Runen | 84 | 9 |
-| 10 | **U4 Vermächtnis schreiben** | Ungewöhnliche Ideen | 84 | 9 |
-| 11 | **R1 Rune Memory für seltene Runen** | Runen | 84 | 9 |
-| 12 | **D5 Bestiary: Zonen vollständig** | Dungeon, Arena, Bestiary | 84 | 8 |
-| 13 | **D6 Rebirth 21 bis 41 mit Meilensteinen** | Dungeon, Arena, Bestiary | 84 | 9 |
-| 14 | **S1 Rebirth öffnet Reforge-Bausteine** | Verbindungen zwischen Systemen | 84 | 8 |
-| 15 | **S8 Arena-Hinweis im Runes-Menü** | Verbindungen zwischen Systemen | 84 | 9 |
-| 16 | **P5 Challenge: Zwanzig Drücke** | Prestige Tree und Challenges | 83 | 9 |
-| 17 | **M3 Ore Bulk** | Mining | 82 | 9 |
-| 18 | **H2 Auto Eternity** | Hauptspiel, Buttons, Eternity | 82 | 9 |
-| 19 | **Y1 Dao-Pfade statt weiterer Ränge** | Yin & Yang, Dao, Harmony River | 82 | 9 |
-| 20 | **M2 Gesteinsschichten** | Mining | 82 | 9 |
-| 21 | **E1 Enchant-Verschmelzung** | Equipment und Enchantments | 82 | 9 |
-| 22 | **E4 Loadout-Rollen** | Equipment und Enchantments | 82 | 8 |
-| 23 | **Y6 Runen-Paare** | Yin & Yang, Dao, Harmony River | 82 | 8 |
-| 24 | **P7 Challenge-Belohnungen als Regeln** | Prestige Tree und Challenges | 82 | 8 |
-| 25 | **S15 Offline-Bericht nennt Engpass** | Verbindungen zwischen Systemen | 82 | 8 |
+| 4 | **D4 Bestiary: Fährte** | Dungeon, Arena, Bestiary | 88 | 9 |
+| 5 | **D1 Rebirth 20 öffnet die Reforge** | Dungeon, Arena, Bestiary | 86 | 9 |
+| 6 | **Y3 Strömung wählen** | Yin & Yang, Dao, Harmony River | 86 | 9 |
+| 7 | **S12 Milestones quer durchs Spiel** | Verbindungen zwischen Systemen | 86 | 9 |
+| 8 | **D3 Auto Arena** | Dungeon, Arena, Bestiary | 86 | 10 |
+| 9 | **H4 Button-Meisterschaft** | Hauptspiel, Buttons, Eternity | 86 | 9 |
+| 10 | **R4 Pack-Meisterschaft** | Runen | 84 | 9 |
+| 11 | **U4 Vermächtnis schreiben** | Ungewöhnliche Ideen | 84 | 9 |
+| 12 | **R1 Rune Memory für seltene Runen** | Runen | 84 | 9 |
+| 13 | **D5 Bestiary: Zonen vollständig** | Dungeon, Arena, Bestiary | 84 | 8 |
+| 14 | **D6 Rebirth 21 bis 41 mit Meilensteinen** | Dungeon, Arena, Bestiary | 84 | 9 |
+| 15 | **S1 Rebirth öffnet Reforge-Bausteine** | Verbindungen zwischen Systemen | 84 | 8 |
+| 16 | **S8 Arena-Hinweis im Runes-Menü** | Verbindungen zwischen Systemen | 84 | 9 |
+| 17 | **P5 Challenge: Zwanzig Drücke** | Prestige Tree und Challenges | 83 | 9 |
+| 18 | **M3 Ore Bulk** | Mining | 82 | 9 |
+| 19 | **H2 Auto Eternity** | Hauptspiel, Buttons, Eternity | 82 | 9 |
+| 20 | **Y1 Dao-Pfade statt weiterer Ränge** | Yin & Yang, Dao, Harmony River | 82 | 9 |
+| 21 | **M2 Gesteinsschichten** | Mining | 82 | 9 |
+| 22 | **E1 Enchant-Verschmelzung** | Equipment und Enchantments | 82 | 9 |
+| 23 | **E4 Loadout-Rollen** | Equipment und Enchantments | 82 | 8 |
+| 24 | **Y6 Runen-Paare** | Yin & Yang, Dao, Harmony River | 82 | 8 |
+| 25 | **P7 Challenge-Belohnungen als Regeln** | Prestige Tree und Challenges | 82 | 8 |
 
 Quality of Life hat eine eigene Rangliste in [06](06-QUALITY-OF-LIFE.md).
 
@@ -87,14 +87,14 @@ Quality of Life hat eine eigene Rangliste in [06](06-QUALITY-OF-LIFE.md).
 | **D1 Rebirth 20 öffnet die Reforge** | Der Platzhalter wird zur Schmiede in der Mine. Einmal je Rebirth-Zehnerschritt kommt ein weiterer Reforge-Baustein dazu. | Rebirth 20 hat keine Belohnung | Der Dungeon belohnt mit etwas völlig anderem | RB 20 | keine → – | Dungeon wird Pflicht für Mining, das ist er für Ascension 8 ohnehin | mittel | 9 | 86 |
 | **D2 Boss-Mechaniken ab Stage 2.500** | Jeder zehnte Boss hat eine Regel: Panzer bricht nur durch Crits, Heilung unter 30 %, Spiegelt Attack Speed. Auto Loadout reagiert. | Kämpfe sind ab One-Hit unsichtbar | Loadouts bekommen Bedeutung | Rebirth 21 | Loadout je Regel, einmal → Auto Loadout ab Rebirth 30 | Darf Rebirth nicht um Stunden strecken | groß | 7 | 74 |
 | **D3 Auto Arena** | Läuft nach jedem Rekord-Equipment und sonst höchstens alle 30 Minuten, nur wenn die Prognose den Rekord schlägt. | Ohne Arena dauern die 18 Runen 22,8 statt 9,2 h | Der größte Hebel geht nicht mehr verloren | 100 Arena-Versuche oder Rebirth 10 | Schalter → ist die Automation | Arena wird unsichtbar, deshalb Meldung bei Rekord | klein | 10 | 86 |
-| **D4 Bestiary: Seelenstufen** | Jeder der 48 Gegner bekommt drei weitere Stufen (1e6, 1e7, 1e8 Siege) mit kleinen Boni auf Hauptspielwerte. | Bestiary ist im Farmen schnell durch | Sammlung läuft weiter | Rebirth 20 | keine → von selbst | Zählt Multi-Kill mit? Muss klar sein | klein | 7 | 78 |
-| **D5 Bestiary: Zonen vollständig** | Sind alle sechs Gegner einer Zone auf Stufe 5, startet jeder Rebirth erst nach dieser Zone. | Die ersten Stages sind nach jedem Rebirth Leerlauf | Sammlung verändert den Ablauf statt Zahlen | Rebirth 5 | keine → von selbst | Startstage kommt teils schon aus Rebirth | klein | 8 | 84 |
+| **D4 Bestiary: Fährte** | Man wählt einen Gegner als Fährte. Alle Siege und Multi-Kills zählen zusätzlich für ihn, auch wenn seine Zone längst übersprungen wird. Mit Haken „nächster“ wechselt sie von selbst. | Nach 31 Stunden hat Zone 1 je Gegner 80 von 100.000 Siegen, und ab Rebirth 17 kommt nie wieder einer dazu | Das vorhandene Bestiary wird überhaupt erst fertig | Rebirth 5 | einmal wählen → Haken „nächster“ | Boni der hohen Stufen kommen früher als bisher, sind aber klein | klein | 9 | 88 |
+| **D5 Bestiary: Zonen vollständig** | Haben alle sechs Gegner einer Zone Stufe 3, bekommt die Zone eine Regel: Zone 1 bis 5 je eine Variante mehr, Zone 6 startet Rebirths bei 750, Zone 7 bei 1.000. | Volle Zonen haben keine Bedeutung | Sammlung verändert den Ablauf statt Zahlen | Rebirth 17 | keine → von selbst | Erst mit D4 erreichbar | klein | 8 | 84 |
 | **D6 Rebirth 21 bis 41 mit Meilensteinen** | Statt nur ×1,2 je Rebirth gibt es bei 25, 30, 35 und 41 je eine Freischaltung: Doppelte Chest-Stufen, zweite Arena-Reihe, Quality-Boden, Meisterfigur. | Rebirth 21 bis 41 gibt 21-mal dasselbe | Vier echte Ziele in der zweiten Hälfte | Rebirth 25 | keine → Auto Rebirth bis 41 ab Rebirth 30 | keiner von Gewicht | mittel | 9 | 84 |
 | **D7 Endloser Turm ab Stage 5.000** ✗ | Nach Rebirth 41 ein Lauf ohne Rebirth mit Bestmarke und Belohnung je 500 Stages. | Nach Rebirth 41 bleibt nur Farmen | Reine Kraftprobe | Rebirth 41 | gering → läuft allein | Formeln stoßen an Stage-Grenze und 1e300 bei Coins | mittel | 6 | 66 |
 | **D8 Chest-Fusion** | Zehn Chests einer Art werden zu einer der nächsten. | Wooden Chests sind ab Rebirth 5 wertlos | Aufräumen mit Nutzen | Rebirth 5 | Schalter → Auto Open macht es mit | Mehr Divine Chests heißt mehr Stones | klein | 7 | 74 |
 | **D9 Zweite Reihe permanenter Chest-Funde** | Je Chest-Art weitere Funde mit Regeln statt Prozenten: Chests öffnen sich im Offline-Bericht, erster Kill jeder Stage gibt immer Loot. | 35 von 35 Funden sind bei Ascension 8 meist komplett | Jede Chest kann wieder etwas Besonderes enthalten | Rebirth 20 | keine → Auto Open | Seltenheit nahe 1 zu 1 Mio. nötig | mittel | 7 | 78 |
 | **D10 Arena-Herausforderer** | Bosse, die man im Dungeon besiegt hat, lassen sich in der Arena wählen. Jeder gibt einen anderen der 21 Boni eine Stufe höher. | Arena wächst ab 1e60 flacher | Zielauswahl statt immer höhere Zahl | Rebirth 25 | gering → Auto Arena rotiert | Mehr Rekorde, mehr Text | mittel | 7 | 74 |
-| **D11 Begleiter aus dem Bestiary** | Ein Gegner auf höchster Stufe zieht mit und gibt seinen Kategorie-Bonus doppelt. | Bestiary bleibt eine Liste | Sichtbare Belohnung für Sammeln | Rebirth 20 | selten wechseln → bleibt | Zusätzliche Grafik nötig | mittel | 7 | 78 |
+| **D11 Begleiter aus dem Bestiary** | Ein Gegner ab Stufe 3 zieht mit und gibt seinen Kategorie-Bonus doppelt. | Bestiary bleibt eine Liste | Sichtbare Belohnung für Sammeln | Rebirth 20 | selten wechseln → bleibt | Zusätzliche Grafik nötig | mittel | 7 | 78 |
 | **D12 Gegner mit eigenem Loot-Pool** ✗ | Jeder Gegner droppt exklusive Teile. | – | Gezieltes Farmen | Rebirth 20 | hoch → kaum | Vom Auftrag ausgeschlossen, 48 Pflichtlisten | groß | 2 | 38 |
 | **D13 Dungeon-Vertrag** | Vor einem Rebirth eine freiwillige Regel wählen, etwa nur Einhand oder ohne Multi-Stage. Erfüllt gibt es einen einmaligen Eintrag im Bestiary mit Bonus. | Rebirths 21 bis 41 laufen alle gleich | Bekannter Inhalt mit anderer Lösung | Rebirth 21 | Auswahl je Rebirth, freiwillig → Auto Rebirth lässt es aus | Wer ihn auslässt, darf nichts Nötiges verpassen | mittel | 8 | 80 |
 | **D14 Tägliche Dungeon-Mission** ✗ | Drei Aufgaben je Tag. | – | Kurze Ziele | – | täglich → nein | Login-Zwang, gegen die Grundsätze | mittel | 1 | 40 |
@@ -103,7 +103,7 @@ Quality of Life hat eine eigene Rangliste in [06](06-QUALITY-OF-LIFE.md).
 
 | Idee | Beschreibung | Löst | Warum es Spaß macht | Frei ab | Aufmerksamkeit → Automatik | Nachteil | Aufwand | Note | Punkte |
 |---|---|---|---|---|---|---|---|---|---|
-| **E1 Enchant-Verschmelzung** | Drei gleiche übertragbare Enchantments aus dem Storage werden eines der nächsten Rarity, Celestial zu Eternal kostet zehn. Ein Klick „Alle“. | Divine-Enchantments stapeln sich ohne Zweck | Pech wird zu Fortschritt, ohne Garantie | Rebirth 10 | ein Klick → Auto Verschmelzen ab Rebirth 30 | Eternal wird planbarer, Preise danach festlegen | klein | 9 | 82 |
+| **E1 Enchant-Verschmelzung** | Zwanzig übertragbare Divine aus dem Storage werden ein Celestial, zehn Celestial ein Eternal. Ein Klick „Alle“. | Divine-Enchantments stapeln sich ohne Zweck | Pech wird zu Fortschritt, ohne Garantie | Rebirth 10 | ein Klick → Auto Verschmelzen ab Rebirth 30 | Eternal wird planbarer, Preise danach festlegen | klein | 9 | 82 |
 | **E2 Item Quality schleifen** | Verkaufte Teile gleicher Rarity heben die Rolls des getragenen Teils um bis zu 1 % je Teil, bis 100 % Quality. | Fast jeder Drop wird ungesehen verkauft | Schlechte Funde helfen dem guten Teil | Rebirth 5 | keine, Teil von Auto Sell → von selbst | Weniger Spannung beim perfekten Drop | mittel | 7 | 78 |
 | **E3 Level über der Fundstage** ✗ | Item-Upgrades gehen ab Rebirth 15 über das Rarity-Limit hinaus, Preis in Coins steiler. | Dungeon Coins sind in jedem Lauf am Ende übrig | Lieblingsteil bleibt länger | Rebirth 15 | keine → Auto Level | Nimmt Drops Wert | klein | 6 | 67 |
 | **E4 Loadout-Rollen** | Jedes Loadout bekommt eine Rolle: Push, Farm, Arena, Stones. Das Spiel wählt passend zur Tätigkeit. | Drei Loadouts werden kaum genutzt | Man baut bewusst drei Figuren | Rebirth 10 | einmal einrichten → Wechsel von selbst | Mehrere Teile im Inventar nötig | mittel | 8 | 82 |
@@ -348,7 +348,7 @@ Gewichte: Spaß 20, Nutzen 15, Erweitert Bestehendes 15, Abwechslung 10, Aktiv u
 | D1 Rebirth 20 öffnet die Reforge | 8 | 9 | 10 | 8 | 9 | 8 | 8 | 8 | 8 | 9 | 86.0 |
 | D2 Boss-Mechaniken ab Stage 2.500 | 8 | 7 | 9 | 9 | 7 | 5 | 6 | 7 | 4 | 8 | 73.5 |
 | D3 Auto Arena | 7 | 10 | 10 | 4 | 10 | 9 | 9 | 10 | 9 | 9 | 85.5 |
-| D4 Bestiary: Seelenstufen | 6 | 7 | 10 | 5 | 10 | 8 | 9 | 8 | 9 | 9 | 78.0 |
+| D4 Bestiary: Fährte | 7 | 10 | 10 | 6 | 10 | 9 | 9 | 8 | 10 | 10 | 87.5 |
 | D5 Bestiary: Zonen vollständig | 7 | 7 | 10 | 7 | 10 | 9 | 9 | 10 | 9 | 9 | 84.0 |
 | D6 Rebirth 21 bis 41 mit Meilensteinen | 8 | 8 | 10 | 7 | 9 | 8 | 9 | 8 | 8 | 9 | 84.0 |
 | D7 Endloser Turm ab Stage 5.000 | 6 | 6 | 8 | 5 | 9 | 5 | 8 | 6 | 5 | 8 | 65.5 |
