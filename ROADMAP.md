@@ -25,6 +25,7 @@ Stand 30.12.2026 auf `rune-rework-balancing`. Enthält Spoiler. Funktionsweise i
 - **Optimierungs-Update 30.12.2026:** schnelleres Offline, Performance Mode automatisch, Übersichten für Automation, Zeiten und Offline-Bericht, Eternity und Rebirth geglättet. Alles in `OPTIMIERUNG-BERICHT.md`
 - **Rune-ETA-Update 30.12.2026:** Dropzeit, Kosten, Roll-Statistik, Dao-Restzeit, Eternal Flow in Dao 19. Alles in `DAO19-UND-ETA.md`
 - **Enchantments 30.12.2026:** Celestial und Eternal ab Dungeon Rebirth 5, Auto Enchant 10.000 Rolls je Sekunde
+- **Ancient Awakening 30.12.2026:** Ancient Equipment und Scrap, Eternity Milestones mit Cap 100, 16 neue Tree-Knoten, Rune Overcap, neues Condense, Auto Arena und Auto Enchant All. Alles in `ANCIENT-AWAKENING.md`
 
 ## Zuletzt übernommen
 - **Overkill Mining:** Überschüssiger Mining Damage bringt mehr Tiefe. Schalter `OVERKILL.an` in `logic.js`
@@ -45,12 +46,10 @@ Stand 30.12.2026 auf `rune-rework-balancing`. Enthält Spoiler. Funktionsweise i
 Alte Fassung gegen neue (28.12.2026, unsichtbares Edge): in Mine und Arena überall 60 Bilder je Sekunde ohne Aussetzer, beim schnellen Ziehen alle 28 Felder getroffen, 12 h Offline in 3,2 s. Kein messbarer Unterschied.
 
 ## Offen
-- **Eternity** ab etwa 125 mit einzelnen langen Pausen, ab etwa 180 sehr zäh. Cash steht dort an der Zahlengrenze, siehe Plan in `OPTIMIERUNG-BERICHT.md`
 - **Einfluss der Arena auf die Runen** steht nur im Arena-Menü, ohne Arena dauern die 18 neuen Runen rund 2,5-mal so lange. Hinweis im Runes-Menü prüfen.
 - **Dao 19 ohne Primordial-Rune** dauert noch rund 73 min.
-- Was Rebirth 20 freischaltet, ist offen. Im Spiel steht dort nur ein Platzhalter.
-- Condense nimmt die Kopien der neuen Runen mit. Prüfen, ob das so bleiben soll.
-- Private Spielseite mit dem Late-Game-Update und dem Optimierungs-Update aktualisieren.
+- **Pixel-Art für Ancient Equipment:** bisher die Divine-Grafiken mit eigenem Rahmen und Farbton, Code-Stellen in `ANCIENT-AWAKENING.md`
+- Private Spielseite auf SV 7 bringen, inklusive ihrer eigenen Prüfung der Spielstände (`ANCIENT-AWAKENING.md`, Abschnitt Save-Schema).
 - Endgültige Icons für neue Runen, Eternity, Dao Tree und Harmony River (`src/spaet-ui.js`).
 - Cloud-Konflikte auf zwei echten Geräten und Gesamtzeiten A5–A7 nach Auto Buy prüfen.
 - **Tempo bis Ascension 5** ist auf rund 5 h gestreckt. Spielgefühl und einzelne Pausen von bis zu 30 Minuten zwischen großen Fortschritten mit echtem Spielen prüfen
@@ -60,4 +59,13 @@ Alte Fassung gegen neue (28.12.2026, unsichtbares Edge): in Mine und Arena über
 - **Nicht geprüft:** echtes iPad und Handy, echtes Durchspielen
 
 ## Ideen für später
-- Dungeon Rebirth bleibt auf 41 begrenzt. Ascension 9 ist offen.
+- Dungeon Rebirth bleibt auf 41 begrenzt.
+
+## Geplant, noch NICHT implementiert
+Nur Planung des Nutzers vom 30.12.2026. Ohne eigenen Auftrag nichts davon einbauen, auch keine Platzhalter, Boni oder Währungen.
+1. **Mining Reforged:** Erzschmelze für überschüssige Mining Credits, neue Schichten und Erze, größerer Ore Index, Ore Bulk, Erzvarianten mit Sammelboni (Normal bis Perfect), seltene Geoden mit Runen aus Ascension 7.
+2. **Anomalies:** Unique Runes (je eine Kopie, eigene Slots, unabhängig von Rune Luck), Reinforced Enchantments aus doppelten Celestial und Eternal, Dao 20 bis 25 als kleine Aufgaben, Strömungen im Harmony River.
+3. **Ascension 9, Begleiter:** Eggs von Gegnern, ausgebrütet durch Kills, Begleiter-XP. Spätere Boni auf Multi-Kill, Multi-Hit, Multi-Stage, Ancient Drops und Scrap müssen dann möglich sein.
+4. **Ascension 10, sieben Siegel:** vier davon Pflicht, danach ein neuer Reset-Layer.
+
+**Verworfen:** Pack-Meisterschaft, Rune Memory, Erzadern, Begleiter über das Bestiary, endlose Rebirths, Rarity über Eternal, Equipment-Sets, garantierte Ancient Drops, Weapon Pity, Rune Pity, künstliche Zeitbegrenzungen, neunter Button.

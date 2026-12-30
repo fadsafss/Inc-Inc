@@ -466,10 +466,11 @@ const boniListe=(l,n,name)=>`<ul class="rboni">${l.map(b=>`<li class="c${BONUSFA
 const rollenBudget=(geld,preis,bulk=1)=>`<div class="rkosten">Öffnbar <b>${kurz(Math.floor(Math.floor(geld/preis)*bulk))}</b></div>`;
 /* Alle Angaben zu einer Rune. Chancen stehen immer da, Namen und Buffs erst nach der Entdeckung. */
 function runeDaten(id){const q=etaHaupt(s,id),e=eta(q),r=runeDef(id),kennt=!!s.disc[id],n=s.runes[id]||0,cap=runeCap(s,id),fest=id==='secret',weg=r.ex&&r.ex.weg,z=(a,b)=>`<div><dt>${a}</dt><dd>${b}</dd></div>`;
- return '<dl>'+(weg?z('Fundort',weg):z('Aktuelle Chance',`1 / ${mal(Math.max(1,fest?r.x:r.x/E.luck))}`))+etaZeilen(q,e)+'</dl>'
-  +(kennt?boniListe(runeBoni(s,id).map((b,i)=>({k:b.k,t:'×'+mal(b.f),cap:capMal(s,r,r.b[i].cap),voll:b.voll})),n,k=>KEYTXT[k]):'<p class="rboni zu">???</p>')+(kennt&&s.asc>=FUSION.ab&&!r.all?vFusion(id):'');}
+ return '<dl>'+(weg?z('Fundort',weg):z('Aktuelle Chance',`1 / ${mal(Math.max(1,fest?r.x:r.x/E.luck))}`))+etaZeilen(q,e)
+  +(kennt&&ocStaerke(s)&&!r.all&&!fest?z('Kopien',kurz(n))+z('Cap',`${kurz(Math.min(n,cap))} / ${kurz(cap)}`)+z('Overcap','+'+komma((100*(overcap(s,r)-1)).toFixed(2))+' %'):'')+'</dl>'
+  +(kennt?boniListe(runeBoni(s,id).map((b,i)=>({k:b.k,t:(b.basis?`<i>×${mal(b.basis)} →</i> `:'')+'×'+mal(b.f),cap:capMal(s,r,r.b[i].cap),voll:b.voll})),n,k=>KEYTXT[k]):'<p class="rboni zu">???</p>')+(kennt&&s.asc>=FUSION.ab&&!r.all?vFusion(id):'');}
 function vFusion(id){const l=s.fusion[id]||0,voll=l>=fusMax(s);
- return`<div class="fusion"><button class="gross pp" data-a="fusion" data-v="${id}"${fusGeht(s,id)?'':' disabled'}>${sym('fuse','mini')}${voll?'Fusion MAX':`Fusion ${l+1}: +${mal(fusGewinn(s,id))} Singularity`}</button>${voll?'':`<p class="hin">${kurz(fusUeber(s,id))} / ${kurz(fusKosten(s,id))} Kopien über dem Cap. Buff danach +${Math.round(FUSION.per*(l+1)*100)} %</p>`}</div>`;}
+ return`<div class="fusion"><button class="gross pp" data-a="fusion" data-v="${id}"${fusGeht(s,id)?'':' disabled'}>${sym('fuse','mini')}${voll?'Fusion MAX':`Fusion ${l+1}: +${mal(fusGewinn(s,id))} Singularity`}</button>${voll?'':`<p class="hin">${kurz(fusUeber(s,id))} / ${kurz(fusKosten(s,id))} Kopien über dem Cap. Buff danach +${Math.round(fusPer(s)*(l+1)*100)} %</p>`}</div>`;}
 function vRunen(){if(!s.pools.includes(sicht))sicht=s.pools[0];const p=POOLS[sicht];
  const ids=p.runes.filter(r=>!(r.ex.asc>s.asc)).map(r=>r.id);ids.push('secret');
  const da=ids.filter(id=>s.disc[id]);if(!ids.includes(gewaehlt[sicht]))gewaehlt[sicht]=da.filter(id=>id!=='secret').pop()||ids[0];
@@ -481,8 +482,10 @@ function vRunen(){if(!s.pools.includes(sicht))sicht=s.pools[0];const p=POOLS[sic
  return h+`</div></div><div class="rdetail r${rar(id)}${kennt?'':' zu'}">${kennt?gem(id):sym('frage','gem')}<h3>${kennt?runeDef(id).n:'???'}</h3>${runeDaten(id)}</div><button class="violett rstop" data-a="tab" data-v="x">Rollen stoppen</button></div>`;}
 /* Prestige Tree: Mittelpunkte im Fenster (1100 x 700), f… aus design/tree-layout.json, g/h/k = Ascension 1/2/3 darunter.
    Die Fläche wächst mit dem untersten sichtbaren Knoten, neue Reihen brauchen nur einen Eintrag hier. */
-const ORT={"f1":[551,32],"f2":[262,118],"f3":[840,118],"f4":[262,204],"f5":[840,204],"f7":[105,290],"f6":[420,290],"f8":[840,290],"f12":[105,376],"f16":[315,376],"f10":[525,376],"f11":[735,376],"f9":[945,376],"f13":[525,462],"f14":[945,462],g1:[945,634],g2:[735,720],g3:[945,720],g4:[315,462],h1:[945,806],h2:[735,806],h3:[525,806],k1:[945,892],h4:[735,892],k2:[315,548],"f15":[945,548]};
-const BAUMBILD={f1:'spross',f2:'f2',f3:'wind',f4:'super',f5:'klee',f6:'menu-Mine',f7:'f7',f8:'pack1',f9:'steine',f10:'krone',f11:'blitz',f12:'f12',f13:'balken',f14:'fortune',f15:'zwei',f16:'minepower',f17:'schloss',g1:'pack2',g2:'evolved',g3:'evo',g4:'rich',h1:'h1',h2:'h2',h3:'steine',k1:'k1',k2:'k2',h4:'h4'};
+const ORT={"f1":[551,32],"f2":[262,118],"f3":[840,118],"f4":[262,204],"f5":[840,204],"f7":[105,290],"f6":[420,290],"f8":[840,290],"f12":[105,376],"f16":[315,376],"f10":[525,376],"f11":[735,376],"f9":[945,376],"f13":[525,462],"f14":[945,462],g1:[945,634],g2:[735,720],g3:[945,720],g4:[315,462],h1:[945,806],h2:[735,806],h3:[525,806],k1:[945,892],h4:[735,892],k2:[315,548],
+ /* Erweiterung ab Eternity 20 */
+ u1:[105,892],u2:[105,978],u3:[105,1064],u4:[105,1150],q1:[525,892],q2:[315,978],q3:[525,978],q4:[315,1064],q5:[525,1064],v1:[735,978],v2:[735,1064],v3:[735,1150],w1:[945,978],w2:[945,1064],w3:[945,1150],w4:[945,1236],"f15":[945,548]};
+const BAUMBILD={f1:'spross',f2:'f2',f3:'wind',f4:'super',f5:'klee',f6:'menu-Mine',f7:'f7',f8:'pack1',f9:'steine',f10:'krone',f11:'blitz',f12:'f12',f13:'balken',f14:'fortune',f15:'zwei',f16:'minepower',f17:'schloss',g1:'pack2',g2:'evolved',g3:'evo',g4:'rich',h1:'h1',h2:'h2',h3:'steine',k1:'k1',k2:'k2',h4:'h4',q1:'steine',q2:'dust',q3:'steine',q4:'fuse',q5:'maxed',u1:'credit',u2:'minepower',u3:'klee',u4:'power',v1:'balken',v2:'trans',v3:'ewig',w1:'menu-Achievements',w2:'ench',w3:'cash',w4:'automation'};
 function ast(p,n,cls){const[x,y]=ORT[p],[a,b]=ORT[n],oben=y+29,ziel=b-31,m=(oben+ziel)/2-2;return`<g class="ast ${cls}"><path d="${x===a?`M${x} ${oben}V${ziel-6}`:`M${x} ${oben}V${m}H${a}V${ziel-6}`}"/><path class="sp" d="M${a-7} ${ziel-8}H${a+7}L${a} ${ziel}Z"/></g>`;}
 let baumZoom=1,baumNeu=true;
 function vWinter(){const nodes=TREE.filter(n=>treeDa(s,n)),height=Math.max(...nodes.map(n=>ORT[n.id][1]))+34;
@@ -602,13 +605,14 @@ ${backups.length?`<h3>${sym('save','mini')}Automatische Backups</h3><div class="
 ${DEV?`<h3>${sym('uhr','mini')}Testmodus</h3><div class="wahl"><button data-a="dev">${DEV.an?'Testmenü öffnen':'Testmodus öffnen'}</button></div>`:''}
 <h3>${sym('keys','mini')}Tasten</h3><p class="hin">1 bis ${STATS.length-1} Buttons, ${tasten}, Pfeile und Enter wählen, Esc schließt</p>`;}
 const VIEW={yin:yyView,steine:vSteine,runen:vRunen,winter:vWinter,grube:vGrube,asc:vAsc,dungeon:vDungeon,funde:vFunde,opt:vOpt};
-function vMitte(){return tab||!U.runes(s)?'':`<div class="mitte">${s.pools.map(p=>`<div class="p${p}">${packBild(p)}<p>${POOLS[p].name}</p></div>`).join('')}</div>`;}
+function vMitte(){return tab||!U.runes(s)?'':`<div class="mitte${s.pools.length>3?' viel':''}">${s.pools.map(p=>`<div class="p${p}">${packBild(p)}<p>${POOLS[p].name}</p></div>`).join('')}</div>`;}
 /* Nächstes Ziel: der Reihe nach Runes, Prestige, dann der billigste Kauf im Tree */
 function ziel(){if(!U.runes(s))return s.max[1]<1?['Multiplier',s.st[0],STATS[1].kosten,'Cash']:['???',s.st[2],CFG.runeAt,'Rebirth'];if(!U.winter(s))return['???',s.st[0],CFG.winterAt,'Cash'];
  let b=null;for(const n of TREE){const l=s.tree[n.id]||0;if(l>=(n.max||1)||!treeOffen(s,n))continue;const c=lvCost(n,l);if(!b||c<b[2])b=[n.n,s.frost+frostGain(s),c,'PP'];}
- if(!b&&ASC[s.asc]){const f=ascFordert(s),x=f.find(x=>!x.ok)||f[0];b=['Ascension '+(s.asc+1),x.hat,x.soll,x.k];}return b;}
+ if(!b&&ASC[s.asc]){const f=ascFordert(s),x=f.find(x=>!x.ok)||f[0];b=['Ascension '+(s.asc+1),x.hat,x.soll,x.k];}
+ if(s.asc>=ETERNITY.ab&&(!b||b[1]<b[2]/1e6))b=spaetZiel()||b;return b;}
 function vZiel(){const z=ziel();if(!z)return'';const frei=z[3]==='PP'&&s.frost>=z[2];return`<div class="ziel${frei?' frei':''}"><h3>Nächstes Ziel</h3><b>${z[0]}</b>${bar('ziel')}<p>${frei?`${kurz(z[2])} PP · Kaufbar`:`${kurz(Math.floor(z[1]))} / ${kurz(z[2])} ${z[3]}`}</p></div>`;}
-function vRolle(){return`<div class="rolle${s.pools.length>2?' zwei drei':s.pools.length>1?' zwei':''}">${tab?`<div class="steine">${s.pools.map(p=>`<div class="p${p}">${packBild(p,flash>Date.now()?'neu':'')}<b>${POOLS[p].name}</b></div>`).join('')}</div>`:''}${bar('roll')}<p>${!rollt()?'Pausiert':s.pools.every(p=>packWartet(s,p))?'Wartet auf '+[...new Set(s.pools.map(packWaehrung))].join(', '):`${mal(E.rps)} Runen/s`}</p></div>`;}
+function vRolle(){return`<div class="rolle${s.pools.length>3?' zwei drei vier':s.pools.length>2?' zwei drei':s.pools.length>1?' zwei':''}">${tab?`<div class="steine">${s.pools.map(p=>`<div class="p${p}">${packBild(p,flash>Date.now()?'neu':'')}<b>${POOLS[p].name}</b></div>`).join('')}</div>`:''}${bar('roll')}<p>${!rollt()?'Pausiert':s.pools.every(p=>packWartet(s,p))?'Wartet auf '+[...new Set(s.pools.map(packWaehrung))].join(', '):`${mal(E.rps)} Runen/s`}</p></div>`;}
 function vDrops(){if(!U.runes(s))return vZiel();return vZiel()+vRolle()+`<div class="drops"><h3>Letzte Drops</h3><ul id="feed">${feed.slice(0,4).map(f=>`<li class="r${rar(f.id)}">${gem(f.id)}<b>${runeDef(f.id).n}</b><small>${f.t}</small></li>`).join('')}</ul></div>`;}
 /* Läuft bei jedem Bild: Zahlen oben und alle Leisten. Die Liste der Elemente gilt, bis jemand domNeu() meldet:
    put() und wandBild() tun das selbst, wer sonst data-num oder data-bar einfügt, muss es auch. */
@@ -741,7 +745,7 @@ const ACT={yy:yyClick,
  sendStand:wechselLink,cloudCheck(){cloudPruefen('laden');},
  cloudWrite(){if(cloudAktiv)cloudSchreiben(cloudVersion,true);else cloudPruefen('hoch');},
  cloudOff(){syncAus('Aus');},
- ...DGACT,...AUSBAUACT,...SPAETACT,...UEBERACT,msicht(d){msicht=d.v;$('#inhalt').scrollTop=0;},
+ ...DGACT,...AUSBAUACT,...SPAETACT,...UEBERACT,...ANCACT,msicht(d){msicht=d.v;$('#inhalt').scrollTop=0;},
  asPage(d){ascPage=d.v;$('#inhalt').scrollTop=0;},
  
  zoom(d){baumZoom=d.v==='0'?1:Math.max(.64,Math.min(1.953125,baumZoom*(d.v==='+'?1.25:.8)));if(Math.abs(baumZoom-1)<.01)baumZoom=1;baumNeu=true;},

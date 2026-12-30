@@ -3,7 +3,11 @@
 /* ---- Automation: ein Schalter je freigeschalteter Automatik ----
    da: freigeschaltet, an: läuft, a und v: dieselbe Aktion wie im jeweiligen Menü, damit alle Abfragen dort weiter gelten. z: Zusatz statt An */
 let verkMerk=null,fautoMerk=.25; // zuletzt benutzte Auswahl, damit Aus und wieder An nichts vergisst
-const AUTOLISTE=()=>{const g=s.dg,y=s.yy,dg=U.dungeon(s),yy=s.asc>=YIN.ab;return[
+const AUTOLISTE=()=>{const g=s.dg,y=s.yy,dg=U.dungeon(s),yy=s.asc>=YIN.ab,k=s.komfort;return[
+ {gr:ETERNITY.n,n:'Auto Fill',b:'balken',da:ewM(s,'fill'),an:k.fill,a:'ko',v:'fill'},
+ {gr:ETERNITY.n,n:'Auto Eternity',b:'ewig',da:ewM(s,'auto'),an:k.ewig,a:'ko',v:'ewig',z:'Ab +'+k.min},
+ {gr:ETERNITY.n,n:'Auto Fuse All',b:'fuse',da:ewM(s,'fuse'),an:k.fuse,a:'ko',v:'fuse'},
+ {gr:ETERNITY.n,n:'Auto Condense',b:'dust',da:ewM(s,'cond'),an:k.cond,a:'ko',v:'cond',z:`Ab +${k.cmin} %`},
  {gr:'Mine',n:'Auto Drill',b:'bohrer',da:s.mine.up.drill>0,an:!s.autoAus.drill,a:'autoD'},
  {gr:'Mine',n:'Ore-Index-Ziele',b:'index',da:mi(s,'midx'),an:s.mineAuto.idx,a:'mIdx'},
  {gr:'Mine',n:'Erz farmen',b:'orex',da:mi(s,'mfarm')&&!!s.mineAuto.ziel,an:1,a:'mFarm',v:s.mineAuto.ziel,z:s.mineAuto.ziel&&indexName(s.mineAuto.ziel)},
@@ -15,6 +19,8 @@ const AUTOLISTE=()=>{const g=s.dg,y=s.yy,dg=U.dungeon(s),yy=s.asc>=YIN.ab;return
  {gr:'Dungeon',n:'Auto Upgrade',b:'power',da:dg&&s.asc>=DAUTO.ab,an:g.au.an,a:'auAn',v:g.au.an?'':'1'},
  {gr:'Dungeon',n:'Auto Level',b:'evo',da:dg&&s.asc>=DAUTO.ab,an:g.al.an,a:'alAn',v:g.al.an?'':'1'},
  {gr:'Dungeon',n:'Auto Enchant',b:'fuse',da:s.asc>=6&&g.ea.an,an:1,a:'eAuto'},
+ {gr:'Dungeon',n:'Auto Enchant All',b:'ench',da:eaaDa(s),an:g.eaa.an,a:'eaaAn',v:g.eaa.an?'':'1'},
+ {gr:'Dungeon',n:'Auto Arena',b:'menu-Achievements',da:aaDa(s),an:g.aa.an,a:'aaAn',v:g.aa.an?'':'1',z:g.aa.takt+' min'},
  {gr:'Dungeon',n:'Auto Dungeon Rebirth',b:'rebirth',da:dg&&autoRbFrei(g),an:g.autoRb,a:'dgAutoRb',v:g.autoRb?'':'1'},
  ...['Produktion','Empowerment','Runen-Upgrades'].map((n,i)=>({gr:'Yin & Yang',n,b:['balken','power','blitz'][i],da:yy&&y.rang>=YIN.voll,an:yy&&y.auto[i],a:'yy',v:'auto:'+i})),
  {gr:'Yin & Yang',n:'Pack wechseln',b:'wind',da:yy&&!!dtBoni(y).auto.pack,an:yy&&y.wechsel,a:'yy',v:'wechsel'},
@@ -26,7 +32,7 @@ function vAutos(){
  return `<section class="autos"><div class="fuseTitle"><h3>${sym('automation','mini')}Automation</h3><span>${alle.filter(x=>x).length} / ${alle.length} an</span>${ids.length?'<button class="klein" data-a="autoAlle" data-v="1">Alle an</button><button class="klein" data-a="autoAlle" data-v="">Alle aus</button>':''}</div>
  ${regel(s).autos&&alle.length?'<p class="muted">Während der Challenge pausiert</p>':''}
  <div class="autoList">${ids.map(id=>autoKachel({a:'autoU',v:id,an:autoAn(s,id),b:BAUMBILD[id],n:TREE.find(n=>n.id===id).n})).join('')}</div>${alle.length?'':'<p class="muted">Noch keine Automation gekauft.</p>'}
- ${[...new Set(l.map(x=>x.gr))].map(gr=>`<h3>${gr}</h3><div class="autoList">${l.filter(x=>x.gr===gr).map(autoKachel).join('')}</div>`).join('')}</section>`;
+ ${[...new Set(l.map(x=>x.gr))].map(gr=>`<h3>${gr}</h3><div class="autoList">${l.filter(x=>x.gr===gr).map(autoKachel).join('')}</div>${gr===ETERNITY.n?`${ewM(s,'auto')?koWahl('Auto Eternity mindestens','min',EWMIN,x=>'+'+x):''}`:''}`).join('')}${vReserven()}</section>`;
 }
 const UEBERACT={
  autoD(){if(s.autoAus.drill)delete s.autoAus.drill;else s.autoAus.drill=1;E=compute(s);},
@@ -40,18 +46,19 @@ function vZeiten(){const z=s.zeit,alt=z.ab>0,akt=Math.max(0,s.t-z.ab-z.off),g=s.
  const asc=[];for(let i=1;i<=s.asc;i++)asc.push([`Ascension ${i}`,z.asc[i]?dur(z.asc[i]):zUnb]);
  return`<div class="lateCols"><section class="pane"><h3>${sym('uhr','mini')}Spielzeit</h3>${li([['Gesamt',dur(s.t)],['Aktiv',dur(akt)],['Offline',dur(z.off)],...alt?[['Davor, ohne Aufteilung',dur(z.ab)]]:[]])}</section>
  ${U.asc(s)?`<section class="pane"><h3>${sym('krone','mini')}Ascension</h3>${li([['Aktuell',dur(s.ascT)],...asc])}</section>`:''}
- ${g.rb||z.rbN?`<section class="pane"><h3>${sym('rebirth','mini')}Dungeon Rebirth</h3>${li([['Aktuell',z.rbAb===null?zUnb:dur(s.t-z.rbAb)],['Letzter',z.rbN?dur(z.rbLetzt):zUnb],['Schnellster',z.rbN?dur(z.rbMin):zUnb],['Durchschnitt',z.rbN?dur(z.rbSum/z.rbN):zUnb],['Erfasst',`${z.rbN} von ${Math.max(g.rb,z.rbN)}`]])}</section>`:''}${vRolls(li)}</div>`;}
+ ${g.rb||z.rbN?`<section class="pane"><h3>${sym('rebirth','mini')}Dungeon Rebirth</h3>${li([['Aktuell',z.rbAb===null?zUnb:dur(s.t-z.rbAb)],['Letzter',z.rbN?dur(z.rbLetzt):zUnb],['Schnellster',z.rbN?dur(z.rbMin):zUnb],['Durchschnitt',z.rbN?dur(z.rbSum/z.rbN):zUnb],['Erfasst',`${z.rbN} von ${Math.max(g.rb,z.rbN)}`]])}</section>`:''}${ancDa(g)?vAncZahlen(li):''}${vRolls(li)}</div>`;}
+const vAncZahlen=li=>{const a=s.dg.ancS;return`<section class="pane"><h3>${sym('brust_2','mini')}Ancient Equipment</h3>${li([['Ancient Drops',kurz(a.n)],...Object.keys(DTYP).filter(t=>a.je[t]).map(t=>[DTYP[t].n,kurz(a.je[t])]),['Meiste Slots',a.slot||'–'],['Höchstes Level',a.lv||'–'],['Rerolls',kurz(a.re)],['Scrap erhalten',kurz(Math.floor(a.scrap))],['Scrap ausgegeben',kurz(a.aus)],['Verschrottete Items',kurz(a.weg)]])}</section>`;};
 
 /* ---- Bericht nach einer Abwesenheit ----
    ABW: [Name, sichtbar, Bestand, insgesamt verdient]. Verdient zählt das Spiel selbst mit, ausgegeben ist die Differenz zum Bestand.
    Ohne Lebenszeit-Zähler (Cash, Yin, Yang) zeigt der Bericht nur vorher und nachher. */
 const ABW=[
  ['Cash',()=>true,s=>s.st[0]],['Prestige Points',s=>U.winter(s),s=>s.frost,s=>s.frostTot],['Rune Dust',s=>s.life.dust>0,s=>s.dust,s=>s.life.dust],
- ['Mining Credits',s=>U.mine(s),s=>s.credits,s=>s.life.credits],['Dungeon Coins',s=>U.dungeon(s),s=>s.dg.coins,s=>s.dg.life.coins],['Gems',s=>U.dungeon(s),s=>s.dg.gems,s=>s.dg.life.gems],
+ ['Mining Credits',s=>U.mine(s),s=>s.credits,s=>s.life.credits],['Dungeon Coins',s=>U.dungeon(s),s=>s.dg.coins,s=>s.dg.life.coins],['Gems',s=>U.dungeon(s),s=>s.dg.gems,s=>s.dg.life.gems],['Scrap',s=>ancDa(s.dg),s=>s.dg.scrap,s=>s.dg.ancS.scrap],
  ['Enchant Stones',s=>s.asc>=6,s=>s.dg.tok,s=>s.dg.tokG],['Yin',s=>s.asc>=YIN.ab,s=>s.yy.geld[0]],['Yang',s=>s.asc>=YIN.ab,s=>s.yy.geld[1]]];
 /* Fortschritt: [Name, Wert, Art] mit Art 'zu' = vorher → nachher, 'plus' = Zuwachs */
 const ABWF=[
- ['Runen gerollt',s=>s.rolls,'plus'],['Tiefe der Mine',s=>s.life.depth,'zu'],['Dungeon-Siege',s=>s.dg.life.kills,'plus'],['Höchste Stage',s=>dgRek(s.dg),'zu'],['Dungeon Rebirth',s=>s.dg.rb,'zu'],
+ ['Runen gerollt',s=>s.rolls,'plus'],['Tiefe der Mine',s=>s.life.depth,'zu'],['Dungeon-Siege',s=>s.dg.life.kills,'plus'],['Höchste Stage',s=>dgRek(s.dg),'zu'],['Dungeon Rebirth',s=>s.dg.rb,'zu'],['Ancient Drops',s=>s.dg.ancS.n,'plus'],[ETERNITY.n,s=>s.ewig,'zu'],
  ['Chests gefunden',s=>s.dg.life.chests,'plus'],['Permanente Chest-Funde',s=>PERM.reduce((a,p)=>a+permZahl(s.dg,p.id),0),'plus'],['Dao',s=>s.asc>=YIN.ab?s.yy.rang:0,'zu'],['Volle '+HARMONY.name+'s',s=>s.asc>=YIN.ab&&s.yy.rang>=HARMONY.ab?flussBoni(s.yy).n:0,'plus']];
 const abwStand=()=>({w:ABW.map(x=>[x[2](s),x[3]?x[3](s):0]),f:ABWF.map(x=>x[1](s)),disc:{...s.disc},runes:{...s.runes}});
 const ganz=x=>x<1e6?x.toLocaleString('de-DE'):kurz(x);

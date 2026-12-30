@@ -97,11 +97,11 @@ function yyFluss(){const y=s.yy,v=flussBoni(y),L=HARMONY.becken;let w=beckenWahl
 
 /* ---- Eternity (unter den Buttons) ---- */
 const ewBild=k=>typeof k==='number'?STATBILD(k):k;
-function vEwig(){if(s.asc<ETERNITY.ab)return'';const n=s.ewig,m=ewMenge(s),ende=n>=ewGrenze(),best=ewBezahlbar(s);
- return`<section class="ewig c7"><div class="ewkopf">${sym('ewig')}<div><h3>${ETERNITY.n} <b>${kurz(n)}</b></h3><p>Gewinn der 7 Werte ×${mal(ewFaktor(n))}${ende?'':` <span>→ ×${mal(ewFaktor(n+Math.max(1,m)))}</span>`}</p></div>
+function vEwig(){if(s.asc<ETERNITY.ab)return'';const n=s.ewig,m=ewMenge(s),ende=ewVoll(s),best=ewBezahlbar(s);
+ return`<section class="ewig c7"><div class="ewkopf">${sym('ewig')}<div><h3>${ETERNITY.n} <b>${kurz(n)}</b>${n===ETERNITY.cap?' <em class="ewmax">MAX</em>':''}</h3><p>Gewinn der 7 Werte ×${mal(ewFaktor(n))}${ende?'':` <span>→ ×${mal(ewFaktor(n+Math.max(1,m)))}</span>`}</p></div>
  <button class="gross" data-a="ewig"${m?'':' disabled'}>${ende?'MAX':`+${kurz(Math.max(1,m))} ${ETERNITY.n}`}</button></div>
  <div class="ewliste">${ETERNITY.werte.map((w,i)=>{const p=ewPreis(w,n),ok=ewHat(s,w.k)>=p*(1-1e-9);return`<div class="${ok?'ok':''}">${sym(ewBild(w.k),'mini')}<span>${ewName(w.k)}</span><b>${kurz(ewHat(s,w.k))} / ${ende?'–':kurz(p)}</b>${w.weg===true?'':`<small>${w.weg?'nur Preis':'bleibt'}</small>`}${bar('ew:'+i)}</div>`;}).join('')}</div>
- <p class="ewbulk"><b>${ETERNITY.werte.filter(w=>ewHat(s,w.k)>=ewPreis(w,n)*(1-1e-9)).length} / ${ETERNITY.werte.length} erfüllt</b> · ${ende?'Höchste Stufe, die das Spiel derzeit genau rechnen kann.':n<ETERNITY.bulkAb?`Bulk ab ${ETERNITY.bulkAb} ${ETERNITY.n}`:`Bezahlbar ${kurz(best)}, Bulk gibt ${kurz(m)}`}</p></section>`;}
+ <p class="ewbulk"><b>${ETERNITY.werte.filter(w=>ewHat(s,w.k)>=ewPreis(w,n)*(1-1e-9)).length} / ${ETERNITY.werte.length} erfüllt</b> · ${ende?`${ETERNITY.n} MAX${n>ETERNITY.cap?`, ${kurz(n)} / ${ETERNITY.cap} bleibt erhalten`:''}`:n<ETERNITY.bulkAb?`Bulk ab ${ETERNITY.bulkAb} ${ETERNITY.n}`:`Bezahlbar ${kurz(best)}, Bulk gibt ${kurz(m)}`}</p>${vEwMeil()}</section>`;}
 const SPAETACT={
  dao(d,el){if(zeiger==='touch'&&(!tippAn||tippAn.el!==el||!tippAn.touch)){tippZeig(el,true);return;}if(dtKauf(s,d.v))toast(`${DAOTI[d.v].n} gekauft`);},
  ewig(){const m=ewKauf(s);if(m)toast(`+${kurz(m)} ${ETERNITY.n}: alle Werte davor ×${mal(ewFaktor(s.ewig))}`);},

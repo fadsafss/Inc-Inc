@@ -14,7 +14,9 @@ Das Spiel läuft bereits. Lies diese Übergabe, dann CLAUDE.md, AGENTS.md und di
 
 **Neu am 30.12.2026, Enchantments:** Auto Enchant mit 10.000 Rolls je Sekunde, zwei neue Rarities ab Dungeon Rebirth 5. Das Balancing wurde dafür auf Wunsch nicht angepasst und nicht neu gemessen.
 
-**Als Nächstes:** das Spielgefühl ab Dao 15 mit echtem Spielen bewerten, Eternity ab 125 beobachten, die private Spielseite aktualisieren.
+**Neu am 30.12.2026, Ancient Awakening (SV 7):** Ancient Equipment und Scrap ab Dungeon Rebirth 20, Eternity Milestones mit Cap 100, Tree-Erweiterung, Rune Overcap, neues Condense. Alles mit Messwerten, Schema und Code-Stellen: [ANCIENT-AWAKENING.md](ANCIENT-AWAKENING.md). Die folgenden Updates sind nur geplant und stehen in [ROADMAP.md](ROADMAP.md).
+
+**Als Nächstes:** das Spielgefühl ab Dao 15 und ab Rebirth 20 mit echtem Spielen bewerten, die private Spielseite aktualisieren.
 
 | Zweck | Stand beim letzten Spielupdate |
 |---|---|
@@ -28,7 +30,7 @@ Die beiden Commits markieren den Spielcode. Spätere Doku-Commits sind normal. I
 ## Was bereits funktioniert
 
 - **Hauptspiel** mit Buttons, Cash, Multiplier, Rebirth, Super Rebirth, Evolution, Prestige Tree, Transcendence, Challenges und Singularity. Cash und freigeschaltete Automationen laufen auch beim Runenrollen. Stats aufschlüsselbar, maximierte Upgrades ausblendbar.
-- **Runen** mit sichtbaren Kosten, Chancen, mehreren Boni, gesamten und wirksamen Kopien. Überschuss liefert Rune Dust. Condense ist ein bewusster Reset für permanente, stufenweise Boni. Gewöhnliches Rollen, Condense und Dao sind verschiedene Vorgänge. Beim Balancing lieber Anforderungen anheben als bestehende Upgrades entwerten. Große Zahlen sind gewollt. All Stats sparsam einsetzen.
+- **Runen** mit sichtbaren Kosten, Chancen, mehreren Boni, gesamten und wirksamen Kopien. Überschuss liefert Rune Dust. Condense gibt permanente, stufenweise Boni und nimmt nur Dust und Kopien über dem Cap. Gewöhnliches Rollen, Condense und Dao sind verschiedene Vorgänge. Beim Balancing lieber Anforderungen anheben als bestehende Upgrades entwerten. Große Zahlen sind gewollt. All Stats sparsam einsetzen.
 - **Mine** mit Erzchancen, Mining Credits, Ore Index, Overkill, Tiefenwahl, gezieltem Farmen und Meilensteinen. A4 erweitert die Mine, A5 öffnet den Dungeon.
 - **Dungeon** mit Gegnerwellen, jedem zehnten Abschnitt als Boss, Farm-Modus, Arena, Bestiary, Equipment, Loadouts, fünf Chest-Typen und eigenen Dungeon-Runen. Multi-Stage bei One-Hits bleibt begrenzt. Keine kumulierten Belohnungen für übersprungene Stages. Beim Ändern den höchsten tatsächlich belohnten Abschnitt prüfen.
 - **Equipment** mit acht Slots einschließlich Hose, Einhand plus Schild oder Zweihänder, gestaffelten Haupt- und Nebenwerten, Item-Level, Qualität und Score. Multi-Hit spätestens ab Stage 50, Multi-Kill ab 100, Chest Pity, ausdrücklich kein Weapon Pity. Auto Equip und Auto Sell sind Meilensteinfunktionen. Farm-Modus ab 100 Kills, Fortschritt ab 500. Besonders bei Stage 700 volle Inventare und geschützte Items testen. Verkaufsertrag über eine Farmminute mit Gegner-Coins vergleichen, grob 20–50 % zusätzlich für alle Drops zusammen.
@@ -44,7 +46,7 @@ Die beiden Commits markieren den Spielcode. Spätere Doku-Commits sind normal. I
 
 - A6 beginnt den neuen Lauf wieder bei Stage 1. Die genaue Reset-Grenze steht in DG_LAUF und dgAscReset in src/ausbau.js. Niemals einen Reset beim Laden nachholen. Bereits erreichte Stages, Equipment und Rebirths alter Saves schützen.
 - Auto Level berücksichtigt getragene Items bis 25 Stages Rückstand und nutzt 10/25/50/100 % neuer Coins gemäß Auswahl. Coin-Upgrades erhalten ×1,25 bei Level 10 und 20. Der Coin Multiplier erhält seinen Bonus alle zehn Level genau einmal.
-- Spielstand SV 6. Alte Stände und F8 erhalten. Neue Felder in Initialisierung und Ladeprüfung ergänzen. Nach externen Dungeon-Änderungen dgNeu() aufrufen. Testmodus vom normalen Speicher und von der Cloud getrennt halten.
+- Spielstand SV 7. Alte Stände und F8 erhalten. Neue Felder in Initialisierung und Ladeprüfung ergänzen. Nach externen Dungeon-Änderungen dgNeu() aufrufen. Testmodus vom normalen Speicher und von der Cloud getrennt halten.
 
 ## Yin & Yang nach dem letzten Update
 
@@ -75,14 +77,14 @@ Der einzelne Schritt 15 → 16 lag zuletzt bei 62,1 min Median, zuvor 93,6 min. 
 2. **Gesamtbalance** – A5 → A6 etwa 2–3 h, von Stage 250 bis 1.000 nach A6 rund 3 h reiner Dungeon, A6 → A7 bislang 3,5–4 h. Dao 20 hatte früher etwa 7 h als Orientierung. Den neuen schnelleren Wert erst besprechen. A1–A5 dauert seit dem 29.12.2026 im aktiven Profil rund 5 h (Wunsch des Nutzers), Messwerte in RUNE-BALANCING.md.
 3. **Dungeon** – Tempo ab Rebirth 1 neu messen, alte hochstufige Saves unter den steileren Gegner-HP prüfen, Auto Sell mit voller Tasche und geschützten Gegenständen beobachten. Zeit bis Divine Enchantment ursprünglich etwa 10–20 h angepeilt, aktuelle Erreichbarkeit neu messen.
 4. **Technik** – Cloud auf zwei echten Geräten mit gleichen und abweichenden Ständen prüfen. Frühere vollständige Tests schwankten bei Offline-Gleichheit, 12-Stunden-Laufzeit und Equip Best. Erst reproduzieren, keine Toleranzen auf Verdacht lockern. Mobile Prüfung auf echten Geräten steht aus. Offene Grafikpunkte aus ROADMAP.md vor Änderungen mit dem Code vergleichen.
-5. **Hauptspiel** – Bei späteren Erweiterungen während des Dungeons wieder Ziele außerhalb des Dungeons geben. Ascension 9 ist nicht festgelegt.
+5. **Hauptspiel** – Bei späteren Erweiterungen während des Dungeons wieder Ziele außerhalb des Dungeons geben. Ascension 9 ist nur grob geplant, siehe ROADMAP.md.
 
 **Nur Ideen, keine beschlossenen Features** – optionale Dao Trials für aktive Beschleunigung, spezialisierte Dao-Pfade oder später Harmony als eigenes System. Harmony wurde für die aktuelle Fassung ausdrücklich zurückgestellt. Keine neuen Resets, Pflichtaufgaben, Pity-Systeme oder Nerfs allein aufgrund dieser Liste einbauen.
 
 ## Arbeitsweise und Veröffentlichung
 
 - Deutsch und direkt kommunizieren. Der Nutzer spielt während der Entwicklung weiter. Keine fremden Änderungen überschreiben. Bei Button Studio prüfen, ob nur eine temporäre Kopie offen ist. Vor Arbeit git status, git fetch und auf dem richtigen Zweig git pull --ff-only. Vor dem Push erneut vergleichen. Keine Force-Pushes, privaten Adressen, echten Namen oder Secrets im öffentlichen Repo. GitHub-Noreply verwenden.
-- Änderungen an der Spielquelle in src/. logic.js enthält Hauptspiel, ASC und YIN. dungeon.js regelt Kampf und Ausrüstung. ausbau.js enthält Rebirth, Enchantments und Meilensteine. ui.js, dungeon-ui.js, ausbau-ui.js, mine-ui.js, spaet-ui.js, uebersicht-ui.js, rahmen.html und yin.css enthalten die Oberfläche. sync.js enthält Transfer und Cloud-Client. dev.js ist F8.
+- Änderungen an der Spielquelle in src/. logic.js enthält Hauptspiel, ASC und YIN. dungeon.js regelt Kampf und Ausrüstung. ausbau.js enthält Rebirth, Enchantments und Meilensteine. ui.js, dungeon-ui.js, ausbau-ui.js, mine-ui.js, spaet-ui.js, uebersicht-ui.js, ancient-ui.js, rahmen.html und yin.css enthalten die Oberfläche. sync.js enthält Transfer und Cloud-Client. dev.js ist F8.
 - Dunkles, ruhiges Layout, kein Galaxy-Hintergrund. Facettierte Icons, Pixel-Art und frontale Figuren erhalten. Gold für Claim und Ascension, Mint für Käufe, Lavendel für aktive Tabs, Koralle für destruktive Aktionen. Auf Mobil dynamische Höhe, Währungen ohne Überschneidung, Untertabs unter der Dungeon-Auswahl. Hoch- und Querformat testen.
 - Spielquellen auf rune-rework-balancing pflegen. Bei freigegebenen Spielupdates main mit beiden aus derselben Quelle gebauten HTML-Dateien aktualisieren. Die index.html im Entwicklungszweig kann älter sein. Keine manuelle Bearbeitung der Builds. Auch die private Cloud-Spielseite aktualisieren, falls autorisierter Zugriff besteht. Sie ist eine separate Bereitstellung. GitHub-Push allein aktualisiert sie nicht. Fehlenden Zugriff ehrlich melden. Nur Dokumentation zu ändern braucht keinen neuen Spielbuild.
 - Nach Veröffentlichung die tatsächlichen Pages-Dateien mit dem Build vergleichen. Immer den direkten Spiel-Link angeben, bei Bedarf mit Commit als Cache-Parameter. Auflisten, welche Browser, Tests und Simulationen wirklich liefen.

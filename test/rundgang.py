@@ -10,6 +10,9 @@ GROESSEN = next(([a[8:]] for a in sys.argv if a.startswith('groesse=')), GROESSE
 STAND = VOLL + """s.asc=6;s.dg.rb=2;s.dg.max=1100;s.dg.rek=1050;s.dg.life.kills=2e5;s.dg.life.boss=900;s.dg.gems=5e6;s.dg.tok=5000;s.dg.chests=[40,20,9,3,1];s.dg.sto={'sw1:5':3,'helm:6':2};s.life.ores=1e6;s.dust=3e28;dgNeu();E=compute(s);
 window.confirm=()=>false;window.open=()=>null;HTMLAnchorElement.prototype.click=function(){};1"""
 SPAET = """s.asc=8;s.dg.rb=12;s.yy.rang=20;s.yy.geld=[1e40,1e40];s.yy.tree={w:1,p1:1,r1:1,h1:1};s.yy.fluss.b[0]=[...HARMONY.becken[0].k];s.neu={'0_8':1};s.runes['0_8']=2;s.disc['0_8']=1;s.ewig=12;s.st=[1e285,1e160,1e109,1e101,1e91];s.max=[...s.st];s.trans=1e80;s.sing=1e29;dgNeu();E=compute(s);1"""
+# Dritter Durchgang: Rebirth 20 mit Ancient Equipment, Eternity 80 mit allen Automationen, fünf Packs auf einmal
+ANCIENT = SPAET[:-1] + """s.dg.rb=22;s.dg.rek=3000;s.dg.scrap=1e10;s.dg.tok=1e6;for(const t in DTYP)for(const n of[3,6]){const it=ancItem(s,t,n);it.al=n===6?40:1;gibAncient(s,it);}s.dg.anc[0].e=6;s.dg.anc[1].al=100;for(const t of['sw1','schild','helm','ring'])s.dg.eq[DTYP[t].slot]=s.dg.anc.find(i=>i.t===t&&i.al>=40).id;
+s.ewig=80;s.frost=1e158;for(const n of TREE)if(n.ew&&n.id!=='q4')s.tree[n.id]=1;s.pools=[0,1,2,3,4];for(const d of RUNEN)if(s.runes[d.id])s.runes[d.id]=runeCap(s,d.id)*1e6;s.dust=1e90;dgNeu();E=compute(s);1"""
 PRUEF = r"""(()=>{const f=[],w=innerWidth,sicht=e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return r.width>0&&r.height>0&&c.visibility!=='hidden';};
 const rollt=e=>{for(let p=e.parentElement;p&&p!==document.body;p=p.parentElement){const o=getComputedStyle(p).overflowX;if((o==='auto'||o==='scroll')&&p.id!=='inhalt')return true;}return false;};
 const de=document.documentElement;if(de.scrollWidth>w+1)f.push('Seite breiter als Fenster: '+de.scrollWidth);
@@ -19,7 +22,7 @@ for(const g of document.images)if(g.complete&&!g.naturalWidth)f.push('Bild fehlt
 if(/undefined|NaN|\[object/.test(document.body.innerText))f.push('Text: '+document.body.innerText.match(/.{0,20}(undefined|NaN|\[object).{0,20}/)[0]);
 return[...new Set(f)];})()"""
 # Alle Ansichten: Reiter im Kopf und in der Dungeon-Leiste. Knöpfe, die Ansichten wechseln, zählen nicht als Aktion.
-UNTER = "[...document.querySelectorAll('#kopf .reiter button,.dgnav button,.asNav button')].map(b=>[b.dataset.a,b.dataset.v||''].join('|'))"
+UNTER = "[...document.querySelectorAll('.reiter button,.dgnav button,.asNav button')].map(b=>[b.dataset.a,b.dataset.v||''].join('|'))"
 DRUECK = r"""(()=>{const n=[],fehl=[],da=new Set(),V=['tab','dgSeite','gSicht','bSicht','eSicht','drSicht','msicht','rsicht','fSicht','osicht','ascPage','yyPage'],alt=V.map(v=>eval(v));
 const alle=()=>[...document.querySelectorAll('#inhalt [data-a]')].filter(b=>!b.disabled&&!b.closest('.dgnav,.asNav,.reiter')),key=b=>b.dataset.a+'|'+Object.entries(b.dataset).filter(x=>x[0]!=='a'&&x[0]!=='tip').map(x=>x.join('=')).join(',');
 let k='';const w=e=>fehl.push(k+': '+(e.message||e));addEventListener('error',w);
@@ -33,13 +36,13 @@ def lauf(j):
     try:
         S.ruf('Network.enable'); S.ruf('Network.emulateNetworkConditions', offline=True, latency=0, downloadThroughput=0, uploadThroughput=0)
         S.js(STAND)
-        if asc == 8: S.js(SPAET)
+        if asc >= 8: S.js(ANCIENT if asc == 9 else SPAET)
         basis = S.js('JSON.stringify(s)')
         def zurueck(): S.js('{const o=JSON.parse(' + repr_js(basis) + ');o.last=Date.now();setzeStand(mergeState(o));E=compute(s);1}')
         def hin(tab, *wege):
             S.js(f"tab='{tab}';modus();seenTab[tab]=1;render();1")
             for w in wege:
-                a, v = w.split('|'); S.js(f"{{const b=[...document.querySelectorAll('#kopf [data-a],.dgnav [data-a],.asNav [data-a]')].find(b=>b.dataset.a==='{a}'&&(b.dataset.v||'')==='{v}');if(b)b.click();render();1}}")
+                a, v = w.split('|'); S.js(f"{{const b=[...document.querySelectorAll('#kopf [data-a],.reiter [data-a],.dgnav [data-a],.asNav [data-a]')].find(b=>b.dataset.a==='{a}'&&(b.dataset.v||'')==='{v}');if(b)b.click();render();1}}")
         for tab in S.js('TABS.map(t=>t[0])'):
             hin(tab); wege = [()]; gesehen = set()
             while wege:
@@ -54,12 +57,12 @@ def lauf(j):
         for _ in range(60):
             if S.js("document.readyState==='complete'&&typeof s!=='undefined'&&!!s"): break
             time.sleep(.1)
-        if not S.js("s.st[1]>=123&&s.dg.coins>=4321&&s.asc===%d&&s.dg.rb===%d" % (asc, 12 if asc == 8 else 2)): F.append('Neuladen: Stand anders')
+        if not S.js("s.st[1]>=123&&s.dg.coins>=4321&&s.asc===%d&&s.dg.rb===%d" % (min(asc, 8), {6: 2, 8: 12, 9: 22}[asc])): F.append('Neuladen: Stand anders')
         S.js("document.dispatchEvent(new KeyboardEvent('keydown',{key:'F8',code:'F8',bubbles:true}));1"); time.sleep(.2)
         if not S.js("!!document.querySelector('#dev')"): F.append('F8 öffnet den Testmodus nicht')
         F += ['Konsole: ' + x for x in S.fehler]
     finally: S.zu()
-    return f'{g} Ascension {asc}', ansichten, knoepfe, F
+    return f"{g} {'Ancient' if asc == 9 else f'Ascension {asc}'}", ansichten, knoepfe, F
 
 def repr_js(t):
     import json; return json.dumps(t).replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
@@ -67,6 +70,6 @@ def repr_js(t):
 if __name__ == '__main__':
     mies = 0
     with ThreadPoolExecutor(4) as e:
-        for g, a, k, F in e.map(lauf, [(g, a) for a in (6, 8) for g in GROESSEN]):
+        for g, a, k, F in e.map(lauf, [(g, a) for a in (6, 8, 9) for g in GROESSEN]):
             mies += len(F); print(f'{g}: {a} Ansichten, {k} Knöpfe, {len(F)} Fehler', *list(dict.fromkeys(F))[:25], sep='\n  ')
     sys.exit(bool(mies))

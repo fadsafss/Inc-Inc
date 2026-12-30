@@ -6,16 +6,18 @@ Neue Session? Lies zuerst [CLAUDE-UEBERGABE.md](CLAUDE-UEBERGABE.md). Die Berich
 
 ## Entwicklungsstand vom 29.12.2026
 
-Auf `rune-rework-balancing` gilt SV 6. Für diesen Auftrag immer den aktuellen Kopf dieses Zweigs verwenden. Freigabe vom 29.12.2026: Bei Spielupdates beide Pages-Fassungen auf main und die private Spielseite aktualisieren. Direktlink angeben. Bei Änderungen am Tempo zuerst die Vergleichsreihen in `RUNE-BALANCING.md` lesen.
+Auf `rune-rework-balancing` gilt SV 7. Für diesen Auftrag immer den aktuellen Kopf dieses Zweigs verwenden. Freigabe vom 29.12.2026: Bei Spielupdates beide Pages-Fassungen auf main und die private Spielseite aktualisieren. Direktlink angeben. Bei Änderungen am Tempo zuerst die Vergleichsreihen in `RUNE-BALANCING.md` lesen.
 
 - Ascension 6 braucht Stage 250 und 6e61 PP seit Ascension 5. Nur die bestätigte Ascension ruft `dgAscReset` auf. Beim Laden niemals einen Reset nachholen.
 - Ascension 7 braucht Stage 1.000, Dao 15 und 4e87 PP. Der Dungeon läuft weiter. Rebirth bleibt für alte Stände mit mindestens einem Rebirth zugänglich.
 - **Ascension 8** braucht Dungeon Rebirth 20, Dao 20, alle 18 neuen Runen und 1e135 PP. Sie setzt nichts zurück und schaltet Eternity frei. Regeln, Tabellen und Messungen ab Dao 15 stehen in `LATE-GAME-BALANCING.md`.
 - Die zehn neuen seltenen Runen im Hauptspiel gibt es nur aus bezahlten Rolls im Runes-Menü, nie aus Geoden oder Erzen. Die Mine darf kein Wartepunkt für Ascensions sein (Wunsch des Nutzers vom 29.12.2026).
-- Festgelegt vom Nutzer: Rebirth bis 41, Auto Rebirth ab 10 und Stopp bei 20, Rebirth 20 nur Platzhalter, kostenloser Enchantment-Transfer, keine Rune oder Weapon Pity, Multi-Stage höchstens 10 mit einer Loot-Auszahlung, die ersten zehn Eternity einzeln.
+- Festgelegt vom Nutzer: Rebirth bis 41, Auto Rebirth ab 10 und Stopp bei 20, kostenloser Enchantment-Transfer, keine Rune oder Weapon Pity, Multi-Stage höchstens 10 mit einer Loot-Auszahlung, die ersten zehn Eternity einzeln.
 - Update vom 30.12.2026: Messwerte, offene Punkte und Code-Stellen in `OPTIMIERUNG-BERICHT.md`. Offline rechnet in weiten Schritten und muss gleich viel bringen wie online. Übersichten stehen in `src/uebersicht-ui.js`.
 - Update vom 30.12.2026, Rune-ETA: `src/eta.js` rechnet Dropzeit, Kosten und Dao-Restzeit nur mit den Funktionen des Spiels, `src/eta-ui.js` zeigt sie an. Neue Chancen immer über `rollChance`, `drChancen` und `yyChance`, nie doppelt pflegen. Eternal Flow gilt nur in Dao 19, sonst bricht das Tempo im Harmony River weg. Messwerte in `DAO19-UND-ETA.md`.
-- Update vom 30.12.2026, Enchantments: Celestial und Eternal ab Dungeon Rebirth 5 (`ERAB`), Auto Enchant 10.000 Rolls je Sekunde über `eBulk`. Namen und Farben von Enchantments immer aus `EDR`, nicht `DRAR`. Rebirth 20 bleibt für ein eigenes Feature frei.
+- Update vom 30.12.2026, Enchantments: Celestial und Eternal ab Dungeon Rebirth 5 (`ERAB`), Auto Enchant 10.000 Rolls je Sekunde über `eBulk`. Namen und Farben von Enchantments immer aus `EDR`, nicht `DRAR`.
+- Update vom 30.12.2026, **Ancient Awakening** (SV 7): Ancient Equipment und Scrap ab Dungeon Rebirth 20 (`src/ancient.js`), Eternity Milestones und Automation (`src/komfort.js`), Tree-Knoten mit Feld `ew`, Rune Overcap und neues Condense (`src/logic.js`, `src/ausbau.js`). Regeln, Messwerte, Save-Schema und Hinweise für die Cloud-Prüfung in `ANCIENT-AWAKENING.md`. Vor neuen Messungen dort nachsehen.
+- Festgelegt vom Nutzer: Eternity höchstens 100 (`ETERNITY.cap`, ältere höhere Werte bleiben), Condense nimmt nur Kopien über dem Cap, Ancient Items gehen nie von selbst verloren und werden beim Rebirth nicht schwächer, keine Pity und keine garantierten Ancient Drops. Verworfene Ideen und Geplantes in `ROADMAP.md`, nichts davon ohne Auftrag einbauen.
 - Auto Upgrade und Auto Level ab Ascension 6 auch offline prüfen. Keine doppelte Anwendung der Coin-Meilensteine.
 - Vergleich mit `src/tempo.py` und `alles=1`, zusätzlich `dgauto=0`. Mit `node=1` läuft der Bot ohne Browser. Bei geänderten Regeln vor Ascension 5 die Startstände neu erspielen.
 
