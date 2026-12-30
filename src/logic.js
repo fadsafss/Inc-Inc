@@ -361,13 +361,13 @@ const YIN={
  [4,{cash:10,mult:5,rebirth:5,super:5}],[5,{cond:2,runeeff:1.2},'Erweiterte Upgrades'],
  [3,{yl:3,ys:2,dust:5}],[4,{frost:5,trans:3,sing:2}],[4,{bulk:3,luck:5,speed:3}],
  [5,{cond:2,dust:5,runeeff:1.25},'Eternal Flow'],[10,{yl:5,yb:3,ys:3,frost:10,sing:5}]],
- // Name, Preis, Wachstum, Cap, Dao, Faktor
+ // Name, Preis, Wachstum, Cap, ab Dao, Faktor, letzter Dao (ohne Angabe für immer)
  lokal:[
  ['Essence I',10,2.5,10,0,2],['Essence II',2765,1.65,15,2,1.5],
  ['Essence III',4.84e8,1.34,25,5,1.25],['Essence IV',4.61e12,1.19,40,8,1.15],
  ['Essence V',7.42e16,1.095,75,11,1.08],['Essence VI',5.72e21,1.048,125,15,1.04],
  ['Pure Essence',50,4,10,0,'+1 Basis'],['Resonance',1e6,2,20,3,'+5 % Gegenseite'],['Dao Affinity',1e11,1.8,25,6,'+2 % Produktion'],
- ['Eternal Flow',1e35,1.5,10,19,1.25]], // hält Dao 19 in Bewegung, gemessen in DAO19-UND-ETA.md
+ ['Eternal Flow',1e35,1.5,10,19,1.25,19]], // hält Dao 19 in Bewegung. In Dao 20 würde es den Harmony River von rund 20 auf 2 h kürzen, siehe DAO19-UND-ETA.md
  emp:[
  [['frost',1.15,20],['dust',1.15,25],['luck',1.08,20],['trans',1.1,15],['sing',1.08,15],['cond',1.05,10]],
  [['cash',1.25,25],['mult',1.15,20],['rebirth',1.12,20],['super',1.1,15],['evo',1.1,15],['credit',1.2,20]]],
@@ -409,7 +409,7 @@ function yyLesen(o){
  y.auto=y.auto.map((_,i)=>o.auto?.[i]!==false);y.autoZeit=z(o.autoZeit,1);spaetLesen(y,o);
  for(const j of [0,1]){
   y.geld[j]=z(o.geld?.[j]);
-  y.up[j]=YIN.lokal.map((a,i)=>y.rang>=a[4]?Math.floor(z(o.up?.[j]?.[i],yyCap(y,i))):0);
+  y.up[j]=YIN.lokal.map((a,i)=>yyOffen(y,i)?Math.floor(z(o.up?.[j]?.[i],yyCap(y,i))):0);
   y.emp[j]=YIN.emp[j].map((a,i)=>y.rang>=YIN.empAb[i]?Math.floor(z(o.emp?.[j]?.[i],a[2])):0);
   y.kopien[j]=YIN.cap.map((_,i)=>y.rang>=YIN.packs?Math.floor(z(o.kopien?.[j]?.[i])):0);
  }
@@ -419,6 +419,7 @@ function yyLesen(o){
  }
  return y;
 }
+const yyOffen=(y,i)=>{const u=YIN.lokal[i];return y.rang>=u[4]&&!(y.rang>u[6]);};
 /* Level-Cap eines lokalen Upgrades. Essence I bis VI steigen durch den Dao Tree */
 const yyCap=(y,i)=>YIN.lokal[i][3]+(i<6?dtBoni(y).lv:0);
 /* yyFaktor: Bonus b der Rune i auf Seite j, 0 = Hauptbonus. yyProd: alle Runen zusammen auf die Produktion einer Seite */
@@ -520,7 +521,7 @@ function yyAngebot(y,typ,j,i){
  let cap,ab,preis;
  if(skill){cap=YIN.skills[i][2];ab=YIN.packs;preis=YIN.skills[i][1]*YIN.ziel[ab-1]*YIN.skillF**l;}
  else if(typ==='emp'){cap=YIN.emp[j][i][2];ab=YIN.empAb[i];preis=YIN.empPreis[i]*YIN.empF**l;}
- else{const u=YIN.lokal[i];cap=yyCap(y,i);ab=u[4];preis=Math.ceil(u[1]*u[2]**l);}
+ else{const u=YIN.lokal[i];cap=yyCap(y,i);ab=yyOffen(y,i)?u[4]:y.rang<u[4]?u[4]:99;preis=Math.ceil(u[1]*u[2]**l);}
  return {a,l,cap,ab,preis,kann:y.rang>=ab&&l<cap&&(skill?Math.min(...y.geld):y.geld[j])>=preis};
 }
 function yyKauf(y,typ,j,i){
