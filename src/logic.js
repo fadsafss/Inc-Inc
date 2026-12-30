@@ -657,7 +657,9 @@ function achHol(s,id){const a=ACH.find(a=>a.id===id);if(!a||!achFertig(s,a))retu
 /* Rundet auf Zahlen, die auch nach mehrmaligem Verdoppeln sauber aussehen */
 const GLATT=[1,1.5,2,2.5,3,4,5,6,8,10];
 function glatt(x){if(x<=1)return 1;const p=Math.pow(10,Math.floor(Math.log10(x)+1e-9)),m=x/p;let b=1;for(const g of GLATT){if(p===1&&g%1)continue;if(Math.abs(Math.log(m/g))<Math.abs(Math.log(m/b)))b=g;}return b*p;}
-function lvCost(u,l){return glatt(u.c*Math.pow(u.g||1,l));}
+/* Preis der nächsten Stufe, je Upgrade und Stufe gemerkt: Alle Automationen fragen ihn dauernd ab */
+const lvM=new Map();
+function lvCost(u,l){let m=lvM.get(u);if(!m)lvM.set(u,m=[]);return m[l]||(m[l]=glatt(u.c*Math.pow(u.g||1,l)));}
 /* Einzige Quelle aller Boni: ruft fn(schlüssel, faktor, herkunft, gruppe) für jeden aktiven Bonus auf.
    compute() multipliziert sie, Tooltips, Stat Breakdown und Debug-Anzeige listen sie auf. */
 function jederBonus(s,ruf,ohneRunen){
@@ -888,7 +890,7 @@ function abbauRate(s){
  const l=abbauArten(s),kr=1-E.krit*(1-1/CFG.krit);let S=0;for(const a of l)S+=a[0]*a[1];S*=tileHP(s.mine.at)/E.drill*kr;
  const r=E.respawn/S,y=Math.log(r)*20,x=y<100?Math.round(y):Math.min(260,Math.round(y/5)*5),key=x+','+Math.round(E.multi*50)+','+Math.round(E.krit*20)+','+l.map(a=>Math.round(a[0]*(a[2]||a[3]?100:40))+':'+a[1]);let v=rateMemo.get(key);
  if(!v){if(rateMemo.size>300)rateMemo.clear();rateMemo.set(key,v=abbauProbe(l,Math.exp(x/20)));}
- if(!v.n)v.lauf(8e3);else if(v.n<4e5&&++v.mal%(v.n<4e4?4:60)===0)v.lauf(4e3); // wird mit der Benutzung genauer
+ if(!v.n)v.lauf(2e4);else if(v.n<4e5&&(v.n<1e5||++v.mal%8===0))v.lauf(4e3); // wird mit der Benutzung genauer, am Anfang streut sie um einige Prozent
  // Ab x = 100 ist die Arbeit verschwindend klein, die Zeit je Feld wächst dann nur noch mit dem Respawn
  return v.weg/v.dran/(S*(1+v.leer/v.dran)*(x<100?1:r/Math.exp(x/20)));}
 /* Probe in Einheiten der mittleren Arbeit, also unabhängig von der Tiefe. r: Respawn in diesen Einheiten */
@@ -943,9 +945,17 @@ function step(s,dt,out){
  if(s.chal){const c=CHAL.find(c=>c.id===s.chal.id);if(s.st[0]>=chalZiel(s,c)){s.chalDone[c.id]=(s.chalDone[c.id]||0)+1;chalEnde(s);if(out)out.push({k:'chal',id:c.id});}}
  if(rollt){s.acc+=E.rps*dt;const n=Math.floor(s.acc);s.acc-=n;kaufRunen(s,n,E.luck,out);}
  if(U.mine(s)){s.life.depth=Math.max(s.life.depth,s.mine.d);mineStep(s,dt,out);}
- if(U.dungeon(s))dgStep(s,dt,out);
+ if(U.dungeon(s))for(let t=dt;t>1e-9;t-=1)dgStep(s,Math.min(1,t),out); // Kämpfe und Dungeon-Automatik immer im Sekundentakt
  if(s.wth){s.wth.left-=dt;if(s.wth.left<=0)s.wth=null;}
  else{s.wNext-=dt;if(s.wNext<=0){const a=WEATHER.filter(w=>w.u(s)),w=a[Math.floor(Math.random()*a.length)];startEvent(s,w.id);if(out)out.push({k:'wth',id:w.id});}}
 }
-/* Lange Zeiträume (offline, vorspulen) in Schritten von höchstens 1 Sekunde */
-function advance(s,sec,out){const n=sec<=.5?1:Math.ceil(sec);for(let i=0;i<n;i++)step(s,sec/n,out);}
+/* Lange Zeiträume (offline, vorspulen): mindestens eine Sekunde je Schritt, höchstens WEITE.max. Weiter wird nur gerechnet, solange kein Wert auf den Buttons
+   in einem Schritt um mehr als WEITE.ziel wächst, und nie über Anfang oder Ende eines Events hinweg. Der Dungeon läuft trotzdem im Sekundentakt. */
+const WEITE={max:10,ziel:.01};
+let weM={};
+function weite(s,rest){let w=1;if(weM.s===s&&weM.t===s.t){let g=0;for(let i=0;i<s.st.length;i++){const a=weM.st[i],b=s.st[i];if(b>a)g=Math.max(g,a>0?b/a-1:1);}
+  w=Math.max(1,Math.min(WEITE.max,2*weM.w,g>0?weM.w*WEITE.ziel/g:WEITE.max));}
+ return Math.min(rest,w,Math.max(.01,s.wth?s.wth.left:s.wNext));}
+/* Ein Schritt davon, gibt die gerechnete Zeit zurück */
+function weitStep(s,rest,out){const w=weite(s,rest),st=s.st.slice();step(s,w,out);weM={s,t:s.t,w,st};return w;}
+function advance(s,sec,out){if(sec<=.5)return step(s,sec,out);while(sec>1e-9)sec-=weitStep(s,sec,out);}

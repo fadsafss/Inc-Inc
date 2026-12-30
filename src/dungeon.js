@@ -24,7 +24,9 @@ const DCFG={ab:5,
 /* Wachstum je Stufe als Faktor, gültig ab der genannten Stufe. Items wachsen mit itemW (6,5 %) je Level:
    Gegner müssen auf Dauer nah daran bleiben, sonst entsteht eine Wand. Hinter der letzten Zeile geht es endlos so weiter. */
 const WEG={hp:[[1,1.121],[100,1.117],[250,1.096],[350,1.0875],[500,1.0901],[1000,1.112],[1100,1.081],[2100,1.0835],[2300,1.0868],[2900,1.078]],sd:[[1,1.085],[100,1.101],[250,1.088],[350,1.0768],[500,1.0758]],kraft:[[1,1.075],[100,1.099],[250,1.084],[350,1.0768],[500,1.0758]],coins:[[1,1.08],[350,1.0765]]};
-function wuchs(k,st){const t=WEG[k];let x=0;for(let i=0;i<t.length&&st>t[i][0];i++)x+=(Math.min(st,t[i+1]?t[i+1][0]:Infinity)-t[i][0])*Math.log(t[i][1]);return Math.exp(Math.min(x,600));}
+const wuchsM={};
+function wuchs(k,st){const m=wuchsM[k]||(wuchsM[k]=[]);return m[st]||(m[st]=wuchsRoh(k,st));}
+function wuchsRoh(k,st){const t=WEG[k];let x=0;for(let i=0;i<t.length&&st>t[i][0];i++)x+=(Math.min(st,t[i+1]?t[i+1][0]:Infinity)-t[i][0])*Math.log(t[i][1]);return Math.exp(Math.min(x,600));}
 /* Werte auf Items. g: Wert auf Level 1 bei Faktor 1, w: 'flach' wächst mit itemW, sonst Zuschlag je Level bis max,
    s: Gewicht im Equipment Score, p: Anzeige in Prozent */
 const DSTAT={
@@ -46,6 +48,7 @@ const DTYP={
  stiefel:{n:'Boots',slot:'stiefel',w:15,fest:["as","am","rs"],st:{as:1,am:1,fh:.7,rs:1}},
  ring:{n:'Ring',slot:'ring',w:15,fest:["cc","cd","fd"],st:{cc:1,cd:1,fd:.5,md:1}},
  amulett:{n:'Amulet',slot:'amulett',w:15,fest:["md","mh","mf"],st:{md:1,mh:1,mf:1,co:1}}};
+for(const t in DTYP)DTYP[t].keys=Object.keys(DTYP[t].st);
 /* Seltenheit: st = Zahl der Werte von/bis, fix = davon garantiert, up = Upgrades, f = Spanne der Würfe (überlappt absichtlich), c = Farbe */
 const DRAR=[
  {n:'Common',st:[1,1],fix:1,up:3,f:[.7,1],c:'#b4bccb'},{n:'Uncommon',st:[2,2],fix:1,up:5,f:[.9,1.25],c:'#5fd98a'},
@@ -60,7 +63,10 @@ const SELL={min:.25,max:.5,halb:.8,rar:[.5,.75,1,1.25,1.5,2,3]};
 /* Stützpunkte [Stufe, Gewichte], dazwischen linear. mischung() bringt sie auf Summe 1. */
 const LOOT=[[1,[80,17,2.8,.2,0,0,0]],[25,[50,30,15,4,.9,.1,0]],[100,[20,30,28,15,6,.9,.1]],[500,[2,8,20,30,25,12,3]],[1000,[0,2,9,24,33,23,9]]];
 const CHESTW=[[1,[97,3,0,0,0]],[25,[80,17,3,0,0]],[100,[45,35,16,3.8,.2]],[500,[10,25,35,24,6]],[1000,[3,14,33,35,15]]];
-function mischung(tab,st){let i=0;while(i<tab.length-2&&st>tab[i+1][0])i++;const[a,x]=tab[i],[b,y]=tab[i+1],t=Math.max(0,Math.min(1,(st-a)/(b-a))),w=x.map((v,j)=>v+(y[j]-v)*t),sum=w.reduce((p,q)=>p+q,0);return w.map(v=>v/sum);}
+/* Die Tabellen ändern sich nie, deshalb wird jede Stage nur einmal gerechnet. Die Liste gehört allen Aufrufern: nur lesen. */
+const mischM=new Map();
+function mischung(tab,st){let m=mischM.get(tab);if(!m)mischM.set(tab,m=[]);return m[st]||(m[st]=mischungRoh(tab,st));}
+function mischungRoh(tab,st){let i=0;while(i<tab.length-2&&st>tab[i+1][0])i++;const[a,x]=tab[i],[b,y]=tab[i+1],t=Math.max(0,Math.min(1,(st-a)/(b-a))),w=x.map((v,j)=>v+(y[j]-v)*t),sum=w.reduce((p,q)=>p+q,0);return w.map(v=>v/sum);}
 function ziehe(w){let r=Math.random();for(let i=0;i<w.length;i++){r-=w[i];if(r<0)return i;}return w.reduce((b,v,i)=>v>0?i:b,0);}
 /* Upgrades für Dungeon Coins. p: Zuschlag je Level, f: Faktor je Level, meil: Level, die den ganzen Wert je ×MEIL geben, hart: nicht mehr kaufbar, sobald dieser Wert am Limit ist */
 const MEIL=1.25,M2=[10,20];
@@ -158,19 +164,25 @@ function itemPruef(it){const T=it&&DTYP[it.t];if(!T||!Object.hasOwn(DTYP,it.t)||
 /* ---- Items ----
    {id, t Art, r Rarity, l0 Level beim Drop, u Upgrades, s [[Wert, Wurf 0..1], ...], lock, v Verkaufswert}. Gespeichert wird nur der Wurf, der Wert folgt daraus. */
 const iLevel=it=>it.l0+it.u,iMax=it=>DRAR[it.r].up;
-const statBasis=(k,l)=>{const d=DSTAT[k];return d.g*(d.w==='flach'?Math.pow(DCFG.itemW,l-1):Math.min(d.max,1+d.w*(l-1)));};
+const potM=[],itemPot=l=>potM[l]||(potM[l]=Math.pow(DCFG.itemW,l-1));
+const statBasis=(k,l)=>{const d=DSTAT[k];return d.g*(d.w==='flach'?itemPot(l):Math.min(d.max,1+d.w*(l-1)));};
 const iSpanne=(it,k,l=iLevel(it))=>DRAR[it.r].f.map(f=>statBasis(k,l)*DTYP[it.t].st[k]*f);
-const iWert=(it,i,l)=>{const[k,q]=it.s[i],[a,b]=iSpanne(it,k,l);return a+(b-a)*q;};
+const iWert=(it,i,l=iLevel(it))=>{const x=it.s[i],b=statBasis(x[0],l)*DTYP[it.t].st[x[0]],f=DRAR[it.r].f,a=b*f[0];return a+(b*f[1]-a)*x[1];};
+/* Alle Werte eines Items als feste Liste in der Reihenfolge von DSTAT, gemerkt je Level. Kopien eines Items teilen sich dieselben Würfe (it.s) und damit die Liste. */
+const DKEYS=Object.keys(DSTAT),DNR=Object.fromEntries(DKEYS.map((k,i)=>[k,i])),vekM=new WeakMap();
+function itemVek(it){let m=vekM.get(it.s);if(!m||m.r!==it.r||m.t!==it.t)vekM.set(it.s,m={r:it.r,t:it.t,l:new Map()});const l=iLevel(it);let v=m.l.get(l);if(v)return v;
+ v=new Float64Array(DKEYS.length);it.s.forEach((x,j)=>{v[DNR[x[0]]]+=iWert(it,j,l);});m.l.set(l,v);return v;}
 const iQual=it=>it.s.reduce((a,x)=>a+x[1],0)/it.s.length;
 /* Equipment Score: jeder Wert geteilt durch die Grundgröße seiner Art, also vergleichbar zwischen Damage, Health usw.
    Level zählt einmal über scoreW, Rarity, Wurf und Item-Art stecken schon im Wert. */
-const iScore=(it,l=iLevel(it))=>100*Math.pow(DCFG.scoreW,l-1)*it.s.reduce((a,x,i)=>a+DSTAT[x[0]].s*iWert(it,i,l)/statBasis(x[0],l),0);
-function dgItem(s,stufe,t,r){
+/* Die Grundgröße kürzt sich heraus, übrig bleiben Gewicht, Stärke der Art und Wurf */
+function iScore(it,l=iLevel(it)){const f=DRAR[it.r].f,T=DTYP[it.t].st;let a=0;for(const x of it.s)a+=DSTAT[x[0]].s*T[x[0]]*(f[0]+(f[1]-f[0])*x[1]);return 100*Math.pow(DCFG.scoreW,l-1)*a;}
+function dgItem(s,stufe,t,r,wert){
  if(!DTYP[t]){const k=Object.keys(DTYP),sum=k.reduce((a,x)=>a+DTYP[x].w,0);t=k[ziehe(k.map(x=>DTYP[x].w/sum))];}
  if(!DRAR[r])r=ziehe(mischung(LOOT,stufe));
- const T=DTYP[t],R=DRAR[r],n=R.st[0],st=T.fest.slice(0,R.fix),pool=Object.keys(T.st).filter(k=>!st.includes(k));
+ const T=DTYP[t],R=DRAR[r],n=R.st[0],st=T.fest.slice(0,R.fix),pool=T.keys.filter(k=>!st.includes(k));
  while(st.length<n&&pool.length)st.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
- const l0=Math.max(1,Math.floor(stufe));return{id:s.dg.nid++,t,r,l0,u:0,s:st.map(k=>[k,1-(1-Math.random())*(1-rbBoni(s.dg.rb).qual)]),lock:0,v:sellWert(s,r,l0)};}
+ const l0=Math.max(1,Math.floor(stufe)),schlecht=1-rbBoni(s.dg.rb).qual;return{id:s.dg.nid++,t,r,l0,u:0,s:st.map(k=>[k,1-(1-Math.random())*schlecht]),lock:0,v:wert||sellWert(s,r,l0)};}
 const dgHat=(s,id)=>s.dg.inv.find(i=>i.id===id),dgTraegt=(s,id)=>{for(const k in s.dg.eq)if(s.dg.eq[k]===id)return true;return false;};
 const iPreis=it=>glatt(DCFG.upC*Math.pow(DCFG.upLW,iLevel(it))*Math.pow(DCFG.upUW,it.u)*(1+it.r*.6));
 /* ---- Verkaufswert ----
@@ -209,6 +221,7 @@ function gibItem(s,it,out){const g=s.dg;
  if(farmSellAn(s)&&dgPlatz(g)>=g.platz)farmSortiere(s);else sellSortiere(s);
  const e=aeAn(s)&&aeProbe(s,it);
  if(!g.farmSell&&!e&&autoWeg(s,it)){g.life.items++;verkaufe(s,it);return;}
+
  const alt=g.eq;g.inv.push(it);if(e)g.eq=eqIds(e);
  const viel=dgPlatz(g)-g.platz,l=viel>0?g.inv.filter(i=>verkaeuflich(s,i)):[],zu=Math.max(0,viel-l.length); // zu: so viele blieben auch nach dem Verkauf über dem Limit
  if(zu&&!e&&it.r<DCFG.wertvoll||zu>DCFG.reserve){g.inv.splice(g.inv.indexOf(it),1);g.eq=alt;if(!g.voll&&out)out.push({k:'dgVoll'});g.voll=1;return;}
@@ -239,15 +252,25 @@ const DUPI=Object.fromEntries([...DUPS].map(u=>[u.id,u])),DRUPI=Object.fromEntri
    und Upgrades mit frei:1 gehen über ihr max hinaus. lv ist nur Schutz vor Überlauf. */
 const LIMIT={ab:6,lv:3000};
 const upMeil=(g,id)=>Math.pow(MEIL,(DUPI[id].meil||M2).filter(l=>(g.up[id]||0)>=l).length);
-function dgWerte(s,eq=s.dg.eq){const g=s.dg,i={},r={},u=k=>(DUPI[k].p||0)*(g.up[k]||0),f=k=>Math.pow(DUPI[k].f,g.up[k]||0),al=k=>Math.pow(DUPI[k].alle,g.up[k]||0);
- for(const k in DSTAT)i[k]=0;for(const k of['dmg','hp','def','as','coin','cc','cd','chest','gear'])r[k]=k==='cc'||k==='cd'?0:1;
- for(const sl in eq){const it=itemVon(s,eq[sl]);if(it)it.s.forEach((x,j)=>{i[x[0]]+=iWert(it,j);});}
+/* Zwei Teile: dgGrund sammelt alles, was nicht an der Ausrüstung hängt, dgAus legt eine Ausrüstung darauf. Wer viele Items gegen denselben Stand
+   vergleicht, nimmt den Grund aus dgW(s).G und spart die erste Hälfte. */
+function dgGrund(s){const g=s.dg,r={},q={},u=k=>(DUPI[k].p||0)*(g.up[k]||0),f=k=>Math.pow(DUPI[k].f,g.up[k]||0),al=k=>Math.pow(DUPI[k].alle,g.up[k]||0),m=k=>upMeil(g,k);
+ for(const k of['dmg','hp','def','as','coin','cc','cd','chest','gear'])r[k]=k==='cc'||k==='cd'?0:1;
  for(const d of DRUNE){const n=g.runen[d.id];if(n)for(const[k,b,c]of d.b)if(k==='cc'||k==='cd')r[k]+=b*Math.min(c,n)*geffAlt;else if(k in r)r[k]*=1+b*Math.min(c,n)*geffAlt;}
- const m=k=>upMeil(g,k),w={dmg:(DCFG.dmg*f('dmg')+i.fd)*(1+i.md)*al('dmg')*m('dmg')*r.dmg,hp:(DCFG.hp*f('hp')+i.fh)*(1+i.mh)*al('hp')*m('hp')*r.hp,def:(DCFG.def*f('def')+i.ff)*(1+i.mf)*al('def')*m('def')*r.def,
-  asRoh:(DCFG.as+u('as')+i.as)*(1+i.am)*m('as')*r.as,ccRoh:(DCFG.cc+u('cc')+i.cc+r.cc)*m('cc'),cd:(DCFG.cd+u('cd')+i.cd+r.cd)*m('cd'),rs:(1+u('rs')+i.rs)*m('rs'),
-  coin:(1+u('coin')+i.co)*m('coin')*r.coin*(1+permWert(g,'coin')),gear:(1+u('gear'))*m('gear')*r.gear*(1+permWert(g,'gear')),chest:(1+u('chest'))*m('chest')*r.chest*(1+permWert(g,'chest')),hits:1+permWert(g,'hits'),kills:1+permWert(g,'kills'),skip:Math.min(DCFG.skipMax,permWert(g,'stage'))};
- dgQuellen(s,(k,f)=>{if(k in w||k==='as')w[k==='as'?'asRoh':k]*=f;},eq);w.i=i;w.r=r;
- w.as=Math.min(DCFG.asMax,w.asRoh);w.cc=Math.min(DCFG.ccMax,w.ccRoh);w.limit=s.asc>=LIMIT.ab?Math.max(1,w.asRoh/DCFG.asMax)*(1+Math.max(0,w.ccRoh-DCFG.ccMax)):1;w.dmg*=w.limit;w.dps=w.dmg*w.as*w.hits*(1+w.cc*(w.cd-1));w.respawn=Math.max(DCFG.respawnMin,DCFG.respawn/w.rs);return w;}
+ for(const k of['dmg','hp','def','as','cc','cd','coin','gear','chest'])q[k]=1;dgQuellen(s,(k,x)=>{if(k in q)q[k]*=x;},{});
+ return{r,q,frei:s.asc>=LIMIT.ab,dmg:DCFG.dmg*f('dmg'),dmgM:al('dmg')*m('dmg')*r.dmg*q.dmg,hp:DCFG.hp*f('hp'),hpM:al('hp')*m('hp')*r.hp*q.hp,def:DCFG.def*f('def'),defM:al('def')*m('def')*r.def*q.def,
+  as:DCFG.as+u('as'),asM:m('as')*r.as*q.as,cc:DCFG.cc+u('cc')+r.cc,ccM:m('cc'),cd:DCFG.cd+u('cd')+r.cd,cdM:m('cd')*q.cd,rs:1+u('rs'),rsM:m('rs'),coin:1+u('coin'),coinM:m('coin')*r.coin*(1+permWert(g,'coin'))*q.coin,
+  gear:(1+u('gear'))*m('gear')*r.gear*(1+permWert(g,'gear'))*q.gear,chest:(1+u('chest'))*m('chest')*r.chest*(1+permWert(g,'chest'))*q.chest,hits:1+permWert(g,'hits'),kills:1+permWert(g,'kills'),skip:Math.min(DCFG.skipMax,permWert(g,'stage'))};}
+const vekS=new Float64Array(DKEYS.length),[Vfd,Vmd,Vas,Vam,Vcc,Vcd,Vff,Vmf,Vfh,Vmh,Vrs,Vco]=['fd','md','as','am','cc','cd','ff','mf','fh','mh','rs','co'].map(k=>DNR[k]);
+/* Enchantments wirken auf höchstens diese Werte, eS sammelt ihre Faktoren */
+const ENR={dmg:0,hp:1,def:2,as:3,cd:4,coin:5},eS=[1,1,1,1,1,1];
+function vekPlus(v,e,it){const x=itemVek(it);for(let j=0;j<v.length;j++)v[j]+=x[j];if(it.e){const E=ENCH[it.t];e[ENR[E.k]]*=E.w[it.e-1];}}
+function dgAus(s,G,eq){vekS.fill(0);eS.fill(1);for(const sl in eq){const it=itemVon(s,eq[sl]);if(it)vekPlus(vekS,eS,it);}return dgFertig(G,vekS,eS);}
+function dgFertig(G,v,e){
+ const w={dmg:(G.dmg+v[Vfd])*(1+v[Vmd])*G.dmgM*e[0],hp:(G.hp+v[Vfh])*(1+v[Vmh])*G.hpM*e[1],def:(G.def+v[Vff])*(1+v[Vmf])*G.defM*e[2],asRoh:(G.as+v[Vas])*(1+v[Vam])*G.asM*e[3],ccRoh:(G.cc+v[Vcc])*G.ccM,cd:(G.cd+v[Vcd])*G.cdM*e[4],
+  rs:(G.rs+v[Vrs])*G.rsM,coin:(G.coin+v[Vco])*G.coinM*e[5],gear:G.gear,chest:G.chest,hits:G.hits,kills:G.kills,skip:G.skip,G,limit:1,as:0,cc:0,dps:0,respawn:0};
+ w.as=Math.min(DCFG.asMax,w.asRoh);w.cc=Math.min(DCFG.ccMax,w.ccRoh);if(G.frei)w.limit=Math.max(1,w.asRoh/DCFG.asMax)*(1+Math.max(0,w.ccRoh-DCFG.ccMax));w.dmg*=w.limit;w.dps=w.dmg*w.as*w.hits*(1+w.cc*(w.cd-1));w.respawn=Math.max(DCFG.respawnMin,DCFG.respawn/w.rs);return w;}
+function dgWerte(s,eq=s.dg.eq){const w=dgAus(s,dgGrund(s),eq);w.r=w.G.r;w.i=Object.fromEntries(DKEYS.map((k,j)=>[k,vekS[j]]));return w;}
 const dgW=s=>{if(!dW||dWs!==s.dg){dW=dgWerte(s);dWs=s.dg;}return dW;};
 const gearScore=s=>Object.values(s.dg.eq).reduce((a,id)=>{const it=dgHat(s,id);return a+(it?iScore(it):0);},0);
 /* Equip Best: probiert echte Werte durch, einmal mit Einhänder und Schild, einmal mit Zweihänder. a: Anteil Offense */
@@ -301,11 +324,12 @@ function yieldsFor(s,st){
  const w=dgW(s),v=spawnData(s.dg).v,b=istBoss(st),n=(b?bossLoot(st)*(1+(w.kills-1)*.2):w.kills)*(v===4?5:v===5?25:1);
  return {n,coins:feind(st).coins*w.coin*(v===1?5:1),gear:Math.min(1,gearChance(s,st)*(v===2?3:1)),chest:v===3?1:chestChance(s,st)}
 }
+/* n Loot-Rolls: zuerst, wie viele Items und Chests fallen, dann was es ist. Kleine Mengen werden einzeln gewürfelt, siehe sample(). */
+function beute(s,st,n,pGear,pChest,out){const drops=sample(n,pGear),boxes=sample(n,pChest);if(boxes)verteile(boxes,mischung(CHESTW,st),(i,c)=>{s.dg.chests[i]+=c;});if(drops)funde(s,st,drops,out);return[drops,boxes];}
 function belohne(s,st,out){
- const q=yieldsFor(s,st),tw=mischung(CHESTW,st),n=Math.floor(q.n)+(Math.random()<q.n%1?1:0);if(st===s.dg.max){s.dg.paid=plus(s.dg.paid,q.coins*n);s.dg.rolls+=n;}
- let drops=0,boxes=0;gibCoins(s,q.coins*n);
- for(let i=0;i<n;i++){if(Math.random()<q.gear){drops++;fund(s,st,out)}if(Math.random()<q.chest){boxes++;s.dg.chests[ziehe(tw)]++}}farmLog(s.dg,1,q.coins*n,drops,boxes);
- s.dg.spawn=foeRoll()
+ const g=s.dg,q=yieldsFor(s,st),n=Math.floor(q.n)+(Math.random()<q.n%1?1:0);if(st===g.max){g.paid=plus(g.paid,q.coins*n);g.rolls+=n;}
+ gibCoins(s,q.coins*n);const e=farmLog(g,1,q.coins*n);const[d,b]=beute(s,st,n,q.gear,q.chest,out);if(e){e[3]+=d;e[4]+=b;}
+ g.spawn=foeRoll()
 }
 
 /* a, t, n zählen Angriffe, eingesteckte Treffer und Siege. Nur die Anzeige liest sie, um Bewegungen auszulösen. */
@@ -328,8 +352,8 @@ const festerTreffer=w=>w.dmg*w.hits*(w.cc>=1?w.cd:1);
 function dgSkip(s,st){const g=s.dg,w=dgW(s);if(!w.skip||!g.ein||g.farm||g.ar||istBoss(st)||st!==g.max)return 0;const d=festerTreffer(w);let n=0;
  while(n<Math.min(w.skip,DCFG.skipMax)){const x=st+1+n;if(istBoss(x)||zone(x)!==zone(x-1)||feind(x).hp>d)break;n++;}return n;}
 /* Loot genau einer Stufe, gerechnet auf der letzten übersprungenen. Was im Kampf schon ausgezahlt wurde, geht davon ab. */
-function skipLohn(s,st,out){const g=s.dg,w=dgW(s),n=siegeSoll(g,st),tw=mischung(CHESTW,st),c=Math.max(0,feind(st).coins*w.coin*n-g.paid);let drops=0,boxes=0;if(c)gibCoins(s,c);
- for(let i=Math.max(0,n-g.rolls);i>0;i--){if(Math.random()<gearChance(s,st)){drops++;fund(s,st,out);}if(Math.random()<chestChance(s,st)){boxes++;g.chests[ziehe(tw)]++;}}farmLog(g,0,c,drops,boxes);}
+function skipLohn(s,st,out){const g=s.dg,w=dgW(s),n=siegeSoll(g,st),c=Math.max(0,feind(st).coins*w.coin*n-g.paid);if(c)gibCoins(s,c);
+ const e=farmLog(g,0,c),[d,b]=beute(s,st,Math.max(0,n-g.rolls),gearChance(s,st),chestChance(s,st),out);if(e){e[3]+=d;e[4]+=b;}}
 function dgKill(s,out){const g=s.dg,k=g.kampf,st=g.stufe;k.n++;g.life.kills++;g.life.mk+=dgW(s).kills-1;if(st===g.max&&k.h>1)g.ein=0;if(istBoss(st))g.life.boss++;bestZaehl(s,st);belohne(s,st,out);
  k.re=dgW(s).respawn*(istBoss(st)?DCFG.boss.respawn:1);k.f=0;k.hp=Math.min(dgW(s).hp,k.hp+dgW(s).hp*DCFG.heil);
  if(st===g.max&&(g.sieg+=istBoss(st)?1:dgW(s).kills)>=siegeSoll(g,st)){const n=dgSkip(s,st);if(n){skipLohn(s,st+n,out);g.skip={n,z:performance.now()};if(out)out.push({k:'dgSkip',n});}g.sieg=g.paid=g.rolls=0;g.ein=1;g.max=Math.min(DCFG.stMax,g.max+1+n);if(g.max>=garantStage.hits&&st<garantStage.kills)dgGarantie(g);}
@@ -346,9 +370,27 @@ function dgTod(s){const g=s.dg;g.life.tode++;if(g.stufe===g.max){g.sieg=0;g.ein=
    Wer ein altes Lager von Hand leert, ändert die Statistik nicht. */
 let farm={g:null,z:0,l:[],da:new WeakMap()};
 function farmUhr(g,dt){if(farm.g!==g)farm={g,z:0,l:[],da:new WeakMap()};farm.z+=dt;const l=farm.l;let n=0;while(n<l.length&&l[n][0]<farm.z-60)n++;if(n)l.splice(0,n);}
-function farmLog(g,kills,coins,gear,chests){if(farm.g===g)farm.l.push([farm.z,kills,coins,gear,chests,0,0]);}
+/* Ein Eintrag je Zeitpunkt. Gibt ihn zurück, damit die Beute nachgetragen werden kann. */
+function farmLog(g,kills,coins){if(farm.g!==g)return null;const l=farm.l;let a=l[l.length-1];if(!a||a[0]!==farm.z)l.push(a=[farm.z,0,0,0,0,0,0]);a[1]+=kills;a[2]+=coins;return a;}
 function farmPlus(g,i,x){if(farm.g!==g)return;const l=farm.l;let a=l[l.length-1];if(!a||a[0]!==farm.z)l.push(a=[farm.z,0,0,0,0,0,0]);a[i]+=x;}
 function fund(s,st,out){const it=dgItem(s,st);if(farm.g===s.dg)farm.da.set(it,farm.z);farmPlus(s.dg,6,it.v);gibItem(s,it,out);}
+/* n Dinge nach den Anteilen p (Summe 1) verteilen: fn(Art, Zahl) für alles, was vorkommt. Wenige einzeln, viele mit sample(). */
+function verteile(n,p,fn){
+ if(n<=8){const z=new Array(p.length).fill(0);while(n-->0)z[ziehe(p)]++;z.forEach((c,i)=>{if(c)fn(i,c);});return;}
+ let rest=1;for(let i=0;i<p.length&&n>0;i++){const c=p[i]>=rest-1e-12?n:sample(n,Math.min(1,p[i]/rest));rest-=p[i];n-=c;if(c)fn(i,c);}}
+const DARTEN=Object.keys(DTYP),DARTP=(sum=>DARTEN.map(t=>DTYP[t].w/sum))(DARTEN.reduce((a,t)=>a+DTYP[t].w,0));
+/* n Funde einer Stage. Art und Rarity werden für jeden gewürfelt. Kann selbst das denkbar beste Item einer Art und Rarity hier nichts mehr ausrichten,
+   geht die ganze Gruppe gleich in den Verkauf, sonst entsteht jedes Item einzeln. Das Ergebnis ist dasselbe, nur schneller. Seltenes zuerst. */
+const GRUPPE=4; // so viele gleiche Funde lohnen die Prüfung der ganzen Gruppe, darunter ist einzeln würfeln schneller
+function funde(s,st,n,out){const g=s.dg,z=[],regeln=gruppenRegeln(s);verteile(n,mischung(LOOT,st),(r,c)=>z.push([r,c]));
+ for(let i=z.length-1;i>=0;i--){const r=z[i][0];verteile(z[i][1],DARTP,(j,c)=>{const t=DARTEN[j];
+  const l0=Math.max(1,Math.floor(st));let weg=0,wert=sellWert(s,r,l0);
+  for(;c>0;c--){if(gruppeWeg(s,t,r,st,regeln,c>=GRUPPE)){weg+=c;break;}
+   const it=dgItem(s,st,t,r,wert);if(sofortWeg(s,it)){weg++;continue;}
+   if(farm.g===g)farm.da.set(it,farm.z);farmPlus(g,6,it.v);gibItem(s,it,out);wert=sellWert(s,r,l0);}
+  if(weg){g.life.items+=weg;farmPlus(g,6,verkaufeMenge(s,wert*weg));}});}}
+/* Erlös vieler gleicher Funde auf einmal, sonst wie verkaufe() */
+function verkaufeMenge(s,v){gibCoins(s,v);farmPlus(s.dg,5,v);return v;}
 function farmSumme(g){const da=farm.g===g,t=Math.max(1,Math.min(60,da?farm.z:0)),sum=i=>da?farm.l.reduce((a,x)=>plus(a,x[i]),0):0,m=60/t,gegner=sum(2)*m,verkauf=sum(5)*m,wert=sum(6)*m;
  return{t,kills:sum(1)/t,gegner,verkauf,wert,gesamt:plus(gegner,verkauf),bonus:gegner>0?verkauf/gegner:0,wertBonus:gegner>0?wert/gegner:0,gear:sum(3)*m,chests:sum(4)*m};}
 function dgStep(s,dt,out){

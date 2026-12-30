@@ -725,7 +725,7 @@ function offline(sec){sec=Math.min(sec,CFG.offlineMax);
  if(abw)modal('<h2>Deine Abwesenheit wird berechnet</h2><progress id="abw" max="1" value="0" aria-label="Fortschritt"></progress><p id="abwText"></p>',true);abwZeig();}
 const abwStand=()=>({r:s.rolls,o:s.life.credits,d:s.life.dust,n:Object.keys(s.disc).length,k:s.dg.life.kills,c:s.dg.life.coins,st:s.dg.max,p:PERM.reduce((a,p)=>a+permZahl(s.dg,p.id),0)});
 function abwRechne(ms){const a=abw,ende=performance.now()+ms;
- do{const dt=Math.min(1,a.rest);step(s,dt,a.out);a.rest-=dt;if(a.out.length>500)a.out=a.out.filter(e=>e.k==='rune').slice(-200);}while(a.rest>1e-6&&performance.now()<ende);
+ do{a.rest-=weitStep(s,a.rest,a.out);if(a.out.length>500)a.out=a.out.filter(e=>e.k==='rune').slice(-200);}while(a.rest>1e-6&&performance.now()<ende);
  if(a.rest<=1e-6){abw=null;abwEnde(a);}}
 function abwZeig(){if(!abw)return;const p=$('#abw');if(p){p.value=1-abw.rest/abw.ges;$('#abwText').textContent=`${dur(abw.ges-abw.rest)} von ${dur(abw.ges)}`;}}
 function abwEnde(a){const b=a.b,sec=a.ges,out=a.out;s.last=lastT=Date.now();events(out.filter(e=>e.k==='rune'));$('#toast').innerHTML='';
