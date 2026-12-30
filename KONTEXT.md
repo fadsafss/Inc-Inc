@@ -1,6 +1,6 @@
 # Button Runes: gemeinsamer Kontext für Claude und ChatGPT
 
-Stand 30.12.2026 auf `rune-rework-balancing`. Ascension 1 bis 8, SV 6. Letztes Update mit Messwerten: [DAO19-UND-ETA.md](DAO19-UND-ETA.md), davor [OPTIMIERUNG-BERICHT.md](OPTIMIERUNG-BERICHT.md). Alles ab Dao 15 steht in [LATE-GAME-BALANCING.md](LATE-GAME-BALANCING.md). Offene Punkte stehen in `ROADMAP.md`.
+Stand 30.12.2026 auf `rune-rework-balancing`. Ascension 1 bis 8, SV 7. Letztes Update mit Messwerten: [ANCIENT-AWAKENING.md](ANCIENT-AWAKENING.md), davor [DAO19-UND-ETA.md](DAO19-UND-ETA.md), davor [OPTIMIERUNG-BERICHT.md](OPTIMIERUNG-BERICHT.md). Alles ab Dao 15 steht in [LATE-GAME-BALANCING.md](LATE-GAME-BALANCING.md). Offene Punkte stehen in `ROADMAP.md`.
 
 [Session-Übergabe](CLAUDE-UEBERGABE.md) · Aus `src/` bauen. Auf main sind beide HTML-Fassungen live.
 
@@ -20,7 +20,7 @@ Stand 30.12.2026 auf `rune-rework-balancing`. Ascension 1 bis 8, SV 6. Letztes U
 - **Look:** dunkel und ruhig, Richtung Roblox-Simulator und Rune-GUI, nicht grell.
 - **Umfang:** nicht alle Features auf einmal, lieber wenige gute und später ausbauen.
 - **Tempo** im aktiven Profil etwa 5 h bis Ascension 5 (Wunsch vom 29.12.2026), ab dort ungefähr 2–3 h bis Ascension 6 und danach 3,5–4 h bis Ascension 7. Der Dungeon soll nach dem Reset rund 205 Minuten dauern. Wände möglichst unter 20–30 Minuten halten.
-- **Automation:** fast alles, immer erst freizuschalten: im Hauptspiel bis Ascension 3, dazu über Milestones für Mine und Equipment. Nie automatisch: Fusion, Condense, Dungeon Rebirth, Challenges, Events, Achievements, Prestige auslösen.
+- **Automation:** fast alles, immer erst freizuschalten: im Hauptspiel bis Ascension 3, dazu über Milestones für Mine und Equipment. Auto Rebirth ab Dungeon Rebirth 10, Fusion und Condense ab Eternity 50 und 75 (Wunsch vom 30.12.2026). Nie automatisch: Challenges, Events, Achievements, Prestige auslösen.
 - **Im Chat mit dem Nutzer nicht ungefragt spoilern** (spätere Runen, zweites Pack, tiefe Mine, geheime Rune). In dieser Datei sind Spoiler erlaubt.
 
 ## 3. Spielmechanik
@@ -133,7 +133,7 @@ Rebirths und hohe Stages, je ein Lauf, neuer Bonus und in Klammern der alte:
 - **Auto Equip** bewertet nur neue Funde (`aeProbe` in `gibItem`, vor Auto Sell) über `dgWerte()`, also mit allen Grenzen. Einhänder und Schild gegen Zweihänder als Paar.
 - **Loadouts** `g.lo` (3), Items darin sind geschützt. Für die Arena merkt sich `g.vorAr` die Ausrüstung davor.
 - **Auto Sell** `g.vf`: Art, Qualität, Score, Werte, „Mögliche Upgrades behalten“. Nie verkauft werden getragene, gesperrte, Loadout-Items und übertragbare Enchantments.
-- **Condense** (`COND`, ab Ascension 3): `cond` hängt nur an der Summe des umgewandelten Dusts, viele kleine Resets bringen nichts extra. Boni logarithmisch ab Schwelle. Setzt Dust und Runen-Kopien zurück, Fusionen bleiben.
+- **Condense** (`COND`, ab Ascension 3): `cond` hängt nur an der Summe des umgewandelten Dusts, viele kleine Resets bringen nichts extra. Boni logarithmisch ab Schwelle. Setzt Dust zurück und nimmt nur Kopien über dem höchsten Cap einer Rune (`condRunen()`), Fusionen bleiben. Das gilt seit SV 7 ab Ascension 3.
 - **Bestiary** (`BEST`): Zähler je Gegner und Variante, kleine additive Boni. Alte Stände: Siege nach Stufen verteilt, Varianten ab 0.
 - **Dungeon Rebirth** (`RB`, Ascension 7): ab Stage 1.000, danach je Rebirth 100 mehr. Belohnungen je Rebirth fest in `RB.lohn`, danach `weiter`, höchstens 41. Nötige Siege: `siegeSoll()`, nicht mehr `dgSiege()`.
 - **Enchantments** (`ERAR`, `ENCH`, `TOK`): Item-Feld `e` (1 bis 7, ab Dungeon Rebirth 5 auch 8 Celestial und 9 Eternal), Storage `g.sto`, Tokens `g.tok`. Namen und Farben in `EDR`, zusätzliche Boni der beiden neuen in `ENEU` (kommen auf den vollen Divine-Bonus drauf). Chancen 1/1M und 1/10M, ihr Anteil geht nur von Common ab. Auto Enchant macht 10.000 Rolls je Sekunde gebündelt in `eBulk` und stoppt genau beim Treffer. Ab Legendary Bonus im Hauptspiel, nur getragen. Das bessere bleibt immer, übertragbare gehen nie verloren. Anbringen aus dem Storage ist kostenlos.
@@ -151,7 +151,8 @@ Rebirths und hohe Stages, je ein Lauf, neuer Bonus und in Klammern der alte:
 Die Übersicht zeigt zusätzlich jede andere freigeschaltete Automation (Mine, Dungeon, Yin & Yang), Liste `AUTOLISTE` in `src/uebersicht-ui.js`. Sie ruft dieselben Aktionen wie die einzelnen Menüs auf, Abfragen gelten also weiter. Auto Drill ist abschaltbar (`s.autoAus.drill`).
 
 Ein Klick statt vieler: „Alle kaufen“ (Mine, Rune Upgrades, Prestige), „Alle abholen“ (Achievements), „Fuse All“ mit Popup (Asc 3).
-Von Hand: Runes-Menü öffnen, Condense, Dungeon Rebirth, Prestige, Ascension, Challenges, Events, Achievements, Fusion, Transcendence-Anteil.
+Von Hand: Runes-Menü öffnen, Prestige, Ascension, Challenges, Events, Achievements, Transcendence-Anteil. Bis zur jeweiligen Freischaltung auch Dungeon Rebirth (10), Fusion (Eternity 50) und Condense (Eternity 75).
+Ab Ascension 8 dazu Auto Fill, Auto Eternity, Auto Fuse All, Auto Condense, Auto Arena und Auto Enchant All (`src/komfort.js`).
 
 ### Stabilität und Dungeon vom 28.12.2026 (Einzelheiten und Zahlen: `Archiv/DUNGEON-UPDATE-REPORT.md`)
 - **Speicher:** `FV` (Format) und `SV` (Aufbau) in `logic.js`. Sicherungen je Anlass, ohne geprüfte Sicherung kein Reset (`gesichert()`), Datei laden und speichern.
@@ -244,6 +245,8 @@ Balance, Dao 1–20, Empowerment und zwei eigene Packs ab Dao 5. Taste Y. Produk
 | `DAO19-UND-ETA.md` | Bericht zu Rune-ETA, Progression ab Ascension 7, Dao 19 |
 | `src/mine-ui.js` | Mine: Ansicht, Felder, Eingabe mit Maus und Touch |
 | `src/ui.js`, `src/dev.js` | übrige Oberfläche, Spielschleife, Speichern; Testmodus (F8) |
+| `src/ancient.js`, `src/ancient-ui.js` | Ancient Equipment und Scrap: Regeln, Oberfläche |
+| `src/komfort.js` | Eternity Milestones, Auto Fill bis Auto Condense, Reserven, Auto Arena, Auto Enchant All |
 | `src/rahmen.html` | HTML, CSS, Bilder und Schrift, mit Platzhaltern für die JS-Dateien |
 | `src/build.py`, `src/bot.js`, `src/dgbot.js`, `src/yybot.js`, `src/sim.py` | bauen, Tempo messen |
 | `src/tempo.py` | Tempo bis Ascension 5 mit festen Seeds und vier Spielweisen, mit Mittel, Median, Perzentilen |
@@ -307,6 +310,7 @@ python -X utf8 src/sim.py builds=1 arten=x        Builds in der Arena vergleiche
 
 - 30.12.2026 · Rune-ETA-Update: durchschnittliche Dropzeit und Kosten bei jeder Rune, goldenes Kennzeichen für Runen aus bezahlten Rolls, Rolls nach Quelle und Pack (`s.rz`, optional, SV 6 unverändert), Restzeit bis zum nächsten Dao, Upgrade Eternal Flow in Dao 19. Behoben: Auto Fill 100 % stoppte die Yin- und Yang-Rolls, Kostenanzeige im Dungeon rechnete je Roll statt je Bulk.
 - 30.12.2026 · Enchantment-Erweiterung: Auto Enchant mit 10.000 Rolls je Sekunde, Celestial und Eternal ab Dungeon Rebirth 5 (Wunsch des Nutzers, nicht erst ab 20), Main-World-Boni, F8 mit Enchantment-Werkzeugen. SV 6 unverändert. Ältere Builds kennen die Ränge 8 und 9 nicht und würden sie beim Laden entfernen.
+- 30.12.2026 · Ancient Awakening: Ancient Equipment und Scrap ab Dungeon Rebirth 20, Eternity bis 100 mit neun Milestones, 16 neue Tree-Knoten, Rune Overcap, Condense nur noch mit Kopien über dem Cap, sechs neue Automationen. **SV 7**, ältere Builds lehnen solche Stände ab. Schema in `ANCIENT-AWAKENING.md`.
 
 ## 29.12.2026 – Gerätewechsel
 Auf Wunsch beide Pages-Fassungen und die private Spielseite gemeinsam aktualisieren. index.html und neu.html behalten getrennte lokale Schlüssel. In Settings gibt es einen komprimierten Transferlink mit Vorschau und Sicherung vor Übernahme. Privat halten, der Link enthält den Stand. Auf der privaten Spielseite zusätzlich freiwilliger Konto-Sync über /api/spielstand mit Versionsvergleich alle 30 s. Bei Konflikten bleibt der lokale Stand erhalten. F8 ist ausgeschlossen. SV 6 bleibt unverändert.

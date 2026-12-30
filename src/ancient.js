@@ -11,7 +11,7 @@
    preis: Scrap je Level = c × g^(Level−1), roll: Scrap je Reroll, weg: Scrap für ein verschrottetes Ancient Item, zurueck: Anteil des ausgegebenen Scraps */
 const ANC={n:'Ancient',r:7,c:'#3fcfbe',max:100,chance:1/40000,slots:[[3,.5],[4,.3],[5,.15],[6,.05]],doppelt:2,basis:4.5,f:[2.8,3.8],plus:25,grund:.04,slot:.01,slot2:.02,
  meil:[[10,'Grundwert ×1,5',1.5,1],[25,'Slots ×1,25',1,1.25],[50,'Slots wachsen doppelt so schnell',1,1],[75,'Grundwert ×1,5',1.5,1],[100,'Grundwert ×2, Slots ×1,5',2,1.5]],
- preis:{c:1e6,g:1.04},roll:5e6,weg:1e7,zurueck:.5};
+ preis:{c:6e5,g:1.04},roll:4e6,weg:1e7,zurueck:.5};
 /* Mögliche Werte je Art mit ihrer Stärke. Alle sind gleich wahrscheinlich, jeder kommt höchstens ANC.doppelt-mal auf ein Item.
    Beginnt mit den Werten der normalen Items (DTYP) und ergänzt nur, was zur Art passt. */
 const APOOL=Object.fromEntries(Object.keys(DTYP).map(t=>[t,{...DTYP[t].st}]));

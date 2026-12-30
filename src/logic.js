@@ -187,22 +187,22 @@ const TREE=[
  {id:'k2',n:'Auto Mine',d:'Kauft Mine Upgrades von selbst',asc:1,c:5e13,r:'g4'},
  {id:'h4',n:'Auto Tree',d:'Kauft den Prestige Tree von selbst',asc:2,c:1e34,r:'h2'},
  /* Erweiterung ab Eternity 20. ew: nötige Eternity, sonst gelten dieselben Regeln wie darüber. Preise aus erspielten Ständen, siehe ANCIENT-AWAKENING.md */
- {id:'q1',n:'Quadruple Runes',d:'Vier auf einmal rollen',asc:8,ew:20,c:1e140,r:'h3'},
- {id:'q2',n:'Dust Reservoir',d:'Rune Dust ×3',asc:8,ew:25,c:1e142,r:'q1',m:{dust:3}},
- {id:'q3',n:'Quintuple Runes',d:'Alle fünf auf einmal rollen',asc:8,ew:45,c:1e150,r:'q1'},
- {id:'q4',n:'Perfect Fusion',d:'Fusion gibt +6 % statt +5 % je Stufe',asc:8,ew:55,c:1e152,r:'q3'},
- {id:'q5',n:'Deep Overcap',d:'Rune Overcap ×1,2',asc:8,ew:70,c:1e155,r:'q3'},
- {id:'u1',n:'Motherlode',d:'Mining Credits ×5',asc:8,ew:20,c:2e140,r:'h3',m:{credit:5}},
- {id:'u2',n:'Titan Pickaxe',d:'Mining Damage ×10',asc:8,ew:30,c:1e145,r:'u1',m:{dmg:10}},
- {id:'u3',n:'Prospector',d:'Ore Luck ×1,25',asc:8,ew:50,c:1e151,r:'u2',m:{oreluck:1.25}},
- {id:'u4',n:'Overkill Mastery',d:'Overkill zählt für die Tiefe 25 % mehr',asc:8,ew:65,c:1e154,r:'u3'},
- {id:'v1',n:'Button Strength',d:'Multiplier bis Evolution ×2',asc:8,ew:20,c:1e141,g:100,max:10,r:'h4',lv:{mult:2,rebirth:2,super:2,evo:2}},
- {id:'v2',n:'Transcendent Flow',d:'Transcendence ×10',asc:8,ew:35,c:1e147,r:'v1',m:{trans:10}},
- {id:'v3',n:'Eternity Bulk',d:'Mehr Eternity je Kauf',asc:8,ew:60,c:1e153,r:'v2'},
- {id:'w1',n:'Auto Arena',d:'Spielt die Arena von selbst',asc:8,ew:20,c:1e139,r:'k1'},
- {id:'w2',n:'Auto Enchant All',d:'Verzaubert alles, was du trägst',asc:8,ew:25,c:1e143,r:'w1'},
- {id:'w3',n:'Reserves',d:'Auto Dust, Mine und Tree lassen einen Teil stehen',asc:8,ew:30,c:1e146,r:'w2'},
- {id:'w4',n:'Smart Upgrades',d:'Schwerpunkt für Auto Upgrade im Dungeon',asc:8,ew:40,c:1e149,r:'w3'}
+ {id:'q1',n:'Quadruple Runes',d:'Vier auf einmal rollen',asc:8,ew:20,c:3e155,r:'h3'},
+ {id:'q2',n:'Dust Reservoir',d:'Rune Dust ×3',asc:8,ew:25,c:2e156,r:'q1',m:{dust:3}},
+ {id:'q3',n:'Quintuple Runes',d:'Alle fünf auf einmal rollen',asc:8,ew:45,c:6e158,r:'q1'},
+ {id:'q4',n:'Perfect Fusion',d:'Fusion gibt +6 % statt +5 % je Stufe',asc:8,ew:55,c:6e159,r:'q3'},
+ {id:'q5',n:'Deep Overcap',d:'Rune Overcap ×1,2',asc:8,ew:70,c:4e160,r:'q3'},
+ {id:'u1',n:'Motherlode',d:'Mining Credits ×5',asc:8,ew:20,c:6e155,r:'h3',m:{credit:5}},
+ {id:'u2',n:'Titan Pickaxe',d:'Mining Damage ×10',asc:8,ew:30,c:1e157,r:'u1',m:{dmg:10}},
+ {id:'u3',n:'Prospector',d:'Ore Luck ×1,25',asc:8,ew:50,c:2e159,r:'u2',m:{oreluck:1.25}},
+ {id:'u4',n:'Overkill Mastery',d:'Overkill zählt für die Tiefe 25 % mehr',asc:8,ew:65,c:2e160,r:'u3'},
+ {id:'v1',n:'Button Strength',d:'Multiplier bis Evolution ×2',asc:8,ew:20,c:1e156,g:10,max:5,r:'h4',lv:{mult:2,rebirth:2,super:2,evo:2}},
+ {id:'v2',n:'Transcendent Flow',d:'Transcendence ×10',asc:8,ew:35,c:6e157,r:'v1',m:{trans:10}},
+ {id:'v3',n:'Eternity Bulk',d:'Mehr Eternity je Kauf',asc:8,ew:60,c:8e159,r:'v2'},
+ {id:'w1',n:'Auto Arena',d:'Spielt die Arena von selbst',asc:8,ew:20,c:2e155,r:'k1'},
+ {id:'w2',n:'Auto Enchant All',d:'Verzaubert alles, was du trägst',asc:8,ew:25,c:3e156,r:'w1'},
+ {id:'w3',n:'Reserves',d:'Auto Dust, Mine und Tree lassen einen Teil stehen',asc:8,ew:30,c:1.5e157,r:'w2'},
+ {id:'w4',n:'Smart Upgrades',d:'Schwerpunkt für Auto Upgrade im Dungeon',asc:8,ew:40,c:1.5e158,r:'w3'}
 ];
 /* Alles, was von selbst läuft, in der Reihenfolge der Settings. Schlüssel = Tree-Upgrade.
    Abgeschaltete stehen in s.autoAus. Challenges, Events und Achievements bleiben absichtlich Handarbeit. Eternity, Fusion und Condense: komfort.js. */
@@ -668,9 +668,10 @@ function runeBoni(s,id){const d=runeDef(id),n=s.runes[id]||0,p=runeKraft(s,d),o=
 /* ---- Rune Overcap (ab Eternity 35) ----
    Kopien über dem regulären Cap der Rune verstärken ihre Boni: Faktor 1 + c × log10(Kopien / Cap) auf den Teil über ×1. Unter dem Cap genau 1.
    nie: All Stats, die globalen Runen-Stats und alles, was Runen, Dust oder Condensed Dust verstärkt und sich damit selbst füttern würde.
+   Singularity auch nicht: Sie entsteht aus denselben überzähligen Kopien. Spät liegen Kopien bis zu 1e37-fach über dem Cap, bei c = 0,01 sind das +37 %.
    Glitched bekommt keinen Overcap, Dungeon, Relic, Yin und Yang rechnen ohnehin getrennt. Der Logarithmus wird auf Tausendstel gerundet,
    sonst müsste das Spiel alle Runen bei jeder einzelnen Kopie neu rechnen. */
-const OVERCAP={c:.025,plus:1.25,baum:1.2,nie:new Set(['all','gluck','gspeed','gbulk','geff','runeeff','cond','luck','speed','bulk','dust','raff'])};
+const OVERCAP={c:.01,plus:1.25,baum:1.2,nie:new Set(['all','gluck','gspeed','gbulk','geff','runeeff','cond','luck','speed','bulk','dust','raff','sing'])};
 const ocStaerke=s=>ewM(s,'over')?OVERCAP.c*(ewM(s,'over2')?OVERCAP.plus:1)*(s.tree.q5?OVERCAP.baum:1):0;
 const ocLog=(s,d)=>{const n=s.runes[d.id]||0,c=runeCap(s,d.id);return n>c&&!d.all&&d!==GLITCH?Math.floor(1000*Math.log10(n/c)+1e-9)/1000:0;};
 const overcap=(s,d)=>{const c=ocStaerke(s);return c?1+c*ocLog(s,d):1;};

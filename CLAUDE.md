@@ -6,16 +6,18 @@ Neue Session? Lies zuerst [CLAUDE-UEBERGABE.md](CLAUDE-UEBERGABE.md). Die Berich
 
 ## Entwicklungsstand vom 29.12.2026
 
-Auf `rune-rework-balancing` gilt SV 6. Für diesen Auftrag immer den aktuellen Kopf dieses Zweigs verwenden. Freigabe vom 29.12.2026: Bei Spielupdates beide Pages-Fassungen auf main und die private Spielseite aktualisieren. Direktlink angeben. Bei Änderungen am Tempo zuerst die Vergleichsreihen in `RUNE-BALANCING.md` lesen.
+Auf `rune-rework-balancing` gilt SV 7. Für diesen Auftrag immer den aktuellen Kopf dieses Zweigs verwenden. Freigabe vom 29.12.2026: Bei Spielupdates beide Pages-Fassungen auf main und die private Spielseite aktualisieren. Direktlink angeben. Bei Änderungen am Tempo zuerst die Vergleichsreihen in `RUNE-BALANCING.md` lesen.
 
 - Ascension 6 braucht Stage 250 und 6e61 PP seit Ascension 5. Nur die bestätigte Ascension ruft `dgAscReset` auf. Beim Laden niemals einen Reset nachholen.
 - Ascension 7 braucht Stage 1.000, Dao 15 und 4e87 PP. Der Dungeon läuft weiter. Rebirth bleibt für alte Stände mit mindestens einem Rebirth zugänglich.
 - **Ascension 8** braucht Dungeon Rebirth 20, Dao 20, alle 18 neuen Runen und 1e135 PP. Sie setzt nichts zurück und schaltet Eternity frei. Regeln, Tabellen und Messungen ab Dao 15 stehen in `LATE-GAME-BALANCING.md`.
 - Die zehn neuen seltenen Runen im Hauptspiel gibt es nur aus bezahlten Rolls im Runes-Menü, nie aus Geoden oder Erzen. Die Mine darf kein Wartepunkt für Ascensions sein (Wunsch des Nutzers vom 29.12.2026).
-- Festgelegt vom Nutzer: Rebirth bis 41, Auto Rebirth ab 10 und Stopp bei 20, Rebirth 20 nur Platzhalter, kostenloser Enchantment-Transfer, keine Rune oder Weapon Pity, Multi-Stage höchstens 10 mit einer Loot-Auszahlung, die ersten zehn Eternity einzeln.
+- Festgelegt vom Nutzer: Rebirth bis 41, Auto Rebirth ab 10 und Stopp bei 20, kostenloser Enchantment-Transfer, keine Rune oder Weapon Pity, Multi-Stage höchstens 10 mit einer Loot-Auszahlung, die ersten zehn Eternity einzeln.
 - Update vom 30.12.2026: Messwerte, offene Punkte und Code-Stellen in `OPTIMIERUNG-BERICHT.md`. Offline rechnet in weiten Schritten und muss gleich viel bringen wie online. Übersichten stehen in `src/uebersicht-ui.js`.
 - Update vom 30.12.2026, Rune-ETA: `src/eta.js` rechnet Dropzeit, Kosten und Dao-Restzeit nur mit den Funktionen des Spiels, `src/eta-ui.js` zeigt sie an. Neue Chancen immer über `rollChance`, `drChancen` und `yyChance`, nie doppelt pflegen. Eternal Flow gilt nur in Dao 19, sonst bricht das Tempo im Harmony River weg. Messwerte in `DAO19-UND-ETA.md`.
-- Update vom 30.12.2026, Enchantments: Celestial und Eternal ab Dungeon Rebirth 5 (`ERAB`), Auto Enchant 10.000 Rolls je Sekunde über `eBulk`. Namen und Farben von Enchantments immer aus `EDR`, nicht `DRAR`. Rebirth 20 bleibt für ein eigenes Feature frei.
+- Update vom 30.12.2026, Enchantments: Celestial und Eternal ab Dungeon Rebirth 5 (`ERAB`), Auto Enchant 10.000 Rolls je Sekunde über `eBulk`. Namen und Farben von Enchantments immer aus `EDR`, nicht `DRAR`.
+- Update vom 30.12.2026, **Ancient Awakening** (SV 7): Ancient Equipment und Scrap ab Dungeon Rebirth 20 (`src/ancient.js`), Eternity Milestones und Automation (`src/komfort.js`), Tree-Knoten mit Feld `ew`, Rune Overcap und neues Condense (`src/logic.js`, `src/ausbau.js`). Regeln, Messwerte, Save-Schema und Hinweise für die Cloud-Prüfung in `ANCIENT-AWAKENING.md`. Vor neuen Messungen dort nachsehen.
+- Festgelegt vom Nutzer: Eternity höchstens 100 (`ETERNITY.cap`, ältere höhere Werte bleiben), Condense nimmt nur Kopien über dem Cap, Ancient Items gehen nie von selbst verloren und werden beim Rebirth nicht schwächer, keine Pity und keine garantierten Ancient Drops. Verworfene Ideen und Geplantes in `ROADMAP.md`, nichts davon ohne Auftrag einbauen.
 - Auto Upgrade und Auto Level ab Ascension 6 auch offline prüfen. Keine doppelte Anwendung der Coin-Meilensteine.
 - Vergleich mit `src/tempo.py` und `alles=1`, zusätzlich `dgauto=0`. Mit `node=1` läuft der Bot ohne Browser. Bei geänderten Regeln vor Ascension 5 die Startstände neu erspielen.
 
@@ -45,7 +47,7 @@ python -X utf8 src/sim.py std=17 halt=3 ms=45000                 Tempo bis Ascen
 python -X utf8 src/sim.py dungeon=1 std=250 ms=40000 arten=klug  Tempo im Dungeon
 python -X utf8 src/sim.py dungeon=1 start=stand.json rb=5 std=60 bis=9999 arten=klug  Tempo der Dungeon Rebirths
 ```
-Node wird nicht gebraucht. Nach jeder Balancing-Änderung das Tempo messen. Neue Felder im Spielstand: `newState()` bzw. `dgNeuStand()` und Prüfung in `mergeState()` bzw. `dgMerge()`. Speicher-Schlüssel nie umbenennen. Milestones, Condense, Bestiary, Rebirth und Enchantments stehen in `src/ausbau.js` und `src/ausbau-ui.js`, Dao Tree und Harmony River in `src/dao-tree.js`, Eternity in `src/eternity.js`, deren Ansichten und Platzhalter-Icons in `src/spaet-ui.js`, Geplantes in `ROADMAP.md`.
+Node wird nicht gebraucht. Nach jeder Balancing-Änderung das Tempo messen. Neue Felder im Spielstand: `newState()` bzw. `dgNeuStand()` und Prüfung in `mergeState()` bzw. `dgMerge()`. Speicher-Schlüssel nie umbenennen. Milestones, Condense, Bestiary, Rebirth und Enchantments stehen in `src/ausbau.js` und `src/ausbau-ui.js`, Dao Tree und Harmony River in `src/dao-tree.js`, Eternity in `src/eternity.js`, Ancient Equipment in `src/ancient.js` und `src/ancient-ui.js`, Eternity Milestones und Automation in `src/komfort.js`, deren Ansichten und Platzhalter-Icons in `src/spaet-ui.js`, Geplantes in `ROADMAP.md`.
 
 ## Entscheidungen des Nutzers (nicht zurückdrehen)
 - Buttons: jeder gibt genau x2 vom Button davor. Werte nicht runden, bis zu 2 Kommastellen genau zeigen. Preise glatt (1, 5, 20, 100 ...), Softcaps ab einem Punkt.
@@ -56,6 +58,6 @@ Node wird nicht gebraucht. Nach jeder Balancing-Änderung das Tempo messen. Neue
 - Wenig Text: keine Erklärsätze, keine Max-Anzeigen, Buffs erst zeigen, wenn man die Rune hat.
 - Standard-Begriffe (Cash, Multiplier, Rebirth, Prestige, Achievements), kein Pay-to-Win.
 - Tempo: Gesamtzeit etwa 3 h bis Ascension 3, 5 h bis Ascension 5 (Wunsch vom 29.12.2026, vorher 8 h), weitere 2–3 h bis Ascension 6 und 3,5–4 h bis Ascension 7. Wände höchstens 20 bis 30 Minuten, kein Zwang zu AFK.
-- Automation für fast alles, immer erst freizuschalten: im Hauptspiel bis Ascension 3, dazu über Milestones für Mine und Equipment. Nie automatisch: Fusion, Condense, Dungeon Rebirth, Challenges, Events, Achievements, Prestige auslösen.
+- Automation für fast alles, immer erst freizuschalten: im Hauptspiel bis Ascension 3, dazu über Milestones für Mine und Equipment. Fusion und Condense erst ab Eternity 50 und 75 automatisch (Wunsch vom 30.12.2026). Nie automatisch: Challenges, Events, Achievements, Prestige auslösen.
 
 Nicht im sichtbaren Browser des Nutzers testen (Spoiler).

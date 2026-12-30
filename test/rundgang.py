@@ -22,7 +22,7 @@ for(const g of document.images)if(g.complete&&!g.naturalWidth)f.push('Bild fehlt
 if(/undefined|NaN|\[object/.test(document.body.innerText))f.push('Text: '+document.body.innerText.match(/.{0,20}(undefined|NaN|\[object).{0,20}/)[0]);
 return[...new Set(f)];})()"""
 # Alle Ansichten: Reiter im Kopf und in der Dungeon-Leiste. Knöpfe, die Ansichten wechseln, zählen nicht als Aktion.
-UNTER = "[...document.querySelectorAll('#kopf .reiter button,.dgnav button,.asNav button')].map(b=>[b.dataset.a,b.dataset.v||''].join('|'))"
+UNTER = "[...document.querySelectorAll('.reiter button,.dgnav button,.asNav button')].map(b=>[b.dataset.a,b.dataset.v||''].join('|'))"
 DRUECK = r"""(()=>{const n=[],fehl=[],da=new Set(),V=['tab','dgSeite','gSicht','bSicht','eSicht','drSicht','msicht','rsicht','fSicht','osicht','ascPage','yyPage'],alt=V.map(v=>eval(v));
 const alle=()=>[...document.querySelectorAll('#inhalt [data-a]')].filter(b=>!b.disabled&&!b.closest('.dgnav,.asNav,.reiter')),key=b=>b.dataset.a+'|'+Object.entries(b.dataset).filter(x=>x[0]!=='a'&&x[0]!=='tip').map(x=>x.join('=')).join(',');
 let k='';const w=e=>fehl.push(k+': '+(e.message||e));addEventListener('error',w);
@@ -42,7 +42,7 @@ def lauf(j):
         def hin(tab, *wege):
             S.js(f"tab='{tab}';modus();seenTab[tab]=1;render();1")
             for w in wege:
-                a, v = w.split('|'); S.js(f"{{const b=[...document.querySelectorAll('#kopf [data-a],.dgnav [data-a],.asNav [data-a]')].find(b=>b.dataset.a==='{a}'&&(b.dataset.v||'')==='{v}');if(b)b.click();render();1}}")
+                a, v = w.split('|'); S.js(f"{{const b=[...document.querySelectorAll('#kopf [data-a],.reiter [data-a],.dgnav [data-a],.asNav [data-a]')].find(b=>b.dataset.a==='{a}'&&(b.dataset.v||'')==='{v}');if(b)b.click();render();1}}")
         for tab in S.js('TABS.map(t=>t[0])'):
             hin(tab); wege = [()]; gesehen = set()
             while wege:

@@ -16,7 +16,7 @@ function breakdown(s,k){
  if(i>0)dazu('Softcap','Ab '+STATS[i].soft.toExponential(0).replace('e+','e'),softMul(s,i));
  const teile=[...g.values()];for(const x of teile)x.q.sort((a,b)=>b[1]-a[1]);
  teile.sort((a,b)=>b.f-a.f);
- return{n:i<0?KEYTXT[k]:STATS[i].n,basis,teile,wert:teile.reduce((a,x)=>a*x.f,basis),ende:i<0?'':i?' je Button':' pro Sekunde'};}
+ return{n:i<0?KEYTXT[k]:STATS[i].n,basis,teile,wert:Math.min(ZMAX,teile.reduce((a,x)=>a*x.f,basis)),ende:i<0?'':i?' je Button':' pro Sekunde'};}
 /* Dungeon-Werte: Zeilen der Reihe nach, art '+' addiert, '×' multipliziert auf alles davor */
 /* Weitere Werte nach demselben Muster: q(fn) nennt dieselben Quellen, aus denen das Spiel rechnet, ist() ist der Wert, mit dem es rechnet */
 const BD_MEHR={
