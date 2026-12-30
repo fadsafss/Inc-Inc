@@ -393,6 +393,8 @@ Zum Vergleich die echten Läufe (aktiv und normal, 60 Läufe):
 
 - **Größen:** 320 × 640, 360 × 800, 390 × 844, 412 × 915, 768 × 1024, 1180 × 820, 1280 × 720, 1600 × 900, 1920 × 1080. **Alles Emulation**, keine echten Geräte.
 - **Browser:** ausschließlich Chromium. Die Testreihe nennt ihre Durchgänge „Firefox“ und „Edge“, beide liefen hier in Chromium.
+- **Alte Stände:** Spielstände aus der bisherigen Live-Fassung (Ascension 3, 6 und 8 mit Rebirth 40) im selben Browser mit beiden neuen Fassungen geöffnet. Fortschritt unverändert.
+- **Veröffentlicht:** `main` [24e8d8c](https://github.com/fadsafss/Inc-Inc/commit/24e8d8cadd254c90f1c8525d05fb61896aeb5df4). Beide Dateien auf Pages sind bytegleich mit den getesteten Builds.
 - 16 neue Tests seit dem Late-Game-Update. Kein Test gelöscht, keine Toleranz erhöht. Vier Erwartungen wurden angepasst, mit Begründung in `LATE-GAME-BALANCING.md` und im Test.
 
 ## 12. Verbleibende Probleme
