@@ -161,7 +161,7 @@ const aeAn=s=>!!s.dg.ae.an&&mi(s,'ae')&&!s.dg.ar&&autosFrei(s);
 function aeAlles(s){if(!aeAn(s))return;const b=dgBest(s,eq=>aeWert(s,eVorschau(s,eq)));if(aeWert(s,eVorschau(s,b))>aeWert(s,s.dg.eq)+AEMIN&&tausche(s,b))aeNach(s);}
 
 /* ---- Loadouts ---- lo: [{n, eq, ae, auto: 1 = Auto Equip aktualisiert es}], loAkt: zuletzt geladenes, loAr: 1 = für die Arena wechseln, vorAr: Ausrüstung vor der Arena */
-const LOMAX=3,LONAME=['Progression','Farming','Arena'],loFrei=(s,i)=>mi(s,'lo'+(i+1));
+const LONAME=['Progression','Farming','Arena'],loFrei=(s,i)=>mi(s,'lo'+(i+1));
 /* IDs in Loadouts, einmal je Änderung am Inventar gesammelt: Bei großen Loot-Mengen wird das tausendfach gefragt */
 let loM={v:-1};
 function loIds(g){if(loM.g!==g||loM.v!==dgVer)loM={g,v:dgVer,ids:new Set([...g.lo.flatMap(l=>Object.values(l.eq)),...Object.values(g.vorAr||{})])};return loM.ids;}

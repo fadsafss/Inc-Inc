@@ -627,7 +627,7 @@ const rid=(p,i)=>p+'_'+i;
 const runeBau=(id,[n,x,b,ex={}])=>({id,n,x,ex,b:b.map(([k,max,cap])=>({k,max,cap,per:(max-1)/cap})),cap:Math.max(...b.map(z=>z[2])),all:b.some(z=>z[0]==='all')});
 POOLS.forEach((P,p)=>{P.runes=P.runes.map((r,i)=>runeBau(rid(p,i),r));});
 const GLITCH=runeBau('secret',SECRET),RUNEN=[...POOLS.flatMap(P=>P.runes),GLITCH];
-const RUNEDEF=new Map(RUNEN.map(d=>[d.id,d])),RUNEIDS=POOLS.map(P=>P.runes.map(d=>d.id));
+const RUNEDEF=new Map(RUNEN.map(d=>[d.id,d]));
 const runeDef=id=>RUNEDEF.get(id);
 const DUP=Object.fromEntries(DUSTUP.map(u=>[u.id,u]));
 const dustZuschlag=(s,id)=>1+DUP[id].p*(s.dustUp[id]||0);
