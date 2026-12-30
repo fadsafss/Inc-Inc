@@ -384,7 +384,7 @@ function yyRunes(){
  <div class="yyskills">${YIN.skills.map((_,i)=>yyRow('skill',0,i)).join('')}</div>
  <small>Upgrade-Preis jeweils in Yin und Yang</small>${dtBoni(y).auto.pack?yyBtn('wechsel','Pack wechseln alle 5 min · '+(y.wechsel?'An':'Aus'),!!y.wechsel):''}</section>
  <section class="yycard side${j}"><h2>${yyNames[j]} Rune <span>${kurz(y.geld[j])} ${yyNames[j]}</span></h2>
- <div class="yyrunen"><div class="yycollection">${rr.map(([name],i)=>i>=YIN.neu&&s.asc<NEUAB?'':yyBtn('pick:'+i,yyStone(j,i,!y.kopien[j][i])+'<div>'+name+'</div><small>×'+kurz(y.kopien[j][i]||0)+'</small>',id===i)).join('')}</div>
+ <div class="yyrunen"><div class="yycollection">${rr.map(([name],i)=>({name,i})).sort((a,b)=>YIN.odds[a.i]-YIN.odds[b.i]).map(({name,i})=>i>=YIN.neu&&s.asc<NEUAB?'':yyBtn('pick:'+i,yyStone(j,i,!y.kopien[j][i])+'<div>'+name+'</div><small>×'+kurz(y.kopien[j][i]||0)+'</small>',id===i)).join('')}</div>
  <div class="yydetail">${yyStone(j,id,!n)}<h3>${n?rr[id][0]:'Unentdeckt'}</h3>
  <dl>${dz('Aktuelle Chance','1 / '+yyNum(1/yyChance(id,d.luck)))+etaZeilen(eq,e)}</dl>
  ${n?boniListe(rr[id][1].map(([k,,c],b)=>({k,t:'×'+yyNum(yyFaktor(y,j,id,b)),cap:c,voll:n>=c})),n,yyLabel):''}</div></div></section></div>`;
@@ -467,12 +467,12 @@ const rollenBudget=(geld,preis,bulk=1)=>`<div class="rkosten">Öffnbar <b>${kurz
 /* Alle Angaben zu einer Rune. Chancen stehen immer da, Namen und Buffs erst nach der Entdeckung. */
 function runeDaten(id){const q=etaHaupt(s,id),e=eta(q),r=runeDef(id),kennt=!!s.disc[id],n=s.runes[id]||0,cap=runeCap(s,id),fest=id==='secret',weg=r.ex&&r.ex.weg,z=(a,b)=>`<div><dt>${a}</dt><dd>${b}</dd></div>`;
  return '<dl>'+(weg?z('Fundort',weg):z('Aktuelle Chance',`1 / ${mal(Math.max(1,fest?r.x:r.x/E.luck))}`))+etaZeilen(q,e)
-  +(kennt&&ocStaerke(s)&&!r.all&&!fest?z('Kopien',kurz(n))+z('Cap',`${kurz(Math.min(n,cap))} / ${kurz(cap)}`)+z('Overcap','+'+komma((100*(overcap(s,r)-1)).toFixed(2))+' %'):'')+'</dl>'
-  +(kennt?boniListe(runeBoni(s,id).map((b,i)=>({k:b.k,t:(b.basis?`<i>×${mal(b.basis)} →</i> `:'')+'×'+mal(b.f),cap:capMal(s,r,r.b[i].cap),voll:b.voll})),n,k=>KEYTXT[k]):'<p class="rboni zu">???</p>')+(kennt&&s.asc>=FUSION.ab&&!r.all?vFusion(id):'');}
++'</dl>'
+  +(kennt?boniListe(runeBoni(s,id).map((b,i)=>({k:b.k,t:'×'+mal(b.f),cap:capMal(s,r,r.b[i].cap),voll:b.voll})),n,k=>KEYTXT[k]):'<p class="rboni zu">???</p>')+(kennt&&s.asc>=FUSION.ab&&!r.all?vFusion(id):'');}
 function vFusion(id){const l=s.fusion[id]||0,voll=l>=fusMax(s);
  return`<div class="fusion"><button class="gross pp" data-a="fusion" data-v="${id}"${fusGeht(s,id)?'':' disabled'}>${sym('fuse','mini')}${voll?'Fusion MAX':`Fusion ${l+1}: +${mal(fusGewinn(s,id))} Singularity`}</button>${voll?'':`<p class="hin">${kurz(fusUeber(s,id))} / ${kurz(fusKosten(s,id))} Kopien über dem Cap. Buff danach +${Math.round(fusPer(s)*(l+1)*100)} %</p>`}</div>`;}
 function vRunen(){if(!s.pools.includes(sicht))sicht=s.pools[0];const p=POOLS[sicht];
- const ids=p.runes.filter(r=>!(r.ex.asc>s.asc)).map(r=>r.id);ids.push('secret');
+ const ids=p.runes.filter(r=>!(r.ex.asc>s.asc)).sort((a,b)=>a.x-b.x).map(r=>r.id);ids.push('secret');ids.sort((a,b)=>runeDef(a).x-runeDef(b).x);
  const da=ids.filter(id=>s.disc[id]);if(!ids.includes(gewaehlt[sicht]))gewaehlt[sicht]=da.filter(id=>id!=='secret').pop()||ids[0];
  if(rsicht==='up')return vDustUps();if(rsicht==='cond'&&s.asc>=COND.ab)return vCond();
  let h='<div class="rsicht"><div class="packs"><h3>Rune-Packs</h3>'+POOLS.map((q,i)=>U.pool(s,i)?`<button class="pack p${i}${sicht===i?' offen':''}" data-a="pool" data-v="${i}" aria-pressed="${s.pools.includes(i)}">${packBild(i)}<span>${q.name}</span><i>${kurz(q.preis[1])} ${packWaehrung(i)}</i>${s.pools.includes(i)?`<small${packWartet(s,i)?' class="wartet">Wartet':'>Aktiv'}</small>`:''}</button>`:'').join('')+`</div><div class="rrechts"><div class="werte"><span tabindex="0" ${tip('luck')}>Luck<b class="c0">×${mal(E.luck)}</b></span><span tabindex="0" ${tip('speed')}>Speed<b class="c1">${mal(E.speed)}/s</b></span><span tabindex="0" ${tip('bulk')}>Bulk<b class="c0">×${mal(E.bulk)}</b></span></div>${rollenBudget(packGeld(s,sicht),p.preis[1])}<div class="rgitter">`;
@@ -587,11 +587,17 @@ let codeFehler='';
 const wann=t=>new Date(t).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 const standText=o=>{const g=o.dg||{};return`${dur(o.t||0)} gespielt, ${o.asc?`Ascension ${o.asc}, `:''}${o.asc>=5?`Stage ${g.max||1}, `:''}${g.rb?`Dungeon Rebirth ${g.rb}, `:''}${fmt(o.winters||0,1)} Prestiges, ${fmt(o.frost||0,1)} PP`;};
 let osicht='allg';
-function logSeiten(){return [['zeit','Spielzeit'],['boni','Werte & Boni'],...(U.runes(s)?[['rolls','Runen']]:[]),...(ancDa(s.dg)?[['anc','Ancient']]:[])];}
+let letzterBericht="";
+function logSeiten(){return [['zeit','Spielzeit'],['boni','Werte & Boni'],...(U.runes(s)?[['rolls','Runen']]:[]),...(U.dungeon(s)?[['kampf','Dungeon'],['truhen','Chests']]:[]),...(s.asc>=6?[['ench','Enchant']]:[]),...(ancDa(s.dg)?[['anc','Ancient']]:[]),['offline','Offline']];}
+function logCaps(){
+ if(!ocStaerke(s))return '';
+ const l=POOLS.flatMap(p=>p.runes.filter(r=>s.disc[r.id]&&!r.all).map(r=>`<tr><td>${r.n}</td><td>${kurz(s.runes[r.id]||0)}</td><td>${kurz(runeCap(s,r.id))}</td><td>${prozent(overcap(s,r)-1)}</td></tr>`));
+ return `<section class="pane"><table class="erzt"><thead><tr><th>Rune</th><th>Kopien</th><th>Cap</th><th>Overcap</th></tr></thead><tbody>${l.join('')}</tbody></table></section>`;
+}
 function vLogbuch(){
  const seiten=logSeiten(),aktiv=seiten.some(([k])=>k===osicht)?osicht:'zeit';
  const nav=seiten.map(([k,n])=>`<button data-a="osicht" data-v="${k}" aria-pressed="${aktiv===k}">${n}</button>`).join('');
- return `<nav class="logNav" aria-label="Logbuch">${nav}</nav>`+(aktiv==='boni'?vBoni():vZeiten(aktiv));
+ return `<nav class="logNav" aria-label="Logbuch">${nav}</nav>`+(aktiv==='boni'?vBoni():aktiv==='kampf'?logKampf():aktiv==='ench'?logEnchant():aktiv==='truhen'?`<div class="dg">${dgChests(true)}</div>`:aktiv==='offline'?letzterBericht||'<p class="muted">Noch kein Bericht in dieser Sitzung.</p>':vZeiten(aktiv)+(aktiv==='rolls'?logCaps():''));
 }
 /* Stat Breakdown: welche Gruppe wie viel zu einem Wert beiträgt */
 let bdWahl='0';
@@ -704,7 +710,7 @@ function autoBackup(now=Date.now()){if(dead||s.t<60||now-backupZeit<30000)return
   // Lange Plätze übernehmen den nächstkürzeren Stand, der kürzeste den jetzigen
   const v=i&&backups.find(b=>b.i===i-1);if(i&&!v)continue;schreibe(backupKey(i),JSON.stringify(v?{zeit:v.zeit,grund:'',stand:v.stand}:{zeit:now,grund:'',stand:s}));ladeBackups();}}
 /* Einziger Weg, den laufenden Spielstand auszutauschen */
-function setzeStand(n){yyPage=yyPreview=yyPick=0;yyPack=n.yy?.roll===1?1:0;abw=null;ascPage="overview";dgAuswahl=dgLetzteTruhe=drWahl=null;dgZuletzt={};s=n;dgNeu();E=compute(s);seenTab=s.seen&&typeof s.seen==='object'?{...s.seen}:{};feed=[];sicht=0;for(const k in gewaehlt)delete gewaehlt[k];
+function setzeStand(n){letzterBericht="";yyPage=yyPreview=yyPick=0;yyPack=n.yy?.roll===1?1:0;abw=null;ascPage="overview";dgAuswahl=dgLetzteTruhe=drWahl=null;dgZuletzt={};s=n;dgNeu();E=compute(s);seenTab=s.seen&&typeof s.seen==='object'?{...s.seen}:{};feed=[];sicht=0;for(const k in gewaehlt)delete gewaehlt[k];
  lastGlyph=Object.keys(s.runes).sort((a,b)=>runeDef(b).x-runeDef(a).x)[0]||'0_0';gehalten.clear();minenStopp();lastT=Date.now();
  if(tab&&!TABS.find(t=>t[0]===tab)[2]())tab='steine';modus();}
 const verpacke=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
@@ -743,8 +749,9 @@ function abwRechne(ms){const a=abw,ende=performance.now()+ms;
  if(a.rest<=1e-6){abw=null;abwEnde(a);}}
 function abwZeig(){if(!abw)return;const p=$('#abw');if(p){p.value=1-abw.rest/abw.ges;$('#abwText').textContent=`${dur(abw.ges-abw.rest)} von ${dur(abw.ges)}`;}}
 function abwEnde(a){s.last=lastT=Date.now();events(a.out.filter(e=>e.k==='rune'));$('#toast').innerHTML='';
+ letzterBericht=`<section class="pane"><h3>${dur(a.ges)} offline</h3>${abwBericht(a.b)}</section>`;
  if(!OPT.bericht&&!a.extra){if(offen)dialogZu();toast(`${dur(a.ges)} offline nachgerechnet`);return;}
- modal(`${a.extra}<h2>Du warst ${dur(a.ges)} weg</h2>${OPT.bericht?abwBericht(a.b):''}<button class="gross" data-a="zu">Weiter</button>`);}
+ modal(`${a.extra}<h2>Du warst ${dur(a.ges)} weg</h2><button class="gross" data-a="zu">Weiter</button>`);}
 function druck(i,k){if(!press(s,i,k)||ruhig())return;const e=$(`[data-num="${i}"]`);if(e)e.animate([{transform:'scale(1.16)'},{transform:'none'}],170);}
 const ACT={yy:yyClick,
  saveNow(){save();if(!speicherFehler)toast('Lokal gespeichert');},

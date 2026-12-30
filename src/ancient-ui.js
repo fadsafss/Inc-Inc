@@ -26,7 +26,7 @@ function ancDetail(it){const g=s.dg,an=dgTraegt(s,it.id),sl=DTYP[it.t].slot,voll
  ${it.e?`<p class="eztext"><b>${eName(it.t,it.e)}</b><br>${[eWirkt(it.t,it.e),...eMain(it.t,it.e)].join('<br>')}</p>`:''}
  ${an?'':dgVergleich(it)}
  <div class="wahl"><button data-a="${an?'dgAb':'dgAn'}" data-v="${an?sl:it.id}"${zu?' disabled':''}>${an?'Ablegen':'Ausrüsten'}</button><button data-a="dgEnch" data-v="${it.id}">Enchant</button>${an?'':`<button data-a="ancWeg" data-v="${it.id}"${ancFrei(s,it)?'':' disabled'}>Verschrotten</button>`}</div>${zu?'<p class="muted">Während der Arena gesperrt</p>':''}
- <details><summary>Mögliche Werte</summary><table class="erzt"><thead><tr><th>Wert</th><th>Chance</th><th>Lv. ${it.al}</th></tr></thead><tbody>${ancChancen(it).map(([k,c])=>{const[a,b]=ancSpanne(it,k);return`<tr><td>${DSTAT[k].n}${ancProz(k)}</td><td>${c}</td><td class="matt">${statText(k,a).slice(1)} bis ${statText(k,b).slice(1)}</td></tr>`;}).join('')}</tbody></table></details>
+ <div class="rangeOnly"><table class="erzt"><thead><tr><th>Wert</th><th>Chance</th><th>Lv. ${it.al}</th></tr></thead><tbody>${ancChancen(it).map(([k,c])=>{const[a,b]=ancSpanne(it,k);return`<tr><td>${DSTAT[k].n}${ancProz(k)}</td><td>${c}</td><td class="matt">${statText(k,a).slice(1)} bis ${statText(k,b).slice(1)}</td></tr>`;}).join('')}</tbody></table></div>
  <details><summary>Level</summary>${ANC.meil.map(([l,t])=>`<div class="milestone ${it.al>=l?'hit':ANC.meil.find(m=>m[0]>it.al)?.[0]===l?'next':''}">${sym(it.al>=l?'ok':'schloss')}<span>${t}<small>Lv. ${l}</small></span></div>`).join('')}</details>`;}
 /* Reiter Ancient im Equipment: Lager und Detail */
 function dgAncient(){const g=s.dg,S=g.ancS,l=g.anc.filter(i=>ancTyp==='alle'||i.t===ancTyp).sort(ancSort==='lv'?(a,b)=>b.al-a.al||iScore(b)-iScore(a):ancSort==='slots'?(a,b)=>b.s.length-a.s.length||iScore(b)-iScore(a):(a,b)=>iScore(b)-iScore(a));
@@ -34,7 +34,7 @@ function dgAncient(){const g=s.dg,S=g.ancS,l=g.anc.filter(i=>ancTyp==='alle'||i.
  return`<div class="dgkampf gleich ancient"><section class="pane"><div class="fuseTitle"><h3>Ancient Equipment</h3><span>${g.anc.length}</span></div>
  ${S.n||g.anc.length?`<div class="dgtools"><label>Sortieren<select data-c="ancSort">${[['score','Score'],['lv','Level'],['slots','Slots']].map(([v,n])=>`<option value="${v}"${ancSort===v?' selected':''}>${n}</option>`).join('')}</select></label><label>Typ<select data-c="ancTyp"><option value="alle">Alle</option>${Object.keys(DTYP).map(t=>`<option value="${t}"${ancTyp===t?' selected':''}>${DTYP[t].n}</option>`).join('')}</select></label></div>
  <div class="ditems">${l.map(i=>itemKachel(i,it===i,'','ancItem')).join('')||'<p class="muted">Leer</p>'}</div>`:`<div class="ancleer">${gearIcon({t:'sw2',r:ANC.r})}<p>Noch kein Ancient Drop</p></div>`}
- <dl class="fliste dgwerte">${dgZeile('Scrap',kurz(Math.floor(g.scrap)))}${dgZeile('Chance je Loot-Roll','1 / '+kurz(1/ANC.chance))}${dgZeile('Loot-Rolls je Sieg',kommaZ(ancVersuche(s)))}${dgZeile('Slots',ANC.slots.map(([n,p])=>`${n}: ${prozent(p)}`).join(' · '))}</dl>
+ <dl class="fliste dgwerte">${dgZeile('Scrap',kurz(Math.floor(g.scrap)))}</dl>
  <h3>Scrap aus Auto Sell</h3>${vScrapTeil()}</section>
  <section class="pane dgdetail">${it?ancDetail(it):`<h3>Scrap je Item</h3><dl class="fliste dgwerte">${DRAR.map((r,i)=>dgZeile(`<span style="color:${r.c}">${r.n}</span>`,kurz(scrapWert(i,s.dg.stufe)))).join('')}</dl>`}</section></div>`;}
 /* Aufteilung des automatischen Verkaufs. Nur was die Filter ohnehin entfernen, wird aufgeteilt. */

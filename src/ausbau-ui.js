@@ -14,7 +14,7 @@ function vMiles(){return`<div class="lateCols">${MILES.filter(m=>m.da(s)).map(m=
 
 /* ---- Equipment: Loadouts und Automation ---- */
 let gSicht='inv';
-const GSICHT=[['inv','Inventar'],['anc','Ancient'],['lo','Loadouts'],['auto','Automation']];
+const GSICHT=[['inv','Equipment'],['anc','Ancient'],['lo','Loadouts'],['auto','Automation']];
 function dgLoadouts(){const g=s.dg,w=dgW(s),p=stufeKraft(g.stufe),jetzt=[w.dps,ehp(w,p),gearScore(s)];
  return`<div class="dgups lo">${g.lo.map((l,i)=>{if(!loFrei(s,i))return`<section class="pane">${mileZu('lo'+(i+1))}</section>`;
   const voll=loVoll(s,i),eq=loEq(s,i),n=voll&&dgWerte(s,eq),neu=voll&&[n.dps,ehp(n,p),Object.values(eq).reduce((a,id)=>a+iScore(dgHat(s,id)),0)],f=loFehlt(s,i);
@@ -28,6 +28,7 @@ function dgAutomation(){const g=s.dg,v=g.vf,plus=mi(s,'aeplus');
  return`<div class="dgkampf gleich"><section class="pane"><div class="fuseTitle"><h3>Auto Equip</h3>${mi(s,'ae')?wk('aeAn',g.ae.an?'':'1',g.ae.an?'An':'Aus',g.ae.an,' class="klein"'):''}</div>${!mi(s,'ae')?mileZu('ae'):`<div class="wahl">${Object.entries(AEQ).filter(([,x])=>!x[1]||plus).map(([k,x])=>wk('aeArt',k,x[0],aeArt(s)===k)).join('')}</div>
   ${aeArt(s)==='eigen'?Object.entries(AEW).map(([k,n])=>`<div class="wahl"><small>${n}</small>${[0,1,2,3].map(x=>wk('aeW',k+':'+x,x,(g.ae.w[k]||0)===x)).join('')}</div>`).join(''):''}${plus?'':mileZu('aeplus')}`}${s.asc>=DAUTO.ab?`<div class="fuseTitle"><h3>Auto Level</h3>${wk('alAn',g.al.an?'':'1',g.al.an?'An':'Aus',g.al.an,' class="klein"')}</div><div class="wahl"><small>Höchstens von neuen Coins</small>${DAUTO.ant.map(x=>wk('alAnt',x,x+' %',g.al.ant===x)).join('')}</div>`:''}</section>
  <section class="pane"><div class="fuseTitle"><h3>Auto Sell</h3>${mi(s,'verk')?wk('farmSell',g.farmSell?'':'1',g.farmSell?'Farm-Modus an':'Farm-Modus aus',g.farmSell,' class="klein"'):''}</div>${g.farmSell?`<p class="muted">Alle Rarities · ${farmRes(g)||'keine'} Reserve pro Typ. Gesperrtes, Getragenes, Loadouts und übertragbare Enchantments bleiben. Manuelle Filter pausieren.</p>`+vfReserve():''}${ancDa(g)?'<h3>Verkaufen oder verschrotten</h3>'+vScrapTeil():''}${g.farmSell?'':!mi(s,'verk')?mileZu('verk'):`<div class="wahl">${DRAR.map((r,i)=>`<button style="color:${r.c}" data-a="dgVerk" data-v="${i}" aria-pressed="${!!g.verk[i]}">${r.n}</button>`).join('')}</div>
+  <div class="wahl"><small>Inventarplätze</small>${DCFG.platz.map(p=>wk("dgPlatz",p,p,g.platz===p)).join("")}</div>
   <div class="wahl"><small>Mögliche Upgrades</small>${wk('vfB','1','Behalten',v.besser)}${wk('vfB','','Verkaufen',!v.besser)}</div>
   ${vfReserve()}<h3>Diese Arten behalten</h3><div class="wahl">${Object.keys(DTYP).map(t=>wk('vfT',t,DTYP[t].n,v.typ[t])).join('')}</div>
   ${mi(s,'vq')?`<div class="wahl"><small>Qualität behalten ab</small>${VFQ.map(x=>wk('vfQ',x,x?prozent(x):'Aus',v.q===x)).join('')}</div><div class="wahl"><small>Score behalten ab</small>${VFS.map(x=>wk('vfS',x,x?x+' %':'Aus',v.sc===x)).join('')}</div>`:mileZu('vq')}
@@ -87,14 +88,13 @@ function eItems(){const g=s.dg,x=eWahl(),l=[...SLOTS.map(([k])=>g.eq[k]&&dgHat(s
 const ePunkt=it=>it.e?`<i class="epunkt" style="--e:${eFarbe(it.e)}" title="${EDR[it.e-1].n} ${ENCH[it.t].n}"></i>`:'';
 function vEnchant(){const g=s.dg,it=eWahl(),a=g.ea;if(!it)return'<p class="muted">Kein Equipment</p>';
  if(eSicht==='lager')return vLager(it);const e=it.e||0,lauf=a.an;
- return`<div class="dgkampf gleich ench"><section class="pane">${eItems()}
+ return`<div class="ench kompaktEnch"><section class="pane">${eItems()}
  <div class="ditemkopf" style="--r:${rarVon(it).c}">${gearIcon(it)}<div><h3>${itemName(it)}</h3>${e?`<p><b>${eName(it.t,e)}</b></p><p>${[eWirkt(it.t,e),...eMain(it.t,e)].join('<br>')}</p>`:'<p class="muted">Kein Enchantment</p>'}</div></div>
  <button class="gross pp" data-a="eWurf"${g.tok>=1&&!g.ar&&!lauf?'':' disabled'}>Enchant <b>1</b> ${sym('dtok','mini')}</button>
- <p class="muted">Beim Wechsel zum gleichen Itemtyp zieht das stärkere Enchantment mit. Auto Enchant folgt dem neuen Item.</p>
- <h3>Auto Enchant</h3><div class="wahl"><small>Ziel</small>${EDR.slice(1,eMax(g)).map((x,i)=>i+2).map(r=>`<button${eGlanz(r)} style="color:${EDR[r-1].c}" data-a="eZiel" data-v="${r}" aria-pressed="${a.ziel===r}"${lauf?' disabled':''}>${EDR[r-1].n}</button>`).join('')}</div>
+ <h3>Auto Enchant</h3><div class="wahl bzonen"><button aria-label="Niedrigeres Ziel" data-a="eZiel" data-v="${a.ziel-1}"${lauf||a.ziel<=2?' disabled':''}>‹</button><b style="color:${EDR[a.ziel-1].c}">Ziel · ${EDR[a.ziel-1].n}</b><button aria-label="Höheres Ziel" data-a="eZiel" data-v="${a.ziel+1}"${lauf||a.ziel>=eMax(g)?' disabled':''}>›</button></div>
  <div class="wahl"><small>Höchstens</small>${ELIM.map(x=>wk('eLim',x,x?kurz(x):'Alle',a.lim===x,lauf?' disabled':'')).join('')}</div>
  <button class="gross" data-a="eAuto"${lauf||g.tok>=1&&!g.ar&&e<a.ziel?'':' disabled'}>${lauf?`Stoppen · ${kurz(a.n)}`:'Starten'}</button>${vEnchAlle()}</section>
- <section class="pane"><div class="dgscroll"><table class="erzt etab"><thead><tr><th>${ENCH[it.t].n}</th><th>Chance</th><th>Bonus</th><th>Rolls</th></tr></thead><tbody>${eCh(s).map((p,i)=>`<tr${e===i+1?' class="da"':''}><td${eGlanz(i+1)} style="color:${EDR[i].c}">${EDR[i].n}</td><td>${i?`1 / ${kurz(Math.round(1/p))}`:prozent(p)}</td><td>${[faktor(ENCH[it.t].w[i]),...eMain(it.t,i+1)].join('<br>')}</td><td>${kurz(g.eStat[i])}</td></tr>`).join('')}</tbody></table></div><dl class="fliste dgwerte">${dgZeile('Rolls gesamt',kurz(g.eN))}</dl></section></div>`;}
+</div>`;}
 function vLager(it){const g=s.dg,l=Object.keys(ENCH).flatMap(t=>ELAG.map(r=>[t,r,g.sto[t+':'+r]||0])).filter(x=>x[2]);
  return`<div class="dgkampf gleich ench"><section class="pane">${eItems()}<div class="ditemkopf" style="--r:${rarVon(it).c}">${gearIcon(it)}<div><h3>${itemName(it)}</h3><p>${it.e?`<b>${eName(it.t,it.e)}</b>`:'Kein Enchantment'}</p></div></div>
  ${ELAG.filter(r=>g.sto[it.t+':'+r]).map(r=>{return`<div class="up"><i class="epunkt weit" style="--e:${eFarbe(r)}"></i><div><b>${eName(it.t,r)}</b><small>${[eWirkt(it.t,r),...eMain(it.t,r)].join('<br>')}</small></div><button data-a="eAn" data-v="${r}"${!g.ar&&it.e!==r?'':' disabled'}>Gratis anbringen</button></div>`;}).join('')||`<p class="muted">Nichts für ${DTYP[it.t].n} im Storage</p>`}
@@ -108,7 +108,7 @@ const AUSBAUACT={
   tat(){gesichert('rb',`vor Dungeon Rebirth ${s.dg.rb+1}`,()=>{if(dgRebirth(s)){eItem=dgAuswahl=null;bSicht='kampf';save();toast(`Dungeon Rebirth ${s.dg.rb}`);}});}});},
  eSicht(d){eSicht=d.v;$('#inhalt').scrollTop=0;},eItem(d){if(!s.dg.ea.an)eItem=+d.v;},dgEnch(d){eItem=+d.v;eSicht='ench';dgSeite='ench';$('#inhalt').scrollTop=0;},
  eWurf(){const it=eWahl(),vor=it&&it.e||0,r=eWurf(s,it);if(r>ENCH_WEG)toast(`${EDR[r-1].n} ${ENCH[it.t].n}!${r<=vor?' Im Storage.':''}`);},
- eZiel(d){s.dg.ea.ziel=+d.v;},eLim(d){s.dg.ea.lim=+d.v;},eAuto(){const a=s.dg.ea,it=eWahl();if(a.an)a.an=0;else if(it)eAutoStart(s,it.id);},
+ eZiel(d){if(!s.dg.ea.an&&+d.v>=2&&+d.v<=eMax(s.dg))s.dg.ea.ziel=+d.v;},eLim(d){s.dg.ea.lim=+d.v;},eAuto(){const a=s.dg.ea,it=eWahl();if(a.an)a.an=0;else if(it)eAutoStart(s,it.id);},
  eRaus(){eRaus(s,eWahl());},eAn(d){const it=eWahl(),r=+d.v,tat=()=>{if(it&&eAn(s,it.id,r))toast(`${EDR[r-1].n} ${ENCH[it.t].n} angebracht`);};if(!it||(it.e||0)<=r)return tat();
   dialog({titel:'Besseres Enchantment ersetzen?',ja:'Ersetzen',text:`<p>${eName(it.t,it.e)} kommt ins Storage, ${eName(it.t,r)} kommt auf das Item.</p>`,tat});},
  condense(){const g=condPlus(s);if(!condGeht(s))return;const l=COND.boni.filter(b=>s.cond+g>=b.ab),v=condVorschau(s),oc=condOver().length;
@@ -126,3 +126,5 @@ const AUSBAUACT={
  mHin(d){const v=besteTiefen(s)[d.v];if(v&&mi(s,'mhin'))handTiefe(v.d);},mFarm(d){const a=s.mineAuto;a.idx=0;a.ziel=a.ziel===d.v?'':d.v;mineAutoZ=1;},mIdx(){const a=s.mineAuto;a.idx=a.idx?0:1;a.ziel='';mineAutoZ=1;}
 };
 document.addEventListener('change',e=>{const t=e.target,c=t.dataset&&t.dataset.c;if(c==='loName')s.dg.lo[+t.dataset.i].n=t.value.trim().slice(0,16)||LONAME[+t.dataset.i];else if(c==='mTief'){const v=Math.floor(+t.value);if(v>=1)handTiefe(v);t.value=s.mine.at;}else return;render();});
+
+function logEnchant(){const g=s.dg,it=eWahl()||{t:"sw1"},e=it.e||0;return `<div class="dg">${eItems()} <section class="pane"><div class="dgscroll"><table class="erzt etab"><thead><tr><th>${ENCH[it.t].n}</th><th>Chance</th><th>Bonus</th><th>Rolls</th></tr></thead><tbody>${eCh(s).map((p,i)=>`<tr${e===i+1?' class="da"':''}><td${eGlanz(i+1)} style="color:${EDR[i].c}">${EDR[i].n}</td><td>${i?`1 / ${kurz(Math.round(1/p))}`:prozent(p)}</td><td>${[faktor(ENCH[it.t].w[i]),...eMain(it.t,i+1)].join('<br>')}</td><td>${kurz(g.eStat[i])}</td></tr>`).join('')}</tbody></table></div><dl class="fliste dgwerte">${dgZeile('Rolls gesamt',kurz(g.eN))}</dl></section></div>`;}
