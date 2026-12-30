@@ -2,6 +2,7 @@
    ETERNITY (ab Ascension 8) ohne Oberfläche: ein Button, der alle Werte davor zugleich braucht.
    Jede Einheit verdoppelt den Gewinn aller Werte in ETERNITY.werte. Name, Preise und Regeln stehen nur hier.
    s.ewig: Zahl der Einheiten, bleibt für immer.
+   cap: vorläufiges Maximum für Käufe. Wer früher mehr hatte, behält Einheiten und Boni, kauft aber nichts dazu. Ein späteres Update hebt nur diese Zahl.
    ========================================================================== */
 /* werte: [Schlüssel, Preis der ersten Einheit, Faktor je Einheit bis 10, danach, ab knick]. weg: true = beim Kauf auf 0 wie bei jedem Button,
    'preis' = nur der Preis geht ab (Transcendence ist auch Währung der Void Runes), false = wird nur verlangt.
@@ -9,7 +10,7 @@
    knick: Ab etwa Einheit 21 steht Cash an der Grenze. Der Multiplier wächst dann je Einheit nur noch um ×2, mit ×3,9 im Preis war bei 95 Schluss.
    Singularity wächst dort ebenfalls kaum schneller als ×2. Deshalb steigen beide Preise ab knick langsamer (f3), der von Rebirth etwas.
    Singularity entsteht nur durch Fusion. Sie wird deshalb nicht verbraucht, und ab Ascension 8 geht Fusion über Stufe 10 hinaus weiter. */
-const ETERNITY={ab:8,n:'Eternity',basis:2,bulkAb:10,bulkExp:.64,knick:60,grenze:1e290,
+const ETERNITY={ab:8,n:'Eternity',basis:2,bulkAb:10,bulkExp:.64,bulkPlus:.72,cap:100,knick:60,grenze:1e290,
  werte:[{k:'sing',erst:1e23,f:2,f2:2.1,f3:1.98,weg:false},{k:'trans',erst:1e73,f:2.2,f2:2.3,weg:'preis'},
   {k:4,erst:2e83,f:4,f2:3.9,weg:true},{k:3,erst:1e93,f:4,f2:3.9,weg:true},{k:2,erst:1e101,f:4,f2:3.9,f3:3.4,weg:true},{k:1,erst:1e152,f:4,f2:3.9,f3:2,weg:true},{k:0,erst:1e273,f:7,f2:3,weg:true,max:1e290}]};
 const ewName=k=>typeof k==='number'?STATS[k].n:KEYTXT[k];
@@ -21,12 +22,14 @@ const ewEnde=()=>{let n=0;while(n<2000&&ETERNITY.werte.every(w=>w.max||ewRoh(w,n
 let ewMax=null;const ewGrenze=()=>ewMax===null?ewMax=ewEnde():ewMax;
 /* Summe der Preise von m Einheiten nach n. Geometrische Reihe, höchstens drei Stücke */
 function ewSumme(w,n,m){let x=0;for(const[bis,f]of[[ETERNITY.bulkAb,w.f],[ETERNITY.knick,w.f2],[Infinity,w.f3||w.f2]]){const c=Math.min(m,Math.max(0,bis-n));if(c<=0)continue;const a=ewRoh(w,n);x+=Math.abs(f-1)<1e-12?a*c:a*(Math.pow(f,c)-1)/(f-1);n+=c;m-=c;}return Math.min(w.max||Infinity,x);}
+/* So viele Einheiten gibt es zu kaufen: bis zum Cap, nie über die Zahlengrenze */
+const ewZiel=()=>Math.min(ETERNITY.cap,ewGrenze()),ewVoll=s=>s.ewig>=ewZiel();
 const ewReicht=(s,m)=>ETERNITY.werte.every(w=>ewHat(s,w.k)>=ewSumme(w,s.ewig,m)*(1-1e-9));
 /* Voll bezahlbare Einheiten, gesucht mit Halbierung statt einzeln */
-function ewBezahlbar(s){if(s.asc<ETERNITY.ab||s.chal)return 0;let a=0,b=Math.max(0,ewGrenze()-s.ewig);while(a<b){const m=Math.ceil((a+b)/2);if(ewReicht(s,m))a=m;else b=m-1;}return a;}
+function ewBezahlbar(s){if(s.asc<ETERNITY.ab||s.chal)return 0;let a=0,b=Math.max(0,ewZiel()-s.ewig);while(a<b){const m=Math.ceil((a+b)/2);if(ewReicht(s,m))a=m;else b=m-1;}return a;}
 /* Softcap nur auf den Bulk: aus k bezahlbaren werden 1 + (k−1)^bulkExp. Vor bulkAb immer genau eine. */
-const ewBulk=(k,n)=>k<1?0:n<ETERNITY.bulkAb?1:Math.min(k,Math.floor(1+Math.pow(k-1,ETERNITY.bulkExp)+1e-9));
-const ewMenge=s=>ewBulk(ewBezahlbar(s),s.ewig);
+const ewBulk=(k,n,x=ETERNITY.bulkExp)=>k<1?0:n<ETERNITY.bulkAb?1:Math.min(k,Math.floor(1+Math.pow(k-1,x)+1e-9));
+const ewMenge=s=>ewBulk(ewBezahlbar(s),s.ewig,s.tree.v3?ETERNITY.bulkPlus:ETERNITY.bulkExp);
 /* Bezahlt wird genau, was es gibt */
 function ewKauf(s){const m=ewMenge(s);if(m<1)return 0;
  for(const w of ETERNITY.werte){if(!w.weg)continue;const z=w.weg===true?0:Math.max(0,ewHat(s,w.k)-ewSumme(w,s.ewig,m));if(typeof w.k==='number')s.st[w.k]=z;else s[w.k]=z;}

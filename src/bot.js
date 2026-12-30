@@ -61,8 +61,8 @@ function runBot(o){
   for(const u of DUSTUP){let v=s.dustUp[u.id]||0;while(buyDust(s,u.id)){klicks++;L(u.n);merk('d',u.id,s.dustUp[u.id],s.life.dust-ascD);}if(!v&&s.dustUp[u.id])einmal('Dust '+u.n);}
   for(const a of ACH)while(achHol(s,a.id)){klicks++;G('Ach '+a.id+s.ach[a.id]);}
   if(s.wth&&!s.wth.hit&&Math.random()<.05){s.wth.hit=true;s.wcaught++;}
-  // Condense nimmt auch die neuen seltenen Runen mit. Wer eine hat, lässt es bleiben
-  if(s.asc>=COND.ab&&o.cond!==0&&!RUNEN.some(d=>d.ex.asc&&s.runes[d.id]>0)&&condPlus(s)>=Math.max(1,s.cond*(o.cond||1))){condense(s);ev.push(H()+' Condense '+f(s.cond));einmal('Condense');}
+  // Condense verbraucht nur Dust und Kopien über dem Cap. Mit Overcap prüft der Bot wie ein Spieler die Vorschau
+  if(s.asc>=COND.ab&&o.cond!==0&&condPlus(s)>=Math.max(1,s.cond*(o.cond||1))&&(!ocStaerke(s)||condVorschau(s).schlecht>.75)){condense(s);ev.push(H()+' Condense '+f(s.cond));einmal('Condense');}
   if(s.asc>=TRANS.ab)s.transAn=.5;
   if(s.asc>=FUSION.ab)for(const id in s.runes)while(fusioniere(s,id)){klicks++;einmal('Fusion '+runeDef(id).n+s.fusion[id],false);}
   {const al=POOLS.map((_,p)=>p).filter(p=>U.pool(s,p)),zahlt=typeof packKann==='function'?al.filter(p=>packKann(s,p)>=E.rps*2):al,av=zahlt.length?zahlt:al,neu=s.asc>=NEUAB?av.filter(p=>POOLS[p].runes.some(d=>d.ex.asc&&!s.neu[d.id])):[],leer=av.filter(p=>POOLS[p].runes.some(d=>!d.ex.asc&&(s.runes[d.id]||0)<runeCap(s,d.id))),off=leer.length?leer:neu.length?neu:av.filter(p=>POOLS[p].runes.some(d=>!(d.ex.asc>s.asc)&&(s.runes[d.id]||0)<runeCap(s,d.id)));

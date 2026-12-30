@@ -141,9 +141,9 @@ const ARENA={dauer:30,takt:1,schritt:5,vor:50,hoch:2000,malE:.8,maxTreffer:.25,v
 /* ---- Spielstand ----
    stufe: aktuelle, max: höchste freie, sieg: Siege auf der höchsten, farm: 1 = auf der Stufe bleiben, zurueck: Siege bis zum nächsten Versuch.
    ein: 1 = auf der höchsten Stufe fiel bisher jeder Gegner in einem Angriff, paid/rolls: dort schon ausgezahlte Coins und Loot-Rolls (beides für Multi-Stage).
-   inv: alle Items, eq: Slot -> Item-ID. kampf und ar (laufender Arena-Versuch) entstehen nach dem Laden neu. */
+   inv: alle normalen Items, anc: Ancient Items (ancient.js), eq: Slot -> Item-ID aus einem von beiden. kampf und ar (laufender Arena-Versuch) entstehen nach dem Laden neu. */
 function dgNeuStand(){return{stufe:1,max:1,sieg:0,farm:0,zurueck:0,ziel:0,fehl:0,rueck:1,halt:null,coins:0,gems:0,up:{},inv:[],eq:{},nid:1,platz:100,verk:DRAR.map(()=>0),prio:'bal',voll:0,ein:1,paid:0,rolls:0,pack:0,
- chests:CHEST.map(()=>0),perm:{},runen:{},rup:{},rollt:0,racc:0,auf:CHEST.map(()=>0),chN:CHEST.map(()=>0),arena:{best:0,versuche:0,wahl:0},letzte:null,...ausbauNeu(),life:{kills:0,mk:0,boss:0,coins:0,gems:0,items:0,chests:0,rolls:0,tode:0},kampf:null,ar:null};}
+ anc:[],scrap:0,sq:0,ancS:ancStat(),chests:CHEST.map(()=>0),perm:{},runen:{},rup:{},rollt:0,racc:0,auf:CHEST.map(()=>0),chN:CHEST.map(()=>0),arena:{best:0,versuche:0,wahl:0},letzte:null,...ausbauNeu(),life:{kills:0,mk:0,boss:0,coins:0,gems:0,items:0,chests:0,rolls:0,tode:0},kampf:null,ar:null};}
 function dgMerge(g,roh=g){ // roh: Stand vor dem Auffüllen mit Standardwerten
  const n=dgNeuStand(),z=(v,d=0)=>typeof v==='number'&&v>=0?Math.min(v,ZMAX):d,ganz=(v,a,b)=>Math.min(b,Math.max(a,Math.floor(z(v,a)))),lv=(m,l)=>{const r={};for(const u of l){const v=ganz(m&&m[u.id],0,u.frei?LIMIT.lv:u.max||ZMAX);if(v)r[u.id]=v;}return r;};
  if(!g||typeof g!=='object')return n;
@@ -153,40 +153,41 @@ function dgMerge(g,roh=g){ // roh: Stand vor dem Auffüllen mit Standardwerten
  n.platz=DCFG.platz.includes(g.platz)?g.platz:n.platz;n.verk=n.verk.map((_,i)=>g.verk&&g.verk[i]?1:0);n.prio=DPRIO[g.prio]?g.prio:'bal';
  n.chests=n.chests.map((_,i)=>ganz(g.chests&&g.chests[i],0,1e15));for(const p of PERM){const l=g.perm&&g.perm[p.id];if(Array.isArray(l))n.perm[p.id]=CHEST.map((_,i)=>l[i]?1:0);}
  const ids=new Set();for(const it of Array.isArray(g.inv)?g.inv:[]){const x=itemPruef(it);if(!x){pruefNotiz.push('Ein beschädigtes Item');continue;}while(!x.id||ids.has(x.id))x.id=Math.max(z(g.nid,1),...ids,0)+1;ids.add(x.id);n.inv.push(x);}
+ n.rb=Math.min(RB.max,Math.floor(z(g.rb)));n.rek=Math.min(DCFG.stMax,Math.floor(z(g.rek)));ancMerge(n,g,ids);const alle=[...n.inv,...n.anc];
  n.nid=Math.max(ganz(g.nid,1,1e15),...[...ids].map(i=>i+1),1);
- for(const[sl]of SLOTS){const it=n.inv.find(i=>i.id===(g.eq&&g.eq[sl]));if(it&&DTYP[it.t].slot===sl)n.eq[sl]=it.id;}
- if(n.eq.neben&&n.inv.find(i=>i.id===n.eq.haupt)?.t==='sw2')delete n.eq.neben;
+ for(const[sl]of SLOTS){const it=alle.find(i=>i.id===(g.eq&&g.eq[sl]));if(it&&DTYP[it.t].slot===sl)n.eq[sl]=it.id;}
+ if(n.eq.neben&&alle.find(i=>i.id===n.eq.haupt)?.t==='sw2')delete n.eq.neben;
  if(g.arena)n.arena={best:z(g.arena.best),versuche:z(g.arena.versuche),wahl:ganz(g.arena.wahl,0,ARENA.hoch)};
  for(const k in n.life)n.life[k]=z(g.life&&g.life[k]);n.auf=n.auf.map((_,i)=>g.auf&&g.auf[i]?1:0);n.chN=n.chN.map((_,i)=>Math.floor(z(g.chN&&g.chN[i])));
  ausbauMerge(n,g,roh);dgGarantie(n,true);if(!packDa(n,n.pack))n.pack=0;
- if(g.vorAr&&typeof g.vorAr==='object'){n.eq={};for(const[sl]of SLOTS){const it=n.inv.find(i=>i.id===g.vorAr[sl]);if(it&&DTYP[it.t].slot===sl)n.eq[sl]=it.id;}} // mitten in der Arena geschlossen
+ if(g.vorAr&&typeof g.vorAr==='object'){n.eq={};for(const[sl]of SLOTS){const it=alle.find(i=>i.id===g.vorAr[sl]);if(it&&DTYP[it.t].slot===sl)n.eq[sl]=it.id;}} // mitten in der Arena geschlossen
  return n;}
 function itemPruef(it){const T=it&&DTYP[it.t];if(!T||!Object.hasOwn(DTYP,it.t)||!Number.isInteger(it.r)||!DRAR[it.r]||!(it.l0>=1)||!Array.isArray(it.s))return null;const k=new Set(),st=it.s.filter(x=>Array.isArray(x)&&T.st[x[0]]&&!k.has(x[0])&&k.add(x[0])&&x[1]>=0&&x[1]<=1).slice(0,4).map(x=>[x[0],x[1]]);
  return st.length?{id:Number.isSafeInteger(it.id)&&it.id>0?it.id:0,t:it.t,r:it.r,l0:Math.min(DCFG.stMax,Math.floor(it.l0)),u:Math.min(DRAR[it.r].up,Math.max(0,Math.floor(it.u)||0)),s:st,lock:it.lock?1:0,...(typeof it.v==='number'&&it.v>0?{v:Math.min(it.v,ZMAX)}:{}),...(it.e>=1&&it.e<=ERARX.length?{e:Math.floor(it.e)}:{})}:null;}
 
 /* ---- Items ----
    {id, t Art, r Rarity, l0 Level beim Drop, u Upgrades, s [[Wert, Wurf 0..1], ...], lock, v Verkaufswert}. Gespeichert wird nur der Wurf, der Wert folgt daraus. */
-const iLevel=it=>it.l0+it.u,iMax=it=>DRAR[it.r].up;
+const iLevel=it=>it.l0+it.u,iMax=it=>istAnc(it)?0:DRAR[it.r].up; // Ancient Level: it.al
 const potM=[],itemPot=l=>potM[l]||(potM[l]=Math.pow(DCFG.itemW,l-1));
 const statBasis=(k,l)=>{const d=DSTAT[k];return d.g*(d.w==='flach'?itemPot(l):Math.min(d.max,1+d.w*(l-1)));};
 const iSpanne=(it,k,l=iLevel(it))=>DRAR[it.r].f.map(f=>statBasis(k,l)*DTYP[it.t].st[k]*f);
 const iWert=(it,i,l=iLevel(it))=>{const x=it.s[i],b=statBasis(x[0],l)*DTYP[it.t].st[x[0]],f=DRAR[it.r].f,a=b*f[0];return a+(b*f[1]-a)*x[1];};
 /* Alle Werte eines Items als feste Liste in der Reihenfolge von DSTAT, gemerkt je Level. Kopien eines Items teilen sich dieselben Würfe (it.s) und damit die Liste. */
 const DKEYS=Object.keys(DSTAT),DNR=Object.fromEntries(DKEYS.map((k,i)=>[k,i])),vekM=new WeakMap();
-function itemVek(it){let m=vekM.get(it.s);if(!m||m.r!==it.r||m.t!==it.t)vekM.set(it.s,m={r:it.r,t:it.t,l:new Map()});const l=iLevel(it);let v=m.l.get(l);if(v)return v;
- v=new Float64Array(DKEYS.length);it.s.forEach((x,j)=>{v[DNR[x[0]]]+=iWert(it,j,l);});m.l.set(l,v);return v;}
+function itemVek(it){let m=vekM.get(it.s);if(!m||m.r!==it.r||m.t!==it.t)vekM.set(it.s,m={r:it.r,t:it.t,l:new Map()});const l=istAnc(it)?it.l0+it.al/1e3:iLevel(it);let v=m.l.get(l);if(v)return v;
+ if(istAnc(it))v=ancVek(it);else{v=new Float64Array(DKEYS.length);it.s.forEach((x,j)=>{v[DNR[x[0]]]+=iWert(it,j,l);});}m.l.set(l,v);return v;}
 const iQual=it=>it.s.reduce((a,x)=>a+x[1],0)/it.s.length;
 /* Equipment Score: jeder Wert geteilt durch die Grundgröße seiner Art, also vergleichbar zwischen Damage, Health usw.
    Level zählt einmal über scoreW, Rarity, Wurf und Item-Art stecken schon im Wert. */
 /* Die Grundgröße kürzt sich heraus, übrig bleiben Gewicht, Stärke der Art und Wurf */
-function iScore(it,l=iLevel(it)){const f=DRAR[it.r].f,T=DTYP[it.t].st;let a=0;for(const x of it.s)a+=DSTAT[x[0]].s*T[x[0]]*(f[0]+(f[1]-f[0])*x[1]);return 100*Math.pow(DCFG.scoreW,l-1)*a;}
+function iScore(it,l=iLevel(it)){if(istAnc(it))return ancScore(it);const f=DRAR[it.r].f,T=DTYP[it.t].st;let a=0;for(const x of it.s)a+=DSTAT[x[0]].s*T[x[0]]*(f[0]+(f[1]-f[0])*x[1]);return 100*Math.pow(DCFG.scoreW,l-1)*a;}
 function dgItem(s,stufe,t,r,wert){
  if(!DTYP[t]){const k=Object.keys(DTYP),sum=k.reduce((a,x)=>a+DTYP[x].w,0);t=k[ziehe(k.map(x=>DTYP[x].w/sum))];}
  if(!DRAR[r])r=ziehe(mischung(LOOT,stufe));
  const T=DTYP[t],R=DRAR[r],n=R.st[0],st=T.fest.slice(0,R.fix),pool=T.keys.filter(k=>!st.includes(k));
  while(st.length<n&&pool.length)st.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
  const l0=Math.max(1,Math.floor(stufe)),schlecht=1-rbBoni(s.dg.rb).qual;return{id:s.dg.nid++,t,r,l0,u:0,s:st.map(k=>[k,1-(1-Math.random())*schlecht]),lock:0,v:wert||sellWert(s,r,l0)};}
-const dgHat=(s,id)=>s.dg.inv.find(i=>i.id===id),dgTraegt=(s,id)=>{for(const k in s.dg.eq)if(s.dg.eq[k]===id)return true;return false;};
+const dgHat=(s,id)=>s.dg.inv.find(i=>i.id===id)||s.dg.anc.find(i=>i.id===id),dgTraegt=(s,id)=>{for(const k in s.dg.eq)if(s.dg.eq[k]===id)return true;return false;};
 const iPreis=it=>glatt(DCFG.upC*Math.pow(DCFG.upLW,iLevel(it))*Math.pow(DCFG.upUW,it.u)*(1+it.r*.6));
 /* ---- Verkaufswert ----
    Coins je Loot-Roll × Zielanteil / Items je Loot-Roll, mal Rarity-Gewicht / Durchschnitt des Gewichts. Coins und Funde hängen beide an den Loot-Rolls,
@@ -206,7 +207,9 @@ const iVerkauf=it=>it.v||altVerkauf(it);
 function sellNachtrag(s){const l=s.dg.inv.filter(i=>!i.v);if(!l.length)return;const w=dgWerte(s,{});for(const it of l)it.v=Math.max(altVerkauf(it),sellWert(s,it.r,it.l0,w));}
 /* Verkauft ein Item, jeder Weg läuft hier durch. nurNeu: in der Farm-Statistik nur mitzählen, wenn es aus deren Zeitfenster stammt */
 function verkaufe(s,it,nurNeu){const c=iVerkauf(it);gibCoins(s,c);if(!nurNeu||farm.g===s.dg&&farm.z-farm.da.get(it)<=60)farmPlus(s.dg,5,c);return c;}
-const dgPlatz=g=>g.inv.length-Object.keys(g.eq).length;
+/* Belegte Plätze: alles in inv, was nicht getragen wird. Ancient Items zählen nie mit. */
+const eqNormal=(g,eq)=>{let n=0;for(const k in eq)if(!g.anc.length||!g.anc.some(i=>i.id===eq[k]))n++;return n;};
+const dgPlatz=g=>g.inv.length-eqNormal(g,g.eq);
 let dgVer=0; // steigt bei jeder Änderung am Inventar, damit die Anzeige es nicht ständig neu baut
 let dW=null,dWs=null;
 const dgNeu=()=>{dW=null;dgVer++;};
@@ -217,13 +220,13 @@ const scM=new WeakMap(),scoreVon=it=>{const m=scM.get(it);if(m&&m.u===it.u)retur
 /* Freie Items unterhalb von wertvoll. Geschütztes (darfWeg, übertragbare Enchantments) ist nie dabei. */
 const verkaeuflich=(s,i)=>i.r<DCFG.wertvoll&&!i.lock&&!behaeltE(i)&&darfWeg(s,i);
 /* Verkauft die zu schwächsten Items aus l */
-function platzMachen(s,l,zu){if(zu<=0)return;if(zu===1&&l.length){let b=l[0];for(const i of l)if(scoreVon(i)<scoreVon(b))b=i;l=[b];}else l.sort((a,b)=>scoreVon(a)-scoreVon(b));for(const i of l.slice(0,zu)){verkaufe(s,i);raus(s,i);}}
+function platzMachen(s,l,zu){if(zu<=0)return;if(zu===1&&l.length){let b=l[0];for(const i of l)if(scoreVon(i)<scoreVon(b))b=i;l=[b];}else l.sort((a,b)=>scoreVon(a)-scoreVon(b));for(const i of l.slice(0,zu)){entferne(s,i);raus(s,i);}}
 /* Nimmt ein gefundenes Item auf: erst Auto Equip, dann Auto Sell, dann das Limit. Ist das Inventar voll, geht das schwächste freie Item
    unterhalb von wertvoll. Wertvolles darf in die Reserve; ist auch die voll, bleibt alles, wie es war, und es fällt nichts mehr. */
 function gibItem(s,it,out){const g=s.dg;
  if(farmSellAn(s)&&dgPlatz(g)>=g.platz)farmSortiere(s);else sellSortiere(s);
  const e=aeAn(s)&&aeProbe(s,it);
- if(!g.farmSell&&!e&&autoWeg(s,it)){g.life.items++;verkaufe(s,it);return;}
+ if(!g.farmSell&&!e&&autoWeg(s,it)){g.life.items++;entferne(s,it);return;}
 
  const alt=g.eq;g.inv.push(it);if(e)g.eq=eqIds(e);
  const viel=dgPlatz(g)-g.platz,l=viel>0?g.inv.filter(i=>verkaeuflich(s,i)):[],zu=Math.max(0,viel-l.length); // zu: so viele blieben auch nach dem Verkauf über dem Limit
@@ -233,7 +236,7 @@ function gibItem(s,it,out){const g=s.dg;
 const eqIds=eq=>{const e={};for(const k in eq)if(eq[k])e[k]=typeof eq[k]==='object'?eq[k].id:eq[k];return e;};
 /* Jeder Wechsel der Ausrüstung läuft hier durch. Er verschiebt nur, verkauft also nie etwas. Abgelegtes darf in die Reserve;
    passt es auch dort nicht, bleibt alles, wie es war. */
-function tausche(s,eq){const g=s.dg,e=eqIds(eq),vor=dgPlatz(g),nach=g.inv.length-Object.keys(e).length;if(g.ar||nach>vor&&nach>g.platz+DCFG.reserve)return false;const vorEq=g.eq;g.eq=e;eWechsel(s,vorEq);dgNeu();return true;}
+function tausche(s,eq){const g=s.dg,e=eqIds(eq),vor=dgPlatz(g),nach=g.inv.length-eqNormal(g,e);if(g.ar||nach>vor&&nach>g.platz+DCFG.reserve)return false;const vorEq=g.eq;g.eq=e;eWechsel(s,vorEq);dgNeu();return true;}
 /* Zweihänder und Schild schließen sich aus. Das verdrängte Item bleibt immer im Inventar. */
 function mitItem(s,eq,it){const e={...eq},sl=DTYP[it.t].slot;e[sl]=dgHat(s,it.id)===it?it.id:it;if(it.t==='sw2')delete e.neben;if(it.t==='schild'&&e.haupt&&itemVon(s,e.haupt)?.t==='sw2')delete e.haupt;return e;}
 /* In einer Ausrüstung stehen Item-IDs, beim Ausprobieren auch Items selbst */
@@ -243,7 +246,7 @@ function dgAb(s,slot){if(!s.dg.eq[slot])return false;const e={...s.dg.eq};delete
 function dgLock(s,id){const it=dgHat(s,id);if(it){it.lock=it.lock?0:1;s.dg.voll=0;dgVer++;}}
 /* In der Arena ist das Storage zu, dort bleibt ein übertragbares Enchantment samt Item liegen */
 const vonHand=(s,it)=>darfWeg(s,it)&&!(s.dg.ar&&behaeltE(it));
-function dgSell(s,id){const it=dgHat(s,id);if(!it||!vonHand(s,it))return 0;eRaus(s,it);raus(s,it);s.dg.voll=0;return verkaufe(s,it,1);}
+function dgSell(s,id){const it=dgHat(s,id);if(!it||istAnc(it)||!vonHand(s,it))return 0;eRaus(s,it);raus(s,it);s.dg.voll=0;return verkaufe(s,it,1);}
 const dgFreie=s=>s.dg.inv.filter(i=>vonHand(s,i)),dgErloes=l=>l.reduce((a,i)=>plus(a,iVerkauf(i)),0);
 const dgItemUp=(s,it)=>!s.dg.ar&&it.u<iMax(it)&&s.dg.coins>=iPreis(it);
 function dgUpItem(s,id){const it=dgHat(s,id);if(!it||!dgItemUp(s,it))return false;s.dg.coins-=iPreis(it);it.u++;dgNeu();return true;}
@@ -280,10 +283,10 @@ const gearScore=s=>Object.values(s.dg.eq).reduce((a,id)=>{const it=dgHat(s,id);r
 const DPRIO={off:['Offense',.8],bal:['Balanced',.5],def:['Defense',.2]};
 const ehp=(w,p)=>w.hp*(1+w.def/p);
 const prioWert=s=>{const a=DPRIO[s.dg.prio][1],p=stufeKraft(s.dg.stufe);return eq=>{const w=dgWerte(s,eq);return a*Math.log(w.dps)+(1-a)*Math.log(ehp(w,p))+1e-3*Math.log(w.coin*w.rs);};};
-function dgBest(s,wert=prioWert(s)){const g=s.dg;
+function dgBest(s,wert=prioWert(s)){const g=s.dg,alle=[...g.inv,...g.anc];
  let best=null,bw=-Infinity;
  for(const zwei of[false,true]){let eq={},v=wert(eq);
-  for(let lauf=0;lauf<3;lauf++)for(const[sl]of SLOTS){if(zwei&&sl==='neben')continue;for(const it of g.inv){if(DTYP[it.t].slot!==sl||sl==='haupt'&&(it.t==='sw2')!==zwei)continue;const e={...eq,[sl]:it.id},x=wert(e);if(x>v+1e-12){v=x;eq=e;}}}
+  for(let lauf=0;lauf<3;lauf++)for(const[sl]of SLOTS){if(zwei&&sl==='neben')continue;for(const it of alle){if(DTYP[it.t].slot!==sl||sl==='haupt'&&(it.t==='sw2')!==zwei)continue;const e={...eq,[sl]:it.id},x=wert(e);if(x>v+1e-12){v=x;eq=e;}}}
   if(v>bw){bw=v;best=eq;}}
  return best;}
 /* Gleichwertiges bleibt liegen, sonst ginge es bei jedem Klick hin und her */
@@ -306,8 +309,8 @@ function dgAutoStep(s,dt){const g=s.dg;dauZ+=dt;if(dauZ<1)return;dauZ=0;if(!g.au
  if(g.al.an){const l=alItems(s);let topf=Math.min(g.al.topf,g.coins);
   for(;;){let b=null,c=Infinity;for(const it of l)if(it.u<iMax(it)){const p=iPreis(it);if(p<c){c=p;b=it;}}if(!b){topf=0;break;}if(c>topf)break;topf-=c;g.coins-=c;b.u++;dgNeu();}
   g.al.topf=topf;}
- if(g.au.an)for(let n=0;n<500;n++){let b=null,c=Infinity;for(const u of DUPS){if(g.au.aus[u.id]||dgVollUp(s,u))continue;const p=lvCost(u,g.up[u.id]||0);if(p<c){c=p;b=u;}}
-  if(!b||c>g.coins-(g.al.an?g.al.topf:0)||!dgBuy(s,b.id))break;}}
+ if(g.au.an)for(let n=0;n<500;n++){const frei=auSchwer(s)?g.coins-(g.al.an?g.al.topf:0):Infinity;let b=null,c=Infinity;for(const u of DUPS){if(g.au.aus[u.id]||dgVollUp(s,u))continue;const p=lvCost(u,g.up[u.id]||0),q=p*auMal(s,u.id);if(q<c&&p<=frei){c=q;b=u;}}
+  if(!b||lvCost(b,g.up[b.id]||0)>g.coins-(g.al.an?g.al.topf:0)||!dgBuy(s,b.id))break;}}
 
 /* ---- Kampf ---- */
 const istBoss=st=>st%DCFG.bossAlle===0,stufeKraft=st=>DCFG.kraft*wuchs('kraft',st);
@@ -332,6 +335,7 @@ function beute(s,st,n,pGear,pChest,out){const drops=sample(n,pGear),boxes=sample
 function belohne(s,st,out){
  const g=s.dg,q=yieldsFor(s,st),n=Math.floor(q.n)+(Math.random()<q.n%1?1:0);if(st===g.max){g.paid=plus(g.paid,q.coins*n);g.rolls+=n;}
  gibCoins(s,q.coins*n);const e=farmLog(g,1,q.coins*n);const[d,b]=beute(s,st,n,q.gear,q.chest,out);if(e){e[3]+=d;e[4]+=b;}
+ ancDrops(s,out);
  g.spawn=foeRoll()
 }
 
@@ -359,7 +363,7 @@ function skipLohn(s,st,out){const g=s.dg,w=dgW(s),n=siegeSoll(g,st),c=Math.max(0
  const e=farmLog(g,0,c),[d,b]=beute(s,st,Math.max(0,n-g.rolls),gearChance(s,st),chestChance(s,st),out);if(e){e[3]+=d;e[4]+=b;}}
 function dgKill(s,out){const g=s.dg,k=g.kampf,st=g.stufe;k.n++;g.life.kills++;g.life.mk+=dgW(s).kills-1;if(st===g.max&&k.h>1)g.ein=0;if(istBoss(st))g.life.boss++;bestZaehl(s,st);belohne(s,st,out);
  k.re=dgW(s).respawn*(istBoss(st)?DCFG.boss.respawn:1);k.f=0;k.hp=Math.min(dgW(s).hp,k.hp+dgW(s).hp*DCFG.heil);
- if(st===g.max&&(g.sieg+=istBoss(st)?1:dgW(s).kills)>=siegeSoll(g,st)){const n=dgSkip(s,st);if(n){skipLohn(s,st+n,out);g.skip={n,z:performance.now()};if(out)out.push({k:'dgSkip',n});}g.sieg=g.paid=g.rolls=0;g.ein=1;g.max=Math.min(DCFG.stMax,g.max+1+n);if(g.max>=garantStage.hits&&st<garantStage.kills)dgGarantie(g);}
+ if(st===g.max&&(g.sieg+=istBoss(st)?1:dgW(s).kills)>=siegeSoll(g,st)){const n=dgSkip(s,st);if(n){skipLohn(s,st+n,out);g.skip={n,z:performance.now()};if(out)out.push({k:'dgSkip',n});}g.sieg=g.paid=g.rolls=0;g.ein=1;g.max=Math.min(DCFG.stMax,g.max+1+n);if(g.max>g.rek)ancSync(g);if(g.max>=garantStage.hits&&st<garantStage.kills)dgGarantie(g);}
  const ziel=g.farm?g.rueck?Math.min(g.ziel||g.stufe,g.max):g.stufe:g.max;if(st===ziel)g.fehl=0;
  if(g.stufe<ziel){if(g.zurueck>0)g.zurueck--;if(g.zurueck<=0){const re=k.re;dgWechsel(s,ziel,true);g.kampf.re=re;g.kampf.f=0;g.kampf.d=k.d;g.kampf.c=k.c;}}}
 /* Niederlage: nichts geht verloren, weiter eine Stufe darunter. Nach DCFG.erneut Siegen geht es zurück zum Ziel, nach mehreren Niederlagen
@@ -391,14 +395,14 @@ function funde(s,st,n,out){const g=s.dg,z=[],regeln=gruppenRegeln(s);verteile(n,
   for(;c>0;c--){if(gruppeWeg(s,t,r,st,regeln,c>=GRUPPE)){weg+=c;break;}
    const it=dgItem(s,st,t,r,wert);if(sofortWeg(s,it)){weg++;continue;}
    if(farm.g===g)farm.da.set(it,farm.z);farmPlus(g,6,it.v);gibItem(s,it,out);wert=sellWert(s,r,l0);}
-  if(weg){g.life.items+=weg;farmPlus(g,6,verkaufeMenge(s,wert*weg));}});}}
+  if(weg){g.life.items+=weg;entferneMenge(s,r,l0,wert,weg);}});}}
 /* Erlös vieler gleicher Funde auf einmal, sonst wie verkaufe() */
 function verkaufeMenge(s,v){gibCoins(s,v);farmPlus(s.dg,5,v);return v;}
 function farmSumme(g){const da=farm.g===g,t=Math.max(1,Math.min(60,da?farm.z:0)),sum=i=>da?farm.l.reduce((a,x)=>plus(a,x[i]),0):0,m=60/t,gegner=sum(2)*m,verkauf=sum(5)*m,wert=sum(6)*m;
  return{t,kills:sum(1)/t,gegner,verkauf,wert,gesamt:plus(gegner,verkauf),bonus:gegner>0?verkauf/gegner:0,wertBonus:gegner>0?wert/gegner:0,gear:sum(3)*m,chests:sum(4)*m};}
 function dgStep(s,dt,out){
  farmUhr(s.dg,dt);
- dgRollen(s,dt,out);eAutoStep(s,dt,out);aufStep(s,dt,out);dgAutoStep(s,dt);if(s.dg.ar){arenaStep(s,dt,out);return;}
+ dgRollen(s,dt,out);eAutoStep(s,dt,out);aufStep(s,dt,out);dgAutoStep(s,dt);dgKomfort(s,dt,out);if(s.dg.ar){arenaStep(s,dt,out);return;}
  if(autoRebirth(s,out))return;
  const g=s.dg;if(!g.kampf)g.kampf=neuKampf(s);let rest=dt,schutzZ=0;
  while(rest>1e-9&&schutzZ++<500){const k=g.kampf,w=dgW(s);k.hp=Math.min(k.hp,w.hp);k.tS=Math.min(k.tS,1/w.as);

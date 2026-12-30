@@ -122,7 +122,7 @@ body .ewkopf .gross:enabled{--face:#6d5a34;--base:#46391f;--edge:#ffe0a0;--ink:#
 .ewliste b{text-align:right;white-space:nowrap}.ewliste small{color:#a9a6c0;font-size:.9rem}.ewliste .bar{grid-column:1/-1;height:.42rem}
 .ewliste .ok b{color:#7df3ce}.ewliste .bar i{background:#d9b466}.ewliste .ok .bar i{background:#59efad}
 .ewbulk{margin:.6rem 0 0;color:#c3c4dc;font-size:1rem}
-.rbneu{display:flex;gap:.8rem;align-items:center;margin-top:.8rem;padding:.7rem .9rem;border:1px dashed #6b6885;border-radius:.8rem}.rbneu .ic{width:2.4rem;height:2.4rem}.rbneu b,.rbneu small,.rbneu em{display:block}.rbneu em{font-style:normal;color:#ffe08a}
+.rbneu{width:100%;text-align:left;font:inherit;color:inherit;background:linear-gradient(120deg,#3a2c1f,#1d2f33);display:flex;gap:.8rem;align-items:center;margin-top:.8rem;padding:.7rem .9rem;border:1px solid #a9793f;border-radius:.8rem}.rbneu .ic{width:3rem;height:3rem;flex:none}.rbneu b,.rbneu small,.rbneu em{display:block}.rbneu em{font-style:normal;color:#ffe08a}
 @media(max-width:900px){
  .ascview .ladder{grid-template-columns:repeat(4,minmax(0,1fr))}.ascview .ladder>div,.ascview .ladder>div:nth-child(n+5){grid-column:auto}
  #kopf .yytabs{grid-template-columns:repeat(6,minmax(0,auto))}#kopf .yytabs:has(>:nth-child(5)){grid-template-columns:repeat(3,1fr)}
@@ -188,3 +188,16 @@ body .ewkopf .gross:enabled{--face:#6d5a34;--base:#46391f;--edge:#ffe0a0;--ink:#
 .rollstat table{width:100%;border-collapse:collapse;font-size:1.05rem}
 .rollstat :is(th,td){padding:.22rem .3rem;text-align:right;border-top:1px solid #ffffff12;overflow-wrap:anywhere}
 .rollstat th{color:var(--matt);font-weight:inherit;border:0;overflow-wrap:normal}.rollstat .muted{margin:.5rem 0 0}@media(max-width:420px){.rollstat table{font-size:.94rem}}.rollstat :is(th,td):first-child{text-align:left}
+/* Ancient Equipment: dunkles Metall, Gold und Türkis */
+body .gearPixel.anc.anc.anc{filter:sepia(.85) saturate(1.9) hue-rotate(-12deg) brightness(.66) contrast(1.4) drop-shadow(0 0 .12rem #35d6c8b0)}
+body .ditem.anc{border-color:#35b8aa;background:radial-gradient(circle at 50% 38%,#1f5a5a90,transparent 62%),linear-gradient(160deg,#4a3520,#1a1a22 70%);box-shadow:inset 0 0 0 1px #0d0c12,inset 0 1px 0 1px #ffe0a055}
+body .ditem.anc[aria-pressed=true]{box-shadow:0 0 0 3px #fff}
+.ditemkopf.anc h3{color:#f0b85e;text-shadow:0 0 .5em #2fb8ad80}
+.anct td small{display:block;color:var(--matt);font-size:.95rem}.anct .da td{background:#c8893a1c}.anct .klein{padding:.3rem .6rem}
+.ancLv button small{display:block;font-size:.95rem;opacity:.85}
+.ancleer{display:flex;align-items:center;gap:1rem;color:var(--matt);margin:1rem 0}.ancleer .ic{width:4rem;height:4rem;opacity:.7}
+.ancient .ditems{margin-block:.7rem}
+.ewmax{font-style:normal;font-size:.95rem;color:#ffe08a}.ewauto{margin-top:.6rem}.ewmeil{margin-top:.6rem}
+.rboni span i{font-style:normal;opacity:.65}
+.rolle.vier .steine{gap:.15rem}.rolle.vier .img,.rolle.vier .gem{width:3.4rem;height:3.4rem}.rolle.vier .steine b{font-size:.74rem;overflow-wrap:anywhere}
+.mitte.viel{gap:.5rem;font-size:1.3rem}.mitte.viel .img,.mitte.viel .gem{width:15rem}

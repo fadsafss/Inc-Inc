@@ -124,10 +124,10 @@ const eTausch=[1,1,1,1,1,1],vTausch=new Float64Array(DKEYS.length);
 function aeMit(s,it){const sl=DTYP[it.t].slot,zwei=it.t==='sw2'||it.t==='schild'&&aeM.da.haupt?.t==='sw2',k=zwei?'zwei':sl;let o=aeM.ohne[k];
  if(!o){o=aeM.ohne[k]={v:new Float64Array(DKEYS.length),e:[1,1,1,1,1,1],h:0,sc:0};for(const x in aeM.da){const d=aeM.da[x];if(!d||x===sl||zwei&&(x==='haupt'||x==='neben'))continue;vekPlus(o.v,o.e,d);const h=hauptWert(d);o.h+=h;o.sc+=iScore(d)*eFaktor(d)*Math.exp(h);}}
  const h=hauptWert(it);if(aeM.a==='score')return o.sc+iScore(it)*eFaktor(it)*Math.exp(h);
- vTausch.set(o.v);for(let j=0;j<6;j++)eTausch[j]=o.e[j];it.s.forEach((x,j)=>{vTausch[DNR[x[0]]]+=iWert(it,j);});if(it.e){const E=ENCH[it.t];eTausch[ENR[E.k]]*=E.w[it.e-1];}
+ vTausch.set(o.v);for(let j=0;j<6;j++)eTausch[j]=o.e[j];if(istAnc(it)){const x=itemVek(it);for(let j=0;j<x.length;j++)vTausch[j]+=x[j];}else it.s.forEach((x,j)=>{vTausch[DNR[x[0]]]+=iWert(it,j);});if(it.e){const E=ENCH[it.t];eTausch[ENR[E.k]]*=E.w[it.e-1];}
  return aeZahl(s,dgFertig(aeM.w.G,vTausch,eTausch),aeM.a)+o.h+h;}
 /* Ist a in keinem Wert besser als b (gleiche Art)? Dann erübrigt sich die volle Rechnung, das trifft bei vielen Funden zu. */
-function schwaecher(a,b){if(!b||a.t!==b.t||(a.e||0)>(b.e||0))return false;for(let i=0;i<a.s.length;i++){const j=b.s.findIndex(x=>x[0]===a.s[i][0]);if(j<0||iWert(a,i)>iWert(b,j))return false;}return true;}
+function schwaecher(a,b){if(!b||a.t!==b.t||(a.e||0)>(b.e||0))return false;if(istAnc(a)||istAnc(b)){const x=itemVek(a),y=itemVek(b);for(let i=0;i<x.length;i++)if(x[i]>y[i])return false;return true;}for(let i=0;i<a.s.length;i++){const j=b.s.findIndex(x=>x[0]===a.s[i][0]);if(j<0||iWert(a,i)>iWert(b,j))return false;}return true;}
 /* Beste Ausrüstung mit diesem Item, oder null. Einhänder und Schild gegen Zweihänder wird immer als Paar verglichen. */
 /* Beim direkten Wechsel bleibt der stärkere Rang am getragenen Typ. Auch bei Loadouts.
    Nur die Vorschau arbeitet mit Kopien. Erst nach erfolgreichem Wechsel wirklich tauschen. */
@@ -152,7 +152,7 @@ function aeProbeRoh(s,it){const g=s.dg,v0=aeM.v+AEMIN;
  if(schwaecher(it,aeM.da[DTYP[it.t].slot]))return null;
  let v=v0,b=null;const direkt=aeMit(s,it);if(direkt>v+1e-9){v=direkt;b=mitFund(aeM.da,it);}
  if(aeM.da.haupt?.t==='sw2'&&(it.t==='sw1'||it.t==='schild')){const t=it.t==='sw1'?'schild':'sw1';
-  const halb=mitFund(aeM.da,it);for(const y of g.inv)if(y.t===t){const e=mitFund(halb,y),x=aeWert(s,e);if(x>v+1e-9){v=x;b=e;}}}
+  const halb=mitFund(aeM.da,it);for(const y of[...g.inv,...g.anc])if(y.t===t){const e=mitFund(halb,y),x=aeWert(s,e);if(x>v+1e-9){v=x;b=e;}}}
  return b;}
 /* Nach einem Wechsel durch Auto Equip. Ein gespeichertes Loadout ändert sich dabei nur, wenn der Spieler das dort eingeschaltet hat. */
 function aeNach(s){const g=s.dg,l=g.lo[g.loAkt];if(l&&l.auto)l.eq={...g.eq};dgNeu();}
@@ -187,7 +187,7 @@ const behaeltE=it=>(it.e||0)>ENCH_WEG;
 let nuM={};
 function nuetzlich(s,it){const g=s.dg,voll=x=>({...x,u:iMax(x)}),e={},da=dgHat(s,g.eq[DTYP[it.t].slot]);if(da&&da.t===it.t&&behaeltE(da))it={...it,e:Math.max(it.e||0,da.e)};if(da&&schwaecher(voll(it),voll(da)))return false;for(const k in g.eq){const x=dgHat(s,g.eq[k]);if(x)e[k]=voll(x);}const w=dgW(s);if(nuM.w!==w||nuM.st!==g.stufe||nuM.eq!==g.eq)nuM={w,st:g.stufe,eq:g.eq,v:aeWert(s,e,'bal')};const n=mitItem(s,e,voll(it));if(aeWert(s,n,'bal')>nuM.v+1e-9)return true;
  // Einhänder oder Schild gegen einen Zweihänder zählen nur als Paar. Fehlt die andere Hälfte noch, wird eine gleich gute angenommen.
- if(!(it.t==='sw1'||it.t==='schild')||e.haupt?.t!=='sw2')return false;const t=it.t==='sw1'?'schild':'sw1',l=g.inv.filter(x=>x.t===t);
+ if(!(it.t==='sw1'||it.t==='schild')||e.haupt?.t!=='sw2')return false;const t=it.t==='sw1'?'schild':'sw1',l=[...g.inv,...g.anc].filter(x=>x.t===t);
  if(!l.length)l.push({...it,t,s:DTYP[t].fest.map(k=>[k,iQual(it)])});return l.some(x=>aeWert(s,mitItem(s,n,voll(x)),'bal')>nuM.v+1e-9);}
 const autoWeg=(s,it)=>filterWeg(s,it)&&!behaeltE(it)&&!(s.dg.vf.besser&&nuetzlich(s,it));
 /* Wollen die Filter dieses Item verkaufen? Ob es noch gebraucht wird, prüft erst der Aufrufer */
@@ -195,7 +195,7 @@ function filterWeg(s,it){const g=s.dg,v=g.vf;if(!mi(s,'verk')||!autosFrei(s)||!g
  if(mi(s,'vq')){if(v.q&&iQual(it)>=v.q)return false;const alt=v.sc&&dgHat(s,g.eq[DTYP[it.t].slot]);if(alt&&iScore(it)>=iScore(alt)*v.sc/100)return false;}
  return!(mi(s,'vplus')&&it.s.some(x=>v.st[x[0]]));}
 /* Verkauft ein freies Item von selbst. Übertragbare Enchantments bleiben bis zum Reset am Item. */
-function autoVerkauf(s,it){if(!darfWeg(s,it)||behaeltE(it))return false;verkaufe(s,it,1);raus(s,it);return true;}
+function autoVerkauf(s,it){if(!darfWeg(s,it)||behaeltE(it))return false;entferne(s,it,1);raus(s,it);return true;}
 /* Räumt auf, was die Filter verkaufen dürfen: Je Art bleiben die besten vf.res Items, die voll ausgebaut noch etwas brächten. Mit res -1 nur bei vollem Inventar und mit 5.
    Läuft höchstens einmal je Sekunde Spielzeit umsonst, art: nur diese Art prüfen */
 const VFR=[-1,0,1,3,5];let ssM={};
@@ -254,7 +254,7 @@ function gruppeRechne(s,t,r,l0){const g=s.dg,f=g.vf,farm=farmSellAn(s);
  if(aeAn(s)&&l.some(x=>aeProbe(s,x)))return false;
  return farm||!f.besser||!l.some(x=>nuetzlich(s,x));}
 /* Felder in s.dg und ihre Prüfung beim Laden */
-const ausbauNeu=()=>({farmSell:0,frei:{},ae:{an:0,art:'fort',w:{dps:2,hp:1,def:1}},lo:LONAME.map(n=>({n,eq:{},ae:null,auto:0})),loAkt:-1,loAr:0,loArI:2,vorAr:null,autoRb:0,vf:{typ:{},q:0,sc:0,besser:1,st:{},res:-1},best:bestNeu(),au:{an:0,aus:{}},al:{an:0,ant:25,topf:0},rb:0,rek:0,tok:0,tokG:0,eN:0,eStat:ERARX.map(()=>0),sto:{},ea:{an:0,id:0,ziel:5,lim:100,n:0}});
+const ausbauNeu=()=>({farmSell:0,frei:{},ae:{an:0,art:'fort',w:{dps:2,hp:1,def:1}},lo:LONAME.map(n=>({n,eq:{},ae:null,auto:0})),loAkt:-1,loAr:0,loArI:2,vorAr:null,autoRb:0,vf:{typ:{},q:0,sc:0,besser:1,st:{},res:-1},best:bestNeu(),au:{an:0,aus:{},schwer:''},al:{an:0,ant:25,topf:0},rb:0,rek:0,tok:0,tokG:0,eN:0,eStat:ERARX.map(()=>0),sto:{},ea:{an:0,id:0,ziel:5,lim:100,n:0},...dgKomfortNeu()});
 function ausbauMerge(n,g,roh){
  const ae=x=>{const w={};for(const k in AEW){const v=Math.floor(x&&x.w&&x.w[k]);if(v>=0)w[k]=Math.min(3,v);}return{an:x&&x.an?1:0,art:x&&AEQ[x.art]&&Object.hasOwn(AEQ,x.art)?x.art:'score',w};},an=(m,d)=>{const r={};for(const k in m||{})if(Object.hasOwn(d,k)&&m[k])r[k]=1;return r;};
  const eq=e=>{const r={};for(const[k]of SLOTS){const id=e&&e[k];if(Number.isInteger(id)&&id>0)r[k]=id;}return r;};
@@ -265,10 +265,10 @@ function ausbauMerge(n,g,roh){
  const v=roh&&roh.vf;if(v)n.vf={typ:an(v.typ,DTYP),q:VFQ.includes(v.q)?v.q:0,sc:VFS.includes(v.sc)?v.sc:0,besser:v.besser?1:0,st:an(v.st,DSTAT),res:VFR.includes(v.res)?v.res:-1};else if(n.frei.verk)n.vf.besser=0;
  const z=(v,d=0)=>typeof v==='number'&&v>=0?Math.min(Math.floor(v),1e15):d;
  if(roh&&roh.best){for(const k of['c','v'])n.best[k]=n.best[k].map((_,i)=>z(g.best&&g.best[k]&&g.best[k][i]));}else bestSchaetzen(n);bestRechne(n.best);
- if(g.au)n.au={an:g.au.an?1:0,aus:an(g.au.aus,DUPI)};if(g.al)n.al={an:g.al.an?1:0,ant:DAUTO.ant.includes(g.al.ant)?g.al.ant:25,topf:typeof g.al.topf==='number'&&g.al.topf>=0?Math.min(g.al.topf,n.coins):0};
+ if(g.au)n.au={an:g.au.an?1:0,aus:an(g.au.aus,DUPI),schwer:Object.hasOwn(AUSCHWER,g.au.schwer||'')?g.au.schwer:''};if(g.al)n.al={an:g.al.an?1:0,ant:DAUTO.ant.includes(g.al.ant)?g.al.ant:25,topf:typeof g.al.topf==='number'&&g.al.topf>=0?Math.min(g.al.topf,n.coins):0};
  n.rb=Math.min(RB.max,z(g.rb));n.autoRb=g.autoRb&&autoRbFrei(n)?1:0;n.rek=Math.min(DCFG.stMax,z(g.rek));n.tok=z(g.tok);n.tokG=z(g.tokG);n.eN=z(g.eN);n.eStat=n.eStat.map((_,i)=>z(g.eStat&&g.eStat[i]));
  for(const t in ENCH)for(let r=ENCH_WEG+1;r<=ERARX.length;r++){const x=z(g.sto&&g.sto[t+':'+r]);if(x)n.sto[t+':'+r]=x;}
- if(g.ea)n.ea={an:0,id:0,ziel:Math.min(eMax(n),Math.max(2,z(g.ea.ziel,5))),lim:z(g.ea.lim,100),n:0};}
+ if(g.ea)n.ea={an:0,id:0,ziel:Math.min(eMax(n),Math.max(2,z(g.ea.ziel,5))),lim:z(g.ea.lim,100),n:0};dgKomfortLesen(n,g);}
 
 /* ---- Condensed Rune Dust (ab Ascension 3) ----
    Hängt nur an der Summe des je umgewandelten Dusts: cond = (Summe / start)^exp, abgerundet. Viele kleine Resets bringen also nie mehr als ein großer.
@@ -282,8 +282,11 @@ const condPlus=s=>Math.max(0,condAus(s.condDust+s.dust*yySpezial(s,'cond'))-s.co
 /* Dust, der für den nächsten Punkt noch nötig ist (insgesamt in der Hand) */
 const condFehlt=s=>(COND.start*Math.pow(s.cond+1,1/COND.exp)-s.condDust)/yySpezial(s,'cond');
 const condGeht=s=>s.asc>=COND.ab&&condPlus(s)>=1;
-/* Setzt Runen-Kopien und den jetzigen Dust auf 0. Das gilt auch für die neuen seltenen Runen, nur ihre Entdeckung (s.neu) bleibt. Fusionen, Rune Upgrades, Entdeckungen und Statistiken bleiben. */
-function condense(s){if(!condGeht(s))return 0;const g=condPlus(s);s.condDust=plus(s.condDust,s.dust*yySpezial(s,'cond'));s.cond=plus(s.cond,g);s.condN++;s.dust=0;s.runes={};E=compute(s);return g;}
+/* Was Condense von den Kopien übrig lässt: jede Rune höchstens bis zu ihrem regulären Cap samt Rune Capacity. Kein regulärer Buff geht dabei verloren. */
+const condRunen=s=>{const r={};for(const id in s.runes)r[id]=Math.min(s.runes[id],runeCap(s,id));return r;};
+/* Verbraucht den jetzigen Dust und die Kopien über dem Cap. Der Dust dieser Kopien ist schon beim Roll geflossen, die Kopien selbst zahlen deshalb nichts mehr aus.
+   Fusionen, Rune Upgrades, Entdeckungen und Statistiken bleiben. Wiederholen ohne neuen Dust bringt nichts, weil cond nur an der Summe hängt. */
+function condense(s){if(!condGeht(s))return 0;const g=condPlus(s);s.condDust=plus(s.condDust,s.dust*yySpezial(s,'cond'));s.cond=plus(s.cond,g);s.condN++;s.dust=0;s.runes=condRunen(s);E=compute(s);return g;}
 let condEffM=[0,1];
 const condEffekt=s=>{if(condEffM[0]!==s.cond)condEffM=[s.cond,condBonus(s.cond,COND.boni.find(b=>b.key==='runeeff'))];return condEffM[1];};
 
@@ -303,6 +306,7 @@ function bestSchaetzen(n){if(!(n.life.kills>0))return;const w=n.best.c.map(()=>0
  const mobs=Math.max(0,n.life.kills-n.life.boss);n.best.c=w.map((x,i)=>i%6===5?(bs?Math.floor(n.life.boss*bw[i]/bs):0):sum?Math.floor(mobs*x/sum):0);}
 
 /* ---- Dungeon Rebirth (ab Ascension 7) ----
+   neu: ab hier Ancient Equipment und Scrap (ancient.js), dort endet auch Auto Rebirth.
    lohn[i]: Belohnung des (i+1)-ten Rebirths, bleibt für immer. Danach gibt jeder weitere noch einmal weiter. start gilt der höchste Wert, der Rest multipliziert sich.
    sieg: Anteil der nötigen Siege auf Stufen, die schon einmal geschafft sind. qual: hebt jeden Wurf auf neuen Items. */
 const RB={asc:7,max:41,ab:1000,plus:100,auto:10,neu:20,lohn:[{start:25,dmg:1.5,hp:1.5},{start:50,coin:2,tok:1.25},{dmg:1.5,hp:1.5,qual:.1,dust:1.5},{start:100,coin:2,credit:1.5},{sieg:.8,dmg:1.5,hp:1.5,tok:1.25},{start:150,sieg:.8,qual:.1,coin:2},
@@ -317,7 +321,9 @@ const dgRek=g=>Math.max(g.rek,g.max),rbStage=g=>RB.ab+RB.plus*g.rb,rbFrei=s=>s.a
 const siegeSoll=(g,st)=>istBoss(st)?1:Math.max(1,Math.ceil(dgSiege(st)*(g.rb&&st<=g.rek?rbBoni(g.rb).sieg:1)));
 /* Was ein Durchgang im Dungeon ist. Alles andere in s.dg bleibt: Runes, Gems, Chests und ihre Boni, Bestiary, Arena, Zähler, Automation, Rebirths. */
 const DG_LAUF=['sieg','farm','zurueck','coins','up','inv','eq','voll','ein','paid','rolls','kampf','spawn','skip','ziel','fehl','halt','stufe','max'];
-function dgLaufNeu(s){const g=s.dg,n=dgNeuStand();g.ar=null;g.rek=dgRek(g);for(const k of DG_LAUF)g[k]=n[k];g.al.topf=0;g.ea.an=0;g.ea.id=0;g.vorAr=null;for(const l of g.lo)l.eq={};g.loAkt=-1;dgNeu();}
+/* Ancient Items bleiben samt Enchantment dort, wo sie sind: angelegt und in den Loadouts. */
+function dgLaufNeu(s){const g=s.dg,n=dgNeuStand(),nur=eq=>{const e={};for(const k in eq)if(g.anc.some(i=>i.id===eq[k]))e[k]=eq[k];return e;},eq=nur(g.eq);g.ar=null;g.rek=dgRek(g);for(const k of DG_LAUF)g[k]=n[k];g.eq=eq;g.al.topf=0;
+ if(!g.anc.some(i=>i.id===g.ea.id)){g.ea.an=0;g.ea.id=0;}g.vorAr=null;for(const l of g.lo)l.eq=nur(l.eq);g.loAkt=-1;dgNeu();}
 /* Ascension 6: der Dungeon beginnt wieder bei Stage 1, ohne Belohnung aus dem Rebirth */
 function dgAscReset(s){for(const it of s.dg.inv)eRaus(s,it);dgLaufNeu(s);}
 /* Setzt den Lauf zurück. Übertragbare Enchantments kommen vorher ins Storage, auch von abgelegten Items. */
@@ -392,7 +398,7 @@ const NEUE=[...POOLS.flatMap((P,p)=>P.runes.filter(d=>d.ex.asc).map(d=>({id:d.id
  ...DPACK.flatMap(P=>P.runen.filter(r=>r.asc).map(r=>({id:'d:'+r.id,n:r.n,x:r.x,pack:P.n}))),
  ...[0,1].flatMap(j=>YIN.runen[j].slice(YIN.neu).map(([n],i)=>({id:'y'+j+'_'+(YIN.neu+i),n,x:YIN.odds[YIN.neu+i],pack:(j?'Yang':'Yin')+' Rune'})))];
 const NEUIDS=new Set(NEUE.map(r=>r.id));
-/* s.neu: einmal gefunden, zählt für immer, auch wenn Condense oder ein anderer Reset die Kopien nimmt */
+/* s.neu: einmal gefunden, zählt für immer, auch wenn ein Reset die Kopien nimmt */
 function neuFund(s,id){if(NEUIDS.has(id)&&!s.neu[id])s.neu[id]=1;}
 const neuZahl=s=>Object.keys(s.neu).length;
 /* Nur bekannte IDs, dazu alles, wovon der Stand schon Kopien oder eine Entdeckung hat */
