@@ -263,7 +263,11 @@ const FORGE=[
  {id:'dbl',n:'Double Ore',d:'+2 % Chance, doppelt für den Ore Index zu zählen',asc:4,ab:1,c:1e12,g:2.4,max:25,p:.02},
  {id:'krit',n:'Critical Mine',d:'+2 % Chance auf ×5 Mining Damage',asc:4,ab:1,c:2e12,g:2.4,max:25,p:.02},
  {id:'magnet',n:'Ore Magnet',d:'Mining Credits ×1,1',asc:4,ab:145,c:3e12,g:2.8,max:25,lv:{credit:1.1}},
- {id:'index',n:'Index Power',d:'Ore Index +2 %',asc:4,ab:155,c:6e12,g:2.8,max:25,p:.02}
+ {id:'index',n:'Index Power',d:'Ore Index +2 %',asc:4,ab:155,c:6e12,g:2.8,max:25,p:.02},
+ {id:'r_var',n:'Variant Finder',d:'Erzvarianten +5 %',asc:8,ref:6,ab:1,c:1e52,g:2.2,max:20,p:.05},
+ {id:'r_geo',n:'Geode Scanner',d:'Besondere Geoden +5 %',asc:8,ref:6,ab:1,c:3e52,g:2.2,max:20,p:.05},
+ {id:'r_pp',n:'Deep Prestige',d:'Prestige Points ×1,2',asc:8,ref:6,ab:1,c:1e53,g:2.4,max:30,lv:{frost:1.2}},
+ {id:'r_dust',n:'Rich Vein',d:'Mining Credits und Rune Dust ×1,15',asc:8,ref:6,ab:1,c:1e54,g:1.9,max:30,lv:{credit:1.15,dust:1.15}}
 ];
 const WEATHER=[
  {id:'rain',n:'Stat Event',d:'Multiplier und Rebirth',m:{mult:3,rebirth:3},h:{mult:5,rebirth:5},u:()=>true},
@@ -292,7 +296,9 @@ const ASC=[
  {n:'Dungeon Rebirth',weich:true,stage:1000,dao:15,pp:4e87,boni:{},
   neu:['Dungeon Rebirth','Relic Runes ab dem ersten Dungeon Rebirth','Zwei neue seltene Runen in jedem Pack','Der Dungeon läuft weiter, nichts wird zurückgesetzt']},
  {n:'Eternity',weich:true,rb:20,dao:20,runen:true,pp:1e135,boni:{},
-  neu:['Neuer Wert: Eternity','Rune Fusion geht über Stufe 10 hinaus','Nichts wird zurückgesetzt']}
+  neu:['Neuer Wert: Eternity','Rune Fusion geht über Stufe 10 hinaus','Mine Reforge und Erzvarianten','Companions','Unique Runes','Dao Challenges','Nichts wird zurückgesetzt']},
+ {n:'Confluence',weich:true,ewig:100,rb:40,ref:7,dao:23,pp:5e170,boni:{frost:3,luck:2,credit:3,dust:2},dg:{dmg:3,hp:3},x:{oc:1.25,anc:1.5,vari:1.5,hatch:1.25},
+  neu:['Dritter Slot für Companions','Weiterer Slot für Unique Runes','Rune Overcap ×1,25','Ancient Drops, Erzvarianten ×1,5 und Hatching ×1,25','Nichts wird zurückgesetzt']}
 ];
 /* Ab dieser Ascension behält ein Ascension-Reset seltene Runen. Welche: POOLS[].halten oder h:true/false an der Rune */
 const RETENTION={ab:3};
@@ -353,7 +359,7 @@ const U={
    max, presses, rolls, winters, frostTot, wcaught, life, index, dg, disc, ach und chalDone gelten für immer, alles andere setzt eine Ascension zurück. */
 /* FV: Format von Spielstand, Code und Datei. SV: innerer Aufbau. Beide steigen, sobald eine ältere Fassung den Stand nicht mehr vollständig versteht:
    Fassungen bis SV 3 lehnen v 2 beim Import ab, statt neue Teile still wegzuwerfen. */
-const FV=2,SV=7;
+const FV=2,SV=8;
 /* Ziele vor SV 5: Prestige Points je Ascension und Yin/Yang je Dao. Wer sie schon erreicht hatte, behält das beim Laden, auch wenn das Ziel jetzt höher liegt. */
 const ZIEL4={pp:[2e5,5e11,1e16,1e20,5e20,1e32],dao:[2500,1.6e6,8.4e9,8.1e10,4e11,3.4e14,2e15,1.4e16,1.3e19,6.2e19,3.6e20,3.9e23,2.1e24,8.7e24,3.8e25,3e28,1e29,4.8e29,2.6e30,1.6e31]};
 function ziele4(n){const a=ASC[n.asc],y=n.yy;if(a&&n.ascPP>=ZIEL4.pp[n.asc])n.ascPP=Math.max(n.ascPP,a.pp);
@@ -470,7 +476,7 @@ function yyBoni(y,fn){
 function yySpezial(s,key){
  if(s.asc<YIN.ab||!s.yy)return 1;
  const y=s.yy;
- return key==='cond'?(yyPermanent[y.rang].cond||1)*YIN.emp[0][5][1]**(y.emp[0][5]||0):
+ return key==='cond'?(yyPermanent[y.rang].cond||1)*YIN.emp[0][5][1]**(y.emp[0][5]||0)*RX.cond:
  (yyPermanent[y.rang].runeeff||1)*yyFaktor(y,0,6);
 }
 /* Diese Upgrades multiplizieren die Produktion mit ihrem Faktor: Essence I bis VI und Eternal Flow */
@@ -479,13 +485,13 @@ const yyMalUp=i=>i<6||i===9;
 function yyQuellen(y,j,fn){
  const a=y.up[j],t=dtBoni(y),h=flussBoni(y);let u=(1+(1+t.pure)*(a[6]||0))*(1+(.05+t.reso)*(y.up[1-j][7]||0))*(1+(.02+t.aff)*(a[8]||0));
  for(let i=0;i<YIN.lokal.length;i++)if(a[i]&&yyMalUp(i))u*=YIN.lokal[i][5]**a[i];
- fn('Dao',yyPermanent[y.rang].beide);fn('Upgrades',u);fn('Yin- und Yang-Runen',yyProd(y,j));fn('Dao Tree',(1+t.rang*y.rang)*t.beide*(j?t.yang:t.yin));fn(HARMONY.name+'s',h.beide*(j?h.yang:h.yin));fn('Hauptspiel',E?E.dao:1);
+ fn('Dao',yyPermanent[y.rang].beide);fn('Upgrades',u);fn('Yin- und Yang-Runen',yyProd(y,j));fn('Dao Tree',(1+t.rang*y.rang)*t.beide*(j?t.yang:t.yin));fn(HARMONY.name+'s',h.beide*(j?h.yang:h.yin));fn('Hauptspiel',E?E.dao:1);fn('Resonance',j?RX.yang:RX.yin);
 }
 const yyRate=(y,j)=>mal1(yyQuellen,y,j);
 function yyDaten(y){
  const p=yyPermanent[y.rang],a=y.skill;
  const t=dtBoni(y),G=globalRunen();
- return {luck:1.15**(a[0]||0)*(p.yl||1)*t.yl*yyPlus(y,'yl')*G.luck,speed:1.1**(a[1]||0)*(p.ys||1)*t.ys*yyPlus(y,'ys')*G.speed,bulk:(1+(a[2]||0))*(p.yb||1)*t.yb*G.bulk,preis:Math.round(YIN.ziel5*(1-.01*(a[3]||0))*t.preis)};
+ return {luck:1.15**(a[0]||0)*(p.yl||1)*t.yl*yyPlus(y,'yl')*G.luck*RX.yl,speed:1.1**(a[1]||0)*(p.ys||1)*t.ys*yyPlus(y,'ys')*G.speed*RX.ys,bulk:(1+(a[2]||0))*(p.yb||1)*t.yb*G.bulk,preis:Math.round(YIN.ziel5*(1-.01*(a[3]||0))*t.preis)};
 }
 const yyChance=(i,l)=>Math.min(1,(i===8?Math.min(l,2):l)/YIN.odds[i]);
 function yyAnteil(y,j){
@@ -572,7 +578,7 @@ function newState(){return{yy:yyNeu(),v:FV,sv:SV,mode:'stats',t:0,last:Date.now(
  mine:{d:1,at:1,q:0,ores:ORES.map(()=>0),up:{},grid:[],geo:0,broken:0,tgt:null},credits:0,index:{},dg:dgNeuStand(),
  dust:0,dustUp:{},disc:{},ach:{},life:{copies:0,ores:0,geo:0,credits:0,dust:0,depth:0,maxed:0},
  ewig:0,komfort:komfortNeu(),neu:{},asc:0,ascFrei:0,zielV:ZIELV,zielAlt:0,ascPP:0,ascT:0,trans:0,transTot:0,transAn:0,sing:0,fusion:{},chal:null,chalDone:{},autoAus:{},mineAuto:{ziel:'',idx:0},cond:0,condDust:0,condN:0,
- wth:null,wNext:CFG.weatherFirst,wcaught:0,zeit:zeitNeu(0),rz:rollsNeu(0)};}
+ wth:null,wNext:CFG.weatherFirst,wcaught:0,zeit:zeitNeu(0),rz:rollsNeu(0),res:resNeu()};}
 
 /* Sieht das nach einem Spielstand aus? (Import und Start) */
 const zuNeu=o=>!!o&&typeof o==='object'&&(o.v>FV||o.sv>SV);
@@ -627,7 +633,7 @@ function mergeState(o){
  m.ores=ORES.map((_,i)=>zahl(m.ores[i]));m.geo=zahl(m.geo);
  if(!o.index)n.index={...m.ores.map(Math.floor)}; // vor dem Ore Index: mit dem beginnen, was der Stand noch weiß
  n.index=stufen(n.index,k=>(k==='s'||/^\d+$/.test(k)&&!!ORES[k])&&ZMAX);
- n.yy=yyLesen(o.yy);if(!(o.sv>=5))ziele4(n);n.dg=dgMerge(n.dg,o.dg);neuLesen(n);m.broken=zahl(m.broken);
+ n.res=resLesen(o.res);n.yy=yyLesen(o.yy);if(!(o.sv>=5))ziele4(n);n.dg=dgMerge(n.dg,o.dg);neuLesen(n);m.broken=zahl(m.broken);
  m.d=ganz(m.d,1,CFG.tiefeMax[CFG.tiefeMax.length-1]);m.at=ganz(m.at,1,m.d);m.q=Math.min(zahl(m.q),quota(m.d));m.grid=wandPruef(m.grid);m.tgt=null;
  {const z=(o.zielV>=1?ZIEL7:ZIEL6)[n.asc];const erfuellt=o.zielV>=1&&n.zielAlt===n.asc+1||!(o.zielV>=ZIELV)&&!!z&&n.ascPP>=z[0]&&m.d>=z[1];n.zielAlt=z&&erfuellt?n.asc+1:0;n.zielV=ZIELV;}
  if(alt){ // Erze werden zu Mining Credits, die Lebenszeit-Werte starten mit dem, was der alte Stand noch weiß
@@ -672,7 +678,7 @@ function runeBoni(s,id){const d=runeDef(id),n=s.runes[id]||0,p=runeKraft(s,d),o=
    Glitched bekommt keinen Overcap, Dungeon, Relic, Yin und Yang rechnen ohnehin getrennt. Der Logarithmus wird auf Tausendstel gerundet,
    sonst müsste das Spiel alle Runen bei jeder einzelnen Kopie neu rechnen. */
 const OVERCAP={c:.01,plus:1.25,baum:1.2,nie:new Set(['all','gluck','gspeed','gbulk','geff','runeeff','cond','luck','speed','bulk','dust','raff','sing'])};
-const ocStaerke=s=>ewM(s,'over')?OVERCAP.c*(ewM(s,'over2')?OVERCAP.plus:1)*(s.tree.q5?OVERCAP.baum:1):0;
+const ocStaerke=s=>ewM(s,'over')?OVERCAP.c*(ewM(s,'over2')?OVERCAP.plus:1)*(s.tree.q5?OVERCAP.baum:1)*RX.oc:0;
 const ocLog=(s,d)=>{const n=s.runes[d.id]||0,c=runeCap(s,d.id);return n>c&&!d.all&&d!==GLITCH?Math.floor(1000*Math.log10(n/c)+1e-9)/1000:0;};
 const overcap=(s,d)=>{const c=ocStaerke(s);return c?1+c*ocLog(s,d):1;};
 const runeBuff=(s,id,i=0)=>runeBoni(s,id)[i].f;
@@ -724,6 +730,7 @@ function jederBonus(s,ruf,ohneRunen){
  if(s.asc>=6){gr='Rebirth';rbHaupt(s,fn);gr='Enchantments';enchBoni(s,fn);gr='Relic Runes';for(const k of RELHAUPT){const f=relik(s.dg,k);if(f!==1)fn(k,f,'Relic Runes');}}
  if(s.asc>=YIN.ab){gr='Yin & Yang';yyBoni(s.yy,fn);gr='Dao Tree';dtHaupt(s,fn);gr='Harmony River';for(const[k,f,n]of flussBoni(s.yy).haupt)fn(k,f,n);const g=flussBoni(s.yy).geff;if(g>1)fn('geff',g,'Harmony River');}
  gr='Milestones';for(const[k,f,n]of mileBoni(s).haupt)fn(k,f,n);
+ if(s.asc>=RES.ab)for(const[k,f,n]of resBoni(s).m){gr=n;fn(k,f,n);}
  gr=ETERNITY.n;ewBoni(s,fn);if(ewM(s,'max'))for(const k in EWMAX)fn(k,EWMAX[k],ETERNITY.n+' '+ETERNITY.cap);
  gr='Arena';dgBoni(s,fn);
  gr='Sonstiges'; for(const k in R.m)fn(k,R.m[k],'Challenge-Regel');
@@ -735,12 +742,13 @@ const FORGEP=Object.fromEntries(FORGE.filter(u=>u.p).map(u=>[u.id,u.p]));
 const minePlus=(s,id)=>regel(s).mine?0:FORGEP[id]*(s.mine.up[id]||0);
 const indexName=k=>k==='s'?'Stein':ORES[k].n,indexZiele=k=>INDEX.ziele[INDEX.erz[k][1]];
 function indexStufe(s,k){const z=indexZiele(k),n=s.index[k]||0;let l=0;while(l<z.length&&n>=z[l])l++;return l;}
-const indexWert=(s,l)=>l?1+(INDEX.boni[l-1]-1)*(1+minePlus(s,'index')):1;
+const indexWert=(s,l)=>l?1+(INDEX.boni[l-1]-1)*(1+minePlus(s,'index')+RX.index):1;
 const indexBonus=(s,k)=>indexWert(s,indexStufe(s,k));
 const INDEXKEYS=['s',...ORES.map((_,i)=>String(i))];
 /* Stand der Regeln, die Dungeon und Relic Runes brauchen: Global Rune Effect und ob die neuen Runen schon fallen */
 let geffAlt=1,neuDa=false;
 function compute(s){
+ if(resDa(s))resBoni(s);else if(rbo.s!==s){rbo={s};RX=rxLeer();}
  const ge=globalEffekt(s);neuDa=s.asc>=NEUAB;if(geffAlt!==ge){geffAlt=ge;dgNeu();}
  const E={};for(const k in KEYTXT)E[k]=CFG.basis[k]||1;
  if(!regel(s).runen){const v=runenProdukt(s);for(const k in v)E[k]*=v[k];}
@@ -780,8 +788,8 @@ const treeDa=(s,n)=>(n.asc||0)<=s.asc&&(n.ew||0)<=s.ewig,treeOffen=(s,n)=>treeDa
 const treeKauf=(s,n)=>treeOffen(s,n)&&(s.tree[n.id]||0)<(n.max||1)&&s.frost>=lvCost(n,s.tree[n.id]||0);
 function buyTree(s,id){const n=TREE.find(n=>n.id===id),l=s.tree[id]||0;if(!n||!treeKauf(s,n))return false;s.frost-=lvCost(n,l);s.tree[id]=l+1;E=compute(s);return true;}
 /* Ascension */
-function ascFordert(s){const a=ascZiel(s);if(!a)return[];if(a.weich&&!a.tiefe)return[...(a.stage?[{n:'Stage im Dungeon',k:'Stage',hat:s.dg.max,soll:a.stage,ok:s.dg.max>=a.stage}]:[]),
- ...(a.rb?[{n:'Dungeon Rebirths',k:'Rebirths',hat:s.dg.rb,soll:a.rb,ok:s.dg.rb>=a.rb}]:[]),...(a.runen?[{n:'Neue Runen entdeckt',k:'Neue Runen',hat:neuZahl(s),soll:NEUE.length,ok:neuZahl(s)>=NEUE.length}]:[]),...(a.dao?[{n:'Dao-Rang',k:'Dao',hat:s.yy.rang,soll:a.dao,ok:s.yy.rang>=a.dao}]:[]),{n:'Prestige Points in dieser Ascension',k:'PP verdient',hat:s.ascPP,soll:a.pp,ok:s.ascPP>=a.pp}];const frei=s.asc===0&&s.ascFrei;
+function ascFordert(s){const a=ascZiel(s);if(!a)return[];if(a.weich&&!a.tiefe)return[...(a.ewig?[{n:ETERNITY.n,k:ETERNITY.n,hat:s.ewig,soll:a.ewig,ok:s.ewig>=a.ewig}]:[]),...(a.ref?[{n:'Mine Reforge',k:'Reforge',hat:s.res.ref,soll:a.ref,ok:s.res.ref>=a.ref}]:[]),...(a.stage?[{n:'Stage im Dungeon',k:'Stage',hat:s.dg.max,soll:a.stage,ok:s.dg.max>=a.stage}]:[]),
+ ...(a.rb?[{n:'Dungeon Rebirths',k:'Rebirths',hat:s.dg.rb,soll:a.rb,ok:s.dg.rb>=a.rb}]:[]),...(a.runen?[{n:'Neue Runen entdeckt',k:'Neue Runen',hat:neuZahl(s),soll:NEUE.length,ok:neuZahl(s)>=NEUE.length}]:[]),...(a.dao?[{n:'Dao-Rang',k:'Dao',hat:daoRang(s),soll:a.dao,ok:daoRang(s)>=a.dao}]:[]),{n:'Prestige Points in dieser Ascension',k:'PP verdient',hat:s.ascPP,soll:a.pp,ok:s.ascPP>=a.pp}];const frei=s.asc===0&&s.ascFrei;
  return[['Prestige Points in dieser Ascension',s.ascPP,a.pp,'PP verdient'],['Tiefe der Mine',U.mine(s)?s.mine.d:0,a.tiefe,'Minentiefe']].map(([n,hat,soll,k])=>({n,k,hat,soll,ok:!!frei||hat>=soll}));}
 const ascBereit=s=>!!ASC[s.asc]&&ascFordert(s).every(f=>f.ok);
 /* Setzt alles unterhalb der Ascension zurück. Nur was hier steht, geht verloren. Behaltene Runen geben keinen Dust. */
@@ -859,7 +867,7 @@ function kaufRunen(s,n,luck,out){
  for(const p of s.pools){if(!U.pool(s,p))continue;const k=Math.min(n,packKann(s,p));if(k<1)continue;
   const[w,c]=POOLS[p].preis,rest=Math.max(0,packGeld(s,p)-k*c);if(w==='trans')s.trans=rest;else s.st[w]=rest;
   zaehlRolls(s,p,k);rollPack(s,p,k,luck,out);mx=Math.max(mx,k);}
- if(mx){s.rolls=plus(s.rolls,mx);s.rz.paid=plus(s.rz.paid,mx);rollGlitch(s,mx,out);} // Glitched kostet nichts extra und zählt je Roll einmal, egal wie viele Packs offen sind
+ if(mx){s.rolls=plus(s.rolls,mx);s.rz.paid=plus(s.rz.paid,mx);rollGlitch(s,mx,out);uniWurf(s,mx,out);} // Glitched kostet nichts extra und zählt je Roll einmal, egal wie viele Packs offen sind
 }
 /* Meldet Neues, noch nicht volle und seltene Runen. Der Deckel hält lange Offline-Zeiten klein. */
 const HEISS=150;
@@ -905,9 +913,9 @@ function hit(s,i,dmg,hand,out,kette){const m=s.mine,t=m.grid[i];if(!t||t.hp<=0)r
  t.hp-=hand&&t.k!=='g'&&t.k!=='x'?t.hp:dmg;if(t.hp>0)return;
  t.hp=0;t.re=mineUhr+E.respawn;m.broken++;let mit=!kette&&E.multi&&Math.random()<E.multi?1:0;
  if(t.k==='s'){s.st[0]=plus(s.st[0],cashRate(s)*CFG.steinCash);s.index.s=plus(s.index.s||0,1);}
- else if(t.k==='g'){m.geo++;s.life.geo++;const n=geodeWurf();rollRunes(s,n,E.luck*CFG.geodeLuck,out,'geo');if(out)out.push({k:'geo',n,hand});}
- else if(t.k==='x'){const g=gibCredits(s,erzSchnitt(s,m.at)*CFG.kristallWert);if(out)out.push({k:'kri',g,hand});}
- else{const x=ORES[t.k].x;m.ores[t.k]++;s.life.ores++;s.index[t.k]=plus(s.index[t.k]||0,E.dbl&&Math.random()<E.dbl?2:1);gibCredits(s,ORES[t.k].wert);
+ else if(t.k==='g'){m.geo++;s.life.geo++;const n=geodeWurf();rollRunes(s,n,E.luck*CFG.geodeLuck,out,'geo');if(out)out.push({k:'geo',n,hand});geodenFund(s,1,out);}
+ else if(t.k==='x'){const g=gibCredits(s,erzSchnitt(s,m.at)*CFG.kristallWert*tiefMal(s));if(out)out.push({k:'kri',g,hand});}
+ else{const x=ORES[t.k].x;m.ores[t.k]++;s.life.ores++;s.index[t.k]=plus(s.index[t.k]||0,E.dbl&&Math.random()<E.dbl?2:1);gibCredits(s,ORES[t.k].wert*tiefMal(s));varianten(s,t.k,1,out);
   if(x){if(x.rollen)rollRunes(s,Math.ceil(E.rps*x.rollen),E.luck,out);if(x.cash)s.st[0]=plus(s.st[0],cashRate(s)*x.cash);
    if(x.frisch)for(const f of m.grid)if(f.hp<=0)f.re=0;if(x.kette&&!kette)mit+=x.kette;}}
  vertiefe(s,feldTiefe(t.k,t.mx));
@@ -968,13 +976,15 @@ function abbauMenge(s,sec,out,r=abbauRate(s)){const m=s.mine,l=tileChancen(s,m.a
  if(n<1)return sec;let rest=n,p=1,q=0;
  for(const[k,c]of l){if(rest<1)break;const z=c>=p-1e-12?rest:sample(rest,Math.min(1,c/p));rest-=z;p-=c;if(!z)continue;m.broken+=z;q+=z*feldTiefe(k,feldHP(k,m.at));
   if(k==='s'){s.st[0]=plus(s.st[0],cashRate(s)*CFG.steinCash*z);s.index.s=plus(s.index.s||0,z);}
-  else if(k==='g'){m.geo+=z;s.life.geo+=z;rollRunes(s,geodeWurf()*z,E.luck*CFG.geodeLuck,out,'geo');}
-  else if(k==='x')gibCredits(s,erzSchnitt(s,m.at)*CFG.kristallWert*z);
-  else{const x=ORES[k].x;m.ores[k]+=z;s.life.ores+=z;s.index[k]=plus(s.index[k]||0,z+sample(z,E.dbl));gibCredits(s,ORES[k].wert*z);
+  else if(k==='g'){m.geo+=z;s.life.geo+=z;rollRunes(s,geodeWurf()*z,E.luck*CFG.geodeLuck,out,'geo');geodenFund(s,z,out);}
+  else if(k==='x')gibCredits(s,erzSchnitt(s,m.at)*CFG.kristallWert*z*tiefMal(s));
+  else{const x=ORES[k].x;m.ores[k]+=z;s.life.ores+=z;s.index[k]=plus(s.index[k]||0,z+sample(z,E.dbl));gibCredits(s,ORES[k].wert*z*tiefMal(s));varianten(s,k,z,out);
    if(x&&x.rollen)rollRunes(s,Math.ceil(E.rps*x.rollen)*z,E.luck,out);if(x&&x.cash)s.st[0]=plus(s.st[0],cashRate(s)*x.cash*z);}}
  vertiefe(s,q);
  return front?Math.min(sec,n/r):sec;}
-const forgeOffen=(s,u)=>!!s.mine.up[u.id]||(u.asc||0)<=s.asc&&s.mine.d>=u.ab;
+const forgeOffen=(s,u)=>!!s.mine.up[u.id]||(u.asc||0)<=s.asc&&(u.ref||0)<=s.res.ref&&s.mine.d>=u.ab;
+/* Auto Mine spart für den nächsten Reforge: Die Upgrades aus Reforge 6 kauft es nur, wenn sie höchstens ein Zwanzigstel der Mining Credits kosten */
+const forgeAuto=(s,u)=>forgeKauf(s,u)&&(!u.ref||lvCost(u,s.mine.up[u.id]||0)<=s.credits*.05);
 const forgeKauf=(s,u)=>forgeOffen(s,u)&&(s.mine.up[u.id]||0)<u.max&&s.credits>=lvCost(u,s.mine.up[u.id]||0);
 function buyForge(s,id){const u=FORGE.find(u=>u.id===id),l=s.mine.up[id]||0;if(!u||!forgeKauf(s,u))return false;s.credits-=lvCost(u,l);s.mine.up[id]=l+1;E=compute(s);return true;}
 /* Auto Dust, Auto Mine und Auto Tree: immer der billigste, bis zu 60 Käufe je Sekunde, egal wie lang der Schritt ist */
@@ -995,7 +1005,7 @@ function step(s,dt,out){
  for(let i=0;i<STATS.length;i++)if(s.st[i]>s.max[i])s.max[i]=s.st[i];
  if(autoLaeuft(s,'k1'))gibPP(s,frostGain(s)*CFG.autoPP*dt); // Passive Prestige
  if(autoLaeuft(s,'h2'))autoKaeufe(dt,s,DUSTUP,s.dustUp,mitReserve(s,'h2',dustKauf),buyDust);
- if(autoLaeuft(s,'k2'))autoKaeufe(dt,s,FORGE,s.mine.up,mitReserve(s,'k2',forgeKauf),buyForge);
+ if(autoLaeuft(s,'k2'))autoKaeufe(dt,s,FORGE,s.mine.up,mitReserve(s,'k2',forgeAuto),buyForge);
  if(autoLaeuft(s,'h4'))autoKaeufe(dt,s,TREE,s.tree,mitReserve(s,'h4',treeKauf),buyTree);
  if(s.chal){const c=CHAL.find(c=>c.id===s.chal.id);if(s.st[0]>=chalZiel(s,c)){s.chalDone[c.id]=(s.chalDone[c.id]||0)+1;chalEnde(s);if(out)out.push({k:'chal',id:c.id});}}
  if(rollt){s.acc+=E.rps*dt;const n=Math.floor(s.acc);s.acc-=n;kaufRunen(s,n,E.luck,out);}

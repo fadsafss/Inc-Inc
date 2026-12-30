@@ -8,7 +8,8 @@ const ETAHIN='Durchschnitt bei deinen aktuellen Werten. Zukünftige Verbesserung
 const dz=(a,b,c='')=>`<div${c?` class="${c}"`:''}><dt>${a}</dt><dd>${b}</dd></div>`;
 function etaZeilen(q,e){
  return !q||e?.voll&&!q.dust?'':dz(`<span tabindex="0" ${tip('eta')}>Ø Zeit bis Drop</span>`,etaZeit(e?.zeit??null),'eta');}
-const nurBezahlt=d=>!!d.ex?.asc;
+/* Mit Mine Reforge 3 kommen dieselben Runen auch aus besonderen Geoden, dann entfällt die Marke */
+const nurBezahlt=d=>!!d.ex?.asc&&!geoOffen(s);
 const bezahltMarke=d=>nurBezahlt(d)?sym('bezahlt','paid')+'<em class="sr">Nur bezahlte Rolls</em>':'';
 /* ---- Dao-Restzeit ---- */
 const daoHalt=([j,art])=>art==='aus'?`${yyNames[j]} wird gerade nicht produziert`:`Rune Rolls verbrauchen mehr ${yyNames[j]}, als du produzierst`;

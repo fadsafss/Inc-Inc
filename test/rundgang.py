@@ -13,6 +13,9 @@ SPAET = """s.asc=8;s.dg.rb=12;s.yy.rang=20;s.yy.geld=[1e40,1e40];s.yy.tree={w:1,
 # Dritter Durchgang: Rebirth 20 mit Ancient Equipment, Eternity 80 mit allen Automationen, fünf Packs auf einmal
 ANCIENT = SPAET[:-1] + """s.dg.rb=22;s.dg.rek=3000;s.dg.scrap=1e10;s.dg.tok=1e6;for(const t in DTYP)for(const n of[3,6]){const it=ancItem(s,t,n);it.al=n===6?40:1;gibAncient(s,it);}s.dg.anc[0].e=6;s.dg.anc[1].al=100;for(const t of['sw1','schild','helm','ring'])s.dg.eq[DTYP[t].slot]=s.dg.anc.find(i=>i.t===t&&i.al>=40).id;
 s.ewig=80;s.frost=1e158;for(const n of TREE)if(n.ew&&n.id!=='q4')s.tree[n.id]=1;s.pools=[0,1,2,3,4];for(const d of RUNEN)if(s.runes[d.id])s.runes[d.id]=runeCap(s,d.id)*1e6;s.dust=1e90;dgNeu();E=compute(s);1"""
+# Vierter Durchgang: kurz vor Ascension 9, alles aus Resonance vorhanden
+RESONANZ = ANCIENT[:-1] + """s.dg.rb=40;s.dg.tok=1e9;s.res.ref=8;s.res.erz=s.res.erz.map((l,i)=>l.map((_,k)=>(k+i)%3?1e4:0));s.res.geo=[400,30,2];s.res.uni.rolls=1e40;for(const u of UNI.slice(0,9))s.res.uni.hat[u.id]=100;s.res.uni.eq=['excavation','prosperity'];s.res.dao.n=4;s.res.dao.v=[1,2,1,3,1];s.res.dao.b=[120,96,61,126,0];
+for(const c of COMP.slice(0,24)){gibComp(s,c.id,null);s.dg.comp.hat[c.id].n=5;s.dg.comp.hat[c.id].lv=8;}s.dg.comp.eq=['drake','koi'];s.dg.comp.xp=1e6;s.dg.comp.egg=[40,20,9,5,3,2,1];s.dg.comp.eN=[400,200,90,50,30,9,2];s.dg.comp.hN=[300,150,60,30,9,3,1];s.dg.comp.slot[0]={r:4,k:9000};s.res.rueck=[[22,600],[23,540]];s.dg.anc[0].rf=3;s.credits=1e59;resGeaendert(s);dgNeu();E=compute(s);1"""
 PRUEF = r"""(()=>{const f=[],w=innerWidth,sicht=e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return r.width>0&&r.height>0&&c.visibility!=='hidden';};
 const rollt=e=>{for(let p=e.parentElement;p&&p!==document.body;p=p.parentElement){const o=getComputedStyle(p).overflowX;if((o==='auto'||o==='scroll')&&p.id!=='inhalt')return true;}return false;};
 const de=document.documentElement;if(de.scrollWidth>w+1)f.push('Seite breiter als Fenster: '+de.scrollWidth);
@@ -36,7 +39,7 @@ def lauf(j):
     try:
         S.ruf('Network.enable'); S.ruf('Network.emulateNetworkConditions', offline=True, latency=0, downloadThroughput=0, uploadThroughput=0)
         S.js(STAND)
-        if asc >= 8: S.js(ANCIENT if asc == 9 else SPAET)
+        if asc >= 8: S.js({8: SPAET, 9: ANCIENT, 10: RESONANZ}[asc])
         basis = S.js('JSON.stringify(s)')
         def zurueck(): S.js('{const o=JSON.parse(' + repr_js(basis) + ');o.last=Date.now();setzeStand(mergeState(o));E=compute(s);1}')
         def hin(tab, *wege):
@@ -53,16 +56,19 @@ def lauf(j):
                         if u not in gesehen: gesehen.add(u); wege.append(w + (u,))
                 r = S.js(DRUECK); knoepfe += r['n']; F += [f'{tab} {" ".join(w)}: Knopf {x}' for x in r['fehl']]
                 zurueck()
+        # Logbuchseiten stehen in einer Auswahl statt in Reitern
+        for seite in S.js('logSeiten().map(x=>x[0])'):
+            S.js(f"tab='opt';osicht='{seite}';modus();render();1"); ansichten += 1; F += [f'Logbuch {seite}: {f}' for f in S.js(PRUEF)]
         S.js("s.st[1]=123;s.dg.coins=4321;save();1"); S.ruf('Page.reload'); time.sleep(1.5)
         for _ in range(60):
             if S.js("document.readyState==='complete'&&typeof s!=='undefined'&&!!s"): break
             time.sleep(.1)
-        if not S.js("s.st[1]>=123&&s.dg.coins>=4321&&s.asc===%d&&s.dg.rb===%d" % (min(asc, 8), {6: 2, 8: 12, 9: 22}[asc])): F.append('Neuladen: Stand anders')
+        if not S.js("s.st[1]>=123&&s.dg.coins>=4321&&s.asc===%d&&s.dg.rb===%d" % (min(asc, 8), {6: 2, 8: 12, 9: 22, 10: 40}[asc])): F.append('Neuladen: Stand anders')
         S.js("document.dispatchEvent(new KeyboardEvent('keydown',{key:'F8',code:'F8',bubbles:true}));1"); time.sleep(.2)
         if not S.js("!!document.querySelector('#dev')"): F.append('F8 öffnet den Testmodus nicht')
         F += ['Konsole: ' + x for x in S.fehler]
     finally: S.zu()
-    return f"{g} {'Ancient' if asc == 9 else f'Ascension {asc}'}", ansichten, knoepfe, F
+    return f"{g} { {9: 'Ancient', 10: 'Resonance'}.get(asc, f'Ascension {asc}') }", ansichten, knoepfe, F
 
 def repr_js(t):
     import json; return json.dumps(t).replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
@@ -70,6 +76,6 @@ def repr_js(t):
 if __name__ == '__main__':
     mies = 0
     with ThreadPoolExecutor(4) as e:
-        for g, a, k, F in e.map(lauf, [(g, a) for a in (6, 8, 9) for g in GROESSEN]):
+        for g, a, k, F in e.map(lauf, [(g, a) for a in (6, 8, 9, 10) for g in GROESSEN]):
             mies += len(F); print(f'{g}: {a} Ansichten, {k} Knöpfe, {len(F)} Fehler', *list(dict.fromkeys(F))[:25], sep='\n  ')
     sys.exit(bool(mies))

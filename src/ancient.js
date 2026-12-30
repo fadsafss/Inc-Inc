@@ -36,7 +36,7 @@ function ancItem(s,t,n){const g=s.dg;if(!DTYP[t])t=DARTEN[ziehe(DARTP)];if(!(n>=
  const st=[];while(st.length<n)st.push(ancWurf(s,t,st));return{id:g.nid++,t,r:ANC.r,l0:dgRek(g),u:0,s:st,lock:0,al:1,inv:0};}
 /* Prüfung beim Laden. Die Slot-Zahl folgt aus der Liste und ändert sich nie. */
 function ancPruef(it,rek){if(!it||!Object.hasOwn(DTYP,it.t)||!Array.isArray(it.s))return null;const l=[];for(const x of it.s)if(Array.isArray(x)&&Object.hasOwn(APOOL[it.t],x[0])&&x[1]>=0&&x[1]<=1&&l.length<6&&l.filter(y=>y[0]===x[0]).length<ANC.doppelt)l.push([x[0],x[1]]);
- return l.length?{id:Number.isSafeInteger(it.id)&&it.id>0?it.id:0,t:it.t,r:ANC.r,l0:rek,u:0,s:l,lock:0,al:Math.min(ANC.max,Math.max(1,Math.floor(it.al)||1)),inv:typeof it.inv==='number'&&it.inv>0?Math.min(it.inv,ZMAX):0,...(it.e>=1&&it.e<=ERARX.length?{e:Math.floor(it.e)}:{})}:null;}
+ return l.length?{id:Number.isSafeInteger(it.id)&&it.id>0?it.id:0,t:it.t,r:ANC.r,l0:rek,u:0,s:l,lock:0,al:Math.min(ANC.max,Math.max(1,Math.floor(it.al)||1)),inv:typeof it.inv==='number'&&it.inv>0?Math.min(it.inv,ZMAX):0,...ePruef(it)}:null;}
 /* Nach einem neuen Stage-Rekord wachsen alle Ancient Items mit */
 function ancSync(g){if(!g.anc.length)return;const l=dgRek(g);if(g.anc[0].l0===l&&g.anc[g.anc.length-1].l0===l)return;for(const it of g.anc)it.l0=l;dgNeu();}
 
@@ -44,7 +44,7 @@ function ancSync(g){if(!g.anc.length)return;const l=dgRek(g);if(g.anc[0].l0===l&
    Fest je Loot-Versuch, ohne Pity und unabhängig von Gear Drop Rate, Stage und Spielzeit. Multi-Kill und die Varianten Corrupted und Rainbow zählen wie bei jedem Loot,
    ein Boss wie jeder andere Gegner: Mit einem Zuschlag wäre eine leichte Boss-Stage der beste Ort. Multi-Hit ändert nur, wie schnell ein Gegner fällt. Für übersprungene Stages gibt es keinen Versuch, weil dort niemand besiegt wurde. */
 const ancVersuche=s=>{const v=spawnData(s.dg).v;return dgW(s).kills*(v===4?5:v===5?25:1);};
-function ancDrops(s,out){const g=s.dg;if(!ancDa(g))return;const v=ancVersuche(s);g.ancS.v+=v;let n=sample(v,ANC.chance);while(n-->0)gibAncient(s,ancItem(s),out);}
+function ancDrops(s,out){const g=s.dg;if(!ancDa(g))return;const v=ancVersuche(s);g.ancS.v+=v;let n=sample(v,ANC.chance*RX.anc);while(n-->0)gibAncient(s,ancItem(s),out);}
 /* Aufnehmen: eigenes Lager ohne Limit, Auto Equip prüft es wie jeden Fund */
 function gibAncient(s,it,out){const g=s.dg,S=g.ancS;g.anc.push(it);dgVer++;S.n++;S.je[it.t]=(S.je[it.t]||0)+1;S.slot=Math.max(S.slot,it.s.length);
  const e=aeAn(s)&&aeProbe(s,it),b=!!e&&tausche(s,e);if(b)aeNach(s);if(out)out.push({k:'dgAnc',it,besser:b});return it;}
@@ -55,7 +55,7 @@ const ancNeu=s=>{dgNeu();aeAlles(s);};
    Wert = Rarity × (1 + Fundstage / 1000): auf Stage 1.000 das Doppelte, auf Stage 3.000 das Vierfache.
    sq: Anteil des automatischen Verkaufs, der stattdessen verschrottet wird. Jedes Item wird einzeln zugeteilt (große Mengen binomial), gibt also entweder Coins oder Scrap. */
 const SCRAP={rar:[1,3,10,30,100,350,1000],je:1000,teile:[0,25,50,75,100]};
-const scrapWert=(r,st)=>SCRAP.rar[r]*(1+st/SCRAP.je);
+const scrapWert=(r,st)=>SCRAP.rar[r]*(1+st/SCRAP.je)*RX.scrap;
 const scrapTeil=g=>ancDa(g)?g.sq/100:0;
 function gibScrap(s,x,n){const g=s.dg;g.scrap=plus(g.scrap,x);g.ancS.scrap=plus(g.ancS.scrap,x);g.ancS.weg+=n;}
 /* Ein Item von selbst entfernen: verkaufen oder verschrotten */

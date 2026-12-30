@@ -23,7 +23,7 @@ function ancDetail(it){const g=s.dg,an=dgTraegt(s,it.id),sl=DTYP[it.t].slot,voll
  <div class="dgscroll"><table class="erzt anct"><thead><tr><th></th><th>Lv. ${it.al}</th>${voll?'':`<th>Lv. ${nx}</th>`}<th></th></tr></thead><tbody><tr class="da"><td>${DSTAT[k0].n}${ancProz(k0)}<small>Grundwert</small></td>${zelle(k0,ancGrundWert(it),ancGrundWert(it,nx))}<td></td></tr>
  ${it.s.map(([k,q],i)=>`<tr><td>${DSTAT[k].n}${ancProz(k)}<small>${prozent(q)}</small></td>${zelle(k,ancSlotWert(it,i),ancSlotWert(it,i,nx))}<td><button class="klein" data-a="ancRoll" data-v="${it.id}" data-k="${i}"${!zu&&g.scrap>=ANC.roll?'':' disabled'}>Reroll</button></td></tr>`).join('')}</tbody></table></div>
  <div class="wahl ancLv">${voll?'<button disabled>Level MAX</button>':lv(1,nx,'+1')+lv(10,z10,'+'+(z10-it.al))+lv('max',bis,bis>it.al?'Max +'+(bis-it.al):'Max')}</div><p class="muted">${ancMeilText(it.al)}</p>
- ${it.e?`<p class="eztext"><b>${eName(it.t,it.e)}</b><br>${[eWirkt(it.t,it.e),...eMain(it.t,it.e)].join('<br>')}</p>`:''}
+ ${it.e?`<p class="eztext"><b>${eName(it.t,it.e,it.rf)}</b><br>${[eWirkt(it.t,it.e,it.rf),...eMain(it.t,it.e,it.rf)].join('<br>')}</p>`:''}
  ${an?'':dgVergleich(it)}
  <div class="wahl"><button data-a="${an?'dgAb':'dgAn'}" data-v="${an?sl:it.id}"${zu?' disabled':''}>${an?'Ablegen':'Ausrüsten'}</button><button data-a="dgEnch" data-v="${it.id}">Enchant</button>${an?'':`<button data-a="ancWeg" data-v="${it.id}"${ancFrei(s,it)?'':' disabled'}>Verschrotten</button>`}</div>${zu?'<p class="muted">Während der Arena gesperrt</p>':''}
  <div class="rangeOnly"><table class="erzt"><thead><tr><th>Wert</th><th>Chance</th><th>Lv. ${it.al}</th></tr></thead><tbody>${ancChancen(it).map(([k,c])=>{const[a,b]=ancSpanne(it,k);return`<tr><td>${DSTAT[k].n}${ancProz(k)}</td><td>${c}</td><td class="matt">${statText(k,a).slice(1)} bis ${statText(k,b).slice(1)}</td></tr>`;}).join('')}</tbody></table></div>
@@ -64,7 +64,7 @@ const condStats=v=>v.stats.length?`<dl class="fliste dgwerte">${v.stats.sort((a,
 /* Overcap, das ein Condense verbraucht: stärkste zuerst */
 const condOver=()=>ocStaerke(s)?Object.keys(s.runes).map(id=>[id,overcap(s,runeDef(id))]).filter(x=>x[1]>1.0005).sort((a,b)=>b[1]-a[1]):[];
 /* Nächstes Ziel nach Ascension 8 */
-function spaetZiel(){const g=s.dg,x=EWM.find(x=>s.ewig<x[0]);return!ancDa(g)?['Dungeon Rebirth '+RB.neu,g.rb,RB.neu,'Rebirths']:!g.ancS.n&&!g.anc.length?['Erstes Ancient Item',0,1,'Drops']:x?[x[2],s.ewig,x[0],ETERNITY.n]:g.rb<RB.max?['Dungeon Rebirth '+(g.rb+1),g.max,rbStage(g),'Stage']:null;}
+function spaetZiel(){const r=resZiel();if(r)return r;const g=s.dg,x=EWM.find(x=>s.ewig<x[0]);return!ancDa(g)?['Dungeon Rebirth '+RB.neu,g.rb,RB.neu,'Rebirths']:!g.ancS.n&&!g.anc.length?['Erstes Ancient Item',0,1,'Drops']:x?[x[2],s.ewig,x[0],ETERNITY.n]:g.rb<RB.max?['Dungeon Rebirth '+(g.rb+1),g.max,rbStage(g),'Stage']:null;}
 
 const ANCACT={
  ancItem(d){ancWahl=+d.v;if(innerWidth<=900)setTimeout(()=>$('.dgdetail')?.scrollIntoView({block:'nearest'}));},

@@ -15,7 +15,7 @@ ALT="if(Array.isArray(runeDef('0_0')))for(const[id,d]of RUNEDEF)Object.assign(d,
 
 def seite(dir, aufruf, patch=''):
     lies=lambda d,n:open(os.path.join(d,n),encoding='utf8').read()
-    js='\n'.join([lies(dir,n) for n in('logic.js','dungeon.js','ancient.js','ausbau.js','dao-tree.js','eternity.js','komfort.js') if n in('logic.js','dungeon.js','ausbau.js') or os.path.exists(os.path.join(dir,n))]+[lies(HIER,n) for n in('spaetbot.js','bot.js','dgbot.js','yybot.js')]+[ALT,patch])
+    js='\n'.join([lies(dir,n) for n in('logic.js','dungeon.js','ancient.js','ausbau.js','dao-tree.js','eternity.js','komfort.js','resonanz.js','companions.js','dao-challenges.js') if n in('logic.js','dungeon.js','ausbau.js') or os.path.exists(os.path.join(dir,n))]+[lies(HIER,n) for n in('resonanzbot.js','spaetbot.js','bot.js','dgbot.js','yybot.js')]+[ALT,patch])
     if NODE:return js+'\nprocess.stdout.write('+aufruf+')'
     return '<meta charset=utf-8><pre id=o></pre><script>'+js+"\ntry{document.getElementById('o').textContent="+aufruf+"}catch(e){document.getElementById('o').textContent='FEHLER '+e.stack}</script>"
 

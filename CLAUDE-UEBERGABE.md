@@ -14,9 +14,11 @@ Das Spiel läuft bereits. Lies diese Übergabe, dann CLAUDE.md, AGENTS.md und di
 
 **Neu am 30.12.2026, Enchantments:** Auto Enchant mit 10.000 Rolls je Sekunde, zwei neue Rarities ab Dungeon Rebirth 5. Das Balancing wurde dafür auf Wunsch nicht angepasst und nicht neu gemessen.
 
+**Neu am 30.12.2026, Resonance (SV 8):** alles ab Ascension 8 bis Ascension 9. Regeln, Dateien und Save-Schema in [RESONANCE-UPDATE.md](RESONANCE-UPDATE.md), Messwerte in [RESONANCE-BALANCING.md](RESONANCE-BALANCING.md), Verschobenes in [RESONANCE-ROADMAP.md](RESONANCE-ROADMAP.md).
+
 **Neu am 30.12.2026, Ancient Awakening (SV 7):** Ancient Equipment und Scrap ab Dungeon Rebirth 20, Eternity Milestones mit Cap 100, Tree-Erweiterung, Rune Overcap, neues Condense. Alles mit Messwerten, Schema und Code-Stellen: [ANCIENT-AWAKENING.md](ANCIENT-AWAKENING.md). Die folgenden Updates sind nur geplant und stehen in [ROADMAP.md](ROADMAP.md).
 
-**Als Nächstes:** das Spielgefühl ab Dao 15 und ab Rebirth 20 mit echtem Spielen bewerten, die private Spielseite aktualisieren.
+**Als Nächstes:** das Spielgefühl ab Ascension 8 mit echtem Spielen bewerten, die Pixel-Art der Companions, Eggs und Unique Runes überarbeiten (`PIX`, `EGGPIX` und `resArt` in `src/resonanz-ui.js`), die private Spielseite auf SV 8 bringen.
 
 | Zweck | Stand beim letzten Spielupdate |
 |---|---|
@@ -46,7 +48,7 @@ Die beiden Commits markieren den Spielcode. Spätere Doku-Commits sind normal. I
 
 - A6 beginnt den neuen Lauf wieder bei Stage 1. Die genaue Reset-Grenze steht in DG_LAUF und dgAscReset in src/ausbau.js. Niemals einen Reset beim Laden nachholen. Bereits erreichte Stages, Equipment und Rebirths alter Saves schützen.
 - Auto Level berücksichtigt getragene Items bis 25 Stages Rückstand und nutzt 10/25/50/100 % neuer Coins gemäß Auswahl. Coin-Upgrades erhalten ×1,25 bei Level 10 und 20. Der Coin Multiplier erhält seinen Bonus alle zehn Level genau einmal.
-- Spielstand SV 7. Alte Stände und F8 erhalten. Neue Felder in Initialisierung und Ladeprüfung ergänzen. Nach externen Dungeon-Änderungen dgNeu() aufrufen. Testmodus vom normalen Speicher und von der Cloud getrennt halten.
+- Spielstand SV 8. Alte Stände und F8 erhalten. Neue Felder in Initialisierung und Ladeprüfung ergänzen. Nach externen Dungeon-Änderungen dgNeu() aufrufen. Testmodus vom normalen Speicher und von der Cloud getrennt halten.
 
 ## Yin & Yang nach dem letzten Update
 

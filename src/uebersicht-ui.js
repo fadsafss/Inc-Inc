@@ -21,6 +21,7 @@ const AUTOLISTE=()=>{const g=s.dg,y=s.yy,dg=U.dungeon(s),yy=s.asc>=YIN.ab,k=s.ko
  {gr:'Dungeon',n:'Auto Enchant',b:'fuse',da:s.asc>=6&&g.ea.an,an:1,a:'eAuto'},
  {gr:'Dungeon',n:'Auto Enchant All',b:'ench',da:eaaDa(s),an:g.eaa.an,a:'eaaAn',v:g.eaa.an?'':'1'},
  {gr:'Dungeon',n:'Auto Arena',b:'menu-Achievements',da:aaDa(s),an:g.aa.an,a:'aaAn',v:g.aa.an?'':'1',z:g.aa.takt+' min'},
+ {gr:'Dungeon',n:'Auto Hatch',b:'egg2',da:resDa(s)&&mi(s,'chA'),an:g.comp.auto,a:'chAuto',v:g.comp.auto?'':'1'},
  {gr:'Dungeon',n:'Auto Dungeon Rebirth',b:'rebirth',da:dg&&autoRbFrei(g),an:g.autoRb,a:'dgAutoRb',v:g.autoRb?'':'1'},
  ...['Produktion','Empowerment','Runen-Upgrades'].map((n,i)=>({gr:'Yin & Yang',n,b:['balken','power','blitz'][i],da:yy&&y.rang>=YIN.voll,an:yy&&y.auto[i],a:'yy',v:'auto:'+i})),
  {gr:'Yin & Yang',n:'Pack wechseln',b:'wind',da:yy&&!!dtBoni(y).auto.pack,an:yy&&y.wechsel,a:'yy',v:'wechsel'},
@@ -61,7 +62,8 @@ const ABW=[
 /* Fortschritt: [Name, Wert, Art] mit Art 'zu' = vorher → nachher, 'plus' = Zuwachs */
 const ABWF=[
  ['Runen gerollt',s=>s.rolls,'plus'],['Tiefe der Mine',s=>s.life.depth,'zu'],['Dungeon-Siege',s=>s.dg.life.kills,'plus'],['Höchste Stage',s=>dgRek(s.dg),'zu'],['Dungeon Rebirth',s=>s.dg.rb,'zu'],['Ancient Drops',s=>s.dg.ancS.n,'plus'],[ETERNITY.n,s=>s.ewig,'zu'],
- ['Chests gefunden',s=>s.dg.life.chests,'plus'],['Permanente Chest-Funde',s=>PERM.reduce((a,p)=>a+permZahl(s.dg,p.id),0),'plus'],['Dao',s=>s.asc>=YIN.ab?s.yy.rang:0,'zu'],['Volle '+HARMONY.name+'s',s=>s.asc>=YIN.ab&&s.yy.rang>=HARMONY.ab?flussBoni(s.yy).n:0,'plus']];
+ ['Chests gefunden',s=>s.dg.life.chests,'plus'],['Permanente Chest-Funde',s=>PERM.reduce((a,p)=>a+permZahl(s.dg,p.id),0),'plus'],['Dao',s=>s.asc>=YIN.ab?s.yy.rang:0,'zu'],['Volle '+HARMONY.name+'s',s=>s.asc>=YIN.ab&&s.yy.rang>=HARMONY.ab?flussBoni(s.yy).n:0,'plus'],
+ ['Erzvarianten',s=>variSumme(s),'plus'],['Besondere Geoden',s=>s.res.geo.reduce((a,b)=>a+b,0),'plus'],['Eggs',s=>s.dg.comp.eN.reduce((a,b)=>a+b,0),'plus'],['Geschlüpft',s=>s.dg.comp.hN.reduce((a,b)=>a+b,0),'plus'],['Neue Companions',s=>compZahl(s.dg),'plus'],['Unique Runes',s=>uniZahl(s),'plus']];
 const abwStand=()=>({w:ABW.map(x=>[x[2](s),x[3]?x[3](s):0]),f:ABWF.map(x=>x[1](s)),disc:{...s.disc},runes:{...s.runes}});
 const ganz=x=>x<1e6?x.toLocaleString('de-DE'):kurz(x);
 function abwBericht(b){const L=[],z=(n,t)=>L.push(`<div><dt>${n}</dt><dd>${t}</dd></div>`);

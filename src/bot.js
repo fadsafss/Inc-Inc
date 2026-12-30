@@ -19,15 +19,16 @@ function runBot(o){
  const einmal=(k,g=true)=>{if(seen[k])return;seen[k]=1;if(g)G(k);else L(k);ev.push(H()+' '+k);};
  const minenHand=dt=>{const H=PR.hand*dt;for(let h=0;h<H;h++){if(h+1>H&&Math.random()>H-h)break;const m=s.mine,i=m.grid.findIndex(t=>t.hp>0&&t.k!=='g'&&t.k!=='x'||t.hp>0&&t.hp<E.dmg*8);if(i>=0)hit(s,i,E.dmg,true,null);}};
  let dgS=null,yyS=null,mst=0,mz=0,mA=0;const marken=[10,25,50,100,150,200,250,300,350,400,500,600,750,900,1000];if(o.alles)Object.assign(J,{dg:[],dao:[],bed:[],wand:[],ppk:[],start:Math.round(s.t)});let ppN=0;
- let SP=null,spN=0;
+ let SP=null,RP=null,spN=0;
  let engpass=null,okS=0,okT=0,okM=0;const engAus=[];let ascStart=o.start?s.t-s.ascT:0,wVor=0,cashAsc=0;let daoStart=ascStart,yyN=0;
  while(s.t-t0<o.std*3600&&performance.now()<ende){
   const dt=s.asc||s.t>7200?(o.dt||1):.5,z=(s.t%600)/600;
-  const pause=PR.von&&s.asc>=(PR.ab||0),zu=pause?s.t%PR.von:0,da=(!pause||zu<PR.an)&&(!PR.reakt||s.t%PR.reakt<dt);
+  const pause=PR.von&&s.asc>=(PR.ab||0),zu=pause?s.t%PR.von:0,da=(!pause||zu<PR.an)&&(!PR.reakt||s.t%PR.reakt<dt)&&!(J.block>s.t); // block: er spielt gerade eine Dao Challenge
   // Ab Ascension 7 hängt viel an den neuen Runen, bis alle entdeckt sind bleibt länger das Runes-Menü offen
   const rA=s.asc>=NEUAB&&neuZahl(s)<NEUE.length&&!pause?Math.max(o.runen,.6):o.runen;
   let akt='B';if(pause)akt=zu>=PR.an?'R':U.mine(s)&&zu>PR.an*.75&&s.mine.d<tiefeMax(s)?'M':'B';
   else if(U.runes(s)&&z<rA)akt='R';else if(U.mine(s)&&z<rA+o.mine&&s.mine.d<tiefeMax(s))akt='M';
+  if(J.block>s.t)akt='B';
   s.mode=akt==='R'?'runes':'stats';step(s,dt,null);if(!s.chal)cashAsc=Math.max(cashAsc,s.st[0]);
   if(o.json){if(s.t>=kNext){kNext=s.t+30;const l=x=>+Math.log10(1+x).toFixed(3);J.kurve.push([Math.round(s.t),s.asc,l(s.ascPP),l(s.max[0]),l(s.life.credits),l(s.life.dust),l(s.trans),s.mine.d,l(E.luck),l(E.rps),...s.st.slice(1).map(l)]);}
    if(s.mode==='runes'&&typeof packKann==='function')for(const p of s.pools){const w=J.wart[p]||(J.wart[p]=[0,0]);w[0]+=dt;if(packKann(s,p)<Math.floor(E.rps*dt))w[1]+=dt;}}
@@ -36,7 +37,7 @@ function runBot(o){
    if(g.max>mst){if(s.t-mz>600)J.wand.push([s.asc,mst,Math.round(s.t-mz)]);for(const m of marken)if(m>mst&&m<=g.max)J.dg.push([s.asc,m,Math.round(s.t-ascStart),+Math.log10(dgW(s).dps).toFixed(2)]);mst=g.max;mz=s.t;}
    if(s.t>=ppN){ppN=s.t+300;J.ppk.push([s.asc,Math.round(s.t-ascStart),+Math.log10(1+s.ascPP).toFixed(2),g.max,s.yy.rang]);}
    if(da){dgS(s.t);if(s.asc>=6){if(!yyS)yyS=yySpieler(s,o);if(pause||s.t>=yyN){yyN=s.t+5;if(yyS(s.t))J.dao.push(Math.round(s.t-daoStart));}}}}
-  if(o.alles&&s.asc>=7){if(!SP)SP=spaetSpieler(s,J,o);SP.sicht();if(da&&s.t>=spN){spN=s.t+5;SP.tu();}}
+  if(o.alles&&s.asc>=7){if(!SP)SP=spaetSpieler(s,J,o);SP.sicht();if(!RP)RP=resSpieler(s,J,o);RP.sicht();if(da&&s.t>=spN){spN=s.t+5;SP.tu();RP.tu();}}
   if(!da){if(akt==='M')minenHand(dt);continue;}
   if(akt==='B'){
    const off=TREE.filter(n=>treeOffen(s,n)&&(s.tree[n.id]||0)<(n.max||1)).map(n=>lvCost(n,s.tree[n.id]||0));
@@ -57,7 +58,7 @@ function runBot(o){
   if(akt==='M')minenHand(dt);
   // Käufe: alles Bezahlbare, billigstes zuerst
   for(const n of TREE)while(buyTree(s,n.id)){gekauft.tree=(gekauft.tree||0)+1;G(n.n+' '+s.tree[n.id]);merk('t',n.id,s.tree[n.id],s.ascPP);if(s.tree[n.id]===1)ev.push(H()+' A'+s.asc+' '+n.n);}
-  if(U.mine(s))for(const u of FORGE){let v=s.mine.up[u.id]||0;while(buyForge(s,u.id)){klicks++;L(u.n);merk('m',u.id,s.mine.up[u.id],s.life.credits-ascC);}if(!v&&s.mine.up[u.id])einmal('Mine '+u.n);}
+  if(U.mine(s))for(const u of FORGE){let v=s.mine.up[u.id]||0;while((!u.ref||forgeAuto(s,u))&&buyForge(s,u.id)){klicks++;L(u.n);merk('m',u.id,s.mine.up[u.id],s.life.credits-ascC);}if(!v&&s.mine.up[u.id])einmal('Mine '+u.n);}
   for(const u of DUSTUP){let v=s.dustUp[u.id]||0;while(buyDust(s,u.id)){klicks++;L(u.n);merk('d',u.id,s.dustUp[u.id],s.life.dust-ascD);}if(!v&&s.dustUp[u.id])einmal('Dust '+u.n);}
   for(const a of ACH)while(achHol(s,a.id)){klicks++;G('Ach '+a.id+s.ach[a.id]);}
   if(s.wth&&!s.wth.hit&&Math.random()<.05){s.wth.hit=true;s.wcaught++;}

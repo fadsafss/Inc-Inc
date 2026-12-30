@@ -200,6 +200,7 @@ const ART=(()=>{
  ['menu-Buttons','menu-Runes','cash','menu-Mine','spross','sing'].forEach((k,i)=>art['c'+(i+1)]=badge(art[k],art.challenge));
  dungeonArt({art,path,pen,oval,pos,spin,grad,ink,stone,glyph,gemCut,shine,gold,silver});
  spaetArt(art,{path,pen,oval,pos,spin,grad,ink,gold,teal,violet,star,shine,stone,glyph});
+ resArt(art,{path,pen,grad,ink,gold,violet,shine});
  art.d_hp=path('M24 45C2 30 1 8 14 6Q21 5 24 13Q27 5 34 6C47 8 46 30 24 45Z',rose,ink,2)+path('M24 13V45C8 34 4 18 10 9Q19 6 24 13Z','#ffffff40');
  art.oreluck=badge(art.ore3,art.klee);art.doppelt=badge(art.ore1,art.ore0);art.orekrit=badge(art['menu-Mine'],star());art.magnet=badge(art.credit,art.asc);art.index=badge(art.ore4,art.balken);
  const holder=document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -291,7 +292,8 @@ document.addEventListener('focusout',e=>{if(tippAn&&tippAn.el===e.target&&!tippA
 
 /* Yin & Yang: nur die Ansicht ist lokal, laufende Produktion und Rollen stehen im Save. */
 let yyPage=0,yyPreview=0,yyPack=0,yyPick=0;
-const yyNames=['Yin','Yang'],yyTabs=['Balance','Dao','Empowerment','Runes','Dao Tree','Harmony River'],yyTabAb=[0,0,3,YIN.packs,DAO_TREE_AB,HARMONY.ab],yyZeig=[0,0,0,0,YIN.voll,DAO_TREE_AB];
+const yyNames=['Yin','Yang'],yyTabs=['Balance','Dao','Empowerment','Runes','Dao Tree','Harmony River','Challenges'],yyTabAb=[0,0,3,YIN.packs,DAO_TREE_AB,HARMONY.ab,20],yyZeig=[0,0,0,0,YIN.voll,DAO_TREE_AB,20];
+const yyTabDa=i=>yyZeig[i]<=s.yy.rang&&(i<6||resDa(s));
 const yyLabel=k=>({yl:'Yin & Yang Luck',ys:'Yin & Yang Speed',yb:'Yin & Yang Bulk',cond:'Condensed Dust',yin:'Yin',yang:'Yang',beide:'Yin & Yang'}[k]||KEYTXT[k]);
 const yyNum=x=>x<100?String(+x.toFixed(3)).replace('.',','):kurz(x);
 const yyIcon=k=>sym(({yl:'klee',ys:'blitz',yb:'steine',cond:'dust'})[k]||signs[k]||k);
@@ -319,7 +321,7 @@ function yyStone(j,i,hidden=false){
  const h=hidden?230:(j?[39,25,48,32,12,43,22,45,34]:[265,228,248,255,271,194,204,233,269])[i],c=l=>'hsl('+h+' '+(hidden?12:65)+'% '+l+'%)';
  return `<svg viewBox="0 0 50 50" class="yyStone" aria-hidden="true"><path fill="${c(33)}" stroke="#100f20" stroke-width="2" d="M4 28L10 11 26 3 40 10 47 28 37 43 19 47 7 40Z"/><path fill="${c(65)}" d="M4 28L10 11 26 3 40 10 47 28 33 16 18 17 7 40Z"/><path fill="${c(83)}" d="M10 11L26 3 18 17Z M33 16L40 10 47 28Z"/><path fill="${c(51)}" d="M7 40L14 34 36 34 47 28 37 43 19 47Z"/><path fill="${c(23)}" d="M14 34L18 17 33 16 39 31 28 40Z"/>${hidden?'<text x="25" y="34" fill="#cccada" text-anchor="middle" font-size="26">?</text>':`<path d="${yyDefs[j*9+i]}" stroke="${j?'#fff4c4':'#f1eaff'}" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8" fill="none"/>`}</svg>`;
 }
-const yyHead=()=>`<div class="reiter yytabs">${yyTabs.map((t,i)=>yyZeig[i]>s.yy.rang?'':yyBtn('page:'+i,t,yyPage===i)).join('')}</div>`;
+const yyHead=()=>`<div class="reiter yytabs">${yyTabs.map((t,i)=>!yyTabDa(i)?'':yyBtn('page:'+i,t,yyPage===i)).join('')}</div>`;
 const yyHide=()=>yyBtn('hide',OPT.yyHide?'Alle anzeigen':'Max. ausblenden',OPT.yyHide);
 function yyRow(typ,j,i){
  const y=s.yy,q=yyAngebot(y,typ,j,i);
@@ -336,6 +338,7 @@ function yyBar(j,r){
 }
 function yyRise(){
  const y=s.yy;
+ if(y.rang===20&&resDa(s))return yyBtn('page:6',s.res.dao.n<DAOCH.length?`Dao ${21+s.res.dao.n} · Challenge`:'Dao 25 erreicht',false,false,'yyrise');
  return yyBtn('rise',y.rang===20?'Dao 20 erreicht':'Dao-Aufstieg',false,!yyBereit(y),'yyrise');
 }
 function yySide(j,emp){
@@ -348,7 +351,7 @@ function yySide(j,emp){
 function yyBalance(){
  const y=s.yy;
  return `<div class="yygrid yybal">${yySide(0,false)}<section class="yycard yycenter">
- <h2>Dao ${y.rang}</h2>${daoZeile(false)}<div class="yycircle">${yyDisc()}
+ <h2>Dao ${daoRang(s)}</h2>${daoZeile(false)}<div class="yycircle">${yyDisc()}
  ${y.rang<YIN.voll?'<button aria-label="Yin produzieren" data-a="yy" data-v="mode:0"></button><button aria-label="Yang produzieren" data-a="yy" data-v="mode:1"></button>':''}</div>
  ${y.rang<YIN.voll?`<div class="yyselect">${yyBtn('mode:0','Yin',y.seite===0)}${yyBtn('mode:2','50 / 50',y.seite===2,y.rang<YIN.balance)}${yyBtn('mode:1','Yang',y.seite===1)}</div>
  <small>${y.rang<YIN.balance?'50 / 50 ab Dao 5':'Ab Dao 10 je 100 % und Auto Buy'}</small>`:
@@ -390,9 +393,9 @@ function yyRunes(){
  ${n?boniListe(rr[id][1].map(([k,,c],b)=>({k,t:'×'+yyNum(yyFaktor(y,j,id,b)),cap:c,voll:n>=c})),n,yyLabel):''}</div></div></section></div>`;
 }
 function yyView(){
- if(yyZeig[yyPage]>s.yy.rang)yyPage=0;const y=s.yy,lock=yyTabAb[yyPage];
+ if(!yyTabDa(yyPage))yyPage=0;const y=s.yy,lock=yyTabAb[yyPage];
  if(y.rang<lock)return `<div class="yycard yycenter">${yyStone(yyPage===3?0:1,0)}<h2>${yyTabs[yyPage]} ab Dao ${lock}</h2>${yyBtn('rank:'+lock,'Rang ansehen')}</div>`;
- if(yyPage===4)return yyTree();if(yyPage===5)return yyFluss();
+ if(yyPage===4)return yyTree();if(yyPage===5)return yyFluss();if(yyPage===6)return vDaoCh();
  return '<div class="yy">'+(yyPage!==1?'<div class="yytools">'+yyHide()+'</div>':'')+
  [yyBalance,yyRanks,()=>'<div class="yygrid">'+yySide(0,true)+yySide(1,true)+'</div>'+(y.rang<15?'<div class="yynote">Weitere Upgrades ab Dao '+YIN.empAb.find(a=>a>y.rang)+'</div>':''),yyRunes][yyPage]()+'</div>';
 }
@@ -474,7 +477,7 @@ function vFusion(id){const l=s.fusion[id]||0,voll=l>=fusMax(s);
 function vRunen(){if(!s.pools.includes(sicht))sicht=s.pools[0];const p=POOLS[sicht];
  const ids=p.runes.filter(r=>!(r.ex.asc>s.asc)).sort((a,b)=>a.x-b.x).map(r=>r.id);ids.push('secret');ids.sort((a,b)=>runeDef(a).x-runeDef(b).x);
  const da=ids.filter(id=>s.disc[id]);if(!ids.includes(gewaehlt[sicht]))gewaehlt[sicht]=da.filter(id=>id!=='secret').pop()||ids[0];
- if(rsicht==='up')return vDustUps();if(rsicht==='cond'&&s.asc>=COND.ab)return vCond();
+ if(rsicht==='up')return vDustUps();if(rsicht==='cond'&&s.asc>=COND.ab)return vCond();if(rsicht==='uni'&&resDa(s))return vUnique();
  let h='<div class="rsicht"><div class="packs"><h3>Rune-Packs</h3>'+POOLS.map((q,i)=>U.pool(s,i)?`<button class="pack p${i}${sicht===i?' offen':''}" data-a="pool" data-v="${i}" aria-pressed="${s.pools.includes(i)}">${packBild(i)}<span>${q.name}</span><i>${kurz(q.preis[1])} ${packWaehrung(i)}</i>${s.pools.includes(i)?`<small${packWartet(s,i)?' class="wartet">Wartet':'>Aktiv'}</small>`:''}</button>`:'').join('')+`</div><div class="rrechts"><div class="werte"><span tabindex="0" ${tip('luck')}>Luck<b class="c0">×${mal(E.luck)}</b></span><span tabindex="0" ${tip('speed')}>Speed<b class="c1">${mal(E.speed)}/s</b></span><span tabindex="0" ${tip('bulk')}>Bulk<b class="c0">×${mal(E.bulk)}</b></span></div>${rollenBudget(packGeld(s,sicht),p.preis[1])}<div class="rgitter">`;
  for(const id of ids){const n=s.disc[id]||0;h+=`<button class="rune r${rar(id)}${n?'':' zu'}" data-a="rune" data-v="${id}" aria-pressed="${gewaehlt[sicht]===id}">${n?gem(id):sym('frage','gem')}<b>${n?runeDef(id).n.replace(/ Rune$/,''):'???'}</b><small>×${kurz(s.runes[id]||0)}</small>${bezahltMarke(runeDef(id))}</button>`;}
 
@@ -498,11 +501,11 @@ function vWinter(){const nodes=TREE.filter(n=>treeDa(s,n)),height=Math.max(...no
 const fusBereit=()=>Object.keys(s.runes).some(id=>fusGeht(s,id));
 /* Rechter Teil der Fensterkopfzeile, je Menü */
 const KOPF={yin:yyHead,
- runen:()=>`<div class="reiter">${[['samm','Sammlung'],['up','Upgrades'],...(s.asc>=COND.ab?[['cond','Condense']]:[])].map(([v,n])=>`<button data-a="rsicht" data-v="${v}" aria-pressed="${rsicht===v}">${n}</button>`).join('')}</div>${s.asc>=FUSION.ab?`<button class="klein" data-a="fuseAll"${fusBereit()?'':' disabled'}>${sym('fuse','mini')}Fuse All</button>`:''}<span class="guthaben">${sym('dust')} ${fmt(s.dust,1)} Dust</span>`,
+ runen:()=>`<div class="reiter">${[['samm','Sammlung'],['up','Upgrades'],...(s.asc>=COND.ab?[['cond','Condense']]:[]),...(resDa(s)?[['uni','Unique']]:[])].map(([v,n])=>`<button data-a="rsicht" data-v="${v}" aria-pressed="${rsicht===v}">${n}</button>`).join('')}</div>${s.asc>=FUSION.ab&&rsicht!=='uni'?`<button class="klein" data-a="fuseAll"${fusBereit()?'':' disabled'}>${sym('fuse','mini')}Fuse All</button>`:''}<span class="guthaben">${sym('dust')} ${fmt(s.dust,1)} Dust</span>`,
  opt:()=>`<div class="reiter">${[['allg','Allgemein'],['auto','Automation'],['zeit','Logbuch']].map(([v,n])=>`<button data-a="osicht" data-v="${v}" aria-pressed="${osicht===v||v==='zeit'&&logSeiten().some(([k])=>k===osicht)}">${n}</button>`).join('')}</div>`,
  winter(){const g=frostGain(s),need=CFG.winterAt*Math.pow((g+1)/E.frost,1/CFG.winterExp);return`${s.winters?`<button class="klein" data-a="alleTree"${canTree()?'':' disabled'}>Alle kaufen</button>`:'<p class="matt">Setzt deine Stats zurück.</p>'}<button class="gross pp" data-a="winter"${g<1?' disabled':''}>${g<1?`Prestige ab ${kurz(Math.max(CFG.winterAt,need))} Cash`:`Prestige +${kurz(g)} PP`}</button>`;},
  dungeon:kopfDungeon,
- grube:()=>`<div class="reiter">${[['mine','Mine'],['up','Upgrades'],['index','Ore Index']].map(([v,n])=>`<button data-a="msicht" data-v="${v}" aria-pressed="${msicht===v}">${n}</button>`).join('')}</div><span class="guthaben" tabindex="0" ${tip('credit')}>${sym('credit')}${fmt(s.credits,1)} MC</span>`,
+ grube:()=>`<div class="reiter">${[['mine','Mine'],['up','Upgrades'],['index','Ore Index'],...(resDa(s)?[['ref','Reforge']]:[])].map(([v,n])=>`<button data-a="msicht" data-v="${v}" aria-pressed="${msicht===v}">${n}</button>`).join('')}</div><span class="guthaben" tabindex="0" ${tip('credit')}>${sym('credit')}${fmt(s.credits,1)} MC</span>`,
  funde:()=>`<div class="reiter">${[['ach','Achievements'],['miles','Milestones']].map(([v,n])=>`<button data-a="fSicht" data-v="${v}" aria-pressed="${fSicht===v}">${n}</button>`).join('')}</div>`+(fSicht==='miles'?'':`<span class="guthaben">${sym('ok')}${ACH.filter(a=>(!a.u||a.u(s)||s.ach[a.id])&&achFertig(s,a)).length} bereit</span>${ACH.some(a=>achFertig(s,a))?'<button class="gross pp" data-a="alleHolen">Alle abholen</button>':''}`),
  asc:()=>`<span class="guthaben">${(ASC[s.asc]||ASC[ASC.length-1]).n} · Stufe ${s.asc}${ASC[s.asc]?' → '+(s.asc+1):''}</span>`
 
@@ -523,12 +526,12 @@ const scaleBoni=(table,n)=>bonusTiles(Object.fromEntries(Object.entries(table).m
 const currentAscBoni=()=>ASC.slice(0,s.asc).reduce((m,a)=>{for(const [k,v] of Object.entries(a.boni))m[k]=(m[k]||1)*v;return m},{});
 const currentAscDg=()=>ASC.slice(0,s.asc).reduce((m,a)=>{for(const k in a.dg||{})m[k]=(m[k]||1)*a.dg[k];return m},{});
 function ascOverview(){
- const a=ASC[s.asc],tiers=ASC.map((x,i)=>`<div class="${i<s.asc?'owned':i===s.asc?'upcoming':''}">${sym(['evo','trans','sing','index','menu-Dungeon','dr_overlord','rebirth','ewig'][i])}<span>${i+1} · ${i<=s.asc?x.n:'???'}</span>${i<s.asc?sym('ok','mini'):''}</div>`).join('');
+ const a=ASC[s.asc],tiers=ASC.map((x,i)=>`<div class="${i<s.asc?'owned':i===s.asc?'upcoming':''}">${sym(['evo','trans','sing','index','menu-Dungeon','dr_overlord','rebirth','ewig','flow'][i])}<span>${i+1} · ${i<=s.asc?x.n:'???'}</span>${i<s.asc?sym('ok','mini'):''}</div>`).join('');
  const header=`<div class="ladder">${tiers}</div>`;
  if(!a)return header+`<div class="finalStage">${sym('asc')}<div><h3>Alle Ascensions erreicht</h3><p>Aktive permanente Boni</p></div></div>${bonusTiles(currentAscBoni())}${dgBonusTiles(currentAscDg())}`;
- const unlocks=[['evo','pack2','menu-Mine','krone','steine'],['trans','pack3','challenge','automation','menu-Mine'],['sing','pack4','challenge','k1','menu-Mine','maxed'],['ores','menu-Mine','index','ok'],['menu-Dungeon','brust_2','dr_monarch','menu-Achievements','ok'],['evo','ench','automation','blitz','dr_assassin','brust_2','ok'],['rebirth','dr_relic','3_8','ok'],['ewig','fuse','ok']][s.asc];
+ const unlocks=[['evo','pack2','menu-Mine','krone','steine'],['trans','pack3','challenge','automation','menu-Mine'],['sing','pack4','challenge','k1','menu-Mine','maxed'],['ores','menu-Mine','index','ok'],['menu-Dungeon','brust_2','dr_monarch','menu-Achievements','ok'],['evo','ench','automation','blitz','dr_assassin','brust_2','ok'],['rebirth','dr_relic','3_8','ok'],['ewig','fuse','ok'],['u_resonance','companion','ok']][s.asc];
  return header+`<div class="requirements">${ascFordert(s).map((f,i,l)=>`<section${l.length<2?' style="grid-column:1/-1"':''}>${f.k} <strong>${kurz(f.hat)} / ${kurz(f.soll)} ${f.ok?'✓':''}</strong>${f.ok?'<div class="bar"><i style="transform:scaleX(1)"></i></div>':bar('a:'+i)}</section>`).join('')}</div>${s.asc>=NEUAB&&a.runen?vNeueRunen():''}
- <div class="ascbody">${Object.keys(a.boni).length?`<section><h3>Permanente Boni</h3>${bonusTiles(a.boni)}${dgBonusTiles(a.dg)}</section>`:''}
+ <div class="ascbody">${Object.keys(a.boni).length?`<section><h3>Permanente Boni</h3>${bonusTiles(a.boni)}${dgBonusTiles(a.dg)}${a.x?resListe({x:a.x}):''}</section>`:''}
  <section><h3>Freischaltungen</h3>${a.neu.map((n,i)=>`<p>${sym(unlocks[i])}${n}</p>`).join('')}</section></div>
  <button class="gross" data-a="ascend" ${ascBereit(s)?'':'disabled'}>Ascension prüfen ›</button>
  <details><summary>${a.weich&&!a.dgReset?'Details':'Reset und bleibende Fortschritte'}</summary>${ascText()}</details>
@@ -588,7 +591,7 @@ const wann=t=>new Date(t).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',
 const standText=o=>{const g=o.dg||{};return`${dur(o.t||0)} gespielt, ${o.asc?`Ascension ${o.asc}, `:''}${o.asc>=5?`Stage ${g.max||1}, `:''}${g.rb?`Dungeon Rebirth ${g.rb}, `:''}${fmt(o.winters||0,1)} Prestiges, ${fmt(o.frost||0,1)} PP`;};
 let osicht='allg';
 let letzterBericht="";
-function logSeiten(){return [['zeit','Spielzeit'],['boni','Werte & Boni'],...(U.runes(s)?[['rolls','Runen']]:[]),...(U.dungeon(s)?[['kampf','Dungeon'],['truhen','Chests']]:[]),...(s.asc>=6?[['ench','Enchant']]:[]),...(ancDa(s.dg)?[['anc','Ancient']]:[]),['offline','Offline']];}
+function logSeiten(){return [['zeit','Spielzeit'],['boni','Werte & Boni'],...(U.runes(s)?[['rolls','Runen']]:[]),...(U.dungeon(s)?[['kampf','Dungeon'],['truhen','Chests']]:[]),...(s.asc>=6?[['ench','Enchant']]:[]),...(ancDa(s.dg)?[['anc','Ancient']]:[]),...(resDa(s)?[['erze','Mine'],['comp','Companions'],['uni','Unique Runes'],['dao','Dao Challenges']]:[]),['offline','Offline']];}
 function logCaps(){
  if(!ocStaerke(s))return '';
  const l=POOLS.flatMap(p=>p.runes.filter(r=>s.disc[r.id]&&!r.all).map(r=>`<tr><td>${r.n}</td><td>${kurz(s.runes[r.id]||0)}</td><td>${kurz(runeCap(s,r.id))}</td><td>${prozent(overcap(s,r)-1)}</td></tr>`));
@@ -596,9 +599,10 @@ function logCaps(){
 }
 function vLogbuch(){
  const seiten=logSeiten(),aktiv=seiten.some(([k])=>k===osicht)?osicht:'zeit';
- const nav=seiten.map(([k,n])=>`<button data-a="osicht" data-v="${k}" aria-pressed="${aktiv===k}">${n}</button>`).join('');
- return `<nav class="logNav" aria-label="Logbuch">${nav}</nav>`+(aktiv==='boni'?vBoni():aktiv==='kampf'?logKampf():aktiv==='ench'?logEnchant():aktiv==='truhen'?`<div class="dg">${dgChests(true)}</div>`:aktiv==='offline'?letzterBericht||'<p class="muted">Noch kein Bericht in dieser Sitzung.</p>':vZeiten(aktiv)+(aktiv==='rolls'?logCaps():''));
+ const nav=seiten.length>8?`<select data-c="logSeite" aria-label="Bereich im Logbuch">${seiten.map(([k,n])=>`<option value="${k}"${aktiv===k?' selected':''}>${n}</option>`).join('')}</select>`:seiten.map(([k,n])=>`<button data-a="osicht" data-v="${k}" aria-pressed="${aktiv===k}">${n}</button>`).join('');
+ return `<nav class="logNav" aria-label="Logbuch">${nav}</nav>`+(aktiv==='boni'?vBoni():aktiv==='kampf'?logKampf()+logRueck():aktiv==='ench'?logEnchant()+logReinforce():aktiv==='erze'?logErze():aktiv==='comp'?logComp():aktiv==='uni'?logUni():aktiv==='dao'?logDao():aktiv==='truhen'?`<div class="dg">${dgChests(true)}</div>`:aktiv==='offline'?letzterBericht||'<p class="muted">Noch kein Bericht in dieser Sitzung.</p>':vZeiten(aktiv)+(aktiv==='rolls'?logCaps():''));
 }
+document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.c==='logSeite'){osicht=e.target.value;$('#inhalt').scrollTop=0;render();}});
 /* Stat Breakdown: welche Gruppe wie viel zu einem Wert beiträgt */
 let bdWahl='0';
 function vBoni(){const l=BREAKDOWN.filter(k=>bdDa(s,k)),d=[...U.dungeon(s)?BD_DG.map(k=>'dg:'+k):[],...Object.keys(BD_MEHR).filter(k=>BD_MEHR[k].da(s)).map(k=>'mehr:'+k)],kn=(k,n)=>`<button data-a="bd" data-v="${k}" aria-pressed="${k===bdWahl}">${n}</button>`;if(![...l,...d].includes(bdWahl))bdWahl=l[0];
@@ -622,7 +626,7 @@ function vMitte(){return tab||!U.runes(s)?'':`<div class="mitte${s.pools.length>
 function ziel(){if(!U.runes(s))return s.max[1]<1?['Multiplier',s.st[0],STATS[1].kosten,'Cash']:['???',s.st[2],CFG.runeAt,'Rebirth'];if(!U.winter(s))return['???',s.st[0],CFG.winterAt,'Cash'];
  let b=null;for(const n of TREE){const l=s.tree[n.id]||0;if(l>=(n.max||1)||!treeOffen(s,n))continue;const c=lvCost(n,l);if(!b||c<b[2])b=[n.n,s.frost+frostGain(s),c,'PP'];}
  if(!b&&ASC[s.asc]){const f=ascFordert(s),x=f.find(x=>!x.ok)||f[0];b=['Ascension '+(s.asc+1),x.hat,x.soll,x.k];}
- if(s.asc>=ETERNITY.ab&&(!b||b[1]<b[2]/1e6))b=spaetZiel()||b;return b;}
+ if(s.asc>=ETERNITY.ab&&(!b||b[1]<b[2]/1e6||s.asc>=RES.ab&&/^Ascension/.test(b[0])&&!ascBereit(s)&&(resZiel()||s.ewig<100||s.dg.rb<RB.neu||!s.dg.ancS.n)))b=spaetZiel()||b;return b;}
 function vZiel(){const z=ziel();if(!z)return'';const frei=z[3]==='PP'&&s.frost>=z[2];return`<div class="ziel${frei?' frei':''}"><h3>Nächstes Ziel</h3><b>${z[0]}</b>${bar('ziel')}<p>${frei?`${kurz(z[2])} PP · Kaufbar`:`${kurz(Math.floor(z[1]))} / ${kurz(z[2])} ${z[3]}`}</p></div>`;}
 function vRolle(){return`<div class="rolle${s.pools.length>3?' zwei drei vier':s.pools.length>2?' zwei drei':s.pools.length>1?' zwei':''}">${tab?`<div class="steine">${s.pools.map(p=>`<div class="p${p}">${packBild(p,flash>Date.now()?'neu':'')}<b>${POOLS[p].name}</b></div>`).join('')}</div>`:''}${bar('roll')}<p>${!rollt()?'Pausiert':s.pools.every(p=>packWartet(s,p))?'Wartet auf '+[...new Set(s.pools.map(packWaehrung))].join(', '):`${mal(E.rps)} Runen/s`}</p></div>`;}
 function vDrops(){if(!U.runes(s))return vZiel();return vZiel()+vRolle()+`<div class="drops"><h3>Letzte Drops</h3><ul id="feed">${feed.slice(0,4).map(f=>`<li class="r${rar(f.id)}">${gem(f.id)}<b>${runeDef(f.id).n}</b><small>${f.t}</small></li>`).join('')}</ul></div>`;}
@@ -630,7 +634,7 @@ function vDrops(){if(!U.runes(s))return vZiel();return vZiel()+vRolle()+`<div cl
    put() und wandBild() tun das selbst, wer sonst data-num oder data-bar einfügt, muss es auch. */
 const shown=new WeakMap();let liveZiele=null;
 const domNeu=()=>{liveZiele=null;};
-function barVal(k,a=k.split(':')){if(a[0]==='dg')return dgBar(a);if(a[0]==='ew'){const w=ETERNITY.werte[a[1]];return ewHat(s,w.k)/ewPreis(w,s.ewig);}if(a[0]==='rb')return s.dg.max/(s.dg.rb>=RB.max?DCFG.stMax:rbStage(s.dg));if(a[0]==='best'){const i=+a[1].slice(1),v=a[1][0]==='v';return bestBar(v?bestVar(i):bestArt(i),s.dg.best[a[1][0]][i]);}if(a[0]==='cond'){const b=COND.boni.find(b=>s.cond<b.ab);return b?s.cond/b.ab:1;}if(a[0]==='mile'){const m=MILES.find(m=>m.id===a[1]),n=m.l.find(x=>!mi(s,x[1]));return n?m.wert(s)/n[0]:1;}if(a[0]==='ix'){const z=indexZiele(a[1])[indexStufe(s,a[1])];return z?(s.index[a[1]]||0)/z:1;}if(a[0]==='p')return s.st[a[1]-1]/btnCost(+a[1],+a[2]);if(a[0]==='r')return(s.runes[a[1]]||0)/runeCap(s,a[1]);if(a[0]==='a'){const f=ascFordert(s)[a[1]];return f?f.hat/f.soll:1;}if(a[0]==='c'){const z=chalZiel(s,CHAL.find(c=>c.id===a[1]));return z?s.st[0]/z:1;}if(a[0]==='t'){const t=s.mine.grid[a[1]];return t?t.hp/t.mx:0;}if(a[0]==='q')return s.mine.q/quota(s.mine.d);if(k==='ziel'){const z=ziel();return z?z[1]/z[2]:0;}if(a[0]==='f'){const x=ACH.find(x=>x.id===a[1]),z=achZiel(s,x);return z?achWert(s,x)/z:1;}if(k==='roll')return!rollt()?0:E.rps>6?1:s.acc%1;return 0;}
+function barVal(k,a=k.split(':')){if(a[0]==='dg')return dgBar(a);if(a[0]==='ew'){const w=ETERNITY.werte[a[1]];return ewHat(s,w.k)/ewPreis(w,s.ewig);}if(a[0]==='rb')return s.dg.max/(s.dg.rb>=RB.max?DCFG.stMax:rbStage(s.dg));if(a[0]==='best'){const i=+a[1].slice(1),v=a[1][0]==='v';return bestBar(v?bestVar(i):bestArt(i),s.dg.best[a[1][0]][i]);}if(a[0]==='cond'){const b=COND.boni.find(b=>s.cond<b.ab);return b?s.cond/b.ab:1;}if(a[0]==='ref'){const r=REF[s.res.ref];return r?s.credits/r.c:1;}if(a[0]==='hatch'){const x=s.dg.comp.slot[+a[1]];return x?x.k/eggKills(x.r):0;}if(a[0]==='mile'){const m=MILES.find(m=>m.id===a[1]),n=m.l.find(x=>!mi(s,x[1]));return n?m.wert(s)/n[0]:1;}if(a[0]==='ix'){const z=indexZiele(a[1])[indexStufe(s,a[1])];return z?(s.index[a[1]]||0)/z:1;}if(a[0]==='p')return s.st[a[1]-1]/btnCost(+a[1],+a[2]);if(a[0]==='r')return(s.runes[a[1]]||0)/runeCap(s,a[1]);if(a[0]==='a'){const f=ascFordert(s)[a[1]];return f?f.hat/f.soll:1;}if(a[0]==='c'){const z=chalZiel(s,CHAL.find(c=>c.id===a[1]));return z?s.st[0]/z:1;}if(a[0]==='t'){const t=s.mine.grid[a[1]];return t?t.hp/t.mx:0;}if(a[0]==='q')return s.mine.q/quota(s.mine.d);if(k==='ziel'){const z=ziel();return z?z[1]/z[2]:0;}if(a[0]==='f'){const x=ACH.find(x=>x.id===a[1]),z=achZiel(s,x);return z?achWert(s,x)/z:1;}if(k==='roll')return!rollt()?0:E.rps>6?1:s.acc%1;return 0;}
 /* Ändert den vorhandenen Textknoten. textContent würde ihn austauschen, und jede :has()-Regel im CSS müsste neu gerechnet werden. */
 function schreibText(e,t){const f=e.firstChild;if(f&&f.nodeType===3&&!f.nextSibling)f.data=t;else e.textContent=t;}
 const zahlText=k=>k==='f'?fmt(s.frost,1):k==='0'?fmt(s.st[0],1):k==='trans'||k==='sing'||k==='ewig'?mal(s[k]):mal(s.st[k]);
@@ -710,7 +714,7 @@ function autoBackup(now=Date.now()){if(dead||s.t<60||now-backupZeit<30000)return
   // Lange Plätze übernehmen den nächstkürzeren Stand, der kürzeste den jetzigen
   const v=i&&backups.find(b=>b.i===i-1);if(i&&!v)continue;schreibe(backupKey(i),JSON.stringify(v?{zeit:v.zeit,grund:'',stand:v.stand}:{zeit:now,grund:'',stand:s}));ladeBackups();}}
 /* Einziger Weg, den laufenden Spielstand auszutauschen */
-function setzeStand(n){letzterBericht="";yyPage=yyPreview=yyPick=0;yyPack=n.yy?.roll===1?1:0;abw=null;ascPage="overview";dgAuswahl=dgLetzteTruhe=drWahl=null;dgZuletzt={};s=n;dgNeu();E=compute(s);seenTab=s.seen&&typeof s.seen==='object'?{...s.seen}:{};feed=[];sicht=0;for(const k in gewaehlt)delete gewaehlt[k];
+function setzeStand(n){letzterBericht="";dcLauf=uniWahl=compWahl=null;yyPage=yyPreview=yyPick=0;yyPack=n.yy?.roll===1?1:0;abw=null;ascPage="overview";dgAuswahl=dgLetzteTruhe=drWahl=null;dgZuletzt={};s=n;dgNeu();E=compute(s);seenTab=s.seen&&typeof s.seen==='object'?{...s.seen}:{};feed=[];sicht=0;for(const k in gewaehlt)delete gewaehlt[k];
  lastGlyph=Object.keys(s.runes).sort((a,b)=>runeDef(b).x-runeDef(a).x)[0]||'0_0';gehalten.clear();minenStopp();lastT=Date.now();
  if(tab&&!TABS.find(t=>t[0]===tab)[2]())tab='steine';modus();}
 const verpacke=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o))));
@@ -758,7 +762,7 @@ const ACT={yy:yyClick,
  sendStand:wechselLink,cloudCheck(){cloudPruefen('laden');},
  cloudWrite(){if(cloudAktiv)cloudSchreiben(cloudVersion,true);else cloudPruefen('hoch');},
  cloudOff(){syncAus('Aus');},
- ...DGACT,...AUSBAUACT,...SPAETACT,...UEBERACT,...ANCACT,msicht(d){msicht=d.v;$('#inhalt').scrollTop=0;},
+ ...DGACT,...AUSBAUACT,...SPAETACT,...UEBERACT,...ANCACT,...RESACT,msicht(d){msicht=d.v;$('#inhalt').scrollTop=0;},
  asPage(d){ascPage=d.v;$('#inhalt').scrollTop=0;},
  
  zoom(d){baumZoom=d.v==='0'?1:Math.max(.64,Math.min(1.953125,baumZoom*(d.v==='+'?1.25:.8)));if(Math.abs(baumZoom-1)<.01)baumZoom=1;baumNeu=true;},
@@ -883,5 +887,5 @@ if(cloudSeite){
 }
 {let p=performance.now();
  // Das nächste Bild wird zuerst angemeldet: Ein einzelner Fehler hält das Spiel so nicht dauerhaft an
- const frame=t=>{requestAnimationFrame(frame);if(!dead){perfBild(t-p,!document.hidden&&!abw&&tempo===1);tick();haltTick(performance.now());if(renderNeu)render();minenBild();live(Math.min(.1,(t-p)/1000));if(DEV)DEV.bild(t-p);}p=t;};requestAnimationFrame(frame);
+ const frame=t=>{requestAnimationFrame(frame);if(!dead){perfBild(t-p,!document.hidden&&!abw&&tempo===1);tick();haltTick(performance.now());if(renderNeu)render();minenBild();dcBild(t-p);live(Math.min(.1,(t-p)/1000));if(DEV)DEV.bild(t-p);}p=t;};requestAnimationFrame(frame);
  setInterval(()=>{if(document.hidden)tick();},250);{let r=0;setInterval(()=>{const n=performance.now();if(!dead&&!abw&&n-r>=TAKT()-20){r=n;render();}},60);}setInterval(()=>{save();autoBackup();},10000);}

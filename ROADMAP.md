@@ -27,6 +27,8 @@ Stand 30.12.2026 auf `rune-rework-balancing`. Enthält Spoiler. Funktionsweise i
 - **Enchantments 30.12.2026:** Celestial und Eternal ab Dungeon Rebirth 5, Auto Enchant 10.000 Rolls je Sekunde
 - **Ancient Awakening 30.12.2026:** Ancient Equipment und Scrap, Eternity Milestones mit Cap 100, 16 neue Tree-Knoten, Rune Overcap, neues Condense, Auto Arena und Auto Enchant All. Alles in `ANCIENT-AWAKENING.md`
 
+- **Resonance 30.12.2026:** Mine Reforge, Erzvarianten, besondere Geoden, Companions, Unique Runes, Reinforcement, Rückkehr, Dao Challenges, Ascension 9. Alles in `RESONANCE-UPDATE.md`, was danach kommt in `RESONANCE-ROADMAP.md`
+
 ## Zuletzt übernommen
 - **Overkill Mining:** Überschüssiger Mining Damage bringt mehr Tiefe. Schalter `OVERKILL.an` in `logic.js`
 
@@ -49,7 +51,8 @@ Alte Fassung gegen neue (28.12.2026, unsichtbares Edge): in Mine und Arena über
 - **Einfluss der Arena auf die Runen** steht nur im Arena-Menü, ohne Arena dauern die 18 neuen Runen rund 2,5-mal so lange. Hinweis im Runes-Menü prüfen.
 - **Dao 19 ohne Primordial-Rune** dauert noch rund 73 min.
 - **Pixel-Art für Ancient Equipment:** bisher die Divine-Grafiken mit eigenem Rahmen und Farbton, Code-Stellen in `ANCIENT-AWAKENING.md`
-- Private Spielseite auf SV 7 bringen, inklusive ihrer eigenen Prüfung der Spielstände (`ANCIENT-AWAKENING.md`, Abschnitt Save-Schema).
+- Private Spielseite auf SV 8 bringen, inklusive ihrer eigenen Prüfung der Spielstände (`RESONANCE-UPDATE.md`, Abschnitt Spielstand).
+- **Pixel-Art für Companions, Eggs und Unique Runes** ist funktional vorbereitet, endgültige Bilder macht ChatGPT.
 - Endgültige Icons für neue Runen, Eternity, Dao Tree und Harmony River (`src/spaet-ui.js`).
 - Cloud-Konflikte auf zwei echten Geräten und Gesamtzeiten A5–A7 nach Auto Buy prüfen.
 - **Tempo bis Ascension 5** ist auf rund 5 h gestreckt. Spielgefühl und einzelne Pausen von bis zu 30 Minuten zwischen großen Fortschritten mit echtem Spielen prüfen

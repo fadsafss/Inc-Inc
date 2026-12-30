@@ -124,7 +124,7 @@ const produkt=(g,l,e)=>{let f=1;if(l)for(const[id,b,c]of l){const n=g.runen[id];
 /* Alle Faktoren auf Gems und Enchant Stones aus Chests */
 /* Quellen als fn(Herkunft, Faktor): Das Spiel multipliziert sie, das Stat Breakdown zeigt sie einzeln */
 const mal1=(q,...a)=>{let p=1;q(...a,(n,f)=>{p*=f;});return p;};
-const gemQuellen=(g,fn)=>{fn('Chests',1+permWert(g,'gem'));fn('Dungeon Runes',drFaktor(g,'gem'));fn('Relic Runes',relik(g,'gem'));},tokQuellen=(g,fn)=>{fn('Rebirth',rbBoni(g.rb).tok);fn('Relic Runes',relik(g,'tok'));};
+const gemQuellen=(g,fn)=>{fn('Chests',1+permWert(g,'gem'));fn('Dungeon Runes',drFaktor(g,'gem'));fn('Relic Runes',relik(g,'gem'));},tokQuellen=(g,fn)=>{fn('Rebirth',rbBoni(g.rb).tok);fn('Relic Runes',relik(g,'tok'));fn('Resonance',RX.tok);};
 const gemMal=g=>mal1(gemQuellen,g),tokMal=g=>mal1(tokQuellen,g);
 const DRUP=[
  {id:'speed',n:'Dungeon Rune Speed',d:'×1,15',c:20,g:1.6,max:30,f:1.15},{id:'luck',n:'Dungeon Rune Luck',d:'×1,1',c:30,g:1.5,max:50,f:1.1},{id:'bulk',n:'Dungeon Rune Bulk',d:'×1,1',c:50,g:1.7,max:30,f:1.1}];
@@ -143,7 +143,7 @@ const ARENA={dauer:30,takt:1,schritt:5,vor:50,hoch:2000,malE:.8,maxTreffer:.25,v
    ein: 1 = auf der höchsten Stufe fiel bisher jeder Gegner in einem Angriff, paid/rolls: dort schon ausgezahlte Coins und Loot-Rolls (beides für Multi-Stage).
    inv: alle normalen Items, anc: Ancient Items (ancient.js), eq: Slot -> Item-ID aus einem von beiden. kampf und ar (laufender Arena-Versuch) entstehen nach dem Laden neu. */
 function dgNeuStand(){return{stufe:1,max:1,sieg:0,farm:0,zurueck:0,ziel:0,fehl:0,rueck:1,halt:null,coins:0,gems:0,up:{},inv:[],eq:{},nid:1,platz:100,verk:DRAR.map(()=>0),prio:'bal',voll:0,ein:1,paid:0,rolls:0,pack:0,
- anc:[],scrap:0,sq:0,ancS:ancStat(),chests:CHEST.map(()=>0),perm:{},runen:{},rup:{},rollt:0,racc:0,auf:CHEST.map(()=>0),chN:CHEST.map(()=>0),arena:{best:0,versuche:0,wahl:0},letzte:null,...ausbauNeu(),life:{kills:0,mk:0,boss:0,coins:0,gems:0,items:0,chests:0,rolls:0,tode:0},kampf:null,ar:null};}
+ anc:[],scrap:0,sq:0,ancS:ancStat(),chests:CHEST.map(()=>0),perm:{},runen:{},rup:{},rollt:0,racc:0,auf:CHEST.map(()=>0),chN:CHEST.map(()=>0),arena:{best:0,versuche:0,wahl:0},letzte:null,...ausbauNeu(),comp:compNeu(),life:{kills:0,mk:0,boss:0,coins:0,gems:0,items:0,chests:0,rolls:0,tode:0},kampf:null,ar:null};}
 function dgMerge(g,roh=g){ // roh: Stand vor dem Auffüllen mit Standardwerten
  const n=dgNeuStand(),z=(v,d=0)=>typeof v==='number'&&v>=0?Math.min(v,ZMAX):d,ganz=(v,a,b)=>Math.min(b,Math.max(a,Math.floor(z(v,a)))),lv=(m,l)=>{const r={};for(const u of l){const v=ganz(m&&m[u.id],0,u.frei?LIMIT.lv:u.max||ZMAX);if(v)r[u.id]=v;}return r;};
  if(!g||typeof g!=='object')return n;
@@ -159,11 +159,11 @@ function dgMerge(g,roh=g){ // roh: Stand vor dem Auffüllen mit Standardwerten
  if(n.eq.neben&&alle.find(i=>i.id===n.eq.haupt)?.t==='sw2')delete n.eq.neben;
  if(g.arena)n.arena={best:z(g.arena.best),versuche:z(g.arena.versuche),wahl:ganz(g.arena.wahl,0,ARENA.hoch)};
  for(const k in n.life)n.life[k]=z(g.life&&g.life[k]);n.auf=n.auf.map((_,i)=>g.auf&&g.auf[i]?1:0);n.chN=n.chN.map((_,i)=>Math.floor(z(g.chN&&g.chN[i])));
- ausbauMerge(n,g,roh);dgGarantie(n,true);if(!packDa(n,n.pack))n.pack=0;
+ n.comp=compLesen(g.comp);ausbauMerge(n,g,roh);dgGarantie(n,true);if(!packDa(n,n.pack))n.pack=0;
  if(g.vorAr&&typeof g.vorAr==='object'){n.eq={};for(const[sl]of SLOTS){const it=alle.find(i=>i.id===g.vorAr[sl]);if(it&&DTYP[it.t].slot===sl)n.eq[sl]=it.id;}} // mitten in der Arena geschlossen
  return n;}
 function itemPruef(it){const T=it&&DTYP[it.t];if(!T||!Object.hasOwn(DTYP,it.t)||!Number.isInteger(it.r)||!DRAR[it.r]||!(it.l0>=1)||!Array.isArray(it.s))return null;const k=new Set(),st=it.s.filter(x=>Array.isArray(x)&&T.st[x[0]]&&!k.has(x[0])&&k.add(x[0])&&x[1]>=0&&x[1]<=1).slice(0,4).map(x=>[x[0],x[1]]);
- return st.length?{id:Number.isSafeInteger(it.id)&&it.id>0?it.id:0,t:it.t,r:it.r,l0:Math.min(DCFG.stMax,Math.floor(it.l0)),u:Math.min(DRAR[it.r].up,Math.max(0,Math.floor(it.u)||0)),s:st,lock:it.lock?1:0,...(typeof it.v==='number'&&it.v>0?{v:Math.min(it.v,ZMAX)}:{}),...(it.e>=1&&it.e<=ERARX.length?{e:Math.floor(it.e)}:{})}:null;}
+ return st.length?{id:Number.isSafeInteger(it.id)&&it.id>0?it.id:0,t:it.t,r:it.r,l0:Math.min(DCFG.stMax,Math.floor(it.l0)),u:Math.min(DRAR[it.r].up,Math.max(0,Math.floor(it.u)||0)),s:st,lock:it.lock?1:0,...(typeof it.v==='number'&&it.v>0?{v:Math.min(it.v,ZMAX)}:{}),...ePruef(it)}:null;}
 
 /* ---- Items ----
    {id, t Art, r Rarity, l0 Level beim Drop, u Upgrades, s [[Wert, Wurf 0..1], ...], lock, v Verkaufswert}. Gespeichert wird nur der Wurf, der Wert folgt daraus. */
@@ -266,11 +266,11 @@ function dgGrund(s){const g=s.dg,r={},q={},u=k=>(DUPI[k].p||0)*(g.up[k]||0),f=k=
  for(const k of['dmg','hp','def','as','cc','cd','coin','gear','chest'])q[k]=1;dgQuellen(s,(k,x)=>{if(k in q)q[k]*=x;},{});
  return{r,q,frei:s.asc>=LIMIT.ab,dmg:DCFG.dmg*f('dmg'),dmgM:al('dmg')*m('dmg')*r.dmg*q.dmg,hp:DCFG.hp*f('hp'),hpM:al('hp')*m('hp')*r.hp*q.hp,def:DCFG.def*f('def'),defM:al('def')*m('def')*r.def*q.def,
   as:DCFG.as+u('as'),asM:m('as')*r.as*q.as,cc:DCFG.cc+u('cc')+r.cc,ccM:m('cc'),cd:DCFG.cd+u('cd')+r.cd,cdM:m('cd')*q.cd,rs:1+u('rs'),rsM:m('rs'),coin:1+u('coin'),coinM:m('coin')*r.coin*(1+permWert(g,'coin'))*q.coin,
-  gear:(1+u('gear'))*m('gear')*r.gear*(1+permWert(g,'gear'))*q.gear,chest:(1+u('chest'))*m('chest')*r.chest*(1+permWert(g,'chest'))*q.chest,hits:1+permWert(g,'hits'),kills:1+permWert(g,'kills'),skip:Math.min(DCFG.skipMax,permWert(g,'stage'))};}
+  gear:(1+u('gear'))*m('gear')*r.gear*(1+permWert(g,'gear'))*q.gear,chest:(1+u('chest'))*m('chest')*r.chest*(1+permWert(g,'chest'))*q.chest,hits:1+permWert(g,'hits')+RX.hits,kills:1+permWert(g,'kills')+RX.kills,skip:Math.min(DCFG.skipMax,permWert(g,'stage'))};}
 const vekS=new Float64Array(DKEYS.length),[Vfd,Vmd,Vas,Vam,Vcc,Vcd,Vff,Vmf,Vfh,Vmh,Vrs,Vco]=['fd','md','as','am','cc','cd','ff','mf','fh','mh','rs','co'].map(k=>DNR[k]);
 /* Enchantments wirken auf höchstens diese Werte, eS sammelt ihre Faktoren */
 const ENR={dmg:0,hp:1,def:2,as:3,cd:4,coin:5},eS=[1,1,1,1,1,1];
-function vekPlus(v,e,it){const x=itemVek(it);for(let j=0;j<v.length;j++)v[j]+=x[j];if(it.e){const E=ENCH[it.t];e[ENR[E.k]]*=E.w[it.e-1];}}
+function vekPlus(v,e,it){const x=itemVek(it);for(let j=0;j<v.length;j++)v[j]+=x[j];if(it.e)e[ENR[ENCH[it.t].k]]*=eFaktor(it);}
 function dgAus(s,G,eq){vekS.fill(0);eS.fill(1);for(const sl in eq){const it=itemVon(s,eq[sl]);if(it)vekPlus(vekS,eS,it);}return dgFertig(G,vekS,eS);}
 function dgFertig(G,v,e){
  const w={dmg:(G.dmg+v[Vfd])*(1+v[Vmd])*G.dmgM*e[0],hp:(G.hp+v[Vfh])*(1+v[Vmh])*G.hpM*e[1],def:(G.def+v[Vff])*(1+v[Vmf])*G.defM*e[2],asRoh:(G.as+v[Vas])*(1+v[Vam])*G.asM*e[3],ccRoh:(G.cc+v[Vcc])*G.ccM,cd:(G.cd+v[Vcd])*G.cdM*e[4],
@@ -335,7 +335,7 @@ function beute(s,st,n,pGear,pChest,out){const drops=sample(n,pGear),boxes=sample
 function belohne(s,st,out){
  const g=s.dg,q=yieldsFor(s,st),n=Math.floor(q.n)+(Math.random()<q.n%1?1:0);if(st===g.max){g.paid=plus(g.paid,q.coins*n);g.rolls+=n;}
  gibCoins(s,q.coins*n);const e=farmLog(g,1,q.coins*n);const[d,b]=beute(s,st,n,q.gear,q.chest,out);if(e){e[3]+=d;e[4]+=b;}
- ancDrops(s,out);
+ ancDrops(s,out);eggSieg(s,ancVersuche(s),dgW(s).kills,out);
  g.spawn=foeRoll()
 }
 
@@ -356,14 +356,24 @@ function dgWechsel(s,st,voll){const g=s.dg,a=g.kampf,alt=g.stufe;if(st===alt)ret
 /* Multi-Stage: nur wenn die höchste Stufe normal geschafft wurde und jeder Gegner in einem Angriff fiel. Übersprungen wird nur,
    was der normale Angriff ohne Glück ebenso schafft, nie ein Boss und nie der Anfang einer neuen Umgebung. Gibt die Zahl der übersprungenen Stufen. */
 const festerTreffer=w=>w.dmg*w.hits*(w.cc>=1?w.cd:1);
-function dgSkip(s,st){const g=s.dg,w=dgW(s);if(!w.skip||!g.ein||g.farm||g.ar||istBoss(st)||st!==g.max)return 0;const d=festerTreffer(w);let n=0;
+/* Rückkehr nach einem Dungeon Rebirth (ab Ascension 8 und Rebirth RUECK.ab): Unter der Bestmarke aus früheren Läufen (g.rek) geht es schneller aufwärts.
+   Bis RUECK.voll der Bestmarke höchstens rueckMax() Stages auf einmal, danach gleichmäßig weniger, ab RUECK.ende gelten wieder die normalen Regeln.
+   Sonst bleibt alles gleich: an der Front, jeder Gegner dazwischen muss im ersten Angriff fallen (auch Bosse), Loot gibt es für genau eine Stage, nie über die Bestmarke hinaus.
+   Ausnutzen lässt es sich nicht: g.max steigt je Lauf nur einmal bis g.rek, von Hand zurückgehen ändert daran nichts. */
+const RUECK={ab:21,start:12,je:1,grenze:40,voll:.25,ende:.9};
+const rueckAn=s=>s.asc>=RES.ab&&s.dg.rb>=RUECK.ab&&s.dg.max<s.dg.rek;
+const rueckMax=s=>Math.min(RUECK.grenze,Math.floor(RUECK.start+RUECK.je*(s.dg.rb-RUECK.ab)+RX.skip+(mi(s,'rback')?5:0)));
+/* Erlaubte Stages auf einmal an dieser Stelle, 0 = keine Rückkehr */
+function rueckStages(s,st){if(!rueckAn(s))return 0;const q=st/s.dg.rek;if(q>=RUECK.ende)return 0;const m=rueckMax(s),t=Math.max(0,(q-RUECK.voll)/(RUECK.ende-RUECK.voll));return Math.floor(m+(DCFG.skipMax-m)*t);}
+function dgSkip(s,st){const g=s.dg,w=dgW(s);if(!w.skip||!g.ein||g.farm||g.ar||istBoss(st)||st!==g.max)return 0;const d=festerTreffer(w),R=rueckStages(s,st);let n=0;
+ if(R>DCFG.skipMax){while(n<R&&st+1+n<=g.rek&&feind(st+1+n).hp<=d)n++;return istBoss(st+n)?n-1:n;}
  while(n<Math.min(w.skip,DCFG.skipMax)){const x=st+1+n;if(istBoss(x)||zone(x)!==zone(x-1)||feind(x).hp>d)break;n++;}return n;}
 /* Loot genau einer Stufe, gerechnet auf der letzten übersprungenen. Was im Kampf schon ausgezahlt wurde, geht davon ab. */
 function skipLohn(s,st,out){const g=s.dg,w=dgW(s),n=siegeSoll(g,st),c=Math.max(0,feind(st).coins*w.coin*n-g.paid);if(c)gibCoins(s,c);
  const e=farmLog(g,0,c),[d,b]=beute(s,st,Math.max(0,n-g.rolls),gearChance(s,st),chestChance(s,st),out);if(e){e[3]+=d;e[4]+=b;}}
 function dgKill(s,out){const g=s.dg,k=g.kampf,st=g.stufe;k.n++;g.life.kills++;g.life.mk+=dgW(s).kills-1;if(st===g.max&&k.h>1)g.ein=0;if(istBoss(st))g.life.boss++;bestZaehl(s,st);belohne(s,st,out);
  k.re=dgW(s).respawn*(istBoss(st)?DCFG.boss.respawn:1);k.f=0;k.hp=Math.min(dgW(s).hp,k.hp+dgW(s).hp*DCFG.heil);
- if(st===g.max&&(g.sieg+=istBoss(st)?1:dgW(s).kills)>=siegeSoll(g,st)){const n=dgSkip(s,st);if(n){skipLohn(s,st+n,out);g.skip={n,z:performance.now()};if(out)out.push({k:'dgSkip',n});}g.sieg=g.paid=g.rolls=0;g.ein=1;g.max=Math.min(DCFG.stMax,g.max+1+n);if(g.max>g.rek)ancSync(g);if(g.max>=garantStage.hits&&st<garantStage.kills)dgGarantie(g);}
+ if(st===g.max&&(g.sieg+=istBoss(st)?1:dgW(s).kills)>=siegeSoll(g,st)){const n=dgSkip(s,st);if(n){skipLohn(s,st+n,out);g.skip={n,z:performance.now()};if(out)out.push({k:'dgSkip',n});}g.sieg=g.paid=g.rolls=0;g.ein=1;g.max=Math.min(DCFG.stMax,g.max+1+n);if(g.max>g.rek)ancSync(g);if(s.res.rAb!==null&&g.max>=g.rek){s.res.rueck.push([g.rb,s.t-s.res.rAb]);if(s.res.rueck.length>30)s.res.rueck.shift();s.res.rAb=null;}if(g.max>=garantStage.hits&&st<garantStage.kills)dgGarantie(g);}
  const ziel=g.farm?g.rueck?Math.min(g.ziel||g.stufe,g.max):g.stufe:g.max;if(st===ziel)g.fehl=0;
  if(g.stufe<ziel){if(g.zurueck>0)g.zurueck--;if(g.zurueck<=0){const re=k.re;dgWechsel(s,ziel,true);g.kampf.re=re;g.kampf.f=0;g.kampf.d=k.d;g.kampf.c=k.c;}}}
 /* Niederlage: nichts geht verloren, weiter eine Stufe darunter. Nach DCFG.erneut Siegen geht es zurück zum Ziel, nach mehreren Niederlagen
