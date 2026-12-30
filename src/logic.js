@@ -607,7 +607,7 @@ function mergeState(o){
 }
 /* Die Wand bleibt beim Laden stehen, sonst würfelt Neuladen sie neu. Ist etwas daran ungültig, wächst sie neu. */
 function wandPruef(g){const zahl=(v,b)=>typeof v==='number'&&v>=0&&v<=b;if(!Array.isArray(g)||g.length!==CFG.felder)return[];
- const n=g.map(t=>t&&(t.k===undefined&&t.hp===0||TILEHP[t.k]||Number.isInteger(t.k)&&ORES[t.k])&&zahl(t.hp,t.hp?t.mx*1.001:0)&&(t.hp?zahl(t.mx,ZMAX):zahl(t.re,60))?{k:t.k,hp:Math.min(t.hp,t.mx||1),mx:t.mx||1,...(t.hp?{}:{re:t.re}),...(zahl(t.u,1)&&t.u<1?{u:t.u}:{}),...(t.kr===1||t.kr===CFG.krit?{kr:t.kr}:{})}:null);
+ const n=g.map(t=>t&&(t.k===undefined&&t.hp===0||TILEHP[t.k]||Number.isInteger(t.k)&&ORES[t.k])&&zahl(t.hp,t.hp?t.mx*1.001:0)&&(t.hp?zahl(t.mx,ZMAX):zahl(t.re,60)&&zahl(t.mx??1,ZMAX))?{k:t.k,hp:Math.min(t.hp,t.mx||1),mx:t.mx||1,...(t.hp?{}:{re:t.re}),...(zahl(t.u,1)&&t.u<1?{u:t.u}:{}),...(t.kr===1||t.kr===CFG.krit?{kr:t.kr}:{})}:null);
  return n.includes(null)?[]:n;}
 const runeOk=k=>k==='secret'||/^\d+_\d+$/.test(k)&&!!POOLS[k.split('_')[0]]?.runes[k.split('_')[1]];
 const rid=(p,i)=>p+'_'+i;

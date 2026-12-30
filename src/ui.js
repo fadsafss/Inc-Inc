@@ -15,12 +15,27 @@ let tempo=1; // Spielgeschwindigkeit, nur der Testmodus ändert sie
 const OPT_KEY='findling-opt',OPT={yyHide:false,zahl:'kurz',ruhig:false,groupDmg:false,perf:false,mItem:'4',mRune:'selten',mChest:true,mEnch:true};
 /* Meldungen: mItem Mindest-Rarity 0 bis 5, 'besser' oder 'aus'. mRune: neue Runen und Packs. */
 const MITEM=[['0','Alle'],...[2,3,4].map(r=>[String(r),`Ab ${DRAR[r].n}`]),['besser','Nur Verbesserungen'],['5','Nur Mythic und Divine'],['aus','Aus']],MRUNE=[['alle','Alle neuen'],['selten','Nur seltene'],['aus','Aus']];
-function ladeOpt(){try{const o=JSON.parse(localStorage.getItem(OPT_KEY))||{};if(ZAHLFORMAT.some(z=>z[0]===o.zahl))OPT.zahl=o.zahl;OPT.yyHide=o.yyHide===true;OPT.groupDmg=o.groupDmg===true;OPT.ruhig=o.ruhig===true;OPT.perf=o.perf===true;if(MITEM.some(x=>x[0]===o.mItem))OPT.mItem=o.mItem;if(MRUNE.some(x=>x[0]===o.mRune))OPT.mRune=o.mRune;OPT.mChest=o.mChest!==false;OPT.mEnch=o.mEnch!==false;}catch(e){}optKlassen();}
+function ladeOpt(){try{const o=JSON.parse(localStorage.getItem(OPT_KEY))||{};if(ZAHLFORMAT.some(z=>z[0]===o.zahl))OPT.zahl=o.zahl;OPT.yyHide=o.yyHide===true;OPT.groupDmg=o.groupDmg===true;OPT.ruhig=o.ruhig===true;OPT.perf=o.perf==='auto'?'auto':o.perf===true;if(MITEM.some(x=>x[0]===o.mItem))OPT.mItem=o.mItem;if(MRUNE.some(x=>x[0]===o.mRune))OPT.mRune=o.mRune;OPT.mChest=o.mChest!==false;OPT.mEnch=o.mEnch!==false;}catch(e){}optKlassen();}
 /* Performance Mode spart nur an der Anzeige: weniger Aufbauten, keine Schatten und Bewegungen, Schaden zusammengefasst. Gerechnet wird immer jedes Bild gleich genau. */
-function optKlassen(){const c=document.documentElement.classList;c.toggle('ruhig',ruhig());c.toggle('perf',OPT.perf);}
-const TAKT=()=>OPT.perf?300:120,buendeln=()=>OPT.groupDmg||OPT.perf;
-function setzeOpt(k,v){OPT[k]=v;try{localStorage.setItem(OPT_KEY,JSON.stringify(OPT));}catch(e){}optKlassen();}
-const wenigBewegung=matchMedia('(prefers-reduced-motion:reduce)'),ruhig=()=>OPT.ruhig||OPT.perf||wenigBewegung.matches;
+function optKlassen(){const c=document.documentElement.classList;c.toggle('ruhig',ruhig());c.toggle('perf',perfAn());}
+const TAKT=()=>perfAn()?300:120,buendeln=()=>OPT.groupDmg||perfAn();
+/* Automatisch: Bilder in Fenstern von zwei Sekunden messen. Drei zähe Fenster nacheinander schalten ein, aus geht es erst nach einer ruhigen Zeit,
+   die sich nach jedem neuen Einschalten verdoppelt. Bringt das Einschalten nichts, liegt es am Bildschirm oder Energiesparen und nicht am Spiel:
+   Dann geht es wieder aus und dieses Tempo gilt als normal. Hintergrund, Pausen und die Offline-Rechnung zählen nicht mit. */
+const PERFA={fenster:2000,zaeh:25,lang:.1,ein:3,ruhe:30,ruheMax:600,ruckler:50,gewinn:.9,pause:1000};
+const perfNeu=()=>({an:false,sum:0,n:0,lang:0,zaeh:0,gut:0,ruhe:PERFA.ruhe,normal:0,vor:0,warte:0});
+let perfM=perfNeu();
+const perfAn=()=>OPT.perf===true||OPT.perf==='auto'&&perfM.an;
+function perfBild(ms,zaehlt){const m=perfM;if(OPT.perf!=='auto')return;
+ if(!zaehlt||ms>PERFA.pause){m.sum=m.n=m.lang=0;m.warte=PERFA.pause;return;} // frisch zurück: erst eine Sekunde beruhigen
+ if(m.warte>0){m.warte-=ms;return;}
+ m.sum+=ms;m.n++;if(ms>PERFA.ruckler)m.lang++;if(m.sum<PERFA.fenster)return;
+ const mittel=m.sum/m.n,zaeh=mittel>Math.max(PERFA.zaeh,m.normal*1.4)||m.lang/m.n>PERFA.lang&&mittel>m.normal*1.1;m.sum=m.n=m.lang=0;
+ if(!m.an){m.zaeh=zaeh?m.zaeh+1:0;if(zaeh)m.vor=Math.max(m.vor*(m.zaeh>1),mittel);if(m.zaeh>=PERFA.ein){m.an=true;m.zaeh=m.gut=m.probe=m.best=0;optKlassen();}return;}
+ if(m.probe<PERFA.ein){m.best=m.probe++?Math.min(m.best,mittel):mittel;if(m.probe===PERFA.ein&&m.best>m.vor*PERFA.gewinn){m.normal=m.best;m.an=false;m.vor=0;optKlassen();}return;}
+ m.gut=zaeh?0:m.gut+PERFA.fenster/1000;if(m.gut>=m.ruhe){m.an=false;m.vor=0;m.ruhe=Math.min(PERFA.ruheMax,m.ruhe*2);optKlassen();}}
+function setzeOpt(k,v){OPT[k]=v;if(k==='perf')perfM=perfNeu();try{localStorage.setItem(OPT_KEY,JSON.stringify(OPT));}catch(e){}optKlassen();}
+const wenigBewegung=matchMedia('(prefers-reduced-motion:reduce)'),ruhig=()=>OPT.ruhig||perfAn()||wenigBewegung.matches;
 
 /* Zahlen. fmt: kurz und gerundet, kurz: ohne Nullen am Ende, mal: bis zu zwei Kommastellen genau */
 const ZAHLFORMAT=[['kurz','Kurz','150M'],['wiss','Wissenschaftlich','1,5e8'],['tech','Technisch','150e6']];
@@ -590,7 +605,7 @@ function vBoni(){const l=BREAKDOWN.filter(k=>bdDa(s,k)),d=U.dungeon(s)?BD_DG.map
 function vOpt(){if(osicht==='auto')return vAutos();if(osicht==='boni')return vBoni();const tasten=TABS.filter(t=>t[2]()).map(t=>`${tabTaste(t)} ${t[1]}`).join(', ');
  return`${speicherAnzeige()}<p>Spielzeit ${dur(s.t)}, ${fmt(s.rolls,1)} Runen gerollt, ${fmt(s.presses,1)} Buttons gedrückt.</p>
 <h3>${sym('display','mini')}Anzeige</h3><div class="wahl"><small>Zahlen</small>${ZAHLFORMAT.map(z=>wahl('zahl',z[0],`${z[1]} ${z[2]}`)).join('')}</div><div class="wahl"><small>Animationen</small>${wahl('ruhig',false,'An')}${wahl('ruhig',true,'Aus')}</div>
-<div class="wahl"><small>Maximierte Upgrades ausblenden</small>${wahl('yyHide',true,'An')}${wahl('yyHide',false,'Aus')}</div><div class="wahl"><small>Schaden zusammenfassen</small>${wahl('groupDmg',true,'An')}${wahl('groupDmg',false,'Aus')}</div><div class="wahl"><small>Performance Mode</small>${wahl('perf',true,'An')}${wahl('perf',false,'Aus')}</div>${U.dungeon(s)?`<h3>${sym('display','mini')}Meldungen</h3><div class="wahl"><small>Equipment</small>${MITEM.map(x=>wahl('mItem',x[0],x[1])).join('')}</div>`:''}${U.runes(s)?`<div class="wahl"><small>Neue Runen</small>${MRUNE.map(x=>wahl('mRune',x[0],x[1])).join('')}</div>`:''}${U.dungeon(s)?`<div class="wahl"><small>Permanente Chest-Funde</small>${wahl('mChest',true,'An')}${wahl('mChest',false,'Aus')}</div>${s.asc>=6?`<div class="wahl"><small>Enchantments</small>${wahl('mEnch',true,'An')}${wahl('mEnch',false,'Aus')}</div>`:''}`:''}<h3>${sym('save','mini')}Spielstand</h3><textarea id="code" aria-label="Code des Spielstands" spellcheck="false"></textarea><p class="fehler" role="alert">${codeFehler}</p><div class="wahl"><button data-a="export">Code kopieren</button><button data-a="import">Code laden</button><button data-a="reset">Neu anfangen</button></div><div class="wahl"><button data-a="datei">Datei speichern</button><button data-a="dateiLaden">Datei laden</button></div>
+<div class="wahl"><small>Maximierte Upgrades ausblenden</small>${wahl('yyHide',true,'An')}${wahl('yyHide',false,'Aus')}</div><div class="wahl"><small>Schaden zusammenfassen</small>${wahl('groupDmg',true,'An')}${wahl('groupDmg',false,'Aus')}</div><div class="wahl"><small>Performance Mode</small>${wahl('perf',false,'Aus')}${wahl('perf',true,'An')}${wahl('perf','auto','Automatisch')}</div>${U.dungeon(s)?`<h3>${sym('display','mini')}Meldungen</h3><div class="wahl"><small>Equipment</small>${MITEM.map(x=>wahl('mItem',x[0],x[1])).join('')}</div>`:''}${U.runes(s)?`<div class="wahl"><small>Neue Runen</small>${MRUNE.map(x=>wahl('mRune',x[0],x[1])).join('')}</div>`:''}${U.dungeon(s)?`<div class="wahl"><small>Permanente Chest-Funde</small>${wahl('mChest',true,'An')}${wahl('mChest',false,'Aus')}</div>${s.asc>=6?`<div class="wahl"><small>Enchantments</small>${wahl('mEnch',true,'An')}${wahl('mEnch',false,'Aus')}</div>`:''}`:''}<h3>${sym('save','mini')}Spielstand</h3><textarea id="code" aria-label="Code des Spielstands" spellcheck="false"></textarea><p class="fehler" role="alert">${codeFehler}</p><div class="wahl"><button data-a="export">Code kopieren</button><button data-a="import">Code laden</button><button data-a="reset">Neu anfangen</button></div><div class="wahl"><button data-a="datei">Datei speichern</button><button data-a="dateiLaden">Datei laden</button></div>
 ${alteStaende().map((x,i)=>`${i?'':`<h3>${sym('save','mini')}Frühere Fassungen</h3><div class="sich">`}<div><span>${x.n}${x.o.last>0?' · '+wann(x.o.last):''}<small>${standText(x.o)}</small></span><button data-a="altStand" data-v="${x.k}">Laden</button></div>`).join('')+(alteStaende().length?'</div>':'')}
 ${sicherungen.length?`<h3>${sym('uhr','mini')}Sicherungen</h3><div class="sich">${sicherungen.map((x,i)=>`<div><span>${wann(x.zeit)} · ${x.grund}<small>${standText(x.stand)}</small></span><button data-a="zurueck" data-v="${i}">Laden</button></div>`).join('')}</div>`:''}
 ${backups.length?`<h3>${sym('save','mini')}Automatische Backups</h3><div class="sich zwei">${backups.map(x=>`<div><span>${wann(x.zeit)}${x.grund?' · '+x.grund:''}<small>${standText(x.stand)}</small></span><button data-a="backup" data-v="${x.i}">Laden</button></div>`).join('')}</div>`:''}
@@ -864,5 +879,5 @@ if(cloudSeite){
 }
 {let p=performance.now();
  // Das nächste Bild wird zuerst angemeldet: Ein einzelner Fehler hält das Spiel so nicht dauerhaft an
- const frame=t=>{requestAnimationFrame(frame);if(!dead){tick();haltTick(performance.now());if(renderNeu)render();minenBild();live(Math.min(.1,(t-p)/1000));if(DEV)DEV.bild(t-p);}p=t;};requestAnimationFrame(frame);
+ const frame=t=>{requestAnimationFrame(frame);if(!dead){perfBild(t-p,!document.hidden&&!abw&&tempo===1);tick();haltTick(performance.now());if(renderNeu)render();minenBild();live(Math.min(.1,(t-p)/1000));if(DEV)DEV.bild(t-p);}p=t;};requestAnimationFrame(frame);
  setInterval(()=>{if(document.hidden)tick();},250);{let r=0;setInterval(()=>{const n=performance.now();if(!dead&&!abw&&n-r>=TAKT()-20){r=n;render();}},60);}setInterval(()=>{save();autoBackup();},10000);}
