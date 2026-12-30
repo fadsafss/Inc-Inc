@@ -12,6 +12,8 @@ Das Spiel läuft bereits. Lies diese Übergabe, dann CLAUDE.md, AGENTS.md und di
 
 **Neu am 30.12.2026, Rune-ETA-Update:** Dropzeit und Kosten bei jeder Rune, Kennzeichen für bezahlte Runen, Roll-Statistik, Dao-Restzeit, Eternal Flow in Dao 19. Bericht mit Ablauf ab Ascension 7: [DAO19-UND-ETA.md](DAO19-UND-ETA.md). Wichtigster Befund: Die Arena ist der größte Hebel für das Runen-Tempo, im Runes-Menü weist nichts darauf hin.
 
+**Neu am 30.12.2026, Enchantments:** Auto Enchant mit 10.000 Rolls je Sekunde, zwei neue Rarities ab Dungeon Rebirth 5. Das Balancing wurde dafür auf Wunsch nicht angepasst und nicht neu gemessen.
+
 **Als Nächstes:** das Spielgefühl ab Dao 15 mit echtem Spielen bewerten, Eternity ab 125 beobachten, die private Spielseite aktualisieren.
 
 | Zweck | Stand beim letzten Spielupdate |

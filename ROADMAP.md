@@ -24,6 +24,7 @@ Stand 30.12.2026 auf `rune-rework-balancing`. Enthält Spoiler. Funktionsweise i
 
 - **Optimierungs-Update 30.12.2026:** schnelleres Offline, Performance Mode automatisch, Übersichten für Automation, Zeiten und Offline-Bericht, Eternity und Rebirth geglättet. Alles in `OPTIMIERUNG-BERICHT.md`
 - **Rune-ETA-Update 30.12.2026:** Dropzeit, Kosten, Roll-Statistik, Dao-Restzeit, Eternal Flow in Dao 19. Alles in `DAO19-UND-ETA.md`
+- **Enchantments 30.12.2026:** Celestial und Eternal ab Dungeon Rebirth 5, Auto Enchant 10.000 Rolls je Sekunde
 
 ## Zuletzt übernommen
 - **Overkill Mining:** Überschüssiger Mining Damage bringt mehr Tiefe. Schalter `OVERKILL.an` in `logic.js`
