@@ -454,11 +454,13 @@ function yySpezial(s,key){
  return key==='cond'?(yyPermanent[y.rang].cond||1)*YIN.emp[0][5][1]**(y.emp[0][5]||0):
  (yyPermanent[y.rang].runeeff||1)*yyFaktor(y,0,6);
 }
-function yyRate(y,j){
- const a=y.up[j];const t=dtBoni(y),h=flussBoni(y);let p=yyPermanent[y.rang].beide*(1+(1+t.pure)*(a[6]||0))*(1+(.05+t.reso)*(y.up[1-j][7]||0))*(1+(.02+t.aff)*(a[8]||0))*(1+t.rang*y.rang)*t.beide*h.beide*(j?t.yang*h.yang:t.yin*h.yin)*(E?E.dao:1);
- for(let i=0;i<6;i++)if(a[i])p*=YIN.lokal[i][5]**a[i];
- return p*yyProd(y,j);
+/* Alle Quellen der Produktion einer Seite: fn(Herkunft, Faktor). yyRate() multipliziert sie, das Stat Breakdown zeigt sie. */
+function yyQuellen(y,j,fn){
+ const a=y.up[j],t=dtBoni(y),h=flussBoni(y);let u=(1+(1+t.pure)*(a[6]||0))*(1+(.05+t.reso)*(y.up[1-j][7]||0))*(1+(.02+t.aff)*(a[8]||0));
+ for(let i=0;i<6;i++)if(a[i])u*=YIN.lokal[i][5]**a[i];
+ fn('Dao',yyPermanent[y.rang].beide);fn('Upgrades',u);fn('Yin- und Yang-Runen',yyProd(y,j));fn('Dao Tree',(1+t.rang*y.rang)*t.beide*(j?t.yang:t.yin));fn(HARMONY.name+'s',h.beide*(j?h.yang:h.yin));fn('Hauptspiel',E?E.dao:1);
 }
+const yyRate=(y,j)=>mal1(yyQuellen,y,j);
 function yyDaten(y){
  const p=yyPermanent[y.rang],a=y.skill;
  const t=dtBoni(y),G=globalRunen();
@@ -535,12 +537,21 @@ function yyAlle(y,j,geht=()=>true,klug=false){
  }
 }
 
+/* ---- Zeiten für die Statistik ----
+   ab: Spielzeit, seit der mitgeschrieben wird (alte Stände wissen nichts von früher). off: davon offline. asc: Dauer bis zur jeweiligen Ascension.
+   rbAb: Spielzeit beim letzten Rebirth, null = unbekannt. Gezählt werden nur Rebirths, deren Anfang auch bekannt ist. */
+const zeitNeu=ab=>({ab,off:0,asc:{},rbAb:null,rbN:0,rbSum:0,rbMin:0,rbLetzt:0});
+function zeitLesen(o,t){const z=(v,b=t)=>typeof v==='number'&&v>=0?Math.min(v,b):0,n=zeitNeu(t);if(!o||typeof o!=='object'||!(o.ab>=0))return n;
+ for(const k of['ab','off','rbN','rbSum','rbMin','rbLetzt'])n[k]=k==='rbN'?Math.floor(z(o.rbN,1e9)):z(o[k]);n.off=Math.min(n.off,t-n.ab);n.rbAb=typeof o.rbAb==='number'&&o.rbAb>=0&&o.rbAb<=t?o.rbAb:null;
+ for(let i=1;i<=ASC.length;i++)if(o.asc&&o.asc[i]>0)n.asc[i]=z(o.asc[i]);return n;}
+function zeitRebirth(s){const z=s.zeit,d=s.t-z.rbAb;if(z.rbAb!==null&&d>=0){z.rbN++;z.rbSum+=d;z.rbLetzt=d;z.rbMin=z.rbN>1?Math.min(z.rbMin,d):d;}z.rbAb=s.t;}
+
 function newState(){return{yy:yyNeu(),v:FV,sv:SV,mode:'stats',t:0,last:Date.now(),st:STATS.map(()=>0),max:STATS.map(()=>0),presses:0,runT:0,fastWinter:1e9,
  winters:0,frost:0,frostTot:0,tree:{},runes:{},pools:[0],rolls:0,acc:0,
  mine:{d:1,at:1,q:0,ores:ORES.map(()=>0),up:{},grid:[],geo:0,broken:0,tgt:null},credits:0,index:{},dg:dgNeuStand(),
  dust:0,dustUp:{},disc:{},ach:{},life:{copies:0,ores:0,geo:0,credits:0,dust:0,depth:0,maxed:0},
  ewig:0,neu:{},asc:0,ascFrei:0,zielV:ZIELV,zielAlt:0,ascPP:0,ascT:0,trans:0,transTot:0,transAn:0,sing:0,fusion:{},chal:null,chalDone:{},autoAus:{},mineAuto:{ziel:'',idx:0},cond:0,condDust:0,condN:0,
- wth:null,wNext:CFG.weatherFirst,wcaught:0};}
+ wth:null,wNext:CFG.weatherFirst,wcaught:0,zeit:zeitNeu(0)};}
 
 /* Sieht das nach einem Spielstand aus? (Import und Start) */
 const zuNeu=o=>!!o&&typeof o==='object'&&(o.v>FV||o.sv>SV);
@@ -580,7 +591,7 @@ function mergeState(o){
   n.ascFrei=n.tree.f17||o.ended?1:0;n.ascPP=n.frostTot;}
  n.ascFrei=n.ascFrei?1:0;
  if(n.autoDust===false)n.autoAus.h2=1;if(n.autoMine===false)n.autoAus.k2=1;delete n.autoDust;delete n.autoMine; // früher zwei einzelne Schalter
- n.autoAus=stufen(n.autoAus,k=>AUTOS.includes(k)&&1);
+ n.autoAus=stufen(n.autoAus,k=>(AUTOS.includes(k)||k==='drill')&&1);
  n.tree=stufen(n.tree,k=>{const u=TREE.find(u=>u.id===k);return u&&(u.max||1);});
  n.dustUp=stufen(n.dustUp,k=>DUSTUP.find(u=>u.id===k)?.max);
  n.ach=stufen(n.ach,k=>ACH.find(a=>a.id===k)?.ziele.length);
@@ -602,12 +613,12 @@ function mergeState(o){
   let kopien=0;for(const k in n.runes)kopien+=n.runes[k];
   Object.assign(n.life,{copies:kopien,ores:m.broken,geo:m.geo,credits:n.credits,depth:n.tree.f6?m.d:0,maxed:cappedCount(n)});
  }
- n.v=FV;n.sv=SV;{const a=o.mineAuto||{};n.mineAuto={ziel:a.ziel==='s'||/^\d+$/.test(a.ziel)&&ORES[a.ziel]?String(a.ziel):'',idx:a.idx?1:0};}sellNachtrag(n);const w=n.wth;n.wth=w&&WEATHER.some(x=>x.id===w.id)&&zahl(w.left)>0?{id:w.id,left:Math.min(w.left,CFG.weatherDur),hit:!!w.hit}:null;
+ n.zeit=zeitLesen(o.zeit,n.t);n.v=FV;n.sv=SV;{const a=o.mineAuto||{};n.mineAuto={ziel:a.ziel==='s'||/^\d+$/.test(a.ziel)&&ORES[a.ziel]?String(a.ziel):'',idx:a.idx?1:0};}sellNachtrag(n);const w=n.wth;n.wth=w&&WEATHER.some(x=>x.id===w.id)&&zahl(w.left)>0?{id:w.id,left:Math.min(w.left,CFG.weatherDur),hit:!!w.hit}:null;
  return n;
 }
 /* Die Wand bleibt beim Laden stehen, sonst würfelt Neuladen sie neu. Ist etwas daran ungültig, wächst sie neu. */
 function wandPruef(g){const zahl=(v,b)=>typeof v==='number'&&v>=0&&v<=b;if(!Array.isArray(g)||g.length!==CFG.felder)return[];
- const n=g.map(t=>t&&(t.k===undefined&&t.hp===0||TILEHP[t.k]||Number.isInteger(t.k)&&ORES[t.k])&&zahl(t.hp,t.hp?t.mx*1.001:0)&&(t.hp?zahl(t.mx,ZMAX):zahl(t.re,60))?{k:t.k,hp:Math.min(t.hp,t.mx||1),mx:t.mx||1,...(t.hp?{}:{re:t.re}),...(zahl(t.u,1)&&t.u<1?{u:t.u}:{}),...(t.kr===1||t.kr===CFG.krit?{kr:t.kr}:{})}:null);
+ const n=g.map(t=>t&&(t.k===undefined&&t.hp===0||TILEHP[t.k]||Number.isInteger(t.k)&&ORES[t.k])&&zahl(t.hp,t.hp?t.mx*1.001:0)&&(t.hp?zahl(t.mx,ZMAX):zahl(t.re,60)&&zahl(t.mx??1,ZMAX))?{k:t.k,hp:Math.min(t.hp,t.mx||1),mx:t.mx||1,...(t.hp?{}:{re:t.re}),...(zahl(t.u,1)&&t.u<1?{u:t.u}:{}),...(t.kr===1||t.kr===CFG.krit?{kr:t.kr}:{})}:null);
  return n.includes(null)?[]:n;}
 const runeOk=k=>k==='secret'||/^\d+_\d+$/.test(k)&&!!POOLS[k.split('_')[0]]?.runes[k.split('_')[1]];
 const rid=(p,i)=>p+'_'+i;
@@ -616,7 +627,7 @@ const rid=(p,i)=>p+'_'+i;
 const runeBau=(id,[n,x,b,ex={}])=>({id,n,x,ex,b:b.map(([k,max,cap])=>({k,max,cap,per:(max-1)/cap})),cap:Math.max(...b.map(z=>z[2])),all:b.some(z=>z[0]==='all')});
 POOLS.forEach((P,p)=>{P.runes=P.runes.map((r,i)=>runeBau(rid(p,i),r));});
 const GLITCH=runeBau('secret',SECRET),RUNEN=[...POOLS.flatMap(P=>P.runes),GLITCH];
-const RUNEDEF=new Map(RUNEN.map(d=>[d.id,d])),RUNEIDS=POOLS.map(P=>P.runes.map(d=>d.id));
+const RUNEDEF=new Map(RUNEN.map(d=>[d.id,d]));
 const runeDef=id=>RUNEDEF.get(id);
 const DUP=Object.fromEntries(DUSTUP.map(u=>[u.id,u]));
 const dustZuschlag=(s,id)=>1+DUP[id].p*(s.dustUp[id]||0);
@@ -657,7 +668,9 @@ function achHol(s,id){const a=ACH.find(a=>a.id===id);if(!a||!achFertig(s,a))retu
 /* Rundet auf Zahlen, die auch nach mehrmaligem Verdoppeln sauber aussehen */
 const GLATT=[1,1.5,2,2.5,3,4,5,6,8,10];
 function glatt(x){if(x<=1)return 1;const p=Math.pow(10,Math.floor(Math.log10(x)+1e-9)),m=x/p;let b=1;for(const g of GLATT){if(p===1&&g%1)continue;if(Math.abs(Math.log(m/g))<Math.abs(Math.log(m/b)))b=g;}return b*p;}
-function lvCost(u,l){return glatt(u.c*Math.pow(u.g||1,l));}
+/* Preis der nächsten Stufe, je Upgrade und Stufe gemerkt: Alle Automationen fragen ihn dauernd ab */
+const lvM=new Map();
+function lvCost(u,l){let m=lvM.get(u);if(!m)lvM.set(u,m=[]);return m[l]||(m[l]=glatt(u.c*Math.pow(u.g||1,l)));}
 /* Einzige Quelle aller Boni: ruft fn(schlüssel, faktor, herkunft, gruppe) für jeden aktiven Bonus auf.
    compute() multipliziert sie, Tooltips, Stat Breakdown und Debug-Anzeige listen sie auf. */
 function jederBonus(s,ruf,ohneRunen){
@@ -699,7 +712,7 @@ function compute(s){
  const E={};for(const k in KEYTXT)E[k]=CFG.basis[k]||1;
  if(!regel(s).runen){const v=runenProdukt(s);for(const k in v)E[k]*=v[k];}
  jederBonus(s,(k,f)=>{E[k]*=f;},true);
- const drill=regel(s).mine||regel(s).autos?0:s.mine.up.drill;E.drill=drill?CFG.drill*Math.pow(CFG.drillWachstum,drill-1)*Math.sqrt(E.dmg)*E.auto:0;
+ const drill=regel(s).mine||regel(s).autos||s.autoAus.drill?0:s.mine.up.drill;E.drill=drill?CFG.drill*Math.pow(CFG.drillWachstum,drill-1)*Math.sqrt(E.dmg)*E.auto:0;
  E.respawn=Math.max(CFG.neuMin,CFG.neu*Math.pow(CFG.neuFaktor,regel(s).mine?0:s.mine.up.resp||0))/E.resp;
  E.multi=minePlus(s,'multi');E.dbl=minePlus(s,'dbl');E.krit=minePlus(s,'krit');
  E.luck*=E.gluck;E.speed*=E.gspeed*CFG.runeBase;E.bulk*=E.gbulk;E.rps=E.speed*E.bulk;
@@ -741,7 +754,7 @@ const ASC_RESET=['st','runT','frost','tree','pools','acc','mine','credits','dust
 function ascReset(s){const n=newState(),runen={},fusion={};
  for(const id in s.runes)if(bleibt(s,id)){runen[id]=s.runes[id];if(s.fusion[id])fusion[id]=s.fusion[id];}
  for(const k of ASC_RESET)s[k]=n[k];s.runes=runen;s.fusion=fusion;E=compute(s);}
-function ascend(s){if(!ascBereit(s))return false;const a=ASC[s.asc];if(a.weich){s.ascPP=0;s.ascT=0;}else ascReset(s);if(a.dgReset)dgAscReset(s);s.asc++;dgNeu();E=compute(s);return true;}
+function ascend(s){if(!ascBereit(s))return false;const a=ASC[s.asc];s.zeit.asc[s.asc+1]=s.ascT;if(a.weich){s.ascPP=0;s.ascT=0;}else ascReset(s);if(a.dgReset)dgAscReset(s);s.asc++;dgNeu();E=compute(s);return true;}
 /* Runen */
 /* Wie viele von n Würfen mit Chance p treffen? Kleine Fälle genau, seltene über Poisson, viele über die Normalverteilung. */
 function sample(n,p){
@@ -888,7 +901,7 @@ function abbauRate(s){
  const l=abbauArten(s),kr=1-E.krit*(1-1/CFG.krit);let S=0;for(const a of l)S+=a[0]*a[1];S*=tileHP(s.mine.at)/E.drill*kr;
  const r=E.respawn/S,y=Math.log(r)*20,x=y<100?Math.round(y):Math.min(260,Math.round(y/5)*5),key=x+','+Math.round(E.multi*50)+','+Math.round(E.krit*20)+','+l.map(a=>Math.round(a[0]*(a[2]||a[3]?100:40))+':'+a[1]);let v=rateMemo.get(key);
  if(!v){if(rateMemo.size>300)rateMemo.clear();rateMemo.set(key,v=abbauProbe(l,Math.exp(x/20)));}
- if(!v.n)v.lauf(8e3);else if(v.n<4e5&&++v.mal%(v.n<4e4?4:60)===0)v.lauf(4e3); // wird mit der Benutzung genauer
+ if(!v.n)v.lauf(2e4);else if(v.n<4e5&&(v.n<1e5||++v.mal%8===0))v.lauf(4e3); // wird mit der Benutzung genauer, am Anfang streut sie um einige Prozent
  // Ab x = 100 ist die Arbeit verschwindend klein, die Zeit je Feld wächst dann nur noch mit dem Respawn
  return v.weg/v.dran/(S*(1+v.leer/v.dran)*(x<100?1:r/Math.exp(x/20)));}
 /* Probe in Einheiten der mittleren Arbeit, also unabhängig von der Tiefe. r: Respawn in diesen Einheiten */
@@ -943,9 +956,17 @@ function step(s,dt,out){
  if(s.chal){const c=CHAL.find(c=>c.id===s.chal.id);if(s.st[0]>=chalZiel(s,c)){s.chalDone[c.id]=(s.chalDone[c.id]||0)+1;chalEnde(s);if(out)out.push({k:'chal',id:c.id});}}
  if(rollt){s.acc+=E.rps*dt;const n=Math.floor(s.acc);s.acc-=n;kaufRunen(s,n,E.luck,out);}
  if(U.mine(s)){s.life.depth=Math.max(s.life.depth,s.mine.d);mineStep(s,dt,out);}
- if(U.dungeon(s))dgStep(s,dt,out);
+ if(U.dungeon(s))for(let t=dt;t>1e-9;t-=1)dgStep(s,Math.min(1,t),out); // Kämpfe und Dungeon-Automatik immer im Sekundentakt
  if(s.wth){s.wth.left-=dt;if(s.wth.left<=0)s.wth=null;}
  else{s.wNext-=dt;if(s.wNext<=0){const a=WEATHER.filter(w=>w.u(s)),w=a[Math.floor(Math.random()*a.length)];startEvent(s,w.id);if(out)out.push({k:'wth',id:w.id});}}
 }
-/* Lange Zeiträume (offline, vorspulen) in Schritten von höchstens 1 Sekunde */
-function advance(s,sec,out){const n=sec<=.5?1:Math.ceil(sec);for(let i=0;i<n;i++)step(s,sec/n,out);}
+/* Lange Zeiträume (offline, vorspulen): mindestens eine Sekunde je Schritt, höchstens WEITE.max. Weiter wird nur gerechnet, solange kein Wert auf den Buttons
+   in einem Schritt um mehr als WEITE.ziel wächst, und nie über Anfang oder Ende eines Events hinweg. Der Dungeon läuft trotzdem im Sekundentakt. */
+const WEITE={max:10,ziel:.01};
+let weM={};
+function weite(s,rest){let w=1;if(weM.s===s&&weM.t===s.t){let g=0;for(let i=0;i<s.st.length;i++){const a=weM.st[i],b=s.st[i];if(b>a)g=Math.max(g,a>0?b/a-1:1);}
+  w=Math.max(1,Math.min(WEITE.max,2*weM.w,g>0?weM.w*WEITE.ziel/g:WEITE.max));}
+ return Math.min(rest,w,Math.max(.01,s.wth?s.wth.left:s.wNext));}
+/* Ein Schritt davon, gibt die gerechnete Zeit zurück */
+function weitStep(s,rest,out){const w=weite(s,rest),st=s.st.slice();step(s,w,out);weM={s,t:s.t,w,st};return w;}
+function advance(s,sec,out){if(sec<=.5)return step(s,sec,out);while(sec>1e-9)sec-=weitStep(s,sec,out);}

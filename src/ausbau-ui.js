@@ -39,7 +39,7 @@ function autoSellText(){const g=s.dg,v=g.vf,r=DRAR.filter((_,i)=>g.verk[i]).map(
  if(v.besser)b.push('mögliche Upgrades');for(const t in v.typ)b.push(DTYP[t].n);if(mi(s,'vq')){if(v.q)b.push(`Qualität ab ${prozent(v.q)}`);if(v.sc)b.push(`Score ab ${v.sc} % des Getragenen`);}if(mi(s,'vplus'))for(const k in v.st)b.push(DSTAT[k].n);
  return`Verkauft neue Funde: ${r.join(', ')}.${b.length?` Behält davon: ${b.join(', ')}.`:''} Auto Equip prüft zuerst. Gesperrtes, Loadouts und übertragbare Enchantments bleiben immer.`;}
 /* Stat Breakdown für einen Dungeon-Wert, Reiter Stats in den Settings */
-function bdDungeon(k){const b=dgBreakdown(s,k),z=x=>k==='cc'?prozent(x):mal(x);return`<div class="bd">${b.teile.map((x,i)=>`<div><span>${x.n}</span><b>${x.art==='+'?(i?'+':'')+z(x.v):faktor(x.v)}</b></div>`).join('')}<div class="bdend"><span>${b.n}</span><b>${z(b.wert)}</b></div></div>`;}
+function bdDungeon(b,proz){const z=x=>proz?prozent(x):mal(x);return`<div class="bd">${b.teile.map((x,i)=>`<div><span>${x.n}</span><b>${x.art==='+'?(i?'+':'')+z(x.v):faktor(x.v)}</b></div>`).join('')}<div class="bdend"><span>${b.n}</span><b>${z(b.wert)}${b.ende||''}</b></div></div>`;}
 
 /* ---- Condense (Reiter im Runen-Menü) ---- */
 const condZeile=(n,a,b)=>`<div><dt>${n}</dt><dd>${a}${b&&b!==a?` <i class="${b==='0'?'dgrot':'mint'}">→ ${b}</i>`:''}</dd></div>`;

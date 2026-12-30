@@ -1,6 +1,6 @@
 # Button Runes – Übergabe an die nächste Claude-Session
 
-Stand 29.12.2026 · Deutsch, per Du · Enthält Spoiler
+Stand 30.12.2026 · Deutsch, per Du · Enthält Spoiler
 
 ## Hier starten
 
@@ -8,12 +8,14 @@ Das Spiel läuft bereits. Lies diese Übergabe, dann CLAUDE.md, AGENTS.md und di
 
 **Neu seit dem Late-Game-Update:** Dungeon Rebirth 1 bis 20 mit Auto Rebirth, 18 neue Runen, Dao Tree, Harmony River, Ascension 8 mit Eternity, 24 neue Milestones, Reserve für Auto Sell. Alle Regeln, Tabellen, Messwerte und offenen Punkte dazu stehen in [LATE-GAME-BALANCING.md](LATE-GAME-BALANCING.md). Zahlen weiter unten zu Dao und A7 sind älter, dort gilt die neue Datei.
 
+**Neu am 30.12.2026, Optimierungs-Update:** Offline deutlich schneller, Performance Mode mit Automatik, Eternity ab 60 und Rebirth 15 bis 20 geglättet, Übersichten für Automation, Spielzeiten und Offline-Bericht, Fehler beim Laden behoben. Messwerte, offene Punkte, Risiken für Ascension 9 und Code-Stellen für neue GUI-Elemente: [OPTIMIERUNG-BERICHT.md](OPTIMIERUNG-BERICHT.md).
+
 **Als Nächstes:** das Spielgefühl ab Dao 15 mit echtem Spielen bewerten, Platzhalter-Icons ersetzen, die private Spielseite aktualisieren.
 
 | Zweck | Stand beim letzten Spielupdate |
 |---|---|
 | Repository | [fadsafss/Inc-Inc](https://github.com/fadsafss/Inc-Inc) |
-| Entwicklung | [rune-rework-balancing](https://github.com/fadsafss/Inc-Inc/tree/rune-rework-balancing), Spielcommit [1afe50c](https://github.com/fadsafss/Inc-Inc/commit/1afe50caac5a7fec576c03c056948a8c1ef7d046) |
+| Entwicklung | [rune-rework-balancing](https://github.com/fadsafss/Inc-Inc/tree/rune-rework-balancing), Spielcommit [47c8cc6](https://github.com/fadsafss/Inc-Inc/commit/47c8cc6) |
 | Auslieferung | [main](https://github.com/fadsafss/Inc-Inc/tree/main), Spielcommit [6e3f66d](https://github.com/fadsafss/Inc-Inc/commit/6e3f66dd9e3b0f7c98fe3f6a63739db27330cb0f) |
 | Spielen | [neu.html](https://fadsafss.github.io/Inc-Inc/neu.html) · [Hauptfassung](https://fadsafss.github.io/Inc-Inc/) |
 
@@ -76,7 +78,7 @@ Der einzelne Schritt 15 → 16 lag zuletzt bei 62,1 min Median, zuvor 93,6 min. 
 ## Arbeitsweise und Veröffentlichung
 
 - Deutsch und direkt kommunizieren. Der Nutzer spielt während der Entwicklung weiter. Keine fremden Änderungen überschreiben. Bei Button Studio prüfen, ob nur eine temporäre Kopie offen ist. Vor Arbeit git status, git fetch und auf dem richtigen Zweig git pull --ff-only. Vor dem Push erneut vergleichen. Keine Force-Pushes, privaten Adressen, echten Namen oder Secrets im öffentlichen Repo. GitHub-Noreply verwenden.
-- Änderungen an der Spielquelle in src/. logic.js enthält Hauptspiel, ASC und YIN. dungeon.js regelt Kampf und Ausrüstung. ausbau.js enthält Rebirth, Enchantments und Meilensteine. ui.js, dungeon-ui.js, ausbau-ui.js, mine-ui.js, rahmen.html und yin.css enthalten die Oberfläche. sync.js enthält Transfer und Cloud-Client. dev.js ist F8.
+- Änderungen an der Spielquelle in src/. logic.js enthält Hauptspiel, ASC und YIN. dungeon.js regelt Kampf und Ausrüstung. ausbau.js enthält Rebirth, Enchantments und Meilensteine. ui.js, dungeon-ui.js, ausbau-ui.js, mine-ui.js, spaet-ui.js, uebersicht-ui.js, rahmen.html und yin.css enthalten die Oberfläche. sync.js enthält Transfer und Cloud-Client. dev.js ist F8.
 - Dunkles, ruhiges Layout, kein Galaxy-Hintergrund. Facettierte Icons, Pixel-Art und frontale Figuren erhalten. Gold für Claim und Ascension, Mint für Käufe, Lavendel für aktive Tabs, Koralle für destruktive Aktionen. Auf Mobil dynamische Höhe, Währungen ohne Überschneidung, Untertabs unter der Dungeon-Auswahl. Hoch- und Querformat testen.
 - Spielquellen auf rune-rework-balancing pflegen. Bei freigegebenen Spielupdates main mit beiden aus derselben Quelle gebauten HTML-Dateien aktualisieren. Die index.html im Entwicklungszweig kann älter sein. Keine manuelle Bearbeitung der Builds. Auch die private Cloud-Spielseite aktualisieren, falls autorisierter Zugriff besteht. Sie ist eine separate Bereitstellung. GitHub-Push allein aktualisiert sie nicht. Fehlenden Zugriff ehrlich melden. Nur Dokumentation zu ändern braucht keinen neuen Spielbuild.
 - Nach Veröffentlichung die tatsächlichen Pages-Dateien mit dem Build vergleichen. Immer den direkten Spiel-Link angeben, bei Bedarf mit Commit als Cache-Parameter. Auflisten, welche Browser, Tests und Simulationen wirklich liefen.

@@ -1,6 +1,6 @@
 # Button Runes: gemeinsamer Kontext für Claude und ChatGPT
 
-Stand 29.12.2026 auf `rune-rework-balancing`. Ascension 1 bis 8, SV 6. Alles ab Dao 15 steht in [LATE-GAME-BALANCING.md](LATE-GAME-BALANCING.md). Offene Punkte stehen in `ROADMAP.md`.
+Stand 30.12.2026 auf `rune-rework-balancing`. Ascension 1 bis 8, SV 6. Letztes Update mit Messwerten: [OPTIMIERUNG-BERICHT.md](OPTIMIERUNG-BERICHT.md). Alles ab Dao 15 steht in [LATE-GAME-BALANCING.md](LATE-GAME-BALANCING.md). Offene Punkte stehen in `ROADMAP.md`.
 
 [Session-Übergabe](CLAUDE-UEBERGABE.md) · Aus `src/` bauen. Auf main sind beide HTML-Fassungen live.
 
@@ -148,6 +148,8 @@ Rebirths und hohe Stages, je ein Lauf, neuer Bonus und in Klammern der alte:
 | 2 | Auto Evolution, Auto Dust (Rune Upgrades), Auto Tree (`h4`) |
 | 3 | Passive Prestige, die letzte |
 
+Die Übersicht zeigt zusätzlich jede andere freigeschaltete Automation (Mine, Dungeon, Yin & Yang), Liste `AUTOLISTE` in `src/uebersicht-ui.js`. Sie ruft dieselben Aktionen wie die einzelnen Menüs auf, Abfragen gelten also weiter. Auto Drill ist abschaltbar (`s.autoAus.drill`).
+
 Ein Klick statt vieler: „Alle kaufen“ (Mine, Rune Upgrades, Prestige), „Alle abholen“ (Achievements), „Fuse All“ mit Popup (Asc 3).
 Von Hand: Runes-Menü öffnen, Condense, Dungeon Rebirth, Prestige, Ascension, Challenges, Events, Achievements, Fusion, Transcendence-Anteil.
 
@@ -237,6 +239,7 @@ Balance, Dao 1–20, Empowerment und zwei eigene Packs ab Dao 5. Taste Y. Produk
 | `src/logic.js` | Regeln und Balancing-Tabellen, ohne Oberfläche |
 | `src/dungeon.js`, `src/dungeon-ui.js` | Dungeon: Regeln und Tabellen, Oberfläche |
 | `src/ausbau.js`, `src/ausbau-ui.js` | Milestones, Auto Equip, Loadouts, Auto Sell, Condense, Bestiary, Rebirth, Enchantments: Regeln, Oberfläche |
+| `src/uebersicht-ui.js` | Automationsübersicht, Spielzeiten, Offline-Bericht |
 | `src/mine-ui.js` | Mine: Ansicht, Felder, Eingabe mit Maus und Touch |
 | `src/ui.js`, `src/dev.js` | übrige Oberfläche, Spielschleife, Speichern; Testmodus (F8) |
 | `src/rahmen.html` | HTML, CSS, Bilder und Schrift, mit Platzhaltern für die JS-Dateien |
@@ -244,7 +247,7 @@ Balance, Dao 1–20, Empowerment und zwei eigene Packs ab Dao 5. Taste Y. Produk
 | `src/tempo.py` | Tempo bis Ascension 5 mit festen Seeds und vier Spielweisen, mit Mittel, Median, Perzentilen |
 | `RUNE-BALANCING.md` | alle Runen-Boni, Kosten, geänderte Ziele, Zeiten vorher und nachher |
 | `test/run.py`, `test/tests.js` | Tests in Firefox und Edge, Screenshots |
-| `test/rundgang.py` | geht in vier Größen offline durch alle Ansichten und drückt jeden Knopf |
+| `test/rundgang.py` | geht in neun Größen offline durch alle Ansichten und drückt jeden Knopf |
 | `src/browser.py` | findet Firefox und Edge oder Chrome, eigene Pfade über `FIREFOX` und `EDGE` |
 | `test/staende.json` | alte Spielstände für die Tests |
 | `Archiv/DUNGEON-UPDATE-REPORT.md` | Bericht zum Stand vom 28.12.2026 mit Status je Fehler |
@@ -262,6 +265,9 @@ Balance, Dao 1–20, Empowerment und zwei eigene Packs ab Dao 5. Taste Y. Produk
 - Testmodus: F8 oder Settings, Knopf „Testmodus öffnen“ (auch für Geräte ohne Tastatur).
 - Nach jeder Änderung an `s.dg` außerhalb von `dungeon.js` `dgNeu()` rufen, sonst gelten alte Werte.
 - `dungeon-ui.js`, `ausbau-ui.js` und `mine-ui.js` stehen vor `ui.js` und dürfen beim Laden nichts daraus benutzen.
+- **Offline** rechnet `advance()` in Schritten bis 10 s (`WEITE` in `logic.js`), der Dungeon darin im Sekundentakt. Funde werden zu Gruppen gleicher Art gewürfelt, nie durch Mittelwerte ersetzt. Zwischenwerte des Dungeons stehen in `dgGrund()`, `mischM`, `wuchsM`, `potM`, `vekM`.
+- **Stat Breakdown** zeigt nur Quellen, aus denen das Spiel wirklich rechnet. Neue Werte über `BD_MEHR` in `ausbau.js`, Formeln nie für die Anzeige verdoppeln.
+- **Spielzeiten** stehen in `s.zeit` (`zeitNeu()`). Alte Stände zählen ab dem ersten Laden, früheres heißt „nicht erfasst“.
 - Ein Bild läuft so: `tick()` rechnet, `haltTick()` wiederholt gehaltene Buttons, `renderBald()`-Wünsche werden einmal gebaut, `minenBild()` zeigt geschlagene Felder, `live()` bewegt Leisten und Zahlen. Eingaben rechnen sofort, zeigen aber erst im Bild; darin nie direkt `render()` aufrufen.
 - Wer `data-num` oder `data-bar` am DOM vorbei an `put()` einfügt, ruft danach `domNeu()` auf. Laufende Zahlen nur mit `schreibText()` setzen: `textContent` lässt den Browser alle `:has()`-Regeln neu rechnen.
 - Mit `data-eigen="name"` lässt `put()` den Inhalt eines Elements in Ruhe. So gehören die Felder der Mine allein `wandBild()`.
@@ -271,7 +277,7 @@ Balance, Dao 1–20, Empowerment und zwei eigene Packs ab Dao 5. Taste Y. Produk
 ```
 python -X utf8 src/build.py                       neu.html zum Testen bauen, mit freigabe dahinter index.html
 python -X utf8 test/run.py                        alle Tests an neu.html, nur=Regex für eine Auswahl, datei=index.html für die Spielfassung
-python -X utf8 test/rundgang.py                   alle Ansichten und Knöpfe in vier Größen
+python -X utf8 test/rundgang.py                   alle Ansichten und Knöpfe in neun Größen, groesse=320,640 für eine
 python -X utf8 test/run.py bilder                 Screenshots nach test/bilder/
 python -X utf8 src/tempo.py seeds=10               Tempo bis Ascension 5 mit festen Seeds, nach jeder Balancing-Änderung
 python -X utf8 src/sim.py std=17 halt=3 ms=45000  Tempo bis Ascension 3, ältere Messung
@@ -294,6 +300,8 @@ python -X utf8 src/sim.py builds=1 arten=x        Builds in der Arena vergleiche
 - 29.12.2026 · Ascension 1 bis 5 auf rund 5 h gestreckt. Neue Ziele in `ASC`, erfüllte alte Ziele bleiben gültig. SV 6 unverändert.
 
 - 29.12.2026 · Late-Game-Update: Rebirth 1 bis 20, neue Runen, Dao Tree, Harmony River, Ascension 8 mit Eternity, Milestones, Auto Sell mit Reserve. Tiefen für Ascension 1 bis 5 gesenkt, damit nicht die Mine die letzte Hürde ist. Gegner-HP von Stage 350 bis 1.100 anders verteilt. SV 6 unverändert, neue Felder sind optional.
+
+- 30.12.2026 · Optimierungs-Update: Offline 3- bis 16-mal schneller, Performance Mode mit Automatik, Eternity ab 60 geglättet, Rebirth 15 bis 20 gleichmäßiger, zwei Becken günstiger, Übersichten für Automation, Zeiten und Offline-Bericht. Mehrere Fehler beim Laden behoben. SV 6 unverändert, neues Feld `zeit` ist optional.
 
 ## 29.12.2026 – Gerätewechsel
 Auf Wunsch beide Pages-Fassungen und die private Spielseite gemeinsam aktualisieren. index.html und neu.html behalten getrennte lokale Schlüssel. In Settings gibt es einen komprimierten Transferlink mit Vorschau und Sicherung vor Übernahme. Privat halten, der Link enthält den Stand. Auf der privaten Spielseite zusätzlich freiwilliger Konto-Sync über /api/spielstand mit Versionsvergleich alle 30 s. Bei Konflikten bleibt der lokale Stand erhalten. F8 ist ausgeschlossen. SV 6 bleibt unverändert.

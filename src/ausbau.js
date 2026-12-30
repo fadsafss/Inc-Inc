@@ -18,6 +18,16 @@ function breakdown(s,k){
  teile.sort((a,b)=>b.f-a.f);
  return{n:i<0?KEYTXT[k]:STATS[i].n,basis,teile,wert:teile.reduce((a,x)=>a*x.f,basis),ende:i<0?'':i?' je Button':' pro Sekunde'};}
 /* Dungeon-Werte: Zeilen der Reihe nach, art '+' addiert, '×' multipliziert auf alles davor */
+/* Weitere Werte nach demselben Muster: q(fn) nennt dieselben Quellen, aus denen das Spiel rechnet, ist() ist der Wert, mit dem es rechnet */
+const BD_MEHR={
+ rl:{n:'Dungeon Rune Luck',da:s=>U.dungeon(s),q:(s,fn)=>drQuellen(s.dg,'luck',fn),ist:s=>drWert(s.dg,'luck')},
+ rs:{n:'Dungeon Rune Speed',da:s=>U.dungeon(s),q:(s,fn)=>{fn('Base',DCFG.rollSpeed);drQuellen(s.dg,'speed',fn);},ist:s=>drSpeed(s.dg)},
+ rb:{n:'Dungeon Rune Bulk',da:s=>U.dungeon(s),q:(s,fn)=>drQuellen(s.dg,'bulk',fn),ist:s=>drWert(s.dg,'bulk')},
+ gem:{n:'Gems',da:s=>U.dungeon(s),q:(s,fn)=>gemQuellen(s.dg,fn),ist:s=>gemMal(s.dg)},
+ tok:{n:'Enchant Stones',da:s=>s.asc>=6,q:(s,fn)=>tokQuellen(s.dg,fn),ist:s=>tokMal(s.dg)},
+ yin:{n:'Yin',da:s=>s.asc>=YIN.ab,q:(s,fn)=>yyQuellen(s.yy,0,fn),ist:s=>yyRate(s.yy,0),ende:' pro Sekunde'},
+ yang:{n:'Yang',da:s=>s.asc>=YIN.ab,q:(s,fn)=>yyQuellen(s.yy,1,fn),ist:s=>yyRate(s.yy,1),ende:' pro Sekunde'}};
+function mehrBreakdown(s,k){const b=BD_MEHR[k],l=[];let v=1;b.q(s,(n,f)=>{v*=f;if(f!==1)l.push({n,art:'×',v:f});});return{n:b.n,teile:l,wert:v,ist:b.ist(s),ende:b.ende||''};}
 const BD_DG=['dmg','hp','def','as','cc','cd','coin','gear','chest'],BD_DGN={dmg:'Damage',hp:'Health',def:'Defense',as:'Attack Speed',cc:'Crit Chance',cd:'Crit Damage',coin:'Dungeon Coins',gear:'Gear Drop Rate',chest:'Chest Drop Rate'};
 function dgBreakdown(s,k){
  const g=s.dg,w=dgWerte(s),i=w.i,r=w.r,l=[],u=x=>(DUPI[x].p||0)*(g.up[x]||0),z=(n,art,v)=>{if(art==='+'?v:v!==1)l.push({n,art,v});};
@@ -92,11 +102,12 @@ const aeArt=s=>AEQ[s.dg.ae.art][1]&&!mi(s,'aeplus')?'score':s.dg.ae.art;
 /* Boni im Hauptspiel zählen mit: Ein Legendary+ Enchantment weicht nur einem Fund, der deutlich stärker ist. */
 const AEHAUPT=.5,hauptWert=it=>it.e>ENCH_WEG?eHaupt(it.t,it.e).reduce((a,x)=>a+Math.log(x[1]),0)*AEHAUPT:0;
 function aeWert(s,eq,art=aeArt(s)){
- const teile=Object.values(eq).map(x=>x&&itemVon(s,x)).filter(Boolean);
- if(art==='score')return teile.reduce((a,it)=>a+iScore(it)*eFaktor(it)*Math.exp(hauptWert(it)),0);
- return aeRoh(s,eq,art)+teile.reduce((a,it)=>a+hauptWert(it),0);}
+ let sum=0;for(const k in eq){const it=eq[k]&&itemVon(s,eq[k]);if(it)sum+=art==='score'?iScore(it)*eFaktor(it)*Math.exp(hauptWert(it)):hauptWert(it);}
+ return art==='score'?sum:aeRoh(s,eq,art)+sum;}
 function aeRoh(s,eq,art){
- const w=dgWerte(s,eq),p=stufeKraft(aeStufe(s)),l=Math.log;
+ return aeZahl(s,dgAus(s,dgW(s).G,eq),art);}
+function aeZahl(s,w,art){
+ const p=stufeKraft(aeStufe(s)),l=Math.log;
  if(art==='dmg')return l(w.dmg);if(art==='dps')return l(w.dps);if(art==='surv')return l(ehp(w,p));
  if(art==='farm'){const f=feind(aeStufe(s)),z=w.respawn+Math.max(1/w.as,f.hp/w.dps);return l(w.coin/z)+.25*l(w.gear*w.chest);}
  if(art==='fort')return 2*l(w.dps)+l(ehp(w,p))+.05*l(w.coin*w.rs*w.gear*w.chest);
@@ -106,7 +117,15 @@ function aeRoh(s,eq,art){
 const AEMIN=.002,aeStufe=s=>s.dg.farm?s.dg.stufe:s.dg.max;
 /* Wert des Getragenen, gemerkt bis sich etwas an der Figur ändert (dgNeu setzt dW zurück) */
 let aeM={};
-function aeJetzt(s){const w=dgW(s),st=aeStufe(s),a=aeArt(s);if(aeM.w!==w||aeM.st!==st||aeM.a!==a||aeM.eq!==s.dg.eq)aeM={w,st,a,eq:s.dg.eq,v:aeWert(s,s.dg.eq)};return aeM.v;}
+function aeJetzt(s){const w=dgW(s),st=aeStufe(s),a=aeArt(s);if(aeM.w!==w||aeM.st!==st||aeM.a!==a||aeM.eq!==s.dg.eq)aeM={w,st,a,eq:s.dg.eq,ohne:{},da:Object.fromEntries(Object.entries(s.dg.eq).map(([k,id])=>[k,dgHat(s,id)])),v:aeWert(s,s.dg.eq)};return aeM.v;}
+/* Wert der Ausrüstung, wenn dieses Item seinen Slot übernimmt (Zweihänder und Schild verdrängen einander). Alles Übrige ist gemerkt, nur das neue Item wird gerechnet.
+   Gleichbedeutend mit aeWert(s,mitItem(s,s.dg.eq,it)), aber ohne Zwischenobjekte. Gilt direkt nach aeJetzt(). */
+const eTausch=[1,1,1,1,1,1],vTausch=new Float64Array(DKEYS.length);
+function aeMit(s,it){const sl=DTYP[it.t].slot,zwei=it.t==='sw2'||it.t==='schild'&&aeM.da.haupt?.t==='sw2',k=zwei?'zwei':sl;let o=aeM.ohne[k];
+ if(!o){o=aeM.ohne[k]={v:new Float64Array(DKEYS.length),e:[1,1,1,1,1,1],h:0,sc:0};for(const x in aeM.da){const d=aeM.da[x];if(!d||x===sl||zwei&&(x==='haupt'||x==='neben'))continue;vekPlus(o.v,o.e,d);const h=hauptWert(d);o.h+=h;o.sc+=iScore(d)*eFaktor(d)*Math.exp(h);}}
+ const h=hauptWert(it);if(aeM.a==='score')return o.sc+iScore(it)*eFaktor(it)*Math.exp(h);
+ vTausch.set(o.v);for(let j=0;j<6;j++)eTausch[j]=o.e[j];it.s.forEach((x,j)=>{vTausch[DNR[x[0]]]+=iWert(it,j);});if(it.e){const E=ENCH[it.t];eTausch[ENR[E.k]]*=E.w[it.e-1];}
+ return aeZahl(s,dgFertig(aeM.w.G,vTausch,eTausch),aeM.a)+o.h+h;}
 /* Ist a in keinem Wert besser als b (gleiche Art)? Dann erübrigt sich die volle Rechnung, das trifft bei vielen Funden zu. */
 function schwaecher(a,b){if(!b||a.t!==b.t||(a.e||0)>(b.e||0))return false;for(let i=0;i<a.s.length;i++){const j=b.s.findIndex(x=>x[0]===a.s[i][0]);if(j<0||iWert(a,i)>iWert(b,j))return false;}return true;}
 /* Beste Ausrüstung mit diesem Item, oder null. Einhänder und Schild gegen Zweihänder wird immer als Paar verglichen. */
@@ -124,15 +143,17 @@ function eWechsel(s,vor){const g=s.dg;for(const k in vor){
  if(eMit(s,alt,it))[it.e,alt.e]=[alt.e,it.e||0];
  if(g.ea.an&&g.ea.id===alt.id)g.ea.id=it.id;
  }}
-function aeProbe(s,it){
- const da=dgHat(s,s.dg.eq[DTYP[it.t].slot]),e0=it.e;if(!eMit(s,da,it))return aeProbeRoh(s,it);
+function aeProbe(s,it){aeJetzt(s);
+ const da=aeM.da[DTYP[it.t].slot],e0=it.e;if(!eMit(s,da,it))return aeProbeRoh(s,it);
  it.e=da.e;const b=aeProbeRoh(s,it);if(e0)it.e=e0;else delete it.e;return b;}
-function aeProbeRoh(s,it){
- if(schwaecher(it,dgHat(s,s.dg.eq[DTYP[it.t].slot])))return null;
- const g=s.dg,halt=g.eq.haupt&&dgHat(s,g.eq.haupt),kand=[mitItem(s,g.eq,it)];
- if(halt?.t==='sw2'&&(it.t==='sw1'||it.t==='schild')){const t=it.t==='sw1'?'schild':'sw1';
-  for(const x of g.inv)if(x.t===t)kand.push(mitItem(s,mitItem(s,g.eq,it),x));}
- let v=aeJetzt(s)+AEMIN,b=null;for(const e of kand){const x=aeWert(s,e);if(x>v+1e-9){v=x;b=e;}}return b;}
+/* Wie mitItem(), aber eq enthält die Items selbst statt ihrer IDs */
+function mitFund(eq,it){const e={...eq};e[DTYP[it.t].slot]=it;if(it.t==='sw2')delete e.neben;if(it.t==='schild'&&e.haupt?.t==='sw2')delete e.haupt;return e;}
+function aeProbeRoh(s,it){const g=s.dg,v0=aeM.v+AEMIN;
+ if(schwaecher(it,aeM.da[DTYP[it.t].slot]))return null;
+ let v=v0,b=null;const direkt=aeMit(s,it);if(direkt>v+1e-9){v=direkt;b=mitFund(aeM.da,it);}
+ if(aeM.da.haupt?.t==='sw2'&&(it.t==='sw1'||it.t==='schild')){const t=it.t==='sw1'?'schild':'sw1';
+  const halb=mitFund(aeM.da,it);for(const y of g.inv)if(y.t===t){const e=mitFund(halb,y),x=aeWert(s,e);if(x>v+1e-9){v=x;b=e;}}}
+ return b;}
 /* Nach einem Wechsel durch Auto Equip. Ein gespeichertes Loadout ändert sich dabei nur, wenn der Spieler das dort eingeschaltet hat. */
 function aeNach(s){const g=s.dg,l=g.lo[g.loAkt];if(l&&l.auto)l.eq={...g.eq};dgNeu();}
 const aeAn=s=>!!s.dg.ae.an&&mi(s,'ae')&&!s.dg.ar&&autosFrei(s);
@@ -140,7 +161,7 @@ const aeAn=s=>!!s.dg.ae.an&&mi(s,'ae')&&!s.dg.ar&&autosFrei(s);
 function aeAlles(s){if(!aeAn(s))return;const b=dgBest(s,eq=>aeWert(s,eVorschau(s,eq)));if(aeWert(s,eVorschau(s,b))>aeWert(s,s.dg.eq)+AEMIN&&tausche(s,b))aeNach(s);}
 
 /* ---- Loadouts ---- lo: [{n, eq, ae, auto: 1 = Auto Equip aktualisiert es}], loAkt: zuletzt geladenes, loAr: 1 = für die Arena wechseln, vorAr: Ausrüstung vor der Arena */
-const LOMAX=3,LONAME=['Progression','Farming','Arena'],loFrei=(s,i)=>mi(s,'lo'+(i+1));
+const LONAME=['Progression','Farming','Arena'],loFrei=(s,i)=>mi(s,'lo'+(i+1));
 /* IDs in Loadouts, einmal je Änderung am Inventar gesammelt: Bei großen Loot-Mengen wird das tausendfach gefragt */
 let loM={v:-1};
 function loIds(g){if(loM.g!==g||loM.v!==dgVer)loM={g,v:dgVer,ids:new Set([...g.lo.flatMap(l=>Object.values(l.eq)),...Object.values(g.vorAr||{})])};return loM.ids;}
@@ -195,9 +216,10 @@ function farmSortiere(s,art){
  if(weg)g.voll=0;
 }
 const reserveCache=new WeakMap();
+const reserveRoh=it=>iScore(it,it.l0+iMax(it))*eFaktor(it);
 function reserveWert(it){
  let x=reserveCache.get(it);
- if(!x||x.e!==it.e){x={e:it.e,v:iScore(it,it.l0+iMax(it))*eFaktor(it)};reserveCache.set(it,x);}
+ if(!x||x.e!==it.e){x={e:it.e,v:reserveRoh(it)};reserveCache.set(it,x);}
  return x.v;
 }
 function farmSellStart(s){
@@ -206,10 +228,35 @@ function farmSellStart(s){
  if(mi(s,'ae')){g.ae.an=1;g.ae.art='fort';aeAlles(s);}
  farmSortiere(s);
 }
+/* Das schwächste Item, das die Reserve des Farm-Modus gerade hält. Darunter hat ein Fund keine Chance. -Infinity: noch Platz */
+let rmM={};
+function reserveMin(s,t){const g=s.dg,n=farmRes(g);if(!n)return Infinity;const k=n+','+(g.ea.an?g.ea.id:0);if(rmM.g!==g||rmM.ver!==dgVer||rmM.k!==k)rmM={g,ver:dgVer,k,v:{}};
+ if(rmM.v[t]===undefined){const l=g.inv.filter(i=>i.t===t&&darfWeg(s,i)&&!behaeltE(i)).map(reserveWert).sort((a,b)=>b-a);rmM.v[t]=l.length<n?-Infinity:l[n-1];}return rmM.v[t];}
+/* Die denkbar besten Items einer Art und Rarity: jeder Wurf 100 %, jede mögliche Wahl der Nebenwerte */
+const spM=new Map();
+function spitzen(t,r,l0){const id=t+r,m=spM.get(id);if(m&&m.l0===l0)return m.v;const T=DTYP[t],R=DRAR[r],fix=T.fest.slice(0,R.fix),pool=T.keys.filter(k=>!fix.includes(k)),v=[];
+ const wahl=(st,ab)=>{if(st.length>=R.st[0]||ab>=pool.length&&st.length===T.keys.length){v.push({id:-1,t,r,l0,u:0,s:st.map(k=>[k,1]),lock:0});return;}for(let i=ab;i<pool.length;i++)wahl([...st,pool[i]],i+1);};
+ wahl(fix,0);spM.set(id,{l0,v});return v;}
+/* Kann von dieser Art und Rarity auf dieser Stage gar nichts bleiben? Dann darf funde() die ganze Gruppe verkaufen, ohne die Items zu würfeln.
+   Gefragt wird mit denselben Regeln wie bei einem einzelnen Fund (gibItem), nur mit den besten denkbaren Items: Mehr von einem Wert ist nie schlechter. */
+let gwM={};
+function gruppenRegeln(s){const g=s.dg,f=g.vf;return[g.farmSell,g.ae.an,g.ae.art,...Object.keys(AEW).map(k=>g.ae.w[k]||0),f.besser,f.res,f.q,f.sc,Object.keys(f.typ),Object.keys(f.st),g.verk,g.platz,s.chal?s.chal.id:'',mi(s,'verk'),mi(s,'ae'),mi(s,'aeplus')].join();}
+function gruppeWeg(s,t,r,st,regeln,viel){const g=s.dg;if(dgPlatz(g)>=g.platz||g.ar)return false;
+ const w=dgW(s),a=aeStufe(s),l0=Math.max(1,Math.floor(st));if(gwM.w!==w||gwM.ver!==dgVer||gwM.a!==a||gwM.l0!==l0||gwM.regeln!==regeln)gwM={w,ver:dgVer,a,l0,regeln,v:{}};
+ const id=t+r,m=gwM.v[id];return m!==undefined?m:viel&&(gwM.v[id]=gruppeRechne(s,t,r,l0));}
+/* Dieselbe Frage für einen einzelnen frischen Fund. true heißt: gibItem() würde ihn nur annehmen und gleich wieder verkaufen */
+function sofortWeg(s,it){const g=s.dg;if(dgPlatz(g)>=g.platz||g.ar)return false;
+ if(farmSellAn(s))return reserveRoh(it)<=reserveMin(s,it.t)&&!(aeAn(s)&&aeProbe(s,it));
+ return!g.farmSell&&filterWeg(s,it)&&!(aeAn(s)&&aeProbe(s,it))&&!(g.vf.besser&&nuetzlich(s,it));}
+function gruppeRechne(s,t,r,l0){const g=s.dg,f=g.vf,farm=farmSellAn(s);
+ if(!farm&&(!mi(s,'verk')||!autosFrei(s)||g.farmSell||!g.verk[r]||f.typ[t]||mi(s,'vq')&&(f.q||f.sc)||mi(s,'vplus')&&Object.keys(f.st).length))return false;
+ const l=spitzen(t,r,l0);if(farm){const min=reserveMin(s,t);if(l.some(x=>reserveWert(x)>min))return false;}
+ if(aeAn(s)&&l.some(x=>aeProbe(s,x)))return false;
+ return farm||!f.besser||!l.some(x=>nuetzlich(s,x));}
 /* Felder in s.dg und ihre Prüfung beim Laden */
 const ausbauNeu=()=>({farmSell:0,frei:{},ae:{an:0,art:'fort',w:{dps:2,hp:1,def:1}},lo:LONAME.map(n=>({n,eq:{},ae:null,auto:0})),loAkt:-1,loAr:0,loArI:2,vorAr:null,autoRb:0,vf:{typ:{},q:0,sc:0,besser:1,st:{},res:-1},best:bestNeu(),au:{an:0,aus:{}},al:{an:0,ant:25,topf:0},rb:0,rek:0,tok:0,tokG:0,eN:0,eStat:ERARX.map(()=>0),sto:{},ea:{an:0,id:0,ziel:5,lim:100,n:0}});
 function ausbauMerge(n,g,roh){
- const ae=x=>{const w={};for(const k in AEW){const v=Math.floor(x&&x.w&&x.w[k]);if(v>0)w[k]=Math.min(3,v);}return{an:x&&x.an?1:0,art:x&&AEQ[x.art]&&Object.hasOwn(AEQ,x.art)?x.art:'score',w};},an=(m,d)=>{const r={};for(const k in m||{})if(Object.hasOwn(d,k)&&m[k])r[k]=1;return r;};
+ const ae=x=>{const w={};for(const k in AEW){const v=Math.floor(x&&x.w&&x.w[k]);if(v>=0)w[k]=Math.min(3,v);}return{an:x&&x.an?1:0,art:x&&AEQ[x.art]&&Object.hasOwn(AEQ,x.art)?x.art:'score',w};},an=(m,d)=>{const r={};for(const k in m||{})if(Object.hasOwn(d,k)&&m[k])r[k]=1;return r;};
  const eq=e=>{const r={};for(const[k]of SLOTS){const id=e&&e[k];if(Number.isInteger(id)&&id>0)r[k]=id;}return r;};
  n.farmSell=roh?.farmSell===1?1:0;n.frei=an(g.frei,MILE);if(roh&&!roh.frei&&n.life.kills>0&&n.verk.some(x=>x))n.frei.verk=1; // hatte Auto Sell schon vor den Milestones
  if(roh&&roh.ae)n.ae=ae(g.ae);
@@ -274,7 +321,7 @@ function dgLaufNeu(s){const g=s.dg,n=dgNeuStand();g.ar=null;g.rek=dgRek(g);for(c
 /* Ascension 6: der Dungeon beginnt wieder bei Stage 1, ohne Belohnung aus dem Rebirth */
 function dgAscReset(s){for(const it of s.dg.inv)eRaus(s,it);dgLaufNeu(s);}
 /* Setzt den Lauf zurück. Übertragbare Enchantments kommen vorher ins Storage, auch von abgelegten Items. */
-function dgRebirth(s){if(!rbGeht(s))return false;const g=s.dg;for(const it of g.inv)eRaus(s,it);dgLaufNeu(s);g.rb++;
+function dgRebirth(s){if(!rbGeht(s))return false;const g=s.dg;for(const it of g.inv)eRaus(s,it);dgLaufNeu(s);g.rb++;zeitRebirth(s);
  const st=rbBoni(g.rb).start;g.max=g.stufe=st;dgNeu();const c=dgW(s).coin;let x=0;for(let i=1;i<st;i++)x+=siegeSoll(g,i)*feind(i).coins*c;gibCoins(s,x);E=compute(s);return true;}
 /* Auto Rebirth (Rebirth 10 bis 20): höchstens einer je Schritt, genau wie von Hand. Wartet, solange etwas liegt, das ein Rebirth vernichten würde
    und der Spieler ausdrücklich gesperrt hat, während Auto Enchant läuft und wenn ein Enchantment nicht ins Storage passt. Bei Rebirth 20 schaltet es sich ab. */

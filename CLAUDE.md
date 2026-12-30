@@ -13,6 +13,7 @@ Auf `rune-rework-balancing` gilt SV 6. Für diesen Auftrag immer den aktuellen K
 - **Ascension 8** braucht Dungeon Rebirth 20, Dao 20, alle 18 neuen Runen und 1e135 PP. Sie setzt nichts zurück und schaltet Eternity frei. Regeln, Tabellen und Messungen ab Dao 15 stehen in `LATE-GAME-BALANCING.md`.
 - Die zehn neuen seltenen Runen im Hauptspiel gibt es nur aus bezahlten Rolls im Runes-Menü, nie aus Geoden oder Erzen. Die Mine darf kein Wartepunkt für Ascensions sein (Wunsch des Nutzers vom 29.12.2026).
 - Festgelegt vom Nutzer: Rebirth bis 41, Auto Rebirth ab 10 und Stopp bei 20, Rebirth 20 nur Platzhalter, kostenloser Enchantment-Transfer, keine Rune oder Weapon Pity, Multi-Stage höchstens 10 mit einer Loot-Auszahlung, die ersten zehn Eternity einzeln.
+- Update vom 30.12.2026: Messwerte, offene Punkte und Code-Stellen in `OPTIMIERUNG-BERICHT.md`. Offline rechnet in weiten Schritten und muss gleich viel bringen wie online. Übersichten stehen in `src/uebersicht-ui.js`.
 - Auto Upgrade und Auto Level ab Ascension 6 auch offline prüfen. Keine doppelte Anwendung der Coin-Meilensteine.
 - Vergleich mit `src/tempo.py` und `alles=1`, zusätzlich `dgauto=0`. Mit `node=1` läuft der Bot ohne Browser. Bei geänderten Regeln vor Ascension 5 die Startstände neu erspielen.
 
@@ -34,7 +35,7 @@ python -X utf8 src/build.py          baut neu.html lokal, auf main veröffentlic
 python -X utf8 src/build.py freigabe baut index.html, für main bei Spielupdates
 python -X utf8 test/run.py           Tests von neu.html in Firefox und Edge, andere Fassung mit datei=index.html
 python -X utf8 test/run.py nur=Regex nur passende Tests
-python -X utf8 test/rundgang.py      alle Ansichten und Knöpfe in vier Größen
+python -X utf8 test/rundgang.py      alle Ansichten und Knöpfe in neun Größen
 python -X utf8 test/run.py bilder    Screenshots nach test/bilder/
 python -X utf8 test/perf.py          Eingabe und Bildzeiten mit echter Maus und Touch (Edge)
 python -X utf8 src/tempo.py seeds=10  Tempo bis Ascension 5 mit festen Seeds, Ergebnisse in RUNE-BALANCING.md
