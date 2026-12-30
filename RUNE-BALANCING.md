@@ -16,15 +16,15 @@ Der Nutzer möchte nicht, dass man für eine Ascension stumpf in der Mine farmt.
 
 Wer die Ziele der Zwischenfassung schon erfüllt hatte, darf diese eine Ascension noch so auslösen (`ZIEL7`).
 
-Zwischenstand aus 8 Läufen der laufenden Endmessung (alle Spielweisen, Seeds ab 401):
+Gemessen in 17 Läufen von Null an (7 aktiv, 6 normal, 2 halb, 2 auto, Seeds ab 401):
 
 | Ascension | Tiefe zuletzt erreicht | längste Wartezeit nur auf die Tiefe (min) |
 |---|---|---|
-| 1 | 1 / 8 | 0 |
-| 2 | 0 / 8 | 0 |
-| 3 | 0 / 8 | 0 |
-| 4 | 0 / 8 | 0 |
-| 5 | 0 / 8 | 0 |
+| 1 | 1 / 17 | 0 |
+| 2 | 0 / 17 | 0 |
+| 3 | 0 / 17 | 0 |
+| 4 | 0 / 17 | 0 |
+| 5 | 0 / 17 | 0 |
 
 ## Zwischenfassung: Ascension 1 bis 5 gestreckt · 29.12.2026
 
