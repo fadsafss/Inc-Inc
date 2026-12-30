@@ -102,7 +102,7 @@ const ART=(()=>{
  const star=(f=gold)=>path('M24 2L30 17L46 24L30 30L24 46L18 30L2 24L18 17Z',f,ink)+path('M24 3V24L18 18ZM3 24H24L18 29ZM24 24L30 30L24 45Z','#fff7ca99')+path('M24 24L30 17L45 24Z','#ffffff92');
  const shine=(x,y,r=3)=>pos(star('#fff'),x,y,r/22);
  const stone=(i,mark,pack=false)=>{
- const cols=['64df8a','24c9fa','ff782e','ffe788','a774ff','b286ff','70dc49','d48756','93e248','fa569e','28c991','c47cf9','23aeff','ffc852','57cefc','ff694e','ffdcbb','4094ef','cf69ed','fc4b80','16dcba','ffbc57','ff6826','a69bbb','7191c2','ff342c','ffac29','55c6fb','ff515f','ee446e','ffdb73','76d9ff','ef78ba','c69aff','20dbd5','f17938','97b4ff','ffe9ac','9272ec','de37f2','56adff','e84783','b2c0d7','6245b7','23e4bc','ebddff','60ffd5',...DRUNEFARBE,...Object.values(NEUFARBE)];
+ const cols=['64df8a','24c9fa','ff782e','ffe788','a774ff','b286ff','70dc49','d48756','93e248','fa569e','28c991','c47cf9','23aeff','ffc852','57cefc','ff694e','ffdcbb','4094ef','cf69ed','fc4b80','16dcba','ffbc57','ff6826','a69bbb','7191c2','ff342c','ffac29','55c6fb','ff515f','ee446e','ffdb73','76d9ff','ef78ba','c69aff','20dbd5','f17938','97b4ff','ffe9ac','9272ec','de37f2','56adff','e84783','b2c0d7','6245b7','23e4bc','ebddff','60ffd5',...DRUNEFARBE];
  const h=cols[i],c='#'+h;
  const mix=(v,w=0)=>h.match(/../g).map(a=>Math.round(parseInt(a,16)*v+255*w).toString(16).padStart(2,'0')).join('');
  const a='#'+mix(.42,.58),dark='#'+mix(.29),light=grad('cut'+i,[mix(.34,.66),h,mix(.68),mix(.29)].join(' ')),face=grad('face'+i,[mix(.48,.04),mix(.25,.03),mix(.12,.02),mix(.3,.02)].join(' '));
@@ -183,8 +183,8 @@ const ART=(()=>{
  Object.assign(art,{power:badge(art.pack5,art.blitz),raff:badge(art.dust,art.asc),sift:badge(art.dust,art.bohrer),finder:badge(art.oreg,art.klee),grav:badge(art['menu-Mine'],art.sing),star:badge(art.bohrer,art.asc),minepower:badge(art['menu-Mine'],art.blitz),fortune:badge(art.klee,art.asc),events:badge(art.uhr,art.blitz),rich:badge(art.ore3,art.credit),evolved:badge(art.cash,art.evo),maxed:badge(art.pack0,art.ok)});
  for(const [id,k] of Object.entries({f2:'mult',f7:'rebirth',f12:'super',h1:'evo',h2:'dust',h4:'spross',k1:'krone',k2:'menu-Mine'}))art[id]=badge(art[k],art['menu-Settings']);
  ['menu-Buttons','menu-Runes','cash','menu-Mine','spross','sing'].forEach((k,i)=>art['c'+(i+1)]=badge(art[k],art.challenge));
- spaetArt(art,{path,pen,oval,pos,spin,grad,ink,gold,teal,violet,star,shine,stone,glyph});
  dungeonArt({art,path,pen,oval,pos,spin,grad,ink,stone,glyph,gemCut,shine,gold,silver});
+ spaetArt(art,{path,pen,oval,pos,spin,grad,ink,gold,teal,violet,star,shine,stone,glyph});
  art.d_hp=path('M24 45C2 30 1 8 14 6Q21 5 24 13Q27 5 34 6C47 8 46 30 24 45Z',rose,ink,2)+path('M24 13V45C8 34 4 18 10 9Q19 6 24 13Z','#ffffff40');
  art.oreluck=badge(art.ore3,art.klee);art.doppelt=badge(art.ore1,art.ore0);art.orekrit=badge(art['menu-Mine'],star());art.magnet=badge(art.credit,art.asc);art.index=badge(art.ore4,art.balken);
  const holder=document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -300,8 +300,9 @@ const yyDefs=[
 'M30 8L13 28H23L20 42 37 21H27Z','M25 8L29 21 41 25 29 29 25 42 21 29 9 25 21 21Z','M9 31H41M15 31A10 10 0 0 1 35 31M25 11V16M10 16L15 21M40 16L35 21M15 37H35',
 'M25 8Q39 23 35 32Q28 43 17 35Q8 29 16 17L21 23Z M24 36L28 27','M10 30L25 13 40 30M10 37L25 20 40 37','M25 8L38 19 33 36 17 36 12 19Z M12 19L25 30 38 19M25 30V8','M11 25Q25 6 39 25Q25 44 11 25Z M20 25A5 5 0 1 0 30 25A5 5 0 1 0 20 25','M25 8L30 17 40 17 35 26 40 35 30 35 25 43 20 35 10 35 15 26 10 17 20 17Z'];
 function yyStone(j,i,hidden=false){
- const h=hidden?230:(j?[39,25,48,32,12,43,22,45,34]:[265,228,248,255,271,194,204,233,269])[i]??YYHUE[j][i-9],c=l=>'hsl('+h+' '+(hidden?12:65)+'% '+l+'%)';
- return `<svg viewBox="0 0 50 50" class="yyStone" aria-hidden="true"><path fill="${c(33)}" stroke="#100f20" stroke-width="2" d="M4 28L10 11 26 3 40 10 47 28 37 43 19 47 7 40Z"/><path fill="${c(65)}" d="M4 28L10 11 26 3 40 10 47 28 33 16 18 17 7 40Z"/><path fill="${c(83)}" d="M10 11L26 3 18 17Z M33 16L40 10 47 28Z"/><path fill="${c(51)}" d="M7 40L14 34 36 34 47 28 37 43 19 47Z"/><path fill="${c(23)}" d="M14 34L18 17 33 16 39 31 28 40Z"/>${hidden?'<text x="25" y="34" fill="#cccada" text-anchor="middle" font-size="26">?</text>':`<path d="${i<9?yyDefs[j*9+i]:YYSYM[j][i-9]}" stroke="${j?'#fff4c4':'#f1eaff'}" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8" fill="none"/>`}</svg>`;
+ if(!hidden&&i>=9)return sym('y'+j+'_'+i,'yyStone');
+ const h=hidden?230:(j?[39,25,48,32,12,43,22,45,34]:[265,228,248,255,271,194,204,233,269])[i],c=l=>'hsl('+h+' '+(hidden?12:65)+'% '+l+'%)';
+ return `<svg viewBox="0 0 50 50" class="yyStone" aria-hidden="true"><path fill="${c(33)}" stroke="#100f20" stroke-width="2" d="M4 28L10 11 26 3 40 10 47 28 37 43 19 47 7 40Z"/><path fill="${c(65)}" d="M4 28L10 11 26 3 40 10 47 28 33 16 18 17 7 40Z"/><path fill="${c(83)}" d="M10 11L26 3 18 17Z M33 16L40 10 47 28Z"/><path fill="${c(51)}" d="M7 40L14 34 36 34 47 28 37 43 19 47Z"/><path fill="${c(23)}" d="M14 34L18 17 33 16 39 31 28 40Z"/>${hidden?'<text x="25" y="34" fill="#cccada" text-anchor="middle" font-size="26">?</text>':`<path d="${yyDefs[j*9+i]}" stroke="${j?'#fff4c4':'#f1eaff'}" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.8" fill="none"/>`}</svg>`;
 }
 const yyHead=()=>`<div class="reiter yytabs">${yyTabs.map((t,i)=>yyZeig[i]>s.yy.rang?'':yyBtn('page:'+i,t,yyPage===i)).join('')}</div>`;
 const yyHide=()=>yyBtn('hide',OPT.yyHide?'Alle anzeigen':'Max. ausblenden',OPT.yyHide);
