@@ -454,11 +454,13 @@ function yySpezial(s,key){
  return key==='cond'?(yyPermanent[y.rang].cond||1)*YIN.emp[0][5][1]**(y.emp[0][5]||0):
  (yyPermanent[y.rang].runeeff||1)*yyFaktor(y,0,6);
 }
-function yyRate(y,j){
- const a=y.up[j];const t=dtBoni(y),h=flussBoni(y);let p=yyPermanent[y.rang].beide*(1+(1+t.pure)*(a[6]||0))*(1+(.05+t.reso)*(y.up[1-j][7]||0))*(1+(.02+t.aff)*(a[8]||0))*(1+t.rang*y.rang)*t.beide*h.beide*(j?t.yang*h.yang:t.yin*h.yin)*(E?E.dao:1);
- for(let i=0;i<6;i++)if(a[i])p*=YIN.lokal[i][5]**a[i];
- return p*yyProd(y,j);
+/* Alle Quellen der Produktion einer Seite: fn(Herkunft, Faktor). yyRate() multipliziert sie, das Stat Breakdown zeigt sie. */
+function yyQuellen(y,j,fn){
+ const a=y.up[j],t=dtBoni(y),h=flussBoni(y);let u=(1+(1+t.pure)*(a[6]||0))*(1+(.05+t.reso)*(y.up[1-j][7]||0))*(1+(.02+t.aff)*(a[8]||0));
+ for(let i=0;i<6;i++)if(a[i])u*=YIN.lokal[i][5]**a[i];
+ fn('Dao',yyPermanent[y.rang].beide);fn('Upgrades',u);fn('Yin- und Yang-Runen',yyProd(y,j));fn('Dao Tree',(1+t.rang*y.rang)*t.beide*(j?t.yang:t.yin));fn(HARMONY.name+'s',h.beide*(j?h.yang:h.yin));fn('Hauptspiel',E?E.dao:1);
 }
+const yyRate=(y,j)=>mal1(yyQuellen,y,j);
 function yyDaten(y){
  const p=yyPermanent[y.rang],a=y.skill;
  const t=dtBoni(y),G=globalRunen();
@@ -535,12 +537,21 @@ function yyAlle(y,j,geht=()=>true,klug=false){
  }
 }
 
+/* ---- Zeiten für die Statistik ----
+   ab: Spielzeit, seit der mitgeschrieben wird (alte Stände wissen nichts von früher). off: davon offline. asc: Dauer bis zur jeweiligen Ascension.
+   rbAb: Spielzeit beim letzten Rebirth, null = unbekannt. Gezählt werden nur Rebirths, deren Anfang auch bekannt ist. */
+const zeitNeu=ab=>({ab,off:0,asc:{},rbAb:null,rbN:0,rbSum:0,rbMin:0,rbLetzt:0});
+function zeitLesen(o,t){const z=(v,b=t)=>typeof v==='number'&&v>=0?Math.min(v,b):0,n=zeitNeu(t);if(!o||typeof o!=='object'||!(o.ab>=0))return n;
+ for(const k of['ab','off','rbN','rbSum','rbMin','rbLetzt'])n[k]=k==='rbN'?Math.floor(z(o.rbN,1e9)):z(o[k]);n.off=Math.min(n.off,t-n.ab);n.rbAb=typeof o.rbAb==='number'&&o.rbAb>=0&&o.rbAb<=t?o.rbAb:null;
+ for(let i=1;i<=ASC.length;i++)if(o.asc&&o.asc[i]>0)n.asc[i]=z(o.asc[i]);return n;}
+function zeitRebirth(s){const z=s.zeit,d=s.t-z.rbAb;if(z.rbAb!==null&&d>=0){z.rbN++;z.rbSum+=d;z.rbLetzt=d;z.rbMin=z.rbN>1?Math.min(z.rbMin,d):d;}z.rbAb=s.t;}
+
 function newState(){return{yy:yyNeu(),v:FV,sv:SV,mode:'stats',t:0,last:Date.now(),st:STATS.map(()=>0),max:STATS.map(()=>0),presses:0,runT:0,fastWinter:1e9,
  winters:0,frost:0,frostTot:0,tree:{},runes:{},pools:[0],rolls:0,acc:0,
  mine:{d:1,at:1,q:0,ores:ORES.map(()=>0),up:{},grid:[],geo:0,broken:0,tgt:null},credits:0,index:{},dg:dgNeuStand(),
  dust:0,dustUp:{},disc:{},ach:{},life:{copies:0,ores:0,geo:0,credits:0,dust:0,depth:0,maxed:0},
  ewig:0,neu:{},asc:0,ascFrei:0,zielV:ZIELV,zielAlt:0,ascPP:0,ascT:0,trans:0,transTot:0,transAn:0,sing:0,fusion:{},chal:null,chalDone:{},autoAus:{},mineAuto:{ziel:'',idx:0},cond:0,condDust:0,condN:0,
- wth:null,wNext:CFG.weatherFirst,wcaught:0};}
+ wth:null,wNext:CFG.weatherFirst,wcaught:0,zeit:zeitNeu(0)};}
 
 /* Sieht das nach einem Spielstand aus? (Import und Start) */
 const zuNeu=o=>!!o&&typeof o==='object'&&(o.v>FV||o.sv>SV);
@@ -580,7 +591,7 @@ function mergeState(o){
   n.ascFrei=n.tree.f17||o.ended?1:0;n.ascPP=n.frostTot;}
  n.ascFrei=n.ascFrei?1:0;
  if(n.autoDust===false)n.autoAus.h2=1;if(n.autoMine===false)n.autoAus.k2=1;delete n.autoDust;delete n.autoMine; // früher zwei einzelne Schalter
- n.autoAus=stufen(n.autoAus,k=>AUTOS.includes(k)&&1);
+ n.autoAus=stufen(n.autoAus,k=>(AUTOS.includes(k)||k==='drill')&&1);
  n.tree=stufen(n.tree,k=>{const u=TREE.find(u=>u.id===k);return u&&(u.max||1);});
  n.dustUp=stufen(n.dustUp,k=>DUSTUP.find(u=>u.id===k)?.max);
  n.ach=stufen(n.ach,k=>ACH.find(a=>a.id===k)?.ziele.length);
@@ -602,7 +613,7 @@ function mergeState(o){
   let kopien=0;for(const k in n.runes)kopien+=n.runes[k];
   Object.assign(n.life,{copies:kopien,ores:m.broken,geo:m.geo,credits:n.credits,depth:n.tree.f6?m.d:0,maxed:cappedCount(n)});
  }
- n.v=FV;n.sv=SV;{const a=o.mineAuto||{};n.mineAuto={ziel:a.ziel==='s'||/^\d+$/.test(a.ziel)&&ORES[a.ziel]?String(a.ziel):'',idx:a.idx?1:0};}sellNachtrag(n);const w=n.wth;n.wth=w&&WEATHER.some(x=>x.id===w.id)&&zahl(w.left)>0?{id:w.id,left:Math.min(w.left,CFG.weatherDur),hit:!!w.hit}:null;
+ n.zeit=zeitLesen(o.zeit,n.t);n.v=FV;n.sv=SV;{const a=o.mineAuto||{};n.mineAuto={ziel:a.ziel==='s'||/^\d+$/.test(a.ziel)&&ORES[a.ziel]?String(a.ziel):'',idx:a.idx?1:0};}sellNachtrag(n);const w=n.wth;n.wth=w&&WEATHER.some(x=>x.id===w.id)&&zahl(w.left)>0?{id:w.id,left:Math.min(w.left,CFG.weatherDur),hit:!!w.hit}:null;
  return n;
 }
 /* Die Wand bleibt beim Laden stehen, sonst würfelt Neuladen sie neu. Ist etwas daran ungültig, wächst sie neu. */
@@ -701,7 +712,7 @@ function compute(s){
  const E={};for(const k in KEYTXT)E[k]=CFG.basis[k]||1;
  if(!regel(s).runen){const v=runenProdukt(s);for(const k in v)E[k]*=v[k];}
  jederBonus(s,(k,f)=>{E[k]*=f;},true);
- const drill=regel(s).mine||regel(s).autos?0:s.mine.up.drill;E.drill=drill?CFG.drill*Math.pow(CFG.drillWachstum,drill-1)*Math.sqrt(E.dmg)*E.auto:0;
+ const drill=regel(s).mine||regel(s).autos||s.autoAus.drill?0:s.mine.up.drill;E.drill=drill?CFG.drill*Math.pow(CFG.drillWachstum,drill-1)*Math.sqrt(E.dmg)*E.auto:0;
  E.respawn=Math.max(CFG.neuMin,CFG.neu*Math.pow(CFG.neuFaktor,regel(s).mine?0:s.mine.up.resp||0))/E.resp;
  E.multi=minePlus(s,'multi');E.dbl=minePlus(s,'dbl');E.krit=minePlus(s,'krit');
  E.luck*=E.gluck;E.speed*=E.gspeed*CFG.runeBase;E.bulk*=E.gbulk;E.rps=E.speed*E.bulk;
@@ -743,7 +754,7 @@ const ASC_RESET=['st','runT','frost','tree','pools','acc','mine','credits','dust
 function ascReset(s){const n=newState(),runen={},fusion={};
  for(const id in s.runes)if(bleibt(s,id)){runen[id]=s.runes[id];if(s.fusion[id])fusion[id]=s.fusion[id];}
  for(const k of ASC_RESET)s[k]=n[k];s.runes=runen;s.fusion=fusion;E=compute(s);}
-function ascend(s){if(!ascBereit(s))return false;const a=ASC[s.asc];if(a.weich){s.ascPP=0;s.ascT=0;}else ascReset(s);if(a.dgReset)dgAscReset(s);s.asc++;dgNeu();E=compute(s);return true;}
+function ascend(s){if(!ascBereit(s))return false;const a=ASC[s.asc];s.zeit.asc[s.asc+1]=s.ascT;if(a.weich){s.ascPP=0;s.ascT=0;}else ascReset(s);if(a.dgReset)dgAscReset(s);s.asc++;dgNeu();E=compute(s);return true;}
 /* Runen */
 /* Wie viele von n Würfen mit Chance p treffen? Kleine Fälle genau, seltene über Poisson, viele über die Normalverteilung. */
 function sample(n,p){

@@ -122,7 +122,10 @@ const drBoni=(r,n)=>r.b.map(([k,b,c])=>({k,w:b*Math.min(c,n)*drEff(k),cap:c,voll
 const jeWert=l=>{const o={};for(const r of l)for(const[k,b,c]of r.b)(o[k]=o[k]||[]).push([r.id,b,c]);return o;},RELK=jeWert(DRELIK),DRK=jeWert(DRUNE);
 const produkt=(g,l,e)=>{let f=1;if(l)for(const[id,b,c]of l){const n=g.runen[id];if(n)f*=1+b*Math.min(c,n)*e;}return f;},relik=(g,k)=>produkt(g,RELK[k],drEff(k)),drFaktor=(g,k)=>produkt(g,DRK[k],drEff(k));
 /* Alle Faktoren auf Gems und Enchant Stones aus Chests */
-const gemMal=g=>(1+permWert(g,'gem'))*relik(g,'gem')*drFaktor(g,'gem'),tokMal=g=>rbBoni(g.rb).tok*relik(g,'tok');
+/* Quellen als fn(Herkunft, Faktor): Das Spiel multipliziert sie, das Stat Breakdown zeigt sie einzeln */
+const mal1=(q,...a)=>{let p=1;q(...a,(n,f)=>{p*=f;});return p;};
+const gemQuellen=(g,fn)=>{fn('Chests',1+permWert(g,'gem'));fn('Dungeon Runes',drFaktor(g,'gem'));fn('Relic Runes',relik(g,'gem'));},tokQuellen=(g,fn)=>{fn('Rebirth',rbBoni(g.rb).tok);fn('Relic Runes',relik(g,'tok'));};
+const gemMal=g=>mal1(gemQuellen,g),tokMal=g=>mal1(tokQuellen,g);
 const DRUP=[
  {id:'speed',n:'Dungeon Rune Speed',d:'×1,15',c:20,g:1.6,max:30,f:1.15},{id:'luck',n:'Dungeon Rune Luck',d:'×1,1',c:30,g:1.5,max:50,f:1.1},{id:'bulk',n:'Dungeon Rune Bulk',d:'×1,1',c:50,g:1.7,max:30,f:1.1}];
 /* Arena: unsterblicher Gegner, höchstens dauer Sekunden. Die Schwierigkeit ist frei wählbar in Schritten von schritt und entspricht den Gegnern
@@ -438,7 +441,7 @@ function aufStep(s,dt,out){aufZ+=dt;if(aufZ<1)return;aufZ=0;if(!aufAn(s))return;
 const tokWirklich=(s,i)=>tokSchnitt(i)*tokMal(s.dg);
 
 /* ---- Dungeon Runes ---- */
-const drWert=(g,id)=>Math.pow(DRUPI[id].f,g.rup[id]||0)*globalRunen()[id],drSpeed=g=>DCFG.rollSpeed*drWert(g,'speed');
+const drQuellen=(g,id,fn)=>{fn('Upgrades',Math.pow(DRUPI[id].f,g.rup[id]||0));fn('Global Rune '+id[0].toUpperCase()+id.slice(1),globalRunen()[id]);},drWert=(g,id)=>mal1(drQuellen,g,id),drSpeed=g=>DCFG.rollSpeed*drWert(g,'speed');
 /* Echte Chancen im gewählten Pack, Summe 1: die seltenste zuerst mit Luck, jede nimmt höchstens die Hälfte vom Rest, die erste bekommt, was übrig ist */
 function drChancen(g,L=drWert(g,'luck'),R=dgPack(g).runen){const p=[];let rest=1;for(let i=R.length-1;i>0;i--){p[i]=R[i].asc&&!neuDa?0:Math.min(rest/2,L/R[i].x);rest-=p[i];}p[0]=rest;return p;}
 function drRoll(s,n){const g=s.dg,R=dgPack(g).runen,b=n*drWert(g,'bulk');let k=Math.floor(b)+(Math.random()<b%1?1:0),rest=1;const p=drChancen(g),neu=[];g.life.rolls=plus(g.life.rolls,k);

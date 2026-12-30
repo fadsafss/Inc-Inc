@@ -5,7 +5,7 @@ from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from perf import ROOT, Seite, VOLL
 DATEI = next((a[6:] for a in sys.argv if a.startswith('datei=')), 'neu.html')
-GROESSEN = ['1600,900', '1280,720', '1180,820', '390,844']
+GROESSEN = ['1600,900', '1280,720', '1180,820', '390,844', '320,640', '360,800', '412,915', '768,1024', '1920,1080']
 STAND = VOLL + """s.asc=6;s.dg.rb=2;s.dg.max=1100;s.dg.rek=1050;s.dg.life.kills=2e5;s.dg.life.boss=900;s.dg.gems=5e6;s.dg.tok=5000;s.dg.chests=[40,20,9,3,1];s.dg.sto={'sw1:5':3,'helm:6':2};s.life.ores=1e6;s.dust=3e28;dgNeu();E=compute(s);
 window.confirm=()=>false;window.open=()=>null;HTMLAnchorElement.prototype.click=function(){};1"""
 SPAET = """s.asc=8;s.dg.rb=12;s.yy.rang=20;s.yy.geld=[1e40,1e40];s.yy.tree={w:1,p1:1,r1:1,h1:1};s.yy.fluss.b[0]=[...HARMONY.becken[0].k];s.neu={'0_8':1};s.runes['0_8']=2;s.disc['0_8']=1;s.ewig=12;s.st=[1e285,1e160,1e109,1e101,1e91];s.max=[...s.st];s.trans=1e80;s.sing=1e29;dgNeu();E=compute(s);1"""

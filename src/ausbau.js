@@ -18,6 +18,16 @@ function breakdown(s,k){
  teile.sort((a,b)=>b.f-a.f);
  return{n:i<0?KEYTXT[k]:STATS[i].n,basis,teile,wert:teile.reduce((a,x)=>a*x.f,basis),ende:i<0?'':i?' je Button':' pro Sekunde'};}
 /* Dungeon-Werte: Zeilen der Reihe nach, art '+' addiert, '×' multipliziert auf alles davor */
+/* Weitere Werte nach demselben Muster: q(fn) nennt dieselben Quellen, aus denen das Spiel rechnet, ist() ist der Wert, mit dem es rechnet */
+const BD_MEHR={
+ rl:{n:'Dungeon Rune Luck',da:s=>U.dungeon(s),q:(s,fn)=>drQuellen(s.dg,'luck',fn),ist:s=>drWert(s.dg,'luck')},
+ rs:{n:'Dungeon Rune Speed',da:s=>U.dungeon(s),q:(s,fn)=>{fn('Base',DCFG.rollSpeed);drQuellen(s.dg,'speed',fn);},ist:s=>drSpeed(s.dg)},
+ rb:{n:'Dungeon Rune Bulk',da:s=>U.dungeon(s),q:(s,fn)=>drQuellen(s.dg,'bulk',fn),ist:s=>drWert(s.dg,'bulk')},
+ gem:{n:'Gems',da:s=>U.dungeon(s),q:(s,fn)=>gemQuellen(s.dg,fn),ist:s=>gemMal(s.dg)},
+ tok:{n:'Enchant Stones',da:s=>s.asc>=6,q:(s,fn)=>tokQuellen(s.dg,fn),ist:s=>tokMal(s.dg)},
+ yin:{n:'Yin',da:s=>s.asc>=YIN.ab,q:(s,fn)=>yyQuellen(s.yy,0,fn),ist:s=>yyRate(s.yy,0),ende:' pro Sekunde'},
+ yang:{n:'Yang',da:s=>s.asc>=YIN.ab,q:(s,fn)=>yyQuellen(s.yy,1,fn),ist:s=>yyRate(s.yy,1),ende:' pro Sekunde'}};
+function mehrBreakdown(s,k){const b=BD_MEHR[k],l=[];let v=1;b.q(s,(n,f)=>{v*=f;if(f!==1)l.push({n,art:'×',v:f});});return{n:b.n,teile:l,wert:v,ist:b.ist(s),ende:b.ende||''};}
 const BD_DG=['dmg','hp','def','as','cc','cd','coin','gear','chest'],BD_DGN={dmg:'Damage',hp:'Health',def:'Defense',as:'Attack Speed',cc:'Crit Chance',cd:'Crit Damage',coin:'Dungeon Coins',gear:'Gear Drop Rate',chest:'Chest Drop Rate'};
 function dgBreakdown(s,k){
  const g=s.dg,w=dgWerte(s),i=w.i,r=w.r,l=[],u=x=>(DUPI[x].p||0)*(g.up[x]||0),z=(n,art,v)=>{if(art==='+'?v:v!==1)l.push({n,art,v});};
@@ -311,7 +321,7 @@ function dgLaufNeu(s){const g=s.dg,n=dgNeuStand();g.ar=null;g.rek=dgRek(g);for(c
 /* Ascension 6: der Dungeon beginnt wieder bei Stage 1, ohne Belohnung aus dem Rebirth */
 function dgAscReset(s){for(const it of s.dg.inv)eRaus(s,it);dgLaufNeu(s);}
 /* Setzt den Lauf zurück. Übertragbare Enchantments kommen vorher ins Storage, auch von abgelegten Items. */
-function dgRebirth(s){if(!rbGeht(s))return false;const g=s.dg;for(const it of g.inv)eRaus(s,it);dgLaufNeu(s);g.rb++;
+function dgRebirth(s){if(!rbGeht(s))return false;const g=s.dg;for(const it of g.inv)eRaus(s,it);dgLaufNeu(s);g.rb++;zeitRebirth(s);
  const st=rbBoni(g.rb).start;g.max=g.stufe=st;dgNeu();const c=dgW(s).coin;let x=0;for(let i=1;i<st;i++)x+=siegeSoll(g,i)*feind(i).coins*c;gibCoins(s,x);E=compute(s);return true;}
 /* Auto Rebirth (Rebirth 10 bis 20): höchstens einer je Schritt, genau wie von Hand. Wartet, solange etwas liegt, das ein Rebirth vernichten würde
    und der Spieler ausdrücklich gesperrt hat, während Auto Enchant läuft und wenn ein Enchantment nicht ins Storage passt. Bei Rebirth 20 schaltet es sich ab. */
