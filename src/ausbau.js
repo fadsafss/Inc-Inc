@@ -131,15 +131,16 @@ const AEMIN=.002,aeStufe=s=>s.dg.farm?s.dg.stufe:s.dg.max;
 let aeM={};
 function aeJetzt(s){const w=dgW(s),st=aeStufe(s),a=aeArt(s);if(aeM.w!==w||aeM.st!==st||aeM.a!==a||aeM.eq!==s.dg.eq)aeM={w,st,a,eq:s.dg.eq,ohne:{},da:Object.fromEntries(Object.entries(s.dg.eq).map(([k,id])=>[k,dgHat(s,id)])),v:aeWert(s,s.dg.eq)};return aeM.v;}
 /* Wert der Ausrüstung, wenn dieses Item seinen Slot übernimmt (Zweihänder und Schild verdrängen einander). Alles Übrige ist gemerkt, nur das neue Item wird gerechnet.
-   Gleichbedeutend mit aeWert(s,mitItem(s,s.dg.eq,it)), aber ohne Zwischenobjekte. Gilt direkt nach aeJetzt(). */
+   Gleichbedeutend mit aeWert(s,mitItem(s,s.dg.eq,it)), aber ohne Zwischenobjekte. Gilt direkt nach aeJetzt(). M: Merker dazu, nuetzlich() hat einen eigenen. */
 const eTausch=[1,1,1,1,1,1],vTausch=new Float64Array(DKEYS.length);
-function aeMit(s,it){const sl=DTYP[it.t].slot,zwei=it.t==='sw2'||it.t==='schild'&&aeM.da.haupt?.t==='sw2',k=zwei?'zwei':sl;let o=aeM.ohne[k];
- if(!o){o=aeM.ohne[k]={v:new Float64Array(DKEYS.length),e:[1,1,1,1,1,1],h:0,sc:0};for(const x in aeM.da){const d=aeM.da[x];if(!d||x===sl||zwei&&(x==='haupt'||x==='neben'))continue;vekPlus(o.v,o.e,d);const h=hauptWert(d);o.h+=h;o.sc+=iScore(d)*eFaktor(d)*Math.exp(h);}}
- const h=hauptWert(it);if(aeM.a==='score')return o.sc+iScore(it)*eFaktor(it)*Math.exp(h);
+function aeMit(s,it,M=aeM){const sl=DTYP[it.t].slot,zwei=it.t==='sw2'||it.t==='schild'&&M.da.haupt?.t==='sw2',k=zwei?'zwei':sl;let o=M.ohne[k];
+ if(!o){o=M.ohne[k]={v:new Float64Array(DKEYS.length),e:[1,1,1,1,1,1],h:0,sc:0};for(const x in M.da){const d=M.da[x];if(!d||x===sl||zwei&&(x==='haupt'||x==='neben'))continue;vekPlus(o.v,o.e,d);const h=hauptWert(d);o.h+=h;o.sc+=iScore(d)*eFaktor(d)*Math.exp(h);}}
+ const h=hauptWert(it);if(M.a==='score')return o.sc+iScore(it)*eFaktor(it)*Math.exp(h);
  vTausch.set(o.v);for(let j=0;j<6;j++)eTausch[j]=o.e[j];if(istAnc(it)){const x=itemVek(it);for(let j=0;j<x.length;j++)vTausch[j]+=x[j];}else it.s.forEach((x,j)=>{vTausch[DNR[x[0]]]+=iWert(it,j);});if(it.e)eTausch[ENR[ENCH[it.t].k]]*=eFaktor(it);
- return aeZahl(s,dgFertig(aeM.w.G,vTausch,eTausch),aeM.a)+o.h+h;}
+ return aeZahl(s,dgFertig(M.w.G,vTausch,eTausch),M.a)+o.h+h;}
 /* Ist a in keinem Wert besser als b (gleiche Art)? Dann erübrigt sich die volle Rechnung, das trifft bei vielen Funden zu. */
-function schwaecher(a,b){if(!b||a.t!==b.t||eRang(a)>eRang(b))return false;if(istAnc(a)||istAnc(b)){const x=itemVek(a),y=itemVek(b);for(let i=0;i<x.length;i++)if(x[i]>y[i])return false;return true;}for(let i=0;i<a.s.length;i++){const j=b.s.findIndex(x=>x[0]===a.s[i][0]);if(j<0||iWert(a,i)>iWert(b,j))return false;}return true;}
+function schwaecher(a,b){if(!b||a.t!==b.t||eRang(a)>eRang(b))return false;if(istAnc(b)&&!istAnc(a)){const y=itemVek(b);for(let i=0;i<a.s.length;i++)if(iWert(a,i)>y[DNR[a.s[i][0]]])return false;return true;}
+ if(istAnc(a)){const x=itemVek(a),y=itemVek(b);for(let i=0;i<x.length;i++)if(x[i]>y[i])return false;return true;}for(let i=0;i<a.s.length;i++){const j=b.s.findIndex(x=>x[0]===a.s[i][0]);if(j<0||iWert(a,i)>iWert(b,j))return false;}return true;}
 /* Beste Ausrüstung mit diesem Item, oder null. Einhänder und Schild gegen Zweihänder wird immer als Paar verglichen. */
 /* Beim direkten Wechsel bleibt der stärkere Rang am getragenen Typ. Auch bei Loadouts.
    Nur die Vorschau arbeitet mit Kopien. Erst nach erfolgreichem Wechsel wirklich tauschen. */
@@ -199,12 +200,12 @@ const behaeltE=it=>(it.e||0)>ENCH_WEG;
 let nuM={};
 function nuetzlich(s,it){const g=s.dg,voll=x=>({...x,u:iMax(x)}),sl=DTYP[it.t].slot,w=dgW(s);
  // Getragenes auf vollem Level bleibt gleich, bis sich Werte, Stage oder Ausrüstung ändern
- if(nuM.w!==w||nuM.st!==g.stufe||nuM.eq!==g.eq){const e={};for(const k in g.eq){const x=dgHat(s,g.eq[k]);if(x)e[k]=voll(x);}nuM={w,st:g.stufe,eq:g.eq,e,v:null};}
+ if(nuM.w!==w||nuM.st!==g.stufe||nuM.eq!==g.eq){const e={};for(const k in g.eq){const x=dgHat(s,g.eq[k]);if(x)e[k]=voll(x);}nuM={w,st:g.stufe,eq:g.eq,e,da:e,ohne:{},a:'bal',v:null};}
  const e=nuM.e,da=e[sl],x=voll(it);if(da&&da.t===it.t&&behaeltE(da)&&eRang(da)>eRang(x))eSetz(x,da.e,da.rf);if(da&&schwaecher(x,da))return false;
- if(nuM.v===null)nuM.v=aeWert(s,e,'bal');const n=mitItem(s,e,x);if(aeWert(s,n,'bal')>nuM.v+1e-9)return true;
+ if(nuM.v===null)nuM.v=aeWert(s,e,'bal');if(aeMit(s,x,nuM)>nuM.v+1e-9)return true;
  // Einhänder oder Schild gegen einen Zweihänder zählen nur als Paar. Fehlt die andere Hälfte noch, wird eine gleich gute angenommen.
  if(!(it.t==='sw1'||it.t==='schild')||e.haupt?.t!=='sw2')return false;const t=it.t==='sw1'?'schild':'sw1',l=[...g.inv,...g.anc].filter(x=>x.t===t);
- if(!l.length)l.push({...it,t,s:DTYP[t].fest.map(k=>[k,iQual(it)])});return l.some(x=>aeWert(s,mitItem(s,n,voll(x)),'bal')>nuM.v+1e-9);}
+ if(!l.length)l.push({...it,t,s:DTYP[t].fest.map(k=>[k,iQual(it)])});const n=mitItem(s,e,x);return l.some(x=>aeWert(s,mitItem(s,n,voll(x)),'bal')>nuM.v+1e-9);}
 const autoWeg=(s,it)=>filterWeg(s,it)&&!behaeltE(it)&&!(s.dg.vf.besser&&nuetzlich(s,it));
 /* Wollen die Filter dieses Item verkaufen? Ob es noch gebraucht wird, prüft erst der Aufrufer */
 function filterWeg(s,it){const g=s.dg,v=g.vf;if(!mi(s,'verk')||!autosFrei(s)||!g.verk[it.r]||v.typ[it.t]||it.lock)return false;

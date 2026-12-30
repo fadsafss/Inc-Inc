@@ -266,8 +266,8 @@ const FORGE=[
  {id:'index',n:'Index Power',d:'Ore Index +2 %',asc:4,ab:155,c:6e12,g:2.8,max:25,p:.02},
  {id:'r_var',n:'Variant Finder',d:'Erzvarianten +5 %',asc:8,ref:6,ab:1,c:1e52,g:2.2,max:20,p:.05},
  {id:'r_geo',n:'Geode Scanner',d:'Besondere Geoden +5 %',asc:8,ref:6,ab:1,c:3e52,g:2.2,max:20,p:.05},
- {id:'r_pp',n:'Deep Prestige',d:'Prestige Points ×1,2',asc:8,ref:6,ab:1,c:1e53,g:3,max:20,lv:{frost:1.2}},
- {id:'r_dust',n:'Dust Vein',d:'Rune Dust ×1,1',asc:8,ref:6,ab:1,c:3e52,g:2.4,max:20,lv:{dust:1.1}}
+ {id:'r_pp',n:'Deep Prestige',d:'Prestige Points ×1,2',asc:8,ref:6,ab:1,c:1e53,g:2.4,max:30,lv:{frost:1.2}},
+ {id:'r_dust',n:'Rich Vein',d:'Mining Credits und Rune Dust ×1,15',asc:8,ref:6,ab:1,c:1e54,g:1.9,max:30,lv:{credit:1.15,dust:1.15}}
 ];
 const WEATHER=[
  {id:'rain',n:'Stat Event',d:'Multiplier und Rebirth',m:{mult:3,rebirth:3},h:{mult:5,rebirth:5},u:()=>true},
@@ -297,7 +297,7 @@ const ASC=[
   neu:['Dungeon Rebirth','Relic Runes ab dem ersten Dungeon Rebirth','Zwei neue seltene Runen in jedem Pack','Der Dungeon läuft weiter, nichts wird zurückgesetzt']},
  {n:'Eternity',weich:true,rb:20,dao:20,runen:true,pp:1e135,boni:{},
   neu:['Neuer Wert: Eternity','Rune Fusion geht über Stufe 10 hinaus','Mine Reforge und Erzvarianten','Companions','Unique Runes','Dao Challenges','Nichts wird zurückgesetzt']},
- {n:'Confluence',weich:true,ewig:100,rb:40,ref:7,dao:23,pp:1e170,boni:{frost:3,luck:2,credit:3,dust:2},dg:{dmg:3,hp:3},x:{oc:1.25,anc:1.5,vari:1.5,hatch:1.25},
+ {n:'Confluence',weich:true,ewig:100,rb:40,ref:7,dao:23,pp:5e170,boni:{frost:3,luck:2,credit:3,dust:2},dg:{dmg:3,hp:3},x:{oc:1.25,anc:1.5,vari:1.5,hatch:1.25},
   neu:['Dritter Slot für Companions','Weiterer Slot für Unique Runes','Rune Overcap ×1,25','Ancient Drops, Erzvarianten ×1,5 und Hatching ×1,25','Nichts wird zurückgesetzt']}
 ];
 /* Ab dieser Ascension behält ein Ascension-Reset seltene Runen. Welche: POOLS[].halten oder h:true/false an der Rune */

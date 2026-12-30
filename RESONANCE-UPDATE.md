@@ -34,7 +34,7 @@ Balancing steht nur in den Tabellen `REF`, `VARI`, `GEO`, `UNI`, `DAOCH`, `EGG`,
 
 **Reinforcement** (Dungeon → Enchant): ab Ascension 8 und Dungeon Rebirth 25, für alle Enchantments, die auch einen Rebirth überstehen (Epic und höher). Fünf Stufen, fester Preis nur in Enchant Stones, kein Fehlschlag. Je Stufe wird das Enchantment um 2 bis 10 % stärker, seltene mehr (`RF.je`). Die Stufe hängt am Enchantment: Sie wandert beim Transfer, bei Auto Equip und ins Storage mit. Im Storage heißt der Schlüssel `typ:enchant` oder mit Stufe `typ:enchant:stufe`.
 
-**Rückkehr:** Ab Rebirth 21 überspringt man unter der eigenen Bestmarke mehr Stages je Sieg. Der Sprung wird kleiner, je näher die Bestmarke ist, und endet kurz davor. Bosse werden nie übersprungen. Übersprungene Stages zahlen wie bisher nur Coins.
+**Rückkehr:** Ab Rebirth 21 überspringt man unter der eigenen Bestmarke mehr Stages je Sieg. Der Sprung wird kleiner, je näher die Bestmarke ist, und ab 90 % gelten die normalen Regeln. Jeder übersprungene Gegner, auch ein Boss, muss im ersten Angriff fallen. Loot gibt es wie bisher für genau eine Stage, Kills, Eggs, Ancient-Versuche und Bestiary zählen übersprungene Stages nie. Für neue Rekorde bleibt es bei höchstens zehn Stages.
 
 **Rebirth 21 bis 41** gibt zusätzlich Scrap, Egg Drop Rate und an sechs Stellen einen Milestone. **Auto Rebirth** endet weiterhin bei 20. Ab Rebirth 25 kann man selbst eine höhere Grenze wählen, voreingestellt bleibt 20.
 
