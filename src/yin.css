@@ -242,3 +242,37 @@ body .ditem.anc[aria-pressed=true]{box-shadow:0 0 0 3px #fff}
 .logNav button[aria-pressed=true]{color:#f3e7ff;background:#493263;border-color:#c29bea}
 .logNav button:hover{border-color:#d5c6ff}
 @media(max-width:550px){.logNav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.logNav button{max-width:none}.logNav button:last-child:nth-child(odd){grid-column:1/-1}}
+#inhalt .dg>.reiter{display:flex;justify-content:center;flex-wrap:wrap;gap:.45rem;margin:0 auto .8rem}
+#inhalt .dg>.reiter button{min-width:0;padding:.48rem .85rem}
+#inhalt .bzonen{width:min(100%,24rem);margin-inline:auto}
+#inhalt .bzonen button{display:grid;place-items:center}
+#inhalt .inventarTruhen{margin-top:1rem;border-top:1px solid #494762;padding-top:.7rem}
+#inhalt .kompaktEnch{max-width:48rem;margin:auto}
+#inhalt .kompaktEnch .wahl{flex-wrap:wrap;justify-content:center}
+#inhalt .logNav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:49rem}
+#inhalt .logNav button{max-width:none;grid-column:auto}
+body:not(.showRanges) #inhalt .rangeOnly{display:none}
+#inhalt :is(.dgdetail,.ancient) .erzt{user-select:none;-webkit-touch-callout:none}
+@media(max-width:900px){
+ #inhalt .dg .dgnav{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #inhalt .dg .dgnav button{grid-column:auto}
+ #inhalt .dg>.reiter button{padding:.45rem;font-size:1rem;flex:1}
+}
+@media(max-width:550px){#inhalt .logNav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.gearPixel.forged{background:none;position:relative}
+.gearPixel.forged svg{width:100%;height:100%;display:block}
+#inhalt .logNav button{width:100%;padding-inline:.25rem}
+#inhalt .inventarTruhen .dgtruhen{display:grid;grid-template-columns:1fr;gap:.45rem}
+#inhalt .inventarTruhen .pane{display:grid;grid-template-columns:2.4rem minmax(0,1fr) auto;align-items:center;padding:.5rem;gap:.35rem}
+#inhalt .inventarTruhen .pane>.ic{grid-row:1;width:2.3rem;height:2.3rem}
+#inhalt .inventarTruhen .pane h3{margin:0;font-size:1.04rem}
+#inhalt .inventarTruhen .wahl{grid-column:1/-1;display:flex;flex-wrap:wrap;margin:0}
+#inhalt .inventarTruhen .wahl button{flex:1;min-width:0;padding:.4rem;font-size:1rem}
+#inhalt .inventarTruhen .truhenkopf{display:grid;gap:.45rem}
+#inhalt .inventarTruhen .truhenkopf small{display:none}
+#inhalt .inventarTruhen .truhenkopf .wahl:has([data-a=dgAuf]) small{display:block}
+#inhalt .inventarTruhen .dgtruhen .pane>b{font-size:1.15rem}
+@media(max-width:900px){#inhalt .dggear .dgdetail{grid-row:2}}
+.paperHero .gearPixel.forged{position:absolute}
+#inhalt .logNav button{min-height:2.55rem;height:2.65rem;line-height:1.05;padding:.2rem;font-size:1.05rem}
+#inhalt .logNav{margin-bottom:.55rem;padding-bottom:.55rem}

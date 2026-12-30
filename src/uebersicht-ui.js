@@ -44,7 +44,7 @@ const UEBERACT={
 const zUnb='<i class="muted">nicht erfasst</i>';
 function vZeiten(seite="zeit"){const z=s.zeit,alt=z.ab>0,akt=Math.max(0,s.t-z.ab-z.off),g=s.dg,li=a=>`<dl class="fliste zeiten">${a.map(([n,v])=>`<div><dt>${n}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
  if(seite==="rolls")return vRolls(li);
- if(seite==="anc")return vAncZahlen(li);
+ if(seite==="anc")return vAncZahlen(li)+`<section class="pane"><dl class="fliste">${dgZeile('Chance je Loot-Roll','1 / '+kurz(1/ANC.chance))}${dgZeile('Loot-Rolls je Sieg',kommaZ(ancVersuche(s)))}${dgZeile('Slots',ANC.slots.map(([n,p])=>`${n}: ${prozent(p)}`).join(' · '))}</dl></section>`;
  const asc=[];for(let i=1;i<=s.asc;i++)asc.push([`Ascension ${i}`,z.asc[i]?dur(z.asc[i]):zUnb]);
  return`<div class="lateCols"><section class="pane"><h3>${sym('uhr','mini')}Spielzeit</h3>${li([['Gesamt',dur(s.t)],['Aktiv',dur(akt)],['Offline',dur(z.off)],...alt?[['Davor, ohne Aufteilung',dur(z.ab)]]:[]])}</section>
  ${U.asc(s)?`<section class="pane"><h3>${sym('krone','mini')}Ascension</h3>${li([['Aktuell',dur(s.ascT)],...asc])}</section>`:''}
