@@ -185,7 +185,11 @@ const darfWeg=(s,it)=>!it.lock&&!(s.dg.ea.an&&s.dg.ea.id===it.id)&&!dgTraegt(s,i
 const behaeltE=it=>(it.e||0)>ENCH_WEG;
 /* Beide Seiten voll ausgebaut; ein übertragbares Enchantment des Getragenen zieht im Vergleich mit um */
 let nuM={};
-function nuetzlich(s,it){const g=s.dg,voll=x=>({...x,u:iMax(x)}),e={},da=dgHat(s,g.eq[DTYP[it.t].slot]);if(da&&da.t===it.t&&behaeltE(da))it={...it,e:Math.max(it.e||0,da.e)};if(da&&schwaecher(voll(it),voll(da)))return false;for(const k in g.eq){const x=dgHat(s,g.eq[k]);if(x)e[k]=voll(x);}const w=dgW(s);if(nuM.w!==w||nuM.st!==g.stufe||nuM.eq!==g.eq)nuM={w,st:g.stufe,eq:g.eq,v:aeWert(s,e,'bal')};const n=mitItem(s,e,voll(it));if(aeWert(s,n,'bal')>nuM.v+1e-9)return true;
+function nuetzlich(s,it){const g=s.dg,voll=x=>({...x,u:iMax(x)}),sl=DTYP[it.t].slot,w=dgW(s);
+ // Getragenes auf vollem Level bleibt gleich, bis sich Werte, Stage oder Ausrüstung ändern
+ if(nuM.w!==w||nuM.st!==g.stufe||nuM.eq!==g.eq){const e={};for(const k in g.eq){const x=dgHat(s,g.eq[k]);if(x)e[k]=voll(x);}nuM={w,st:g.stufe,eq:g.eq,e,v:null};}
+ const e=nuM.e,da=e[sl],x=voll(it);if(da&&da.t===it.t&&behaeltE(da))x.e=Math.max(it.e||0,da.e);if(da&&schwaecher(x,da))return false;
+ if(nuM.v===null)nuM.v=aeWert(s,e,'bal');const n=mitItem(s,e,x);if(aeWert(s,n,'bal')>nuM.v+1e-9)return true;
  // Einhänder oder Schild gegen einen Zweihänder zählen nur als Paar. Fehlt die andere Hälfte noch, wird eine gleich gute angenommen.
  if(!(it.t==='sw1'||it.t==='schild')||e.haupt?.t!=='sw2')return false;const t=it.t==='sw1'?'schild':'sw1',l=[...g.inv,...g.anc].filter(x=>x.t===t);
  if(!l.length)l.push({...it,t,s:DTYP[t].fest.map(k=>[k,iQual(it)])});return l.some(x=>aeWert(s,mitItem(s,n,voll(x)),'bal')>nuM.v+1e-9);}
