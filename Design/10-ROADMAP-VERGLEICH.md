@@ -103,10 +103,10 @@ Die Zeitleiste C ist absichtlich vorsichtig: Milestones, Rune Memory und Reforge
 | # | Auftrag | Inhalt | Aufwand | Warum hier |
 |---|---|---|---|---|
 | 1 | **Klarheit** | Überlauf in `btnGain`, Q1, Q2, Q3, S8, Condense-Vorschau (Q4, R14), Reset-Karte (Q16), Fährte (D4) | klein bis mittel | behebt vier der sieben Befunde, keine Gefahr fürs Balancing außer Condense |
-| 2 | **Eternity und Tree** | H1 mit H2 und Q6, H4, Spätzweig P1, Auto Arena (D3, Q5) | mittel | gibt jeder Stunde nach A8 ein Ziel |
+| 2 | **Eternity und Tree** | H1 mit H2 und Q6, H4, Spätzweig P1, Rune Memory R1, Strömung Y3, Auto Arena (D3, Q5) | mittel | gibt jeder Stunde nach A8 ein Ziel |
 | 3 | **Reforge 1 bis 5** | M1, M2, M4, M3, M11, M18, Rebirth 20 | groß | größte Lücke, eigenes Update |
 | 4 | **Große Zahlen** | Plan aus [11](11-TECHNISCHE-GRENZEN.md) | mittel | Voraussetzung für alles danach |
-| 5 | **Ascension 9** | Confluence, Reforge 6 bis 10, neue Runen, R1, R2, Y1, Y3, P4, P5 | groß | |
+| 5 | **Ascension 9** | Confluence, Reforge 6 bis 10, neue Runen, R2, Y1, P4, P5 | groß | |
 | 6 | **Ascension 10** | Zenith, Siegel, P6, U1 | mittel | |
 
 Nach jedem Auftrag mindestens 20 Läufe je Spielweise ab Ascension 7, mit und ohne Condense.

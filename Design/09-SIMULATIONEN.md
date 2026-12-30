@@ -122,7 +122,7 @@ Fertige Bereiche: Prestige Tree, Mine Upgrades, Dust Upgrades, Hauptrunen, Relic
 | Prestige Points ×7,5 (Brust) | 40, 31, 22 | 31 | +0 |
 | Mining Credits ×7,5 (Schild) | 40, 31, 22 | 31 | +0 |
 
-**Reihenfolge zum Verzaubern ab Ascension 8: Amulett, dann Ring und Stiefel, dann Helm, dann der Rest.** Das Amulett hebt die Yin- und Yang-Produktion. Dadurch füllt sich der Harmony River schneller, und dessen Becken heben Rune Luck, Speed, Bulk und Singularity. Der Fluss ist also in den ersten Stunden der verdeckte Engpass von Eternity. Sobald alle 14 Becken voll sind, verliert das Amulett diese Wirkung. Speed und Bulk wirken gleich, weil nur ihr Produkt zählt. PP, Credits und Mining Damage bewegen Eternity gar nicht. Vor Ascension 8, solange der Dungeon bremst, zählt Dungeon Damage auf Waffe und Rüstung (Einschätzung, nicht einzeln gemessen).
+**Reihenfolge zum Verzaubern ab Ascension 8: Amulett, dann Ring und Stiefel, dann Helm, dann der Rest.** Das Amulett hebt die Yin- und Yang-Produktion. Die naheliegende Erklärung: Der Harmony River füllt sich schneller, und dessen Becken heben Rune Luck, Speed, Bulk und Singularity. Damit wäre der Fluss in den ersten Stunden der verdeckte Engpass von Eternity. Die Wirkung ist gemessen, die Ursache abgeleitet. Sobald alle 14 Becken voll sind, verliert das Amulett diese Wirkung. Speed und Bulk wirken gleich, weil nur ihr Produkt zählt. PP, Credits und Mining Damage bewegen Eternity gar nicht. Vor Ascension 8, solange der Dungeon bremst, zählt Dungeon Damage auf Waffe und Rüstung (Einschätzung, nicht einzeln gemessen).
 
 ## Condense: der größte Hebel (S, zwölf Läufe)
 

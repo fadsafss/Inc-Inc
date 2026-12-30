@@ -15,8 +15,8 @@ JavaScript-Zahlen enden bei 1,8e308. Das Spiel deckelt mit `ZMAX` bei 1e300 (`sr
 | Wert | bei Ascension 8 | Eternity 50 | Eternity 150 | Grenze | Zeitpunkt |
 |---|---|---|---|---|---|
 | **Cash** | 1e262 | 1e300 | 1e300 | 1e300 | zwischen Eternity 10 und 25 |
-| **Multiplier** | 1e146 | 1e189 | 1e300 (richtig wären rund 1e220) | 1e300 | Sprung zwischen 125 und 150, Rechenfehler |
-| **Rebirth** | 1e97 | 1e135 | 1e204 | 1e300 | bei 12 von 24 Läufen am Ende, vermutlich derselbe Fehler |
+| **Multiplier** | 1e146 | 1e189 | 1e300 (richtig: 1e222) | 1e300 | Sprung zwischen 125 und 150, Rechenfehler |
+| **Rebirth** | 1e97 | 1e135 | 1e204 | 1e300 | bei 12 von 24 Läufen am Ende, derselbe Rechenfehler |
 | Super Rebirth | 1e88 | 1e128 | 1e183 | 1e300 | Eternity ~330 |
 | Evolution | 1e79 | 1e119 | 1e175 | 1e300 | Eternity ~330 |
 | **Prestige Points** | 1e137 | 1e158 | 1e160 | **~1e160**, durch Cash | ab Eternity ~50 |
@@ -36,7 +36,17 @@ Höchstwerte der Buttons als Median über 24 Läufe, der Rest aus einem aktiven 
 | Eternity 100 | 1e180 | 1e291 | 1e-87 | 1e205 | 1e205 |
 | **Eternity 150** | 1e180 | **1e315** | 1e-87 | **1e228** | **1e300** |
 
-Folge: Der Multiplier ist ab da als Eternity-Preis bedeutungslos. Eternity selbst wird kaum schneller, weil Singularity der Engpass ist. Kleine Lösung ohne Umbau: zuerst `statMul * softMul` rechnen, dann mit `ertrag^k` malnehmen. Das hilft bis ungefähr Eternity 200, die eigentliche Lösung ist der Logarithmus. **Nicht behoben**, dieser Auftrag erlaubt keine Spieländerung. Nach der Korrektur den Verlauf ab Eternity 125 neu messen.
+**Gegenprobe** (Spielsimulation mit Condense, zwei Läufe, gleiche Seeds, nur diese eine Formel in einer Kopie außerhalb des Repos korrigiert):
+
+| bei Eternity 175 | heute | korrigiert | Preis der Einheit 175 |
+|---|---|---|---|
+| Multiplier, Höchstwert | 1e300 | 1e229 | 1e222 |
+| Rebirth, Höchstwert | 1e300 | 1e201 | 1e198 |
+| Zeit seit Ascension 8 | 5,40 und 5,72 h | 5,40 und 5,72 h | – |
+
+**Folge:** Bis Einheit 175 ändert die Korrektur am Tempo nichts, weil Singularity der Engpass ist. Der Abstand zum Preis ist aber klein. Danach würden Rebirth und Multiplier wieder echte Hürden, heute sind sie dort wirkungslos. Für Ascension 10 bei Eternity 200 ist das entscheidend.
+
+**Kleine Lösung:** `ertrag^k * (statMul * softMul)` statt der heutigen Reihenfolge. Die eigentliche Lösung ist der Logarithmus. **Nicht behoben**, dieser Auftrag erlaubt keine Spieländerung.
 
 **Zwischenergebnisse sind schon jetzt unendlich.** Bei Eternity 150 ergibt `statMul` für Cash `Infinity`. `Math.min(ZMAX, …)` fängt das ab. Gefährlich wird es dort, wo Unendlich durch Unendlich geteilt oder mit 0 multipliziert wird, dann entsteht `NaN`. Neue Formeln mit Verhältnissen von Button-Werten sind deshalb heikel.
 
