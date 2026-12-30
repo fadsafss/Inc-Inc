@@ -96,7 +96,9 @@ const beckenZahle=(s,i,teil)=>beckenEin(s,i,s.yy.geld.map(v=>v*teil));
 function flussTick(s,dt){const y=s.yy,f=y.fluss;if(!f.auto||y.rang<HARMONY.ab)return;
  if(beckenVoll(y,f.wahl)||!beckenOffen(y,f.wahl)){const i=HARMONY.becken.findIndex((_,i)=>beckenOffen(y,i)&&!beckenVoll(y,i));if(i<0)return;f.wahl=i;}
  beckenEin(s,f.wahl,[0,1].map(j=>dt*flussRate(y,j)));}
-function flussRate(y,j){const d=yyDaten(y);return y.fluss.auto*Math.max(0,yyRate(y,j)*yyAnteil(y,j)-(y.roll===j?d.preis*d.speed*d.bulk:0));}
+/* Was Auto Fill je Sekunde nimmt. Die Rollkosten bleiben übrig, mindestens aber ein Milliardstel der Produktion: Bei 1e35 je Sekunde gehen 1e17 Kosten sonst
+   in der Rundung unter, das Guthaben bleibt auf 0 und die Runen rollen bei 100 % Auto Fill nie. */
+function flussRate(y,j){const d=yyDaten(y),v=yyRate(y,j)*yyAnteil(y,j);return y.fluss.auto*Math.max(0,v-(y.roll===j?Math.max(d.preis*d.speed*d.bulk,v*1e-9):0));}
 function spaetLesen(y,o){
  y.tree={};if(y.rang>=DAO_TREE_AB&&o.tree&&typeof o.tree==='object')for(let mehr=true;mehr;){mehr=false;for(const n of DAO_TREE)if(o.tree[n.id]&&!y.tree[n.id]&&dtOffen(y,n)){y.tree[n.id]=1;mehr=true;}}
  y.fluss=flussNeu();const f=o.fluss;if(y.rang>=HARMONY.ab&&f&&typeof f==='object'){

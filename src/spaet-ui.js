@@ -33,6 +33,10 @@ function spaetArt(art,{path,pen,oval,pos,spin,grad,ink,gold,teal,violet,star,shi
  });
  const perle=grad('perle','ffffff fff4cf f0c987 9b7bb8');
  const loop='M24 24C10 1 -3 35 13 34C22 34 26 14 35 14C51 13 40 47 24 24';
+ /* Goldenes Kennzeichen: nur durch bezahlte Rolls erhältlich */
+ art.bezahlt=path('M24 2L40 9 46 25 38 40 24 46 10 40 2 25 8 9Z',gold,ink,2)+path('M8 9L24 2 40 9 30 14H18Z','#fff6c4b0')+path('M10 40L18 34H30L38 40 24 46Z','#8d3a1088')+path('M24 11L34 24 24 37 14 24Z',gold,ink,2)+path('M24 11V37L14 24Z','#fff3b0a6')+shine(35,11,5);
+ /* Eternal Flow: Strömung in zwei Farben */
+ art.flow=path('M24 2L41 9 47 26 36 43 24 47 10 42 2 25 8 9Z','#1d2340',violet,2)+pen('M8 20Q16 10 24 18T41 17',ink,8)+pen('M8 20Q16 10 24 18T41 17',violet,5)+pen('M8 32Q16 22 24 30T41 29',ink,8)+pen('M8 32Q16 22 24 30T41 29',gold,5)+path('M34 10L44 16 35 23Z',violet,ink)+path('M34 22L44 28 35 35Z',gold,ink)+shine(13,13,4);
  art.ewig=path('M24 1L34 12 45 24 34 36 24 47 14 36 3 24 14 12Z','#322546',perle,2)+pen(loop,ink,9)+pen(loop,perle,5.8)+pen('M15 33C23 29 25 16 33 15','#fffceb',2)+shine(24,7,5)+shine(24,40,4);
  art.dao=path('M9 43L20 32 19 24 6 16 19 19 24 5 29 19 42 16 29 26 28 32 39 43 25 38 24 46 21 38Z',perle,ink)+[0,1,2].map(i=>pos(path('M24 8Q5 23 24 36Q43 23 24 8Z',[teal,violet,gold][i],ink,2),[10,24,38][i],[20,12,20][i],.73)).join('')+shine(24,24,5);
  art.yin=oval(24,24,20,20,violet,ink,2)+path('M29 9A16 16 0 1 0 39 29A13 13 0 0 1 29 9Z','#efe4ff',ink,1.4);

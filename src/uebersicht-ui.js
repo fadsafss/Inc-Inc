@@ -40,7 +40,7 @@ function vZeiten(){const z=s.zeit,alt=z.ab>0,akt=Math.max(0,s.t-z.ab-z.off),g=s.
  const asc=[];for(let i=1;i<=s.asc;i++)asc.push([`Ascension ${i}`,z.asc[i]?dur(z.asc[i]):zUnb]);
  return`<div class="lateCols"><section class="pane"><h3>${sym('uhr','mini')}Spielzeit</h3>${li([['Gesamt',dur(s.t)],['Aktiv',dur(akt)],['Offline',dur(z.off)],...alt?[['Davor, ohne Aufteilung',dur(z.ab)]]:[]])}</section>
  ${U.asc(s)?`<section class="pane"><h3>${sym('krone','mini')}Ascension</h3>${li([['Aktuell',dur(s.ascT)],...asc])}</section>`:''}
- ${g.rb||z.rbN?`<section class="pane"><h3>${sym('rebirth','mini')}Dungeon Rebirth</h3>${li([['Aktuell',z.rbAb===null?zUnb:dur(s.t-z.rbAb)],['Letzter',z.rbN?dur(z.rbLetzt):zUnb],['Schnellster',z.rbN?dur(z.rbMin):zUnb],['Durchschnitt',z.rbN?dur(z.rbSum/z.rbN):zUnb],['Erfasst',`${z.rbN} von ${Math.max(g.rb,z.rbN)}`]])}</section>`:''}</div>`;}
+ ${g.rb||z.rbN?`<section class="pane"><h3>${sym('rebirth','mini')}Dungeon Rebirth</h3>${li([['Aktuell',z.rbAb===null?zUnb:dur(s.t-z.rbAb)],['Letzter',z.rbN?dur(z.rbLetzt):zUnb],['Schnellster',z.rbN?dur(z.rbMin):zUnb],['Durchschnitt',z.rbN?dur(z.rbSum/z.rbN):zUnb],['Erfasst',`${z.rbN} von ${Math.max(g.rb,z.rbN)}`]])}</section>`:''}${vRolls(li)}</div>`;}
 
 /* ---- Bericht nach einer Abwesenheit ----
    ABW: [Name, sichtbar, Bestand, insgesamt verdient]. Verdient zählt das Spiel selbst mit, ausgegeben ist die Differenz zum Bestand.

@@ -270,7 +270,7 @@ const TIPP={
  sing:()=>liste('Singularity',quellen(s,'sing')),
  tree:id=>{const n=TREE.find(n=>n.id===id),l=s.tree[id]||0,lv=n.lv&&l?Object.values(n.lv)[0]:0;
   return[n.d,lv?`<span>Aktuell<i>${faktor(Math.pow(lv,l))}</i></span>`:'',tippAn&&tippAn.touch&&treeKaufbar(n)?'<span>Nochmal tippen zum Kaufen</span>':''].filter(Boolean).join('');},
- dao:tippDao,ewig:()=>`<b>${ETERNITY.n}</b><span>Alle Werte davor<i>×${mal(ewFaktor(s.ewig))}</i></span>`,
+ eta:()=>ETAHIN,dao19:()=>'Bei deiner Produktion jetzt, ohne weitere Käufe.',dao:tippDao,ewig:()=>`<b>${ETERNITY.n}</b><span>Alle Werte davor<i>×${mal(ewFaktor(s.ewig))}</i></span>`,
  zu:id=>'Braucht '+TREE.find(n=>n.id===TREE.find(n=>n.id===id).r).n
 };
 function tippWeg(){tippAn=null;$('#tipp').hidden=true;}
@@ -325,7 +325,7 @@ function yyRow(typ,j,i){
  const y=s.yy,q=yyAngebot(y,typ,j,i);
  if(q.ab>y.rang||OPT.yyHide&&q.l>=q.cap)return '';
  let title,info,icon;
- if(typ==='up'){const u=YIN.lokal[i];title=u[0];info=i<6?'×'+yyNum(u[5]):u[5];icon=yyStone(j,i);}
+ if(typ==='up'){const u=YIN.lokal[i];title=u[0];info=yyMalUp(i)?'×'+yyNum(u[5]):u[5];icon=i===9?sym('flow'):yyStone(j,i);}
  if(typ==='emp'){const [k,v]=YIN.emp[j][i];title=yyLabel(k);info='×'+yyNum(v);icon=yyIcon(k);}
  if(typ==='skill'){const a=YIN.skills[i];title=a[0];info=a[3];icon=yyIcon(['luck','speed','bulk','menu-Settings'][i]);}
  return `<div class="yyrow">${icon}<div>${title}<small>Lv. ${q.l} / ${q.cap} · ${info}</small></div>${yyBtn('buy:'+typ+':'+j+':'+i,q.l===q.cap?'MAX':(typ==='skill'?'je ':'')+kurz(q.preis),false,!q.kann,'yybuy')}</div>`;
@@ -342,13 +342,13 @@ function yySide(j,emp){
  const y=s.yy,typ=emp?'emp':'up',ls=emp?YIN.emp[j]:YIN.lokal;
  return `<section class="yycard side${j}"><h2>${yyNames[j]} <span>${kurz(y.geld[j])}</span></h2>
  ${emp?'':`<div>+${kurz(yyRate(y,j)*yyAnteil(y,j))}/s</div>${y.rang<20?yyBar(j,y.rang):''}`}
- <div class="yyrows">${ls.map((_,i)=>yyRow(typ,j,i)).join('')||'<small>Alle verfügbaren Upgrades maximiert</small>'}</div>
+ <div class="yyrows">${ls.map((_,i)=>emp?i:(i+9)%10).map(i=>yyRow(typ,j,i)).join('')||'<small>Alle verfügbaren Upgrades maximiert</small>'}</div>
  ${emp?'':yyBtn('all:'+j,'Alle kaufen',false,!ls.some((_,i)=>yyAngebot(y,typ,j,i).kann))}</section>`;
 }
 function yyBalance(){
  const y=s.yy;
  return `<div class="yygrid yybal">${yySide(0,false)}<section class="yycard yycenter">
- <h2>Dao ${y.rang}</h2><div class="yycircle">${yyDisc()}
+ <h2>Dao ${y.rang}</h2>${daoZeile(false)}<div class="yycircle">${yyDisc()}
  ${y.rang<YIN.voll?'<button aria-label="Yin produzieren" data-a="yy" data-v="mode:0"></button><button aria-label="Yang produzieren" data-a="yy" data-v="mode:1"></button>':''}</div>
  ${y.rang<YIN.voll?`<div class="yyselect">${yyBtn('mode:0','Yin',y.seite===0)}${yyBtn('mode:2','50 / 50',y.seite===2,y.rang<YIN.balance)}${yyBtn('mode:1','Yang',y.seite===1)}</div>
  <small>${y.rang<YIN.balance?'50 / 50 ab Dao 5':'Ab Dao 10 je 100 % und Auto Buy'}</small>`:
@@ -368,25 +368,25 @@ function yyRanks(){
  <div class="yygrid"><section class="yycard yycenter"><h2>${next?'Dao '+y.rang+' → ':''}Dao ${r}</h2>
  <div class="yybadge">${'X'.repeat(Math.floor(r/10))+roman[r%10]}<div>${yyStone(1,Math.floor((r-1)/3))}</div></div>
  ${r<=y.rang?'<b>Bereits erreicht</b>':[0,1].map(j=>`<div class="side${j} yyrankbar">${yyNames[j]}${yyBar(j,r-1)}</div>`).join('')}
- ${next?yyRise():yyBtn('rank:0','Zum aktuellen Rang')}</section>
+ ${next?daoZeile(true)+yyRise():yyBtn('rank:0','Zum aktuellen Rang')}</section>
  <section class="yycard"><h2>Permanente Boni</h2>
  ${Object.entries({beide:f,...b}).map(([k,v])=>`<div class="yyrow">${k==='beide'?yyDisc():yyIcon(k)}${yyLabel(k)}<strong>×${yyNum(v)}</strong></div>`).join('')}
  ${extra?'<strong>'+extra+'</strong>':''}
  <hr><b>Beim Aufstieg</b><small>Yin, Yang und alle lokalen Upgrades werden zurückgesetzt.</small><strong>Runen-Kopien bleiben erhalten.</strong></section></div>`;
 }
 function yyRunes(){
- const y=s.yy,d=yyDaten(y),j=yyPack,id=yyPick,rr=YIN.runen[j],on=y.roll===j,n=y.kopien[j][id]||0;
+ const y=s.yy,d=yyDaten(y),j=yyPack,id=yyPick,eq=etaYin(s,j,id),e=eta(eq),rr=YIN.runen[j],on=y.roll===j,n=y.kopien[j][id]||0;
  return `<div class="yygrid yyroll"><section class="yycard">
  <div class="yypacks">${yyNames.map((name,i)=>yyBtn('pack:'+i,yyStone(i,0)+'<div>'+name+' Rune</div><small>'+kurz(d.preis)+' '+name+(y.roll===i?y.geld[i]<d.preis?' · wartet':' · aktiv':'')+'</small>',i===j)).join('')}</div>
  <div class="yystats">Luck ×${yyNum(d.luck)} · Speed ${yyNum(d.speed)}/s · Bulk ×${yyNum(d.bulk)}</div>
  ${yyBtn('roll',on?'Rollen stoppen':y.roll>=0?'Zu '+yyNames[j]+' wechseln':'Rollen starten',on)}
- ${kostenZeile(d.preis,d.bulk,d.speed*d.bulk,y.geld[j],yyNames[j],on&&y.geld[j]<d.preis)}
+ ${kostenZeile(d.preis,d.bulk,d.speed*d.bulk,y.geld[j],yyNames[j],on&&y.geld[j]<d.preis)}${reichText(eq)}
  <div class="yyskills">${YIN.skills.map((_,i)=>yyRow('skill',0,i)).join('')}</div>
  <small>Upgrade-Preis jeweils in Yin und Yang</small>${dtBoni(y).auto.pack?yyBtn('wechsel','Pack wechseln alle 5 min · '+(y.wechsel?'An':'Aus'),!!y.wechsel):''}</section>
  <section class="yycard side${j}"><h2>${yyNames[j]} Rune <span>${kurz(y.geld[j])} ${yyNames[j]}</span></h2>
  <div class="yyrunen"><div class="yycollection">${rr.map(([name],i)=>i>=YIN.neu&&s.asc<NEUAB?'':yyBtn('pick:'+i,yyStone(j,i,!y.kopien[j][i])+'<div>'+name+'</div><small>×'+kurz(y.kopien[j][i]||0)+'</small>',id===i)).join('')}</div>
  <div class="yydetail">${yyStone(j,id,!n)}<h3>${n?rr[id][0]:'Unentdeckt'}</h3>
- <dl>${[['Basis-Chance','1 / '+yyNum(YIN.odds[id])],['Aktuelle Chance','1 / '+yyNum(1/yyChance(id,d.luck))],['Kopien gesamt',kurz(n)],['Aktiv',kurz(Math.min(n,YIN.cap[id]))+' / '+kurz(YIN.cap[id])+(n>=YIN.cap[id]?' ✓':'')]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>
+ <dl>${[['Basis-Chance','1 / '+yyNum(YIN.odds[id])],['Aktuelle Chance','1 / '+yyNum(1/yyChance(id,d.luck))],['Kopien gesamt',kurz(n)],['Aktiv',kurz(Math.min(n,YIN.cap[id]))+' / '+kurz(YIN.cap[id])+(n>=YIN.cap[id]?' ✓':'')]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}${etaZeilen(eq,e)}</dl>${etaMehr(eq,e)}
  ${n?boniListe(rr[id][1].map(([k,,c],b)=>({k,t:'×'+yyNum(yyFaktor(y,j,id,b)),cap:c,voll:n>=c})),n,yyLabel):''}</div></div></section></div>`;
 }
 function yyView(){
@@ -463,12 +463,13 @@ function vDustUps(){
 const BONUSFARBE={cash:0,mult:1,rebirth:2,super:3,evo:4,luck:0,bulk:0,speed:1,dmg:2,cd:2,hp:0,def:1,as:4,cc:5,coin:5,credit:5,gem:1,yang:5,yin:6};
 const boniListe=(l,n,name)=>`<ul class="rboni">${l.map(b=>`<li class="c${BONUSFARBE[b.k]??'f'}${b.voll?' voll':''}" style="--p:${Math.min(100,100*n/b.cap).toFixed(1)}%"><b>${name(b.k)}</b><span>${b.t}</span><small>${b.voll?'MAX':`${kurz(n)} / ${kurz(b.cap)}`}</small></li>`).join('')}</ul>`;
 /* Kosten eines Packs. preis je Roll, bulk: Rolls auf einmal, rate: Rolls je Sekunde */
+/* Beim Dungeon zahlt jeder Bulk einmal, deshalb kommt dort der Anteil je Roll an. */
 const kostenZeile=(preis,bulk,rate,geld,name,wartet)=>`<dl class="rkosten${wartet?' wartet':''}">${[['Je Roll',kurz(preis)],['Je Bulk',kurz(preis*bulk)],['Pro Sekunde',kurz(preis*rate)],['Guthaben',kurz(geld)]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}<div><dt>Währung</dt><dd>${name}${wartet?' fehlt':''}</dd></div></dl>`;
 /* Alle Angaben zu einer Rune. Chancen stehen immer da, Namen und Buffs erst nach der Entdeckung. */
-function runeDaten(id){const r=runeDef(id),kennt=!!s.disc[id],n=s.runes[id]||0,cap=runeCap(s,id),fest=id==='secret',weg=r.ex&&r.ex.weg,z=(a,b)=>`<div><dt>${a}</dt><dd>${b}</dd></div>`;
+function runeDaten(id){const q=etaHaupt(s,id),e=eta(q),r=runeDef(id),kennt=!!s.disc[id],n=s.runes[id]||0,cap=runeCap(s,id),fest=id==='secret',weg=r.ex&&r.ex.weg,z=(a,b)=>`<div><dt>${a}</dt><dd>${b}</dd></div>`;
  return'<dl>'+(weg?z('Fundort',weg):z('Basis-Chance',`1 / ${mal(r.x)}`)+z('Aktuelle Chance',`1 / ${mal(Math.max(1,fest?r.x:r.x/E.luck))}`)+z('Rune Luck',fest?'wirkt nicht':'wirkt'))
-  +z('Kopien gesamt',kurz(n))+z('Aktiv',`${kurz(Math.min(n,cap))} / ${kurz(cap)}${n>=cap?' ✓':''}`)+z('Dust je Extra','+'+mal(dustWert(id)))
-  +(s.asc>=RETENTION.ab?z('Nächste Ascension',runeSelten(id)?'bleibt erhalten':'wird zurückgesetzt'):'')+(r.ex?.asc?z('Fundort','Runes-Menü'):'')+'</dl>'
+  +z('Kopien gesamt',kurz(n))+z('Aktiv',`${kurz(Math.min(n,cap))} / ${kurz(cap)}${n>=cap?' ✓':''}`)+z('Dust je Extra','+'+mal(dustWert(id)))+etaZeilen(q,e)
+  +(s.asc>=RETENTION.ab?z('Nächste Ascension',runeSelten(id)?'bleibt erhalten':'wird zurückgesetzt'):'')+'</dl>'+(nurBezahlt(r)?bezahltInfo():'')+etaMehr(q,e,{gratis:!nurBezahlt(r)&&U.mine(s),parallel:s.pools.length>1&&id!=='secret'})
   +(kennt?boniListe(runeBoni(s,id).map((b,i)=>({k:b.k,t:'×'+mal(b.f),cap:capMal(s,r,r.b[i].cap),voll:b.voll})),n,k=>KEYTXT[k]):'<p class="rboni zu">???</p>')+(kennt&&s.asc>=FUSION.ab&&!r.all?vFusion(id):'');}
 function vFusion(id){const l=s.fusion[id]||0,voll=l>=fusMax(s);
  return`<div class="fusion"><button class="gross pp" data-a="fusion" data-v="${id}"${fusGeht(s,id)?'':' disabled'}>${sym('fuse','mini')}${voll?'Fusion MAX':`Fusion ${l+1}: +${mal(fusGewinn(s,id))} Singularity`}</button>${voll?'':`<p class="hin">${kurz(fusUeber(s,id))} / ${kurz(fusKosten(s,id))} Kopien über dem Cap. Buff danach +${Math.round(FUSION.per*(l+1)*100)} %</p>`}</div>`;}
@@ -476,8 +477,8 @@ function vRunen(){if(!s.pools.includes(sicht))sicht=s.pools[0];const p=POOLS[sic
  const ids=p.runes.filter(r=>!(r.ex.asc>s.asc)).map(r=>r.id);ids.push('secret');
  const da=ids.filter(id=>s.disc[id]);if(!ids.includes(gewaehlt[sicht]))gewaehlt[sicht]=da.filter(id=>id!=='secret').pop()||ids[0];
  if(rsicht==='up')return vDustUps();if(rsicht==='cond'&&s.asc>=COND.ab)return vCond();
- let h='<div class="rsicht"><div class="packs"><h3>Rune-Packs</h3>'+POOLS.map((q,i)=>U.pool(s,i)?`<button class="pack p${i}${sicht===i?' offen':''}" data-a="pool" data-v="${i}" aria-pressed="${s.pools.includes(i)}">${packBild(i)}<span>${q.name}</span><i>${kurz(q.preis[1])} ${packWaehrung(i)}</i>${s.pools.includes(i)?`<small${packWartet(s,i)?' class="wartet">Wartet':'>Aktiv'}</small>`:''}</button>`:'').join('')+`</div><div class="rrechts"><div class="werte"><span tabindex="0" ${tip('luck')}>Luck<b class="c0">×${mal(E.luck)}</b></span><span tabindex="0" ${tip('speed')}>Speed<b class="c1">${mal(E.speed)}/s</b></span><span tabindex="0" ${tip('bulk')}>Bulk<b class="c0">×${mal(E.bulk)}</b></span></div>${kostenZeile(p.preis[1],Math.max(1,E.bulk),E.rps,packGeld(s,sicht),packWaehrung(sicht),s.pools.includes(sicht)&&packWartet(s,sicht))}<div class="rgitter">`;
- for(const id of ids){const n=s.disc[id]||0;h+=`<button class="rune r${rar(id)}${n?'':' zu'}" data-a="rune" data-v="${id}" aria-pressed="${gewaehlt[sicht]===id}">${n?gem(id):sym('frage','gem')}<b>${n?runeDef(id).n.replace(/ Rune$/,''):'???'}</b></button>`;}
+ let h='<div class="rsicht"><div class="packs"><h3>Rune-Packs</h3>'+POOLS.map((q,i)=>U.pool(s,i)?`<button class="pack p${i}${sicht===i?' offen':''}" data-a="pool" data-v="${i}" aria-pressed="${s.pools.includes(i)}">${packBild(i)}<span>${q.name}</span><i>${kurz(q.preis[1])} ${packWaehrung(i)}</i>${s.pools.includes(i)?`<small${packWartet(s,i)?' class="wartet">Wartet':'>Aktiv'}</small>`:''}</button>`:'').join('')+`</div><div class="rrechts"><div class="werte"><span tabindex="0" ${tip('luck')}>Luck<b class="c0">×${mal(E.luck)}</b></span><span tabindex="0" ${tip('speed')}>Speed<b class="c1">${mal(E.speed)}/s</b></span><span tabindex="0" ${tip('bulk')}>Bulk<b class="c0">×${mal(E.bulk)}</b></span></div>${kostenZeile(p.preis[1],Math.max(1,E.bulk),E.rps,packGeld(s,sicht),packWaehrung(sicht),s.pools.includes(sicht)&&packWartet(s,sicht))}${reichText(etaHaupt(s,p.runes[0].id))}<div class="rgitter">`;
+ for(const id of ids){const n=s.disc[id]||0;h+=`<button class="rune r${rar(id)}${n?'':' zu'}" data-a="rune" data-v="${id}" aria-pressed="${gewaehlt[sicht]===id}">${n?gem(id):sym('frage','gem')}<b>${n?runeDef(id).n.replace(/ Rune$/,''):'???'}</b>${bezahltMarke(runeDef(id))}</button>`;}
 
  const id=gewaehlt[sicht],kennt=s.disc[id];
  return h+`</div></div><div class="rdetail r${rar(id)}${kennt?'':' zu'}">${kennt?gem(id):sym('frage','gem')}<h3>${kennt?runeDef(id).n:'???'}</h3>${runeDaten(id)}</div><button class="violett rstop" data-a="tab" data-v="x">Rollen stoppen</button></div>`;}
@@ -498,7 +499,7 @@ const fusBereit=()=>Object.keys(s.runes).some(id=>fusGeht(s,id));
 /* Rechter Teil der Fensterkopfzeile, je Menü */
 const KOPF={yin:yyHead,
  runen:()=>`<div class="reiter">${[['samm','Sammlung'],['up','Upgrades'],...(s.asc>=COND.ab?[['cond','Condense']]:[])].map(([v,n])=>`<button data-a="rsicht" data-v="${v}" aria-pressed="${rsicht===v}">${n}</button>`).join('')}</div>${s.asc>=FUSION.ab?`<button class="klein" data-a="fuseAll"${fusBereit()?'':' disabled'}>${sym('fuse','mini')}Fuse All</button>`:''}<span class="guthaben">${sym('dust')} ${fmt(s.dust,1)} Dust</span>`,
- opt:()=>`<div class="reiter">${[['allg','Allgemein'],['auto','Automation'],['boni','Stats'],['zeit','Zeiten']].map(([v,n])=>`<button data-a="osicht" data-v="${v}" aria-pressed="${osicht===v}">${n}</button>`).join('')}</div>`,
+ opt:()=>`<div class="reiter">${[['allg','Allgemein'],['auto','Automation'],['boni','Stats'],['zeit','Statistik']].map(([v,n])=>`<button data-a="osicht" data-v="${v}" aria-pressed="${osicht===v}">${n}</button>`).join('')}</div>`,
  winter(){const g=frostGain(s),need=CFG.winterAt*Math.pow((g+1)/E.frost,1/CFG.winterExp);return`${s.winters?`<button class="klein" data-a="alleTree"${canTree()?'':' disabled'}>Alle kaufen</button>`:'<p class="matt">Setzt deine Stats zurück.</p>'}<button class="gross pp" data-a="winter"${g<1?' disabled':''}>${g<1?`Prestige ab ${kurz(Math.max(CFG.winterAt,need))} Cash`:`Prestige +${kurz(g)} PP`}</button>`;},
  dungeon:kopfDungeon,
  grube:()=>`<div class="reiter">${[['mine','Mine'],['up','Upgrades'],['index','Ore Index']].map(([v,n])=>`<button data-a="msicht" data-v="${v}" aria-pressed="${msicht===v}">${n}</button>`).join('')}</div><span class="guthaben" tabindex="0" ${tip('credit')}>${sym('credit')}${fmt(s.credits,1)} MC</span>`,

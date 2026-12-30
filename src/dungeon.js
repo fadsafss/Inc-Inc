@@ -444,7 +444,7 @@ const tokWirklich=(s,i)=>tokSchnitt(i)*tokMal(s.dg);
 const drQuellen=(g,id,fn)=>{fn('Upgrades',Math.pow(DRUPI[id].f,g.rup[id]||0));fn('Global Rune '+id[0].toUpperCase()+id.slice(1),globalRunen()[id]);},drWert=(g,id)=>mal1(drQuellen,g,id),drSpeed=g=>DCFG.rollSpeed*drWert(g,'speed');
 /* Echte Chancen im gewählten Pack, Summe 1: die seltenste zuerst mit Luck, jede nimmt höchstens die Hälfte vom Rest, die erste bekommt, was übrig ist */
 function drChancen(g,L=drWert(g,'luck'),R=dgPack(g).runen){const p=[];let rest=1;for(let i=R.length-1;i>0;i--){p[i]=R[i].asc&&!neuDa?0:Math.min(rest/2,L/R[i].x);rest-=p[i];}p[0]=rest;return p;}
-function drRoll(s,n){const g=s.dg,R=dgPack(g).runen,b=n*drWert(g,'bulk');let k=Math.floor(b)+(Math.random()<b%1?1:0),rest=1;const p=drChancen(g),neu=[];g.life.rolls=plus(g.life.rolls,k);
+function drRoll(s,n){const g=s.dg,R=dgPack(g).runen,b=n*drWert(g,'bulk');let k=Math.floor(b)+(Math.random()<b%1?1:0),rest=1;const p=drChancen(g),neu=[];g.life.rolls=plus(g.life.rolls,k);zaehlRolls(s,ROLLPACKS-4+DPACK.indexOf(dgPack(g)),k);
  for(let i=R.length-1;i>=0&&k>0;i--){const c=i?sample(k,Math.min(1,p[i]/rest)):k;rest-=p[i];k-=c;if(!c)continue;const id=R[i].id,vor=g.runen[id]||0;g.runen[id]=plus(vor,c);drMerk(g,id,c);if(!vor){neu.push(id);if(R[i].asc)neuFund(s,'d:'+id);}if(vor<R[i].cap)dW=null;}
  return neu;}
 /* Letzte Drops, nur für die Anzeige und nicht im Spielstand */

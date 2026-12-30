@@ -360,13 +360,14 @@ const YIN={
  [3,{sing:2,trans:2,evo:5}],[4,{yb:2,luck:3,speed:2}],[3,{dmg:5,credit:5,resp:1.25}],
  [4,{cash:10,mult:5,rebirth:5,super:5}],[5,{cond:2,runeeff:1.2},'Erweiterte Upgrades'],
  [3,{yl:3,ys:2,dust:5}],[4,{frost:5,trans:3,sing:2}],[4,{bulk:3,luck:5,speed:3}],
- [5,{cond:2,dust:5,runeeff:1.25}],[10,{yl:5,yb:3,ys:3,frost:10,sing:5}]],
- // Name, Preis, Wachstum, Cap, Dao, Faktor
+ [5,{cond:2,dust:5,runeeff:1.25},'Eternal Flow'],[10,{yl:5,yb:3,ys:3,frost:10,sing:5}]],
+ // Name, Preis, Wachstum, Cap, ab Dao, Faktor, letzter Dao (ohne Angabe für immer)
  lokal:[
  ['Essence I',10,2.5,10,0,2],['Essence II',2765,1.65,15,2,1.5],
  ['Essence III',4.84e8,1.34,25,5,1.25],['Essence IV',4.61e12,1.19,40,8,1.15],
  ['Essence V',7.42e16,1.095,75,11,1.08],['Essence VI',5.72e21,1.048,125,15,1.04],
- ['Pure Essence',50,4,10,0,'+1 Basis'],['Resonance',1e6,2,20,3,'+5 % Gegenseite'],['Dao Affinity',1e11,1.8,25,6,'+2 % Produktion']],
+ ['Pure Essence',50,4,10,0,'+1 Basis'],['Resonance',1e6,2,20,3,'+5 % Gegenseite'],['Dao Affinity',1e11,1.8,25,6,'+2 % Produktion'],
+ ['Eternal Flow',1e35,1.5,10,19,1.25,19]], // hält Dao 19 in Bewegung. In Dao 20 würde es den Harmony River von rund 20 auf 2 h kürzen, siehe DAO19-UND-ETA.md
  emp:[
  [['frost',1.15,20],['dust',1.15,25],['luck',1.08,20],['trans',1.1,15],['sing',1.08,15],['cond',1.05,10]],
  [['cash',1.25,25],['mult',1.15,20],['rebirth',1.12,20],['super',1.1,15],['evo',1.1,15],['credit',1.2,20]]],
@@ -408,7 +409,7 @@ function yyLesen(o){
  y.auto=y.auto.map((_,i)=>o.auto?.[i]!==false);y.autoZeit=z(o.autoZeit,1);spaetLesen(y,o);
  for(const j of [0,1]){
   y.geld[j]=z(o.geld?.[j]);
-  y.up[j]=YIN.lokal.map((a,i)=>y.rang>=a[4]?Math.floor(z(o.up?.[j]?.[i],yyCap(y,i))):0);
+  y.up[j]=YIN.lokal.map((a,i)=>yyOffen(y,i)?Math.floor(z(o.up?.[j]?.[i],yyCap(y,i))):0);
   y.emp[j]=YIN.emp[j].map((a,i)=>y.rang>=YIN.empAb[i]?Math.floor(z(o.emp?.[j]?.[i],a[2])):0);
   y.kopien[j]=YIN.cap.map((_,i)=>y.rang>=YIN.packs?Math.floor(z(o.kopien?.[j]?.[i])):0);
  }
@@ -418,6 +419,7 @@ function yyLesen(o){
  }
  return y;
 }
+const yyOffen=(y,i)=>{const u=YIN.lokal[i];return y.rang>=u[4]&&!(y.rang>u[6]);};
 /* Level-Cap eines lokalen Upgrades. Essence I bis VI steigen durch den Dao Tree */
 const yyCap=(y,i)=>YIN.lokal[i][3]+(i<6?dtBoni(y).lv:0);
 /* yyFaktor: Bonus b der Rune i auf Seite j, 0 = Hauptbonus. yyProd: alle Runen zusammen auf die Produktion einer Seite */
@@ -454,10 +456,12 @@ function yySpezial(s,key){
  return key==='cond'?(yyPermanent[y.rang].cond||1)*YIN.emp[0][5][1]**(y.emp[0][5]||0):
  (yyPermanent[y.rang].runeeff||1)*yyFaktor(y,0,6);
 }
+/* Diese Upgrades multiplizieren die Produktion mit ihrem Faktor: Essence I bis VI und Eternal Flow */
+const yyMalUp=i=>i<6||i===9;
 /* Alle Quellen der Produktion einer Seite: fn(Herkunft, Faktor). yyRate() multipliziert sie, das Stat Breakdown zeigt sie. */
 function yyQuellen(y,j,fn){
  const a=y.up[j],t=dtBoni(y),h=flussBoni(y);let u=(1+(1+t.pure)*(a[6]||0))*(1+(.05+t.reso)*(y.up[1-j][7]||0))*(1+(.02+t.aff)*(a[8]||0));
- for(let i=0;i<6;i++)if(a[i])u*=YIN.lokal[i][5]**a[i];
+ for(let i=0;i<YIN.lokal.length;i++)if(a[i]&&yyMalUp(i))u*=YIN.lokal[i][5]**a[i];
  fn('Dao',yyPermanent[y.rang].beide);fn('Upgrades',u);fn('Yin- und Yang-Runen',yyProd(y,j));fn('Dao Tree',(1+t.rang*y.rang)*t.beide*(j?t.yang:t.yin));fn(HARMONY.name+'s',h.beide*(j?h.yang:h.yin));fn('Hauptspiel',E?E.dao:1);
 }
 const yyRate=(y,j)=>mal1(yyQuellen,y,j);
@@ -476,7 +480,7 @@ function yyAnteil(y,j){
 function yyAuto(y){
  const ziel=YIN.ziel[y.rang]||Infinity;
  const frei=j=>y.geld[j]<ziel*.95;
- const t=dtBoni(y).auto,geht=i=>YIN.lokal[i][4]<YIN.voll||i===4&&!!t.e5||i===5&&!!t.e6;
+ const t=dtBoni(y).auto,geht=i=>YIN.lokal[i][4]<YIN.voll||i===4&&!!t.e5||i===5&&!!t.e6||i===9;
  if(y.auto[0])for(let j=0;j<2;j++)if(frei(j))yyAlle(y,j,geht,!!t.klug);
  const budget=y.geld.map((v,j)=>frei(j)?v*.05:0);
  if(y.auto[1])for(let j=0;j<2;j++)for(let i=0;i<YIN.empAb.length;i++){
@@ -497,7 +501,7 @@ function yyTick(s,dt){
  if(y.wechsel&&dtBoni(y).auto.pack&&y.roll>=0&&(y.wZeit+=dt)>=300){y.wZeit=0;y.roll=1-y.roll;}
  const j=y.roll;if(j<0||y.rang<YIN.packs)return;
  const d=yyDaten(y),a=y.rest+dt*d.speed*d.bulk,n=Math.min(Math.floor(a),Math.floor(y.geld[j]/d.preis));
- y.rest=Math.min(1,a-n);if(n<1)return;
+ y.rest=Math.min(1,a-n);if(n<1)return;zaehlRolls(s,ROLLPACKS-2+j,n);
  y.geld[j]=Math.max(0,y.geld[j]-n*d.preis);
  for(let i=0;i<YIN.odds.length;i++){
   if(i>=YIN.neu&&s.asc<NEUAB)break;
@@ -517,7 +521,7 @@ function yyAngebot(y,typ,j,i){
  let cap,ab,preis;
  if(skill){cap=YIN.skills[i][2];ab=YIN.packs;preis=YIN.skills[i][1]*YIN.ziel[ab-1]*YIN.skillF**l;}
  else if(typ==='emp'){cap=YIN.emp[j][i][2];ab=YIN.empAb[i];preis=YIN.empPreis[i]*YIN.empF**l;}
- else{const u=YIN.lokal[i];cap=yyCap(y,i);ab=u[4];preis=Math.ceil(u[1]*u[2]**l);}
+ else{const u=YIN.lokal[i];cap=yyCap(y,i);ab=yyOffen(y,i)?u[4]:y.rang<u[4]?u[4]:99;preis=Math.ceil(u[1]*u[2]**l);}
  return {a,l,cap,ab,preis,kann:y.rang>=ab&&l<cap&&(skill?Math.min(...y.geld):y.geld[j])>=preis};
 }
 function yyKauf(y,typ,j,i){
@@ -525,7 +529,7 @@ function yyKauf(y,typ,j,i){
  y.geld[j]-=q.preis;if(typ==='skill')y.geld[1-j]-=q.preis;q.a[i]=q.l+1;return true;
 }
 /* geht(i): welche Upgrades. klug: statt des billigsten zuerst das mit dem meisten Produktionszuwachs je Preis */
-const yyZuwachs=(y,j,i,l)=>i<6?Math.log(YIN.lokal[i][5]):i===6?Math.log1p((1+dtBoni(y).pure)/(1+(1+dtBoni(y).pure)*l)):i===7?Math.log1p(.05/(1+.05*l)):Math.log1p(.02/(1+.02*l));
+const yyZuwachs=(y,j,i,l)=>yyMalUp(i)?Math.log(YIN.lokal[i][5]):i===6?Math.log1p((1+dtBoni(y).pure)/(1+(1+dtBoni(y).pure)*l)):i===7?Math.log1p(.05/(1+.05*l)):Math.log1p(.02/(1+.02*l));
 function yyAlle(y,j,geht=()=>true,klug=false){
  for(;;){
   let pick=-1,best=Infinity;
@@ -551,7 +555,7 @@ function newState(){return{yy:yyNeu(),v:FV,sv:SV,mode:'stats',t:0,last:Date.now(
  mine:{d:1,at:1,q:0,ores:ORES.map(()=>0),up:{},grid:[],geo:0,broken:0,tgt:null},credits:0,index:{},dg:dgNeuStand(),
  dust:0,dustUp:{},disc:{},ach:{},life:{copies:0,ores:0,geo:0,credits:0,dust:0,depth:0,maxed:0},
  ewig:0,neu:{},asc:0,ascFrei:0,zielV:ZIELV,zielAlt:0,ascPP:0,ascT:0,trans:0,transTot:0,transAn:0,sing:0,fusion:{},chal:null,chalDone:{},autoAus:{},mineAuto:{ziel:'',idx:0},cond:0,condDust:0,condN:0,
- wth:null,wNext:CFG.weatherFirst,wcaught:0,zeit:zeitNeu(0)};}
+ wth:null,wNext:CFG.weatherFirst,wcaught:0,zeit:zeitNeu(0),rz:rollsNeu(0)};}
 
 /* Sieht das nach einem Spielstand aus? (Import und Start) */
 const zuNeu=o=>!!o&&typeof o==='object'&&(o.v>FV||o.sv>SV);
@@ -613,7 +617,7 @@ function mergeState(o){
   let kopien=0;for(const k in n.runes)kopien+=n.runes[k];
   Object.assign(n.life,{copies:kopien,ores:m.broken,geo:m.geo,credits:n.credits,depth:n.tree.f6?m.d:0,maxed:cappedCount(n)});
  }
- n.zeit=zeitLesen(o.zeit,n.t);n.v=FV;n.sv=SV;{const a=o.mineAuto||{};n.mineAuto={ziel:a.ziel==='s'||/^\d+$/.test(a.ziel)&&ORES[a.ziel]?String(a.ziel):'',idx:a.idx?1:0};}sellNachtrag(n);const w=n.wth;n.wth=w&&WEATHER.some(x=>x.id===w.id)&&zahl(w.left)>0?{id:w.id,left:Math.min(w.left,CFG.weatherDur),hit:!!w.hit}:null;
+ n.zeit=zeitLesen(o.zeit,n.t);n.rz=rollsLesen(o.rz,n);n.v=FV;n.sv=SV;{const a=o.mineAuto||{};n.mineAuto={ziel:a.ziel==='s'||/^\d+$/.test(a.ziel)&&ORES[a.ziel]?String(a.ziel):'',idx:a.idx?1:0};}sellNachtrag(n);const w=n.wth;n.wth=w&&WEATHER.some(x=>x.id===w.id)&&zahl(w.left)>0?{id:w.id,left:Math.min(w.left,CFG.weatherDur),hit:!!w.hit}:null;
  return n;
 }
 /* Die Wand bleibt beim Laden stehen, sonst würfelt Neuladen sie neu. Ist etwas daran ungültig, wächst sie neu. */
@@ -754,7 +758,7 @@ const ASC_RESET=['st','runT','frost','tree','pools','acc','mine','credits','dust
 function ascReset(s){const n=newState(),runen={},fusion={};
  for(const id in s.runes)if(bleibt(s,id)){runen[id]=s.runes[id];if(s.fusion[id])fusion[id]=s.fusion[id];}
  for(const k of ASC_RESET)s[k]=n[k];s.runes=runen;s.fusion=fusion;E=compute(s);}
-function ascend(s){if(!ascBereit(s))return false;const a=ASC[s.asc];s.zeit.asc[s.asc+1]=s.ascT;if(a.weich){s.ascPP=0;s.ascT=0;}else ascReset(s);if(a.dgReset)dgAscReset(s);s.asc++;dgNeu();E=compute(s);return true;}
+function ascend(s){if(!ascBereit(s))return false;const a=ASC[s.asc];s.zeit.asc[s.asc+1]=s.ascT;if(a.weich){s.ascPP=0;s.ascT=0;}else ascReset(s);if(a.dgReset)dgAscReset(s);s.asc++;if(s.asc===NEUAB)s.rz.ab7=s.t;dgNeu();E=compute(s);return true;}
 /* Runen */
 /* Wie viele von n Würfen mit Chance p treffen? Kleine Fälle genau, seltene über Poisson, viele über die Normalverteilung. */
 function sample(n,p){
@@ -795,11 +799,20 @@ function fusAlle(s){const sing=s.sing,runen=[];
  return{runen,vor:sing,nach:s.sing};}
 const testDrops=(s,out)=>{while(TEST.drop.length)gibRune(s,TEST.drop.shift(),1,out);};
 /* gratis: Geoden und Erze. Nach Ascension 7 sind das tausendmal mehr Rolls als im Menü, die neuen seltenen Runen gibt es deshalb nur für bezahlte Rolls. */
-const rollPack=(s,p,n,luck,out,gratis)=>{for(const d of POOLS[p].runes)if(!d.ex.weg&&!(d.ex.asc&&(gratis||d.ex.asc>s.asc)))gibRune(s,d.id,sample(n,Math.min(1,luck/d.x)),out);};
-const rollGlitch=(s,n,out)=>gibRune(s,'secret',sample(n,1/GLITCH.x),out); // Luck hilft hier nicht
+/* Chance je Roll. Die Drops und die Anzeige der Dropzeit (eta.js) rechnen beide damit. Bei Glitched hilft Luck nicht. */
+const rollChance=(d,luck)=>d.id==='secret'?1/d.x:Math.min(1,luck/d.x);
+const rollPack=(s,p,n,luck,out,gratis)=>{for(const d of POOLS[p].runes)if(!d.ex.weg&&!(d.ex.asc&&(gratis||d.ex.asc>s.asc)))gibRune(s,d.id,sample(n,rollChance(d,luck)),out);};
+const rollGlitch=(s,n,out)=>gibRune(s,'secret',sample(n,rollChance(GLITCH)),out);
+/* ---- Zähler für Rolls ----
+   ab: Spielzeit, seit der gezählt wird (alte Stände wissen nichts von früher). paid, mine, geo: so gezählt wie s.rolls, also je Roll einmal, egal wie viele Packs offen sind.
+   p: ausgeführte Rolls je Pack: die Hauptpacks, danach Dungeon, Relic, Yin und Yang. p7: dasselbe seit Ascension 7, ab7: Beginn davon, null = noch nicht erreicht. */
+const ROLLPACKS=POOLS.length+4,rollsNeu=ab=>({ab,paid:0,mine:0,geo:0,p:Array(ROLLPACKS).fill(0),ab7:null,p7:Array(ROLLPACKS).fill(0)});
+function rollsLesen(o,n){const z=v=>typeof v==='number'&&v>=0?Math.min(v,ZMAX):0,r=rollsNeu(n.t);if(n.asc>=NEUAB)r.ab7=n.t;if(!o||typeof o!=='object'||!(o.ab>=0))return r;
+ r.ab=Math.min(z(o.ab),n.t);for(const k of['paid','mine','geo'])r[k]=z(o[k]);for(const k of['p','p7'])r[k]=r[k].map((_,i)=>z(o[k]?.[i]));if(n.asc<NEUAB)r.p7.fill(0);else if(typeof o.ab7==='number'&&o.ab7>=0)r.ab7=Math.min(o.ab7,n.t);return r;}
+function zaehlRolls(s,i,n){const r=s.rz;r.p[i]=plus(r.p[i],n);if(s.asc>=NEUAB)r.p7[i]=plus(r.p7[i],n);}
 /* Gratis aus Geoden und Erzen: rollt alle gewählten Packs */
-function rollRunes(s,n,luck,out){
- if(n<1)return;s.rolls=plus(s.rolls,n);testDrops(s,out);
+function rollRunes(s,n,luck,out,art='mine'){
+ if(n<1)return;s.rolls=plus(s.rolls,n);s.rz[art]=plus(s.rz[art],n);testDrops(s,out);
  for(const p of s.pools)if(U.pool(s,p))rollPack(s,p,n,luck,out,true);
  rollGlitch(s,n,out);
 }
@@ -814,8 +827,8 @@ function kaufRunen(s,n,luck,out){
  if(n<1)return;testDrops(s,out);let mx=0;
  for(const p of s.pools){if(!U.pool(s,p))continue;const k=Math.min(n,packKann(s,p));if(k<1)continue;
   const[w,c]=POOLS[p].preis,rest=Math.max(0,packGeld(s,p)-k*c);if(w==='trans')s.trans=rest;else s.st[w]=rest;
-  rollPack(s,p,k,luck,out);mx=Math.max(mx,k);}
- if(mx){s.rolls=plus(s.rolls,mx);rollGlitch(s,mx,out);} // Glitched kostet nichts extra und zählt je Roll einmal, egal wie viele Packs offen sind
+  zaehlRolls(s,p,k);rollPack(s,p,k,luck,out);mx=Math.max(mx,k);}
+ if(mx){s.rolls=plus(s.rolls,mx);s.rz.paid=plus(s.rz.paid,mx);rollGlitch(s,mx,out);} // Glitched kostet nichts extra und zählt je Roll einmal, egal wie viele Packs offen sind
 }
 /* Meldet Neues, noch nicht volle und seltene Runen. Der Deckel hält lange Offline-Zeiten klein. */
 const HEISS=150;
@@ -861,7 +874,7 @@ function hit(s,i,dmg,hand,out,kette){const m=s.mine,t=m.grid[i];if(!t||t.hp<=0)r
  t.hp-=hand&&t.k!=='g'&&t.k!=='x'?t.hp:dmg;if(t.hp>0)return;
  t.hp=0;t.re=mineUhr+E.respawn;m.broken++;let mit=!kette&&E.multi&&Math.random()<E.multi?1:0;
  if(t.k==='s'){s.st[0]=plus(s.st[0],cashRate(s)*CFG.steinCash);s.index.s=plus(s.index.s||0,1);}
- else if(t.k==='g'){m.geo++;s.life.geo++;const n=geodeWurf();rollRunes(s,n,E.luck*CFG.geodeLuck,out);if(out)out.push({k:'geo',n,hand});}
+ else if(t.k==='g'){m.geo++;s.life.geo++;const n=geodeWurf();rollRunes(s,n,E.luck*CFG.geodeLuck,out,'geo');if(out)out.push({k:'geo',n,hand});}
  else if(t.k==='x'){const g=gibCredits(s,erzSchnitt(s,m.at)*CFG.kristallWert);if(out)out.push({k:'kri',g,hand});}
  else{const x=ORES[t.k].x;m.ores[t.k]++;s.life.ores++;s.index[t.k]=plus(s.index[t.k]||0,E.dbl&&Math.random()<E.dbl?2:1);gibCredits(s,ORES[t.k].wert);
   if(x){if(x.rollen)rollRunes(s,Math.ceil(E.rps*x.rollen),E.luck,out);if(x.cash)s.st[0]=plus(s.st[0],cashRate(s)*x.cash);
@@ -924,7 +937,7 @@ function abbauMenge(s,sec,out,r=abbauRate(s)){const m=s.mine,l=tileChancen(s,m.a
  if(n<1)return sec;let rest=n,p=1,q=0;
  for(const[k,c]of l){if(rest<1)break;const z=c>=p-1e-12?rest:sample(rest,Math.min(1,c/p));rest-=z;p-=c;if(!z)continue;m.broken+=z;q+=z*feldTiefe(k,feldHP(k,m.at));
   if(k==='s'){s.st[0]=plus(s.st[0],cashRate(s)*CFG.steinCash*z);s.index.s=plus(s.index.s||0,z);}
-  else if(k==='g'){m.geo+=z;s.life.geo+=z;rollRunes(s,geodeWurf()*z,E.luck*CFG.geodeLuck,out);}
+  else if(k==='g'){m.geo+=z;s.life.geo+=z;rollRunes(s,geodeWurf()*z,E.luck*CFG.geodeLuck,out,'geo');}
   else if(k==='x')gibCredits(s,erzSchnitt(s,m.at)*CFG.kristallWert*z);
   else{const x=ORES[k].x;m.ores[k]+=z;s.life.ores+=z;s.index[k]=plus(s.index[k]||0,z+sample(z,E.dbl));gibCredits(s,ORES[k].wert*z);
    if(x&&x.rollen)rollRunes(s,Math.ceil(E.rps*x.rollen)*z,E.luck,out);if(x&&x.cash)s.st[0]=plus(s.st[0],cashRate(s)*x.cash*z);}}

@@ -362,6 +362,8 @@ Packs mit fehlenden Runen teilen sich die gemessene Rollzeit, fertige geben ihre
 | 18 | 19 | 3e35 |
 | 19 | 20 | 1,2e37 |
 
+**Eternal Flow**, nur in Dao 19, je Seite: 10 Level zu ×1,25, Preis 1e35 mal 1,5 je Level, immer im Auto Buy. Dao 19 auf 20 dauert damit rund 33 statt 44 min. Läufe von Ascension 7 bis 8 vom 30.12.2026 stehen in [DAO19-UND-ETA.md](DAO19-UND-ETA.md) und ersetzen die älteren Zeiten zu Dao 20, neuen Runen und Ascension 8 in dieser Datei.
+
 ## Dao Tree
 
 Knoten bleiben beim Dao-Aufstieg. Bezahlt wird mit Yin und Yang.
