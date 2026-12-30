@@ -237,3 +237,8 @@ body .ditem.anc[aria-pressed=true]{box-shadow:0 0 0 3px #fff}
  #inhalt .kompakt .kopf .ic{width:2rem;height:2rem}
  #inhalt .kompakt .pl b{font-size:1.3rem}
 }
+.logNav{display:flex;justify-content:center;flex-wrap:wrap;gap:.45rem;margin:0 auto 1rem;padding-bottom:.75rem;border-bottom:1px solid #44445b}
+.logNav button{flex:1 1 7rem;max-width:12rem;min-height:2.8rem;padding:.45rem;color:#c6c6df;background:#262639;border:1px solid #51516a;border-radius:.65rem}
+.logNav button[aria-pressed=true]{color:#f3e7ff;background:#493263;border-color:#c29bea}
+.logNav button:hover{border-color:#d5c6ff}
+@media(max-width:550px){.logNav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.logNav button{max-width:none}.logNav button:last-child:nth-child(odd){grid-column:1/-1}}
