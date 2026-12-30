@@ -6,23 +6,10 @@ function etaZeit(t){if(t===null||!(t>=0))return'–';if(t<1)return'&lt; 1 s';con
 const etaProzent=p=>p>=1?'100 %':p>.9999?'&gt; 99,99 %':p<=0?'0 %':p<.0001?'&lt; 0,01 %':prozent(p,p<.1?2:1);
 const ETAHIN='Durchschnitt bei deinen aktuellen Werten. Zukünftige Verbesserungen sind nicht eingerechnet.';
 const dz=(a,b,c='')=>`<div${c?` class="${c}"`:''}><dt>${a}</dt><dd>${b}</dd></div>`;
-/* Zeilen für die Angaben einer Rune. Bei vollen Runen bleibt die Dropzeit nur stehen, wenn weitere Kopien noch Dust geben. */
-function etaZeilen(q,e){if(!q)return'';if(!e)return dz('Ø Zeit bis Drop','–','eta');
- return(e.voll&&!q.dust?'':dz(`<span tabindex="0" ${tip('eta')}>Ø Zeit bis Drop</span>`,etaZeit(e.zeit),'eta')+(e.gebremst?dz('Mit deiner Produktion',etaZeit(e.gebremst),'eta'):''))+dz('Ø Zeit bis MAX',e.voll?'MAX':etaZeit(e.max),e.voll?'eta voll':'eta')
-  +(e.kosten!==null&&!(e.voll&&!q.dust)?dz('Ø Kosten bis Drop',`${kurz(e.kosten)} ${q.w}`):'');}
-/* Hinweis unter den Zeilen und aufklappbar der Rest. gratis: diese Rune fällt auch aus Geoden und Erzen */
-function etaMehr(q,e,{gratis=false,parallel=false}={}){if(!q||!e||e.voll&&!q.dust)return'';const knapp=q.prod===null&&e.reicht!==null&&e.reicht!==undefined&&e.zeit!==null&&e.reicht<e.zeit;
- const hin=[q.an?'':'Schätzung bei aktivem Rollen',knapp?`Guthaben reicht nur für ${etaZeit(e.reicht)}`:'',gratis?'Nur bezahlte Rolls, Geoden und Erze kommen dazu':''].filter(Boolean);
- return`${hin.length?`<p class="etaHin">${hin.join(' · ')}</p>`:''}
- <details class="etaMehr"><summary>Chance und Kosten</summary><dl>${dz('Drop in 1 min',etaProzent(e.chance(60)))+dz('Drop in 1 h',etaProzent(e.chance(3600)))+dz('50 % Chance nach',etaZeit(e.bis(.5)))+dz('90 % Chance nach',etaZeit(e.bis(.9)))+dz('Rolls je Sekunde',kurz(q.takt*q.b))+(e.kostenMax!==null?dz('Ø Kosten bis MAX',`${kurz(e.kostenMax)} ${q.w}`):'')}</dl>
- <p>${ETAHIN}</p>${parallel?'<p>Jedes offene Pack rollt mit vollem Tempo.</p>':''}</details>`;}
-/* Reichweite des Guthabens unter der Kostenzeile */
-function reichText(q){const e=eta(q);if(!e||!q.preis)return'';const w=e.leer?`${q.w} fehlt.`:e.gedeckt?'Produktion deckt die laufenden Kosten.':e.reicht===null?'':`Guthaben reicht ${q.prod===null?'ohne neue Einnahmen ':''}für ${etaZeit(e.reicht)}.`;
- return w?`<p class="reicht${e.leer||e.reicht!==null&&e.reicht<60?' knapp':''}">${w}</p>`:'';}
+function etaZeilen(q,e){
+ return !q||e?.voll&&!q.dust?'':dz(`<span tabindex="0" ${tip('eta')}>Ø Zeit bis Drop</span>`,etaZeit(e?.zeit??null),'eta');}
 const nurBezahlt=d=>!!d.ex?.asc;
 const bezahltMarke=d=>nurBezahlt(d)?sym('bezahlt','paid')+'<em class="sr">Nur bezahlte Rolls</em>':'';
-const bezahltInfo=()=>`<p class="bezahlt">${sym('bezahlt')}<span>Nur durch bezahlte Rolls erhältlich.<small>Geoden und Mining Rolls können diese Rune nicht droppen.</small></span></p>`;
-
 /* ---- Dao-Restzeit ---- */
 const daoHalt=([j,art])=>art==='aus'?`${yyNames[j]} wird gerade nicht produziert`:`Rune Rolls verbrauchen mehr ${yyNames[j]}, als du produzierst`;
 function daoZeile(lang){const d=daoRest(s);if(!d)return'';const zeit=d.halt.length?`<p class="etaHin">${d.halt.map(daoHalt).join('<br>')}</p>`:'';
