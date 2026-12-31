@@ -297,7 +297,7 @@ const ASC=[
   neu:['Dungeon Rebirth','Relic Runes ab dem ersten Dungeon Rebirth','Zwei neue seltene Runen in jedem Pack','Der Dungeon läuft weiter, nichts wird zurückgesetzt']},
  {n:'Eternity',weich:true,rb:20,dao:20,runen:true,pp:1e135,boni:{},
   neu:['Neuer Wert: Eternity','Rune Fusion geht über Stufe 10 hinaus','Mine Reforge und Erzvarianten','Companions','Unique Runes','Dao Challenges','Nichts wird zurückgesetzt']},
- {n:'Confluence',weich:true,ewig:100,rb:40,ref:7,dao:23,pp:5e170,boni:{frost:3,luck:2,credit:3,dust:2},dg:{dmg:3,hp:3},x:{oc:1.25,anc:1.5,vari:1.5,hatch:1.25},
+ {n:'Confluence',weich:true,ewig:100,rb:40,ref:7,dao:23,pp:1.5e171,boni:{frost:3,luck:2,credit:3,dust:2},dg:{dmg:3,hp:3},x:{oc:1.25,anc:1.5,vari:1.5,hatch:1.25},
   neu:['Dritter Slot für Companions','Weiterer Slot für Unique Runes','Rune Overcap ×1,25','Ancient Drops, Erzvarianten ×1,5 und Hatching ×1,25','Nichts wird zurückgesetzt']}
 ];
 /* Ab dieser Ascension behält ein Ascension-Reset seltene Runen. Welche: POOLS[].halten oder h:true/false an der Rune */
