@@ -109,7 +109,7 @@ Nur simuliert, nichts davon ist im Spiel. 10 h offline, je 10 Läufe, Median der
 | kurz vor Ascension 9 | 171,58 | 171,41 | 171,32 | 171,37 |
 | nach Ascension 9 | 173,83 | 173,67 | 173,59 | 173,63 |
 
-Die Modelle sind über die wirksame Zeit gerechnet: . Selbst das strengste Modell kostet nur 0,2 bis 0,6 Größenordnungen, weil der Fortschritt mit der Zeit immer flacher wird. Es hätte den gemeldeten Sprung nicht verhindert.
+Die Modelle sind über die wirksame Zeit gerechnet. Selbst das strengste Modell kostet nur 0,2 bis 0,6 Größenordnungen, weil der Fortschritt mit der Zeit immer flacher wird. Es hätte den gemeldeten Sprung nicht verhindert.
 
 **Vorschlag E:** bei 100 % bleiben. Soll Offline trotzdem schwächer sein, ist eine Obergrenze (heute 12 h) wirksamer und verständlicher als ein Prozentsatz.
 
@@ -159,7 +159,7 @@ Offline rechnet weiter in weiten Schritten, nur die Button-Automationen laufen i
 
 ## Tests
 
-455 Tests, alle bestanden in beiden Browser-Läufen (beide sind hier Chromium), dazu der Neuladen-Test und der Rundgang in drei Größen ohne Fehler. Neu sind Tests für Softcap, Startwerte, Eternity-Preise und Offline. Geändert wurde ein Test: „Ancient: Offline mit Drops“ nutzt einen festen Seed, weil er sonst in etwa 3 % der Fälle durch reinen Zufall scheiterte. Der Zeittest über 12 h offline reißt sein Limit, wenn nebenbei Simulationen laufen, ohne Nebenlast besteht er.
+455 Tests, alle bestanden in beiden Browser-Läufen (beide sind hier Chromium), dazu der Neuladen-Test und der Rundgang in drei Größen ohne Fehler. Neu sind Tests für Softcap, Startwerte, Eternity-Preise und Offline. Geändert wurde ein Test: „Ancient: Offline mit Drops“ nutzt einen festen Seed, weil er sonst in etwa 3 % der Fälle durch reinen Zufall scheiterte. Der Zeittest über 12 h offline reißt sein Limit, wenn nebenbei Simulationen laufen, ohne Nebenlast besteht er. „Chests: gebündelt genau so viel wie einzeln“ vergleicht zwei Zufallsreihen ohne festen Seed und fiel beim Abschluss in einem von zwei Browser-Läufen durch (0,6 % Abweichung), danach achtmal in Folge nicht. Der Chest-Code ist unverändert.
 
 ## Vor Ascension 10
 
