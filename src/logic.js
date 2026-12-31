@@ -297,7 +297,7 @@ const ASC=[
   neu:['Dungeon Rebirth','Relic Runes ab dem ersten Dungeon Rebirth','Zwei neue seltene Runen in jedem Pack','Der Dungeon läuft weiter, nichts wird zurückgesetzt']},
  {n:'Eternity',weich:true,rb:20,dao:20,runen:true,pp:1e135,boni:{},
   neu:['Neuer Wert: Eternity','Rune Fusion geht über Stufe 10 hinaus','Mine Reforge und Erzvarianten','Companions','Unique Runes','Dao Challenges','Nichts wird zurückgesetzt']},
- {n:'Confluence',weich:true,ewig:100,rb:40,ref:7,dao:23,pp:5e170,boni:{frost:3,luck:2,credit:3,dust:2},dg:{dmg:3,hp:3},x:{oc:1.25,anc:1.5,vari:1.5,hatch:1.25},
+ {n:'Confluence',weich:true,ewig:100,rb:40,ref:7,dao:23,pp:1.5e171,boni:{frost:3,luck:2,credit:3,dust:2},dg:{dmg:3,hp:3},x:{oc:1.25,anc:1.5,vari:1.5,hatch:1.25},
   neu:['Dritter Slot für Companions','Weiterer Slot für Unique Runes','Rune Overcap ×1,25','Ancient Drops, Erzvarianten ×1,5 und Hatching ×1,25','Nichts wird zurückgesetzt']}
 ];
 /* Ab dieser Ascension behält ein Ascension-Reset seltene Runen. Welche: POOLS[].halten oder h:true/false an der Rune */
@@ -773,15 +773,16 @@ const verstaerkt=(s,i)=>i+1>=STATS.length?1:i===0?1+s.st[1]:Math.pow(1+s.st[i+1]
 const statMul=(s,i)=>E.all*E[STATS[i].key]*verstaerkt(s,i);
 const cashRate=s=>Math.min(ZMAX,statMul(s,0));
 // Preise laufen 1, 5, 20, 100, 500, 2K ... und bleiben dadurch immer glatt
-function tierMax(s,i){const v=s.st[i-1]*(1+1e-9);if(v<STATS[i].kosten)return-1;let k=3*Math.floor(Math.log10(v/STATS[i].kosten)/2);while(btnCost(i,k+1)<=v)k++;while(btnCost(i,k)>v)k--;return k;}
+const tierMax=(s,i)=>stufeFuer(s.st[i-1],i);
+function stufeFuer(v,i){v*=1+1e-9;if(v<STATS[i].kosten)return-1;let k=3*Math.floor(Math.log10(v/STATS[i].kosten)/2);while(btnCost(i,k+1)<=v)k++;while(btnCost(i,k)>v)k--;return k;}
 const btnCost=(i,k)=>STATS[i].kosten*Math.pow(CFG.preisSprung,Math.floor(k/3))*CFG.preise[k%3];
 const softMul=(s,i)=>s.st[i]>STATS[i].soft?Math.pow(STATS[i].soft/s.st[i],CFG.softExp):1;
 /* Zuerst die beiden Faktoren, die sich aufheben (Button und Softcap), dann die Boni: Sonst übersteigt ein Zwischenergebnis die größte Zahl, die JavaScript kennt (1,8e308),
    und der Softcap fällt weg, obwohl das Ergebnis weit darunter liegt. */
 const btnGain=(s,i,k)=>Math.min(ZMAX,Math.pow(CFG.ertrag,k)*softMul(s,i)*statMul(s,i));
-function press(s,i,k){if(!U.stat(s,i)||s.st[i-1]<btnCost(i,k)*(1-1e-9))return 0;const g=btnGain(s,i,k);s.st[i]=plus(s.st[i],g);for(let j=0;j<i;j++)s.st[j]=0;s.presses++;return g;}
+function press(s,i,k){if(!U.stat(s,i)||s.st[i-1]<btnCost(i,k)*(1-1e-9))return 0;const g=btnGain(s,i,k);s.st[i]=plus(s.st[i],g);for(let j=0;j<i;j++)s.st[j]=0;s.presses++;knopfS=null;return g;}
 const frostGain=s=>s.st[0]<CFG.winterAt?0:Math.floor(1e-9+Math.pow(s.st[0]/CFG.winterAt,CFG.winterExp)*E.frost);
-function resetRun(s){s.st=STATS.map(()=>0);s.runT=0;}
+function resetRun(s){s.st=STATS.map(()=>0);s.runT=0;knopfT=knopfC=0;}
 function gibPP(s,g){s.frost=plus(s.frost,g);s.frostTot=plus(s.frostTot,g);s.ascPP=plus(s.ascPP,g);}
 function winter(s){const g=frostGain(s);if(g<1)return 0;gibPP(s,g);s.winters++;s.fastWinter=Math.min(s.fastWinter,s.runT);resetRun(s);return g;}
 const treeDa=(s,n)=>(n.asc||0)<=s.asc&&(n.ew||0)<=s.ewig,treeOffen=(s,n)=>treeDa(s,n)&&(!n.r||!!s.tree[n.r]);
@@ -912,11 +913,11 @@ function hit(s,i,dmg,hand,out,kette){const m=s.mine,t=m.grid[i];if(!t||t.hp<=0)r
  if(hand&&E.krit&&Math.random()<E.krit)dmg*=CFG.krit;
  t.hp-=hand&&t.k!=='g'&&t.k!=='x'?t.hp:dmg;if(t.hp>0)return;
  t.hp=0;t.re=mineUhr+E.respawn;m.broken++;let mit=!kette&&E.multi&&Math.random()<E.multi?1:0;
- if(t.k==='s'){s.st[0]=plus(s.st[0],cashRate(s)*CFG.steinCash);s.index.s=plus(s.index.s||0,1);}
+ if(t.k==='s'){minenCash(s,cashRate(s)*CFG.steinCash);s.index.s=plus(s.index.s||0,1);}
  else if(t.k==='g'){m.geo++;s.life.geo++;const n=geodeWurf();rollRunes(s,n,E.luck*CFG.geodeLuck,out,'geo');if(out)out.push({k:'geo',n,hand});geodenFund(s,1,out);}
  else if(t.k==='x'){const g=gibCredits(s,erzSchnitt(s,m.at)*CFG.kristallWert*tiefMal(s));if(out)out.push({k:'kri',g,hand});}
  else{const x=ORES[t.k].x;m.ores[t.k]++;s.life.ores++;s.index[t.k]=plus(s.index[t.k]||0,E.dbl&&Math.random()<E.dbl?2:1);gibCredits(s,ORES[t.k].wert*tiefMal(s));varianten(s,t.k,1,out);
-  if(x){if(x.rollen)rollRunes(s,Math.ceil(E.rps*x.rollen),E.luck,out);if(x.cash)s.st[0]=plus(s.st[0],cashRate(s)*x.cash);
+  if(x){if(x.rollen)rollRunes(s,Math.ceil(E.rps*x.rollen),E.luck,out);if(x.cash)minenCash(s,cashRate(s)*x.cash);
    if(x.frisch)for(const f of m.grid)if(f.hp<=0)f.re=0;if(x.kette&&!kette)mit+=x.kette;}}
  vertiefe(s,feldTiefe(t.k,t.mx));
  while(mit-->0){const voll=[];m.grid.forEach((f,j)=>{if(f.hp>0)voll.push(j);});if(!voll.length)break;const j=voll[Math.floor(Math.random()*voll.length)];hit(s,j,m.grid[j].hp,false,out,true);}}
@@ -975,11 +976,11 @@ function abbauMenge(s,sec,out,r=abbauRate(s)){const m=s.mine,l=tileChancen(s,m.a
  if(front){const je=l.reduce((a,[k,p])=>a+p*feldTiefe(k,feldHP(k,m.at)),0);n=Math.min(n,Math.ceil((quota(m.d)-m.q)/je));}
  if(n<1)return sec;let rest=n,p=1,q=0;
  for(const[k,c]of l){if(rest<1)break;const z=c>=p-1e-12?rest:sample(rest,Math.min(1,c/p));rest-=z;p-=c;if(!z)continue;m.broken+=z;q+=z*feldTiefe(k,feldHP(k,m.at));
-  if(k==='s'){s.st[0]=plus(s.st[0],cashRate(s)*CFG.steinCash*z);s.index.s=plus(s.index.s||0,z);}
+  if(k==='s'){minenCash(s,cashRate(s)*CFG.steinCash*z);s.index.s=plus(s.index.s||0,z);}
   else if(k==='g'){m.geo+=z;s.life.geo+=z;rollRunes(s,geodeWurf()*z,E.luck*CFG.geodeLuck,out,'geo');geodenFund(s,z,out);}
   else if(k==='x')gibCredits(s,erzSchnitt(s,m.at)*CFG.kristallWert*z*tiefMal(s));
   else{const x=ORES[k].x;m.ores[k]+=z;s.life.ores+=z;s.index[k]=plus(s.index[k]||0,z+sample(z,E.dbl));gibCredits(s,ORES[k].wert*z*tiefMal(s));varianten(s,k,z,out);
-   if(x&&x.rollen)rollRunes(s,Math.ceil(E.rps*x.rollen)*z,E.luck,out);if(x&&x.cash)s.st[0]=plus(s.st[0],cashRate(s)*x.cash*z);}}
+   if(x&&x.rollen)rollRunes(s,Math.ceil(E.rps*x.rollen)*z,E.luck,out);if(x&&x.cash)minenCash(s,cashRate(s)*x.cash*z);}}
  vertiefe(s,q);
  return front?Math.min(sec,n/r):sec;}
 const forgeOffen=(s,u)=>!!s.mine.up[u.id]||(u.asc||0)<=s.asc&&(u.ref||0)<=s.res.ref&&s.mine.d>=u.ab;
@@ -995,15 +996,37 @@ function kaufAlle(s,...a){let n=0;while(n<5000&&autoKauf(s,...a))n++;return n;}
 const alleDust=s=>kaufAlle(s,DUSTUP,s.dustUp,dustKauf,buyDust),alleMine=s=>kaufAlle(s,FORGE,s.mine.up,forgeKauf,buyForge),alleTree=s=>kaufAlle(s,TREE,s.tree,treeKauf,buyTree);
 /* Zeit */
 function startEvent(s,id){s.wth={id,left:TEST.dauer||CFG.weatherDur,hit:false};s.wNext=CFG.weatherMin+Math.random()*(CFG.weatherMax-CFG.weatherMin);}
+/* ---- Buttons im Sekundentakt ----
+   Der erste Gewinn nach einem Reset ist noch ohne Softcap. Er hing deshalb an der Schrittlänge: 1/60 Sekunde bei 60 FPS, bis zu 10 Sekunden offline, bei
+   Evolution fünf Größenordnungen Unterschied. Die Automationen der Buttons rechnen darum immer genau eine Sekunde, egal wie lang der Schritt ist.
+   Cash läuft dazwischen durch. Messwerte und verworfene Lösungen: SOFTCAP-ANALYSE.md */
+let knopfT=0,knopfC=0; // Zeit seit dem letzten Takt und zurückgelegtes Cash aus der Mine, nach einem Reset beide 0
+/* Cash aus der Mine kommt in der ersten Sekunde nach einem Reset erst nach dem Takt dazu, sonst hinge der erste Gewinn wieder an der Schrittlänge */
+function minenCash(s,x){if(s.runT<1-1e-6)knopfC=plus(knopfC,x);else s.st[0]=plus(s.st[0],x);}
+function knopfZeit(s,dt,out){const pp=autoLaeuft(s,'k1'),ew=s.asc>=ETERNITY.ab;
+ while(dt>1e-9){const d=Math.min(dt,1-knopfT);dt-=d;knopfT+=d;s.st[0]=plus(s.st[0],cashRate(s)*d);
+  const voll=knopfT>=1-1e-6;if(voll){knopfT=0;knopfTakt(s);}
+  for(let i=0;i<STATS.length;i++)if(s.st[i]>s.max[i])s.max[i]=s.st[i];
+  if(pp)gibPP(s,frostGain(s)*CFG.autoPP*d); // Passive Prestige
+  if(voll&&ew)ewigTakt(s,out);}}
+/* Nur für die Anzeige: Automatische Werte laufen zwischen zwei Takten gleichmäßig zum neuen Stand, gerechnet wird mit s.st */
+const knopfVon=[];let knopfS=null;
+const statZeig=(s,i)=>knopfS===s&&knopfVon[i]<s.st[i]?knopfVon[i]+(s.st[i]-knopfVon[i])*knopfT:s.st[i];
+function knopfTakt(s){knopfS=s;for(let i=0;i<STATS.length;i++)knopfVon[i]=i?s.st[i]:Infinity;
+ const a=s.runT>=1-1e-6?startWerte(s):null;
+ for(let i=1;i<STATS.length;i++)if(U.stat(s,i)&&U.auto(s,i)){const k=tierMax(s,i);if(k>=0)s.st[i]=plus(s.st[i],autoRate(s)*btnGain(s,i,k));if(a&&s.st[i]<a[i])s.st[i]=a[i];}
+ if(knopfC){s.st[0]=plus(s.st[0],knopfC);knopfC=0;}}
+/* Was die Automationen in der ersten Sekunde nach einem Prestige erzeugen würden. Darunter fällt kein automatischer Wert: Sonst bremst der Softcap einen alten,
+   kleinen Bestand auch dann noch, wenn die Boni längst um viele Größenordnungen gewachsen sind, und erst ein Prestige holt alles auf einmal nach. */
+function startWerte(s){const a=[Math.min(ZMAX,E.all*E.cash)];
+ for(let i=1;i<STATS.length;i++){const k=U.stat(s,i)&&U.auto(s,i)?stufeFuer(a[i-1],i):-1;a[i]=k<0?0:Math.min(ZMAX,autoRate(s)*Math.pow(CFG.ertrag,k)*E.all*E[STATS[i].key]);}
+ return a;}
 function step(s,dt,out){
  if(s.asc>=YIN.ab)yyTick(s,dt);
  E=compute(s);s.t+=dt;s.runT+=dt;s.ascT+=dt;
  // Cash und jede gekaufte Automation laufen in jedem Menü. Nur das Rollen selbst braucht das offene Runes-Menü (mode 'runes').
  const rollt=s.mode==='runes'&&U.runes(s);
- s.st[0]=plus(s.st[0],cashRate(s)*dt);
- for(let i=1;i<STATS.length;i++)if(U.stat(s,i)&&U.auto(s,i)){const k=tierMax(s,i);if(k>=0)s.st[i]=plus(s.st[i],autoRate(s)*btnGain(s,i,k)*dt);}
- for(let i=0;i<STATS.length;i++)if(s.st[i]>s.max[i])s.max[i]=s.st[i];
- if(autoLaeuft(s,'k1'))gibPP(s,frostGain(s)*CFG.autoPP*dt); // Passive Prestige
+ knopfZeit(s,dt,out);
  if(autoLaeuft(s,'h2'))autoKaeufe(dt,s,DUSTUP,s.dustUp,mitReserve(s,'h2',dustKauf),buyDust);
  if(autoLaeuft(s,'k2'))autoKaeufe(dt,s,FORGE,s.mine.up,mitReserve(s,'k2',forgeAuto),buyForge);
  if(autoLaeuft(s,'h4'))autoKaeufe(dt,s,TREE,s.tree,mitReserve(s,'h4',treeKauf),buyTree);

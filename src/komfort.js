@@ -1,7 +1,7 @@
 /* ==========================================================================
    ETERNITY MILESTONES UND AUTOMATION AB ASCENSION 8 ohne Oberfläche.
    s.komfort: Schalter fürs Hauptspiel. s.dg.aa und s.dg.eaa: Auto Arena und Auto Enchant All (Prestige Tree w1 und w2).
-   Alles läuft in step() einmal je Sekunde Spielzeit, also in jedem Menü und offline gleich. Jede Automatik ist erst freizuschalten und einzeln abschaltbar.
+   Alles läuft einmal je Sekunde Spielzeit, also in jedem Menü und offline gleich. Jede Automatik ist erst freizuschalten und einzeln abschaltbar.
    ========================================================================== */
 /* Feste Stufen von s.ewig. Neue Stufe = neue Zeile, IDs nicht umbenennen. */
 const EWM=[[5,'btn','Button-Automation +33 %'],[10,'fill','Auto Fill'],[20,'baum','Erweiterter Prestige Tree'],[25,'auto','Auto Eternity'],[35,'over','Rune Overcap'],[50,'fuse','Auto Fuse All'],[75,'cond','Auto Condense'],[85,'over2','Rune Overcap ×1,25'],[100,'max','Global Rune Bulk ×1,1']];
@@ -40,9 +40,10 @@ function condVorschau(s){const g=condPlus(s),runes=condRunen(s);let kopien=0;for
 function condAuto(s){const k=s.komfort;if(!ewM(s,'cond')||!k.cond||!condGeht(s)||condPlus(s)<Math.max(1,s.cond*k.cmin/100))return 0;
  if(k.csafe&&condVorschau(s).schlecht<1-k.csafe/100)return 0;return condense(s);}
 
+/* Auto Fill und Auto Eternity, einmal je Sekunde direkt nach den Buttons */
+function ewigTakt(s,out){if(!s.komfort.fill&&!s.komfort.ewig||!autosFrei(s)||s.chal)return;let m=ewAuto(s);if(s.komfort.fill&&ewFuellen(s))m+=ewAuto(s);if(m&&out)out.push({k:'ewAuto',n:m});}
 let koZ=0,koC=0;
-function komfortStep(s,dt,out){koZ+=dt;if(koZ<1)return;koC+=koZ;const n=Math.min(10,Math.floor(koZ));koZ=0;if(!autosFrei(s)||s.chal)return;const k=s.komfort;
- let m=ewAuto(s);if(k.fill)for(let i=0;i<n&&ewFuellen(s);i++)m+=ewAuto(s);if(m&&out)out.push({k:'ewAuto',n:m});
+function komfortStep(s,dt,out){koZ+=dt;if(koZ<1)return;koC+=koZ;koZ=0;if(!autosFrei(s)||s.chal)return;const k=s.komfort;
  if(k.fuse&&ewM(s,'fuse'))for(const id in s.runes)if(fusGeht(s,id)){fusAlle(s);break;}
  if(koC>=10){koC=0;const c=condAuto(s);if(c&&out)out.push({k:'condAuto',n:c});}}
 

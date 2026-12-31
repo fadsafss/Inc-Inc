@@ -38,12 +38,12 @@ const REF=[
  {c:3e50,t:['Mining Credits ×3','Ore Index +25 %'],m:{credit:3},x:{index:.25}},
  {c:2e53,t:['Rare und Mythic Geodes']},
  {c:3e55,t:['Erzvarianten doppelt so oft'],x:{vari:2}},
- {c:3e56,t:['Corrupted Ores','Overkill gibt am Grund der Mine Mining Credits'],x:{tief:1}},
+ {c:1e56,t:['Corrupted Ores','Overkill gibt am Grund der Mine Mining Credits'],x:{tief:1}},
  {c:1.5e57,t:['Vier neue Mine Upgrades']},
  {c:1e58,t:['Ancient Geodes','Besondere Geoden doppelt so oft','Prestige Points ×3'],m:{frost:3},x:{geode:2}},
  {c:5e58,t:['Ancient Ores']},
  {c:3e59,t:['Prestige Points ×5, Rune Luck ×2, Rune Bulk ×1,5'],m:{frost:5,luck:2,bulk:1.5}},
- {c:2e60,t:['Erzvarianten doppelt so oft','Mining Credits ×5','Rune Effect ×1,1'],m:{credit:5,runeeff:1.1},x:{vari:2}}];
+ {c:1.5e62,t:['Erzvarianten doppelt so oft','Mining Credits ×5','Rune Effect ×1,1'],m:{credit:5,runeeff:1.1},x:{vari:2}}];
 const refGeht=s=>resDa(s)&&s.res.ref<REF.length&&s.credits>=REF[s.res.ref].c;
 function reforge(s){if(!refGeht(s))return false;s.credits-=REF[s.res.ref].c;s.res.ref++;s.res.refT[s.res.ref-1]=s.t;resGeaendert(s);return true;}
 

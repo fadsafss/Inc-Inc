@@ -1,6 +1,6 @@
 # Button Runes: gemeinsamer Kontext für Claude und ChatGPT
 
-Stand 30.12.2026 auf `rune-rework-balancing`. Ascension 1 bis 9, SV 8. Letztes Update: [RESONANCE-UPDATE.md](RESONANCE-UPDATE.md) mit Messwerten in [RESONANCE-BALANCING.md](RESONANCE-BALANCING.md), davor [ANCIENT-AWAKENING.md](ANCIENT-AWAKENING.md), davor [DAO19-UND-ETA.md](DAO19-UND-ETA.md), davor [OPTIMIERUNG-BERICHT.md](OPTIMIERUNG-BERICHT.md). Alles ab Dao 15 steht in [LATE-GAME-BALANCING.md](LATE-GAME-BALANCING.md). Offene Punkte stehen in `ROADMAP.md`.
+Stand 31.12.2026 auf `rune-rework-balancing`. Ascension 1 bis 9, SV 8. Letztes Update: Balancing-Audit in [OFFLINE-BALANCING-AUDIT.md](OFFLINE-BALANCING-AUDIT.md) und [SOFTCAP-ANALYSE.md](SOFTCAP-ANALYSE.md), davor [RESONANCE-UPDATE.md](RESONANCE-UPDATE.md) mit Messwerten in [RESONANCE-BALANCING.md](RESONANCE-BALANCING.md), davor [ANCIENT-AWAKENING.md](ANCIENT-AWAKENING.md), davor [DAO19-UND-ETA.md](DAO19-UND-ETA.md), davor [OPTIMIERUNG-BERICHT.md](OPTIMIERUNG-BERICHT.md). Alles ab Dao 15 steht in [LATE-GAME-BALANCING.md](LATE-GAME-BALANCING.md). Offene Punkte stehen in `ROADMAP.md`.
 
 [Session-Übergabe](CLAUDE-UEBERGABE.md) · Aus `src/` bauen. Auf main sind beide HTML-Fassungen live.
 
@@ -121,7 +121,7 @@ Rebirths und hohe Stages, je ein Lauf, neuer Bonus und in Klammern der alte:
 - Stage 250 und 6e61 PP seit Ascension 5. Der aktive Aufstieg setzt nur den Dungeon-Lauf gemäß `DG_LAUF` zurück. Die aktuelle Stage, Coins, Ausrüstung und Coin-Upgrades gehen verloren. Rekord, Chests, Gems, Runen, Bestiary, permanente Funde und Statistiken bleiben. Beim Laden alter Stände wird kein Aufstieg ausgelöst.
 - Dauerhaft Damage und Health ×1,10 und Dungeon Coins ×1,15. Auto Upgrade kauft das jeweils günstigste erlaubte Upgrade. Auto Level investiert 10, 25, 50 oder 100 % neuer Coins in getragene Items bis 25 Stages Rückstand. Beides läuft auch außerhalb des Dungeon-Tabs und offline. Alle Coin-Upgrades erhalten ×1,25 bei Level 10 und 20. Der Coin Multiplier erhält den Faktor einmal alle zehn Level.
 - **Ascension 8** erfordert Dungeon Rebirth 20, Dao 20, alle 18 neuen Runen und 1e135 PP seit Ascension 7. Kein Reset. Siehe [LATE-GAME-BALANCING.md](LATE-GAME-BALANCING.md).
-- **Ascension 9** erfordert Eternity 100, Dungeon Rebirth 40, Mine Reforge 7, Dao 23 und 5e170 PP. Kein Reset. Siehe [RESONANCE-UPDATE.md](RESONANCE-UPDATE.md).
+- **Ascension 9** erfordert Eternity 100, Dungeon Rebirth 40, Mine Reforge 7, Dao 23 und 1,5e171 PP. Kein Reset. Siehe [RESONANCE-UPDATE.md](RESONANCE-UPDATE.md).
 - **Ascension 7** erfordert Stage 1.000, Dao 15 und 4e87 PP seit Ascension 6. Kein Laufreset und keine weiteren Boni. Rebirth ist über `rbFrei` auch mit einem früheren Rebirth zugänglich.
 - Überschuss wird 1:1 zu Damage: Damage × (Attack Speed / 5) × (1 + Crit Chance über 100 %). Attack Speed und Crit Chance bleiben dafür kaufbar.
 - Upgrades mit `frei:1` gehen über Level 500 hinaus. Ohne das endet der Dungeon um Stage 1.520, egal wie lange man spielt.
@@ -313,6 +313,7 @@ python -X utf8 src/sim.py builds=1 arten=x        Builds in der Arena vergleiche
 - 30.12.2026 · Enchantment-Erweiterung: Auto Enchant mit 10.000 Rolls je Sekunde, Celestial und Eternal ab Dungeon Rebirth 5 (Wunsch des Nutzers, nicht erst ab 20), Main-World-Boni, F8 mit Enchantment-Werkzeugen. SV 6 unverändert. Ältere Builds kennen die Ränge 8 und 9 nicht und würden sie beim Laden entfernen.
 - 30.12.2026 · Ancient Awakening: Ancient Equipment und Scrap ab Dungeon Rebirth 20, Eternity bis 100 mit neun Milestones, 16 neue Tree-Knoten, Rune Overcap, Condense nur noch mit Kopien über dem Cap, sechs neue Automationen. **SV 7**, ältere Builds lehnen solche Stände ab. Schema in `ANCIENT-AWAKENING.md`.
 - 30.12.2026 · Resonance: Mine Reforge, Erzvarianten, besondere Geoden, 28 Companions, elf Unique Runes, Reinforcement, schnellere Rückkehr nach Rebirth, Dao Challenges 21 bis 25, Ascension 9, 38 neue Milestones, SV 8. Companions widersprechen der alten Liste „keine Pets“, der Nutzer hat sie ausdrücklich beauftragt.
+- 31.12.2026 · Balancing-Audit: Button-Automationen im Sekundentakt, Startwerte gegen vergessenes Prestige, neue Preise für Eternity (Singularity), Ascension 9 (1,5e171 PP), Reforge 5 und 10. Offline bleibt bei 100 %. Messwerte in OFFLINE-BALANCING-AUDIT.md.
 
 ## 29.12.2026 – Gerätewechsel
 Auf Wunsch beide Pages-Fassungen und die private Spielseite gemeinsam aktualisieren. index.html und neu.html behalten getrennte lokale Schlüssel. In Settings gibt es einen komprimierten Transferlink mit Vorschau und Sicherung vor Übernahme. Privat halten, der Link enthält den Stand. Auf der privaten Spielseite zusätzlich freiwilliger Konto-Sync über /api/spielstand mit Versionsvergleich alle 30 s. Bei Konflikten bleibt der lokale Stand erhalten. F8 ist ausgeschlossen. SV 6 bleibt unverändert.

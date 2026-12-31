@@ -1,6 +1,6 @@
 # Button Runes – Übergabe an die nächste Claude-Session
 
-Stand 30.12.2026 · Deutsch, per Du · Enthält Spoiler
+Stand 31.12.2026 · Deutsch, per Du · Enthält Spoiler
 
 ## Hier starten
 
@@ -13,6 +13,8 @@ Das Spiel läuft bereits. Lies diese Übergabe, dann CLAUDE.md, AGENTS.md und di
 **Neu am 30.12.2026, Rune-ETA-Update:** Dropzeit und Kosten bei jeder Rune, Kennzeichen für bezahlte Runen, Roll-Statistik, Dao-Restzeit, Eternal Flow in Dao 19. Bericht mit Ablauf ab Ascension 7: [DAO19-UND-ETA.md](DAO19-UND-ETA.md). Wichtigster Befund: Die Arena ist der größte Hebel für das Runen-Tempo, im Runes-Menü weist nichts darauf hin.
 
 **Neu am 30.12.2026, Enchantments:** Auto Enchant mit 10.000 Rolls je Sekunde, zwei neue Rarities ab Dungeon Rebirth 5. Das Balancing wurde dafür auf Wunsch nicht angepasst und nicht neu gemessen.
+
+**Neu am 31.12.2026, Balancing-Audit:** Button-Automationen rechnen im festen Sekundentakt, ein vergessenes Prestige kostet nichts mehr, Eternity, Ascension 9 und Mine Reforge sind neu eingestellt. Offline entspricht online. [OFFLINE-BALANCING-AUDIT.md](OFFLINE-BALANCING-AUDIT.md), [SOFTCAP-ANALYSE.md](SOFTCAP-ANALYSE.md).
 
 **Neu am 30.12.2026, Resonance (SV 8):** alles ab Ascension 8 bis Ascension 9. Regeln, Dateien und Save-Schema in [RESONANCE-UPDATE.md](RESONANCE-UPDATE.md), Messwerte in [RESONANCE-BALANCING.md](RESONANCE-BALANCING.md), Verschobenes in [RESONANCE-ROADMAP.md](RESONANCE-ROADMAP.md).
 
