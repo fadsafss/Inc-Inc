@@ -59,7 +59,7 @@ function dtHaupt(s,fn){const v=dtBoni(s.yy);for(const[k,f,n]of v.haupt)fn(k,f,n)
 /* ---- Harmony River ----
    Behälter ("Harmony Basins") am Fluss. ab: so viele volle Behälter braucht es, k [Yin, Yang], m Boni (dg = im Dungeon).
    s.yy.fluss: b = eingezahlt je Behälter [Yin, Yang], wahl = gewählter Behälter, auto = Anteil der Produktion für Auto Fill (0 = aus). */
-const HARMONY={ab:20,name:'Harmony Basin',teile:[.1,.25,.5,1],auto:[0,.1,.25,.5,1],tief:1e4,becken:[
+const HARMONY={ab:20,name:'Harmony Basin',teile:[.1,.25,.5,1],auto:[0,.1,.25,.5,1],tief:3e3,becken:[
  {n:'Moonlit Spring',ab:0,k:[1.3e38,1.3e38],m:{yin:1.5}},
  {n:'Sunlit Spring',ab:0,k:[1.8e38,1.8e38],m:{yang:1.5}},
  {n:'Lucky Pool',ab:0,k:[4.8e38,1.6e38],m:{gluck:1.25}},

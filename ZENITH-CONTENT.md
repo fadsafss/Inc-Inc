@@ -17,7 +17,7 @@ Reiter „Seals“ im Ascension-Menü. Ein Siegel kommt von selbst, sobald alle 
 | Siegel | Bedingung | Bonus |
 |---|---|---|
 | Forge Seal | Mine Reforge 11 | Mining Credits ×5, Prestige Points ×2, Erzvarianten ×1,5 |
-| Equilibrium Seal | Zenith Challenges 5 und Tiefe Becken 5 | Rune Speed ×1,25, Yin ×1,5, Yang ×1,5 |
+| Equilibrium Seal | Zenith Challenges 5 und Tiefe Becken 7 | Rune Speed ×1,25, Yin ×1,5, Yang ×1,5 |
 | Conquest Seal | Dungeon Rebirth 41 und Stage 6.000 | Rune Speed ×1,5, Dungeon Damage ×10, Dungeon Health ×10 |
 | River Seal | Tiefe Becken 14 | Transcendence ×10, Rune Bulk ×1,5 |
 | Companion Seal | Companions 20 und Companion Level 400 | Rune Luck ×1,5, Hatching ×1,5, Companion XP ×1,5 |
@@ -75,7 +75,7 @@ Alle fünf Basic Packs zugleich zu rollen gibt es schon seit Ancient Awakening (
 
 | System | Neu ab Ascension 9 |
 |---|---|
-| Harmony River | zweite Stufe: Sind alle 14 Becken voll, lässt sich jedes noch einmal füllen, für das 10.000-Fache, und gibt seinen Bonus ein zweites Mal. Auto Fill läuft weiter |
+| Harmony River | zweite Stufe: Sind alle 14 Becken voll, lässt sich jedes noch einmal füllen, für das 3.000-Fache, und gibt seinen Bonus ein zweites Mal. Auto Fill läuft weiter |
 | Dao Challenges | fünf Zenith Challenges, dieselben Aufgaben mit engeren Feldern und höherem Tempo. Sie zählen für ein Siegel |
 | Mine Reforge | Stufe 11 und 12 |
 | Dungeon | Stages bis 6.000 statt 5.000 |
