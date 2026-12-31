@@ -43,7 +43,7 @@ const REF=[
  {c:1e58,t:['Ancient Geodes','Besondere Geoden doppelt so oft','Prestige Points ×3'],m:{frost:3},x:{geode:2}},
  {c:5e58,t:['Ancient Ores']},
  {c:3e59,t:['Prestige Points ×5, Rune Luck ×2, Rune Bulk ×1,5'],m:{frost:5,luck:2,bulk:1.5}},
- {c:2e61,t:['Erzvarianten doppelt so oft','Mining Credits ×5','Rune Effect ×1,1'],m:{credit:5,runeeff:1.1},x:{vari:2}}];
+ {c:1.5e62,t:['Erzvarianten doppelt so oft','Mining Credits ×5','Rune Effect ×1,1'],m:{credit:5,runeeff:1.1},x:{vari:2}}];
 const refGeht=s=>resDa(s)&&s.res.ref<REF.length&&s.credits>=REF[s.res.ref].c;
 function reforge(s){if(!refGeht(s))return false;s.credits-=REF[s.res.ref].c;s.res.ref++;s.res.refT[s.res.ref-1]=s.t;resGeaendert(s);return true;}
 
