@@ -14,13 +14,15 @@ Das Spiel läuft bereits. Lies diese Übergabe, dann CLAUDE.md, AGENTS.md und di
 
 **Neu am 30.12.2026, Enchantments:** Auto Enchant mit 10.000 Rolls je Sekunde, zwei neue Rarities ab Dungeon Rebirth 5. Das Balancing wurde dafür auf Wunsch nicht angepasst und nicht neu gemessen.
 
+**Neu am 31.12.2026, Zenith (SV 9):** alles zwischen Ascension 9 und 10. Inhalte, Dateien und Save-Schema in [ZENITH-CONTENT.md](ZENITH-CONTENT.md), Messwerte in [ZENITH-BALANCING.md](ZENITH-BALANCING.md), der nächste Reset nur als Plan in [LEGACY-PLANUNG.md](LEGACY-PLANUNG.md).
+
 **Neu am 31.12.2026, Balancing-Audit:** Button-Automationen rechnen im festen Sekundentakt, ein vergessenes Prestige kostet nichts mehr, Eternity, Ascension 9 und Mine Reforge sind neu eingestellt. Offline entspricht online. [OFFLINE-BALANCING-AUDIT.md](OFFLINE-BALANCING-AUDIT.md), [SOFTCAP-ANALYSE.md](SOFTCAP-ANALYSE.md).
 
 **Neu am 30.12.2026, Resonance (SV 8):** alles ab Ascension 8 bis Ascension 9. Regeln, Dateien und Save-Schema in [RESONANCE-UPDATE.md](RESONANCE-UPDATE.md), Messwerte in [RESONANCE-BALANCING.md](RESONANCE-BALANCING.md), Verschobenes in [RESONANCE-ROADMAP.md](RESONANCE-ROADMAP.md).
 
 **Neu am 30.12.2026, Ancient Awakening (SV 7):** Ancient Equipment und Scrap ab Dungeon Rebirth 20, Eternity Milestones mit Cap 100, Tree-Erweiterung, Rune Overcap, neues Condense. Alles mit Messwerten, Schema und Code-Stellen: [ANCIENT-AWAKENING.md](ANCIENT-AWAKENING.md). Die folgenden Updates sind nur geplant und stehen in [ROADMAP.md](ROADMAP.md).
 
-**Als Nächstes:** das Spielgefühl ab Ascension 8 mit echtem Spielen bewerten, die Pixel-Art der Companions, Eggs und Unique Runes überarbeiten (`PIX`, `EGGPIX` und `resArt` in `src/resonanz-ui.js`), die private Spielseite auf SV 8 bringen.
+**Als Nächstes:** das Spielgefühl ab Ascension 8 mit echtem Spielen bewerten, die Pixel-Art der Companions, Eggs und Unique Runes überarbeiten (`PIX`, `EGGPIX` und `resArt` in `src/resonanz-ui.js`), die private Spielseite auf SV 9 bringen.
 
 | Zweck | Stand beim letzten Spielupdate |
 |---|---|
@@ -50,7 +52,7 @@ Die beiden Commits markieren den Spielcode. Spätere Doku-Commits sind normal. I
 
 - A6 beginnt den neuen Lauf wieder bei Stage 1. Die genaue Reset-Grenze steht in DG_LAUF und dgAscReset in src/ausbau.js. Niemals einen Reset beim Laden nachholen. Bereits erreichte Stages, Equipment und Rebirths alter Saves schützen.
 - Auto Level berücksichtigt getragene Items bis 25 Stages Rückstand und nutzt 10/25/50/100 % neuer Coins gemäß Auswahl. Coin-Upgrades erhalten ×1,25 bei Level 10 und 20. Der Coin Multiplier erhält seinen Bonus alle zehn Level genau einmal.
-- Spielstand SV 8. Alte Stände und F8 erhalten. Neue Felder in Initialisierung und Ladeprüfung ergänzen. Nach externen Dungeon-Änderungen dgNeu() aufrufen. Testmodus vom normalen Speicher und von der Cloud getrennt halten.
+- Spielstand SV 9. Alte Stände und F8 erhalten. Neue Felder in Initialisierung und Ladeprüfung ergänzen. Nach externen Dungeon-Änderungen dgNeu() aufrufen. Testmodus vom normalen Speicher und von der Cloud getrennt halten.
 
 ## Yin & Yang nach dem letzten Update
 
@@ -81,7 +83,7 @@ Der einzelne Schritt 15 → 16 lag zuletzt bei 62,1 min Median, zuvor 93,6 min. 
 2. **Gesamtbalance** – A5 → A6 etwa 2–3 h, von Stage 250 bis 1.000 nach A6 rund 3 h reiner Dungeon, A6 → A7 bislang 3,5–4 h. Dao 20 hatte früher etwa 7 h als Orientierung. Den neuen schnelleren Wert erst besprechen. A1–A5 dauert seit dem 29.12.2026 im aktiven Profil rund 5 h (Wunsch des Nutzers), Messwerte in RUNE-BALANCING.md.
 3. **Dungeon** – Tempo ab Rebirth 1 neu messen, alte hochstufige Saves unter den steileren Gegner-HP prüfen, Auto Sell mit voller Tasche und geschützten Gegenständen beobachten. Zeit bis Divine Enchantment ursprünglich etwa 10–20 h angepeilt, aktuelle Erreichbarkeit neu messen.
 4. **Technik** – Cloud auf zwei echten Geräten mit gleichen und abweichenden Ständen prüfen. Frühere vollständige Tests schwankten bei Offline-Gleichheit, 12-Stunden-Laufzeit und Equip Best. Erst reproduzieren, keine Toleranzen auf Verdacht lockern. Mobile Prüfung auf echten Geräten steht aus. Offene Grafikpunkte aus ROADMAP.md vor Änderungen mit dem Code vergleichen.
-5. **Hauptspiel** – Bei späteren Erweiterungen während des Dungeons wieder Ziele außerhalb des Dungeons geben. Ascension 9 ist nur grob geplant, siehe ROADMAP.md.
+5. **Hauptspiel** – Bei späteren Erweiterungen während des Dungeons wieder Ziele außerhalb des Dungeons geben. Ascension 9 und 10 sind eingebaut, der Reset danach ist nur geplant (LEGACY-PLANUNG.md).
 
 **Nur Ideen, keine beschlossenen Features** – optionale Dao Trials für aktive Beschleunigung, spezialisierte Dao-Pfade oder später Harmony als eigenes System. Harmony wurde für die aktuelle Fassung ausdrücklich zurückgestellt. Keine neuen Resets, Pflichtaufgaben, Pity-Systeme oder Nerfs allein aufgrund dieser Liste einbauen.
 

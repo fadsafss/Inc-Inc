@@ -6,7 +6,7 @@ Stand 30.12.2026. Enthält Spoiler. **Nichts davon ist eingebaut**, und nichts d
 
 | Thema | Idee | Ansatz im Code |
 | --- | --- | --- |
-| Ascension 10, Zenith | Siegel-System, vier von sieben Siegeln nach Wahl, vielleicht ein höheres Eternity-Cap | `ASC` um einen Eintrag erweitern, Bedingungen wie bei Ascension 9 als Felder |
+| Ascension 10, Zenith (**eingebaut am 31.12.2026**, siehe `ZENITH-CONTENT.md`) | Siegel-System, vier von sieben Siegeln nach Wahl, vielleicht ein höheres Eternity-Cap | `ASC` um einen Eintrag erweitern, Bedingungen wie bei Ascension 9 als Felder |
 | Größerer Reset danach | Arbeitstitel Legacy oder Vermächtnis, dauerhafte Verbesserungen, Reset-Regeln offen | nur über eine ausdrückliche Bestätigung, nie beim Laden |
 | Dungeon | neue Welten, Gegner, Boss-Mechaniken, weiteres Equipment. Rebirths über 41 nur nach eigener Entscheidung | `rbStage`, `RB.max` |
 | Harmony River | weitere Verwendung für volle Becken, neue Strömungen | `HARMONY` |
