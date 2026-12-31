@@ -6,7 +6,7 @@ Stand 31.12.2026. Enthält Spoiler. **Nichts davon ist eingebaut.** Es gibt kein
 
 - Danach gibt es kaum noch offene Ziele: Eternity steht an der Obergrenze, alle Tree-Knoten sind gekauft, der Dungeon steht am Ende der Stages. Offen bleiben nur Sammlungen.
 - Weiteres Strecken derselben Zahlen lohnt nicht. Cash liegt seit Eternity 21 an der Zahlengrenze 1e300, Multiplier und Rebirth erreichen bei Eternity 200 rund 1e240 bis 1e250. Eternity weit über 200 bräuchte entweder neue Preisregeln oder Logarithmen als Speicherform.
-- Der erste Durchgang dauert im aktiven Bot grob 34 bis 40 Stunden bis Ascension 10. Ein zweiter Durchgang muss sehr viel kürzer sein, sonst ist er eine Wiederholung.
+- Der erste Durchgang dauert im aktiven Bot grob 50 Stunden bis Ascension 10. Ein zweiter Durchgang muss sehr viel kürzer sein, sonst ist er eine Wiederholung.
 
 ## Was ein Reset mit den Feldern machen sollte
 
