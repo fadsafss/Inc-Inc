@@ -159,7 +159,7 @@ function dgMerge(g,roh=g){ // roh: Stand vor dem Auffüllen mit Standardwerten
  if(n.eq.neben&&alle.find(i=>i.id===n.eq.haupt)?.t==='sw2')delete n.eq.neben;
  if(g.arena)n.arena={best:z(g.arena.best),versuche:z(g.arena.versuche),wahl:ganz(g.arena.wahl,0,ARENA.hoch)};
  for(const k in n.life)n.life[k]=z(g.life&&g.life[k]);n.auf=n.auf.map((_,i)=>g.auf&&g.auf[i]?1:0);n.chN=n.chN.map((_,i)=>Math.floor(z(g.chN&&g.chN[i])));
- n.comp=compLesen(g.comp);ausbauMerge(n,g,roh);dgGarantie(n,true);if(!packDa(n,n.pack))n.pack=0;
+ n.comp=compLesen(roh?.comp??g.comp);ausbauMerge(n,g,roh);dgGarantie(n,true);if(!packDa(n,n.pack))n.pack=0;
  if(g.vorAr&&typeof g.vorAr==='object'){n.eq={};for(const[sl]of SLOTS){const it=alle.find(i=>i.id===g.vorAr[sl]);if(it&&DTYP[it.t].slot===sl)n.eq[sl]=it.id;}} // mitten in der Arena geschlossen
  return n;}
 function itemPruef(it){const T=it&&DTYP[it.t];if(!T||!Object.hasOwn(DTYP,it.t)||!Number.isInteger(it.r)||!DRAR[it.r]||!(it.l0>=1)||!Array.isArray(it.s))return null;const k=new Set(),st=it.s.filter(x=>Array.isArray(x)&&T.st[x[0]]&&!k.has(x[0])&&k.add(x[0])&&x[1]>=0&&x[1]<=1).slice(0,4).map(x=>[x[0],x[1]]);
