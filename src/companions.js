@@ -30,8 +30,13 @@ const COMPI=Object.fromEntries(COMP.map(c=>[c.id,c])),COMPR=EGG.map((_,r)=>COMP.
 const compNeu=()=>({egg:EGG.map(()=>0),slot:[0,0,0],auto:0,an:EGG.map(()=>1),folge:1,av:0,xp:0,xpG:0,hat:{},eq:[],eN:EGG.map(()=>0),hN:EGG.map(()=>0),erst:EGG.map(()=>0),k:0});
 function compLesen(o){const n=compNeu(),z=v=>typeof v==='number'&&v>=0?Math.min(Math.floor(v),1e15):0;resVer++;if(!o||typeof o!=='object')return n;
  for(const k of['egg','eN','hN','erst'])n[k]=n[k].map((_,i)=>z(o[k]?.[i]));n.an=n.an.map((_,i)=>o.an&&!o.an[i]?0:1);
- n.slot=n.slot.map((_,i)=>{const x=o.slot?.[i];return x&&EGG[x.r]?{r:x.r,k:Math.min(z(x.k),EGG[x.r].kills)}:0;});n.auto=o.auto?1:0;n.folge=o.folge===0?0:1;n.av=Math.min(EGG.length,z(o.av));n.xp=z(o.xp);n.xpG=Math.max(n.xp,z(o.xpG));n.k=z(o.k);
+ n.slot=n.slot.map((_,i)=>{const x=o.slot?.[i];return x&&Number.isInteger(x.r)&&EGG[x.r]?{r:x.r,k:Math.min(z(x.k),EGG[x.r].kills)}:0;});n.auto=o.auto?1:0;n.folge=o.folge===0?0:1;n.av=Math.min(EGG.length,z(o.av));n.xp=z(o.xp);n.xpG=Math.max(n.xp,z(o.xpG));n.k=z(o.k);
  for(const c of COMP){const x=o.hat&&Object.hasOwn(o.hat,c.id)&&o.hat[c.id];if(x&&typeof x==='object')n.hat[c.id]={n:c.u?0:z(x.n),lv:Math.min(CLV.max,z(x.lv)),f:x.f?1:0};}
+ // Alte SV8-Ladevorgänge konnten belegte Slots leeren. Fehlende Funde einmalig zurückgeben.
+ for(let r=0;r<EGG.length;r++){
+  const belegt=n.slot.filter(x=>x&&x.r===r).length;
+  n.egg[r]=Math.max(n.egg[r],n.eN[r]-n.hN[r]-belegt);
+ }
  n.eq=[...new Set(Array.isArray(o.eq)?o.eq:[])].filter(id=>Object.hasOwn(n.hat,id)).slice(0,3);return n;}
 const hatchSlots=s=>1+(mi(s,'hs2')?1:0)+(mi(s,'hs3')?1:0),compSlots=s=>1+(mi(s,'cs2')?1:0)+(s.asc>=9?1:0);
 const compHat=(g,id)=>g.comp.hat[id]||null,compZahl=g=>Object.keys(g.comp.hat).length,compLevelSumme=g=>{let a=0;for(const id in g.comp.hat)a+=g.comp.hat[id].lv;return a;};
