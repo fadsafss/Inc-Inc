@@ -194,7 +194,20 @@ Gemessen ohne andere Last. Node, Stand direkt nach Ascension 9, je fünfmal abwe
 
 Bei 60 Bildern je Sekunde sind 16,7 ms Platz. Nach Ascension 10: 1 h offline 1,4 s, 12 h 12,7 s, 24 h 24,5 s.
 
-@PERF@
+Im Browser (Chromium ohne Fenster, `test/perf.py`, 19 Szenarien, je dreimal, Median, veröffentlichte Fassung vor Zenith gegen Zenith):
+
+| | vor Zenith | mit Zenith |
+|---|---|---|
+| Bildabstand in allen 18 Bild-Szenarien (Median / P99) | 16,7 / 16,8 ms | 16,7 / 16,8 ms |
+| Bilder über 33 ms | 1 | 0 |
+| Skript, 32 s Mine | 41 ms je s | 55 ms je s |
+| Skript, Runes-Menü | 69 ms je s | 74 ms je s |
+| Eingabe mit Maus, P95 | 21 bis 22 ms | 20 bis 22 ms |
+| Eingabe mit Touch, P95 | 42 bis 46 ms | 48 bis 49 ms |
+| Speichern | 0,49 ms, 38,4 KB | 0,46 ms, 38,6 KB |
+| 12 h offline (Teststand des Skripts) | 4,4 s | 4,4 s |
+
+Es bleibt bei 60 Bildern je Sekunde. Gemessen in der Cloud, nicht auf einem echten Handy.
 
 Inventar bei höchster Rate mit Auto Sell für alle Rarities und Auto Equip, 1 h auf drei Ständen: rund 111 Items je Sekunde, höchstens 79 von 100 Plätzen belegt, **kein Ancient Item verloren oder schwächer**, kein Slot leer.
 
