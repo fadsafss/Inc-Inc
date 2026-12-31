@@ -5,7 +5,7 @@
    ========================================================================== */
 /* Feste Stufen von s.ewig. Neue Stufe = neue Zeile, IDs nicht umbenennen. */
 const EWM=[[5,'btn','Button-Automation +33 %'],[10,'fill','Auto Fill'],[20,'baum','Erweiterter Prestige Tree'],[25,'auto','Auto Eternity'],[35,'over','Rune Overcap'],[50,'fuse','Auto Fuse All'],[75,'cond','Auto Condense'],[85,'over2','Rune Overcap ×1,25'],[100,'max','Global Rune Bulk ×1,1'],
- [110,'aanc','Auto Ancient Level'],[120,'z1','Rune Speed ×1,5',{m:{speed:1.5}}],[125,'aref','Auto Reforge'],[135,'z2','Rune Dust ×5',{m:{dust:5}}],[145,'z3','Rune Overcap ×1,2',{x:{oc:1.2}}],[150,'us3','Weiterer Slot für Unique Runes'],
+ [110,'aanc','Auto Ancient Level'],[120,'z1','Rune Speed ×1,5',{m:{speed:1.5}}],[125,'aref','Auto Reforge'],[135,'z2','Rune Dust ×5',{m:{dust:5}}],[145,'z3','Rune Overcap ×1,1',{x:{oc:1.1}}],[150,'us3','Weiterer Slot für Unique Runes'],
  [160,'z4','Rune Bulk ×1,5',{m:{bulk:1.5}}],[165,'arf','Auto Reinforcement'],[170,'z5','Singularity ×2',{m:{sing:2}}],[175,'cs3','Weiterer Slot für Companions'],[185,'z6','Prestige Points ×5',{m:{frost:5}}],[195,'z7','Rune Luck und Speed ×1,5',{m:{luck:1.5,speed:1.5}}],[200,'z8','Global Rune Luck, Speed und Bulk ×1,1',{m:{gluck:1.1,gspeed:1.1,gbulk:1.1}}]];
 /* Stufen über 100 mit Boni laufen über resQuellen (resonanz.js) */
 const ewmZahl=s=>{let n=0;for(const x of EWM)if(s.ewig>=x[0])n++;return n;};

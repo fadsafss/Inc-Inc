@@ -191,7 +191,7 @@ const TREE=[
  {id:'q2',n:'Dust Reservoir',d:'Rune Dust ×3',asc:8,ew:25,c:2e156,r:'q1',m:{dust:3}},
  {id:'q3',n:'Quintuple Runes',d:'Alle fünf auf einmal rollen',asc:8,ew:45,c:6e158,r:'q1'},
  {id:'q4',n:'Perfect Fusion',d:'Fusion gibt +6 % statt +5 % je Stufe',asc:8,ew:55,c:6e159,r:'q3'},
- {id:'q5',n:'Deep Overcap',d:'Rune Overcap ×1,2',asc:8,ew:70,c:4e160,r:'q3'},
+ {id:'q5',n:'Deep Overcap',d:'Rune Overcap ×1,1',asc:8,ew:70,c:4e160,r:'q3'},
  {id:'u1',n:'Motherlode',d:'Mining Credits ×5',asc:8,ew:20,c:6e155,r:'h3',m:{credit:5}},
  {id:'u2',n:'Titan Pickaxe',d:'Mining Damage ×10',asc:8,ew:30,c:1e157,r:'u1',m:{dmg:10}},
  {id:'u3',n:'Prospector',d:'Ore Luck ×1,25',asc:8,ew:50,c:2e159,r:'u2',m:{oreluck:1.25}},
@@ -217,7 +217,7 @@ const TREE=[
  {id:'n11',n:'Transcendent Zenith',d:'Transcendence ×100',asc:9,ew:130,c:5e175,r:'n6',m:{trans:100}},
  {id:'n12',n:'Scrap Smelter',d:'Scrap und Enchant Stones ×2',asc:9,ew:130,c:3e175,r:'n7',x:{scrap:2,tok:2}},
  {id:'n13',n:'Rich Variants',d:'Erzvarianten ×2',asc:9,ew:140,c:8e176,r:'n9',x:{vari:2}},
- {id:'n14',n:'Endless Overcap',d:'Rune Overcap ×1,2',asc:9,ew:155,c:5e177,r:'n10',x:{oc:1.2}},
+ {id:'n14',n:'Endless Overcap',d:'Rune Overcap ×1,1',asc:9,ew:155,c:5e177,r:'n10',x:{oc:1.1}},
  {id:'n15',n:'Eternal Buttons',d:'Multiplier bis Evolution ×100',asc:9,ew:155,c:2e177,r:'n11',m:{mult:100,rebirth:100,super:100,evo:100}},
  {id:'n16',n:'Final Fusion',d:'Singularity ×2',asc:9,ew:175,c:1e179,r:'n14',m:{sing:2}}
 ];
