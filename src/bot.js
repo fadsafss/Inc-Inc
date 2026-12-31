@@ -64,6 +64,8 @@ function runBot(o){
   if(s.wth&&!s.wth.hit&&Math.random()<.05){s.wth.hit=true;s.wcaught++;}
   // Condense verbraucht nur Dust und Kopien über dem Cap. Mit Overcap prüft der Bot wie ein Spieler die Vorschau
   if(s.asc>=COND.ab&&o.cond!==0&&condPlus(s)>=Math.max(1,s.cond*(o.cond||1))&&(!ocStaerke(s)||condVorschau(s).schlecht>.75)){condense(s);ev.push(H()+' Condense '+f(s.cond));einmal('Condense');}
+  // Ab Ascension 9 lohnt Condense trotz verlorenem Overcap, sobald viel zusammengekommen ist. Vorher wartete der Bot bis zum Siegel und bekam den ganzen Gewinn auf einmal
+  if(zenDa(s)&&o.cond!==0&&condPlus(s)>=Math.max(1,s.cond*(o.condz||1e3))){condense(s);ev.push(H()+' Condense '+f(s.cond));}
   if(zenDa(s)&&!siegelHat(s,'constellation')&&s.cond<1e43&&s.cond+condPlus(s)>=1e43)condense(s);
   if(s.asc>=TRANS.ab)s.transAn=.5;
   if(s.asc>=FUSION.ab)for(const id in s.runes)while(fusioniere(s,id)){klicks++;einmal('Fusion '+runeDef(id).n+s.fusion[id],false);}

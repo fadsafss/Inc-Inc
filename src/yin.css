@@ -327,3 +327,5 @@ body:not(.showRanges) #inhalt .rangeOnly{display:none}
 .ewliste .dran{outline:1px solid var(--gold)}
 h3.dcz{margin:1.2rem 0 .6rem;text-align:center}h3.dcz span{color:var(--matt)}
 .uniSlots.vier,.cteam.vier{grid-template-columns:repeat(4,1fr)}
+.seal .rboni li{grid-template-columns:minmax(0,1fr) auto}.seal .rboni small{display:none}
+@media(max-width:340px){#inhalt .dg>.reiter{gap:.25rem}#inhalt .dg>.reiter button{padding:.4rem .15rem;font-size:.92rem}}
