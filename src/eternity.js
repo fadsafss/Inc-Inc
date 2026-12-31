@@ -13,7 +13,7 @@
    Eternity 100 nach 1,2 h von selbst durch, gewollt sind 4 bis 7 h. Messwerte in OFFLINE-BALANCING-AUDIT.md
    Singularity entsteht nur durch Fusion. Sie wird deshalb nicht verbraucht, und ab Ascension 8 geht Fusion über Stufe 10 hinaus weiter. */
 const ETERNITY={ab:8,n:'Eternity',basis:2,bulkAb:10,bulkExp:.64,bulkPlus:.72,cap:100,knick:60,knick2:100,knick3:150,grenze:1e290,
- werte:[{k:'sing',erst:1e23,f:2.6,f2:2.13,f3:2.09,f4:2.11,f5:2.29,weg:false},{k:'trans',erst:1e73,f:2.2,f2:2.3,weg:'preis'},
+ werte:[{k:'sing',erst:1e23,f:2.6,f2:2.13,f3:2.09,f4:2.11,f5:2.275,weg:false},{k:'trans',erst:1e73,f:2.2,f2:2.3,weg:'preis'},
   {k:4,erst:2e83,f:4,f2:3.9,weg:true},{k:3,erst:1e93,f:4,f2:3.9,weg:true},{k:2,erst:1e101,f:4,f2:3.9,f3:3.4,weg:true},{k:1,erst:1e152,f:4,f2:3.9,f3:2,weg:true},{k:0,erst:1e273,f:7,f2:3,weg:true,max:1e290}]};
 const ewName=k=>typeof k==='number'?STATS[k].n:KEYTXT[k];
 const ewHat=(s,k)=>typeof k==='number'?s.st[k]:s[k];
