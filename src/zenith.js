@@ -8,11 +8,11 @@ const ZEN={ab:9,cap:[100,125,150,175,200],brauchen:ZENZIEL},zenDa=s=>s.asc>=ZEN.
 /* bed: [Text, Stand, Ziel]. Alle Bedingungen eines Siegels müssen zugleich erfüllt sein. m, d, x: Lohn wie überall in resonanz.js */
 const SIEGEL=[
  {id:'forge',n:'Forge Seal',c:'#d08a5e',b:'reforge',bed:[['Mine Reforge',s=>s.res.ref,11]],m:{credit:5,frost:2},x:{vari:1.5}},
- {id:'balance',n:'Equilibrium Seal',c:'#e9e4ff',b:'dao',bed:[['Zenith Challenges',s=>s.res.dao.m,5],['Tiefe Becken',s=>flussBoni(s.yy).nt,8]],m:{speed:1.25},x:{yin:1.5,yang:1.5}},
+ {id:'balance',n:'Equilibrium Seal',c:'#e9e4ff',b:'dao',bed:[['Zenith Challenges',s=>s.res.dao.m,5],['Tiefe Becken',s=>flussBoni(s.yy).nt,5]],m:{speed:1.25},x:{yin:1.5,yang:1.5}},
  {id:'conquest',n:'Conquest Seal',c:'#ff5d78',b:'dr_warlord',bed:[['Dungeon Rebirth',s=>s.dg.rb,41],['Stage',s=>dgRek(s.dg),6000]],m:{speed:1.5},d:{dmg:10,hp:10}},
  {id:'river',n:'River Seal',c:'#58dcca',b:'fluss',bed:[['Tiefe Becken',s=>flussBoni(s.yy).nt,14]],m:{trans:10,bulk:1.5}},
- {id:'companion',n:'Companion Seal',c:'#ffb63d',b:'egg4',bed:[['Companions',s=>compZahl(s.dg),20],['Companion Level',s=>compLevelSumme(s.dg),430]],m:{luck:1.5},x:{hatch:1.5,cxp:1.5}},
- {id:'ancient',n:'Ancient Seal',c:'#3fcfbe',b:'brust_2',bed:[['Ancient Level, beste 8 Items',s=>ancBeste(s.dg),1150],['Reinforcement, getragen',s=>rfSumme(s),35]],m:{bulk:1.25},x:{scrap:2,anc:1.5}},
+ {id:'companion',n:'Companion Seal',c:'#ffb63d',b:'egg4',bed:[['Companions',s=>compZahl(s.dg),20],['Companion Level',s=>compLevelSumme(s.dg),400]],m:{luck:1.5},x:{hatch:1.5,cxp:1.5}},
+ {id:'ancient',n:'Ancient Seal',c:'#3fcfbe',b:'brust_2',bed:[['Ancient Level, beste 8 Items',s=>ancBeste(s.dg),1050],['Reinforcement, getragen',s=>rfSumme(s),35]],m:{bulk:1.25},x:{scrap:2,anc:1.5}},
  {id:'constellation',n:'Constellation Seal',c:'#b98cff',b:'maxed',bed:[['Fusion-Stufen',s=>fusSumme(s),2230],['Condensed Dust',s=>s.cond,1e43]],m:{sing:2},x:{oc:1.1}}];
 const SIEGELI=Object.fromEntries(SIEGEL.map(z=>[z.id,z]));
 const ancBeste=g=>g.anc.map(i=>i.al).sort((a,b)=>b-a).slice(0,SLOTS.length).reduce((a,b)=>a+b,0);

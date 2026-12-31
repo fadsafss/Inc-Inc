@@ -191,7 +191,7 @@ const TREE=[
  {id:'q2',n:'Dust Reservoir',d:'Rune Dust ×3',asc:8,ew:25,c:2e156,r:'q1',m:{dust:3}},
  {id:'q3',n:'Quintuple Runes',d:'Alle fünf auf einmal rollen',asc:8,ew:45,c:6e158,r:'q1'},
  {id:'q4',n:'Perfect Fusion',d:'Fusion gibt +6 % statt +5 % je Stufe',asc:8,ew:55,c:6e159,r:'q3'},
- {id:'q5',n:'Deep Overcap',d:'Rune Overcap ×1,1',asc:8,ew:70,c:4e160,r:'q3'},
+ {id:'q5',n:'Deep Overcap',d:'Rune Overcap ×1,2',asc:8,ew:70,c:4e160,r:'q3'},
  {id:'u1',n:'Motherlode',d:'Mining Credits ×5',asc:8,ew:20,c:6e155,r:'h3',m:{credit:5}},
  {id:'u2',n:'Titan Pickaxe',d:'Mining Damage ×10',asc:8,ew:30,c:1e157,r:'u1',m:{dmg:10}},
  {id:'u3',n:'Prospector',d:'Ore Luck ×1,25',asc:8,ew:50,c:2e159,r:'u2',m:{oreluck:1.25}},

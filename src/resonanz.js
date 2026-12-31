@@ -47,7 +47,7 @@ const REF=[
  {c:5e58,t:['Ancient Ores']},
  {c:3e59,t:['Prestige Points ×5, Rune Luck ×2, Rune Bulk ×1,5'],m:{frost:5,luck:2,bulk:1.5}},
  {c:1.5e62,t:['Erzvarianten doppelt so oft','Mining Credits ×5','Rune Effect ×1,1'],m:{credit:5,runeeff:1.1},x:{vari:2}},
- {c:1e67,asc:9,t:['Prestige Points ×3','Rune Speed ×1,5'],m:{frost:3,speed:1.5}},
+ {c:5e66,asc:9,t:['Prestige Points ×3','Rune Speed ×1,5'],m:{frost:3,speed:1.5}},
  {c:1e71,asc:9,t:['Mining Credits ×10','Rune Bulk ×1,5'],m:{credit:10,bulk:1.5}}];
 /* So viele Stufen sind bei dieser Ascension zu haben */
 const refMax=s=>REF.filter(r=>(r.asc||0)<=s.asc).length;
