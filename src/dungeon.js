@@ -9,7 +9,7 @@ const DCFG={ab:5,
  feindHP:25,feindSD:7,feindTakt:1.5,kampfMax:45, // Leben und Schaden auf Stufe 1 (Wachstum: WEG), Sekunden je Angriff, längster Kampf (zählt dann als Niederlage)
  kraft:20,                    // Stage Power: Reduktion = Defense / (Defense + Stage Power)
  boss:{hp:3,sd:1.6,coins:1,gear:1,chest:1,respawn:1}, // Faktoren; respawn: Pause nach einem Boss
- respawn:1.5,respawnMin:.25,               // Sekunden bis zum nächsten Gegner
+ respawn:1.5,respawnMin:.05,               // Sekunden bis zum nächsten Gegner
  coins:2.2,gear:.06,chest:.04,  // Coins je Gegner auf Stufe 1, Chancen je Gegner
  dmg:6,hp:100,def:8,as:1,cc:.05,cd:1.5,     // Startwerte der Figur
  asMax:5,ccMax:1,                          // harte Grenzen; was darüber liegt, verfällt bis LIMIT
