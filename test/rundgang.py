@@ -5,8 +5,9 @@ from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from perf import ROOT, Seite, VOLL
 DATEI = next((a[6:] for a in sys.argv if a.startswith('datei=')), 'neu.html')
-GROESSEN = ['1600,900', '1280,720', '1180,820', '390,844', '320,640', '360,800', '412,915', '768,1024', '1920,1080']
+GROESSEN = ['1600,900', '1280,720', '1180,820', '390,844', '320,640', '360,800', '412,915', '768,1024', '1920,1080', '320,720', '1366,768']
 GROESSEN = next(([a[8:]] for a in sys.argv if a.startswith('groesse=')), GROESSEN)  # groesse=320,640 prüft nur diese
+STUFEN = next(([int(a[6:])] for a in sys.argv if a.startswith('stufe=')), [6, 8, 9, 10, 11])  # stufe=11 prüft nur Zenith
 STAND = VOLL + """s.asc=6;s.dg.rb=2;s.dg.max=1100;s.dg.rek=1050;s.dg.life.kills=2e5;s.dg.life.boss=900;s.dg.gems=5e6;s.dg.tok=5000;s.dg.chests=[40,20,9,3,1];s.dg.sto={'sw1:5':3,'helm:6':2};s.life.ores=1e6;s.dust=3e28;dgNeu();E=compute(s);
 window.confirm=()=>false;window.open=()=>null;HTMLAnchorElement.prototype.click=function(){};1"""
 SPAET = """s.asc=8;s.dg.rb=12;s.yy.rang=20;s.yy.geld=[1e40,1e40];s.yy.tree={w:1,p1:1,r1:1,h1:1};s.yy.fluss.b[0]=[...HARMONY.becken[0].k];s.neu={'0_8':1};s.runes['0_8']=2;s.disc['0_8']=1;s.ewig=12;s.st=[1e285,1e160,1e109,1e101,1e91];s.max=[...s.st];s.trans=1e80;s.sing=1e29;dgNeu();E=compute(s);1"""
@@ -16,6 +17,9 @@ s.ewig=80;s.frost=1e158;for(const n of TREE)if(n.ew&&n.id!=='q4')s.tree[n.id]=1;
 # Vierter Durchgang: kurz vor Ascension 9, alles aus Resonance vorhanden
 RESONANZ = ANCIENT[:-1] + """s.dg.rb=40;s.dg.tok=1e9;s.res.ref=8;s.res.erz=s.res.erz.map((l,i)=>l.map((_,k)=>(k+i)%3?1e4:0));s.res.geo=[400,30,2];s.res.uni.rolls=1e40;for(const u of UNI.slice(0,9))s.res.uni.hat[u.id]=100;s.res.uni.eq=['excavation','prosperity'];s.res.dao.n=4;s.res.dao.v=[1,2,1,3,1];s.res.dao.b=[120,96,61,126,0];
 for(const c of COMP.slice(0,24)){gibComp(s,c.id,null);s.dg.comp.hat[c.id].n=5;s.dg.comp.hat[c.id].lv=8;}s.dg.comp.eq=['drake','koi'];s.dg.comp.xp=1e6;s.dg.comp.egg=[40,20,9,5,3,2,1];s.dg.comp.eN=[400,200,90,50,30,9,2];s.dg.comp.hN=[300,150,60,30,9,3,1];s.dg.comp.slot[0]={r:4,k:9000};s.res.rueck=[[22,600],[23,540]];s.dg.anc[0].rf=3;s.credits=1e59;resGeaendert(s);dgNeu();E=compute(s);1"""
+# Fünfter Durchgang: Zenith, drei Siegel erreicht, Eternity 180, zweite Ausbaustufe des Flusses, Zenith Challenges halb fertig
+ZENITH = RESONANZ[:-1] + """s.asc=9;s.dg.rb=41;s.dg.max=s.dg.stufe=s.dg.rek=5400;s.yy.fluss.b=HARMONY.becken.map(b=>[...b.k]);s.yy.fluss.t=1;s.yy.fluss.d=HARMONY.becken.map((b,i)=>i<4?[1e99,1e99]:[0,0]);s.res.dao.n=5;s.res.dao.m=2;s.res.ref=11;for(const id of['forge','companion','balance'])s.zen.sig[id]=99;
+s.ewig=180;s.frost=1e176;for(const n of TREE)if(n.asc===9&&!['n5','n9','n12'].includes(n.id)&&s.tree[n.r])s.tree[n.id]=1;resGeaendert(s);dgNeu();E=compute(s);1"""
 PRUEF = r"""(()=>{const f=[],w=innerWidth,sicht=e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return r.width>0&&r.height>0&&c.visibility!=='hidden';};
 const rollt=e=>{for(let p=e.parentElement;p&&p!==document.body;p=p.parentElement){const o=getComputedStyle(p).overflowX;if((o==='auto'||o==='scroll')&&p.id!=='inhalt')return true;}return false;};
 const de=document.documentElement;if(de.scrollWidth>w+1)f.push('Seite breiter als Fenster: '+de.scrollWidth);
@@ -39,7 +43,7 @@ def lauf(j):
     try:
         S.ruf('Network.enable'); S.ruf('Network.emulateNetworkConditions', offline=True, latency=0, downloadThroughput=0, uploadThroughput=0)
         S.js(STAND)
-        if asc >= 8: S.js({8: SPAET, 9: ANCIENT, 10: RESONANZ}[asc])
+        if asc >= 8: S.js({8: SPAET, 9: ANCIENT, 10: RESONANZ, 11: ZENITH}[asc])
         basis = S.js('JSON.stringify(s)')
         def zurueck(): S.js('{const o=JSON.parse(' + repr_js(basis) + ');o.last=Date.now();setzeStand(mergeState(o));E=compute(s);1}')
         def hin(tab, *wege):
@@ -63,12 +67,12 @@ def lauf(j):
         for _ in range(60):
             if S.js("document.readyState==='complete'&&typeof s!=='undefined'&&!!s"): break
             time.sleep(.1)
-        if not S.js("s.st[1]>=123&&s.dg.coins>=4321&&s.asc===%d&&s.dg.rb===%d" % (min(asc, 8), {6: 2, 8: 12, 9: 22, 10: 40}[asc])): F.append('Neuladen: Stand anders')
+        if not S.js("s.st[1]>=123&&s.dg.coins>=4321&&s.asc===%d&&s.dg.rb===%d" % ({11: 9}.get(asc, min(asc, 8)), {6: 2, 8: 12, 9: 22, 10: 40, 11: 41}[asc])): F.append('Neuladen: Stand anders')
         S.js("document.dispatchEvent(new KeyboardEvent('keydown',{key:'F8',code:'F8',bubbles:true}));1"); time.sleep(.2)
         if not S.js("!!document.querySelector('#dev')"): F.append('F8 öffnet den Testmodus nicht')
         F += ['Konsole: ' + x for x in S.fehler]
     finally: S.zu()
-    return f"{g} { {9: 'Ancient', 10: 'Resonance'}.get(asc, f'Ascension {asc}') }", ansichten, knoepfe, F
+    return f"{g} { {9: 'Ancient', 10: 'Resonance', 11: 'Zenith'}.get(asc, f'Ascension {asc}') }", ansichten, knoepfe, F
 
 def repr_js(t):
     import json; return json.dumps(t).replace('\u2028', '\\u2028').replace('\u2029', '\\u2029')
@@ -76,6 +80,6 @@ def repr_js(t):
 if __name__ == '__main__':
     mies = 0
     with ThreadPoolExecutor(4) as e:
-        for g, a, k, F in e.map(lauf, [(g, a) for a in (6, 8, 9, 10) for g in GROESSEN]):
+        for g, a, k, F in e.map(lauf, [(g, a) for a in STUFEN for g in GROESSEN]):
             mies += len(F); print(f'{g}: {a} Ansichten, {k} Knöpfe, {len(F)} Fehler', *list(dict.fromkeys(F))[:25], sep='\n  ')
     sys.exit(bool(mies))
