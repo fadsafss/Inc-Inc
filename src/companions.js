@@ -14,7 +14,7 @@ const EGG=[
  {n:'Mythic',c:'#ff5d78',p:1/2.5e6,hoch:5/3,kills:1e5,xp:1000,lv:50},
  {n:'Divine',c:'#7ffbe6',p:1/1.5e7,hoch:2,kills:25e4,xp:4000,lv:80}];
 /* Level: jeder Bonus wächst je Level um plus seines Grundwerts, ganze Sonderwerte (Multi-Kill ...) um 1 je 10 Level. Preis je Level: lv × g^Level */
-const CLV={max:30,plus:.1,g:1.2,ganz:10};
+const CLV={max:30,ende:40,plus:.1,g:1.2,ganz:10};
 /* r: Rarity. m, d, x: Zuschlag je Wert auf Level 0 (.25 = +25 %), XPLUS-Werte als ganze Zahl. u: Unique, nur einmal zu finden und nie in XP umzuwandeln */
 const COMP=[
  {id:'slime',n:'Moss Slime',r:0,d:{dmg:.25}},{id:'bat',n:'Cave Bat',r:0,d:{coin:.25}},{id:'beetle',n:'Tin Beetle',r:0,d:{def:.25}},{id:'mole',n:'Pebble Mole',r:0,m:{credit:.25}},
@@ -24,6 +24,8 @@ const COMP=[
  {id:'dragon',n:'Ember Dragon',r:4,d:{dmg:1.5},x:{hits:1}},{id:'koi',n:'Twin Koi',r:4,x:{yin:1,yang:1,cxp:.25}},{id:'mammoth',n:'War Mammoth',r:4,d:{hp:3},x:{skip:2}},{id:'griffin',n:'Gilded Griffin',r:4,m:{frost:.4},d:{coin:3}},
  {id:'phoenix',n:'Storm Phoenix',r:5,d:{dmg:2},x:{kills:2}},{id:'kraken',n:'Abyss Kraken',r:5,m:{credit:.5},x:{vari:.3,geode:.3}},{id:'lion',n:'Sun Lion',r:5,m:{frost:.6,luck:.4}},{id:'tortoise',n:'World Tortoise',r:5,x:{hatch:.5,skip:3}},
  {id:'serpent',n:'Void Serpent',r:6,d:{dmg:3},x:{kills:2,hits:1}},{id:'whale',n:'Star Whale',r:6,m:{frost:.8,luck:.5,speed:.25}},{id:'leviathan',n:'Deep Leviathan',r:6,m:{credit:.8,dust:1},x:{vari:.5}},{id:'guardian',n:'Ancient Guardian',r:6,u:1,d:{dmg:2,hp:2},x:{anc:.2,hits:1,egg:.25}}];
+/* Höchstes Level: 30, ab Ascension 9 40 (RX.clv) */
+const compMax=()=>CLV.max+RX.clv;
 const COMPI=Object.fromEntries(COMP.map(c=>[c.id,c])),COMPR=EGG.map((_,r)=>COMP.filter(c=>c.r===r));
 /* egg: Vorrat je Rarity. slot: [{r, k: Siege}|0]. auto: Auto Hatch, an: erlaubte Rarities, folge: 1 = seltenste zuerst. av: Duplikate der ersten av Rarities sofort in XP, 0 = aus.
    hat: {id: {n Duplikate, lv, f Schutz}}, eq: ausgerüstet, eN und hN: gefunden und geschlüpft je Rarity, erst: Spielzeit je Rarity beim ersten Begleiter */
@@ -31,14 +33,14 @@ const compNeu=()=>({egg:EGG.map(()=>0),slot:[0,0,0],auto:0,an:EGG.map(()=>1),fol
 function compLesen(o){const n=compNeu(),z=v=>typeof v==='number'&&v>=0?Math.min(Math.floor(v),1e15):0;resVer++;if(!o||typeof o!=='object')return n;
  for(const k of['egg','eN','hN','erst'])n[k]=n[k].map((_,i)=>z(o[k]?.[i]));n.an=n.an.map((_,i)=>o.an&&!o.an[i]?0:1);
  n.slot=n.slot.map((_,i)=>{const x=o.slot?.[i];return x&&Number.isInteger(x.r)&&EGG[x.r]?{r:x.r,k:Math.min(z(x.k),EGG[x.r].kills)}:0;});n.auto=o.auto?1:0;n.folge=o.folge===0?0:1;n.av=Math.min(EGG.length,z(o.av));n.xp=z(o.xp);n.xpG=Math.max(n.xp,z(o.xpG));n.k=z(o.k);
- for(const c of COMP){const x=o.hat&&Object.hasOwn(o.hat,c.id)&&o.hat[c.id];if(x&&typeof x==='object')n.hat[c.id]={n:c.u?0:z(x.n),lv:Math.min(CLV.max,z(x.lv)),f:x.f?1:0};}
+ for(const c of COMP){const x=o.hat&&Object.hasOwn(o.hat,c.id)&&o.hat[c.id];if(x&&typeof x==='object')n.hat[c.id]={n:c.u?0:z(x.n),lv:Math.min(CLV.ende,z(x.lv)),f:x.f?1:0};}
  // Alte SV8-Ladevorgänge konnten belegte Slots leeren. Fehlende Funde einmalig zurückgeben.
  for(let r=0;r<EGG.length;r++){
   const belegt=n.slot.filter(x=>x&&x.r===r).length;
   n.egg[r]=Math.max(n.egg[r],n.eN[r]-n.hN[r]-belegt);
  }
- n.eq=[...new Set(Array.isArray(o.eq)?o.eq:[])].filter(id=>Object.hasOwn(n.hat,id)).slice(0,3);return n;}
-const hatchSlots=s=>1+(mi(s,'hs2')?1:0)+(mi(s,'hs3')?1:0),compSlots=s=>1+(mi(s,'cs2')?1:0)+(s.asc>=9?1:0);
+ n.eq=[...new Set(Array.isArray(o.eq)?o.eq:[])].filter(id=>Object.hasOwn(n.hat,id)).slice(0,4);return n;}
+const hatchSlots=s=>1+(mi(s,'hs2')?1:0)+(mi(s,'hs3')?1:0),compSlots=s=>1+(mi(s,'cs2')?1:0)+(s.asc>=9?1:0)+(ewM(s,'cs3')?1:0);
 const compHat=(g,id)=>g.comp.hat[id]||null,compZahl=g=>Object.keys(g.comp.hat).length,compLevelSumme=g=>{let a=0;for(const id in g.comp.hat)a+=g.comp.hat[id].lv;return a;};
 /* Boni eines Begleiters auf einem Level, als Faktoren (m, d, x) */
 function compWerte(c,lv){const f=1+CLV.plus*lv,r={};for(const t of['m','d','x'])if(c[t]){r[t]={};for(const k in c[t])r[t][k]=t==='x'&&XPLUS.includes(k)?c[t][k]+Math.floor(lv/CLV.ganz):1+c[t][k]*f;}return r;}
@@ -69,6 +71,6 @@ function compXP(s,id,n=Infinity){const C=s.dg.comp,x=C.hat[id];if(!x||COMPI[id].
 /* Alle ungeschützten Duplikate bis zu dieser Rarity */
 function compAlleXP(s,r=EGG.length-1){let g=0;for(const c of COMP)if(c.r<=r)g+=compXP(s,c.id);return g;}
 const compPreis=(id,lv)=>Math.ceil(EGG[COMPI[id].r].lv*Math.pow(CLV.g,lv));
-function compLevel(s,id,n=1){const C=s.dg.comp,x=C.hat[id];let k=0;if(!x)return 0;while(k<n&&x.lv<CLV.max&&C.xp>=compPreis(id,x.lv)){C.xp-=compPreis(id,x.lv);x.lv++;k++;}if(k)resGeaendert(s);return k;}
+function compLevel(s,id,n=1){const C=s.dg.comp,x=C.hat[id];let k=0;if(!x)return 0;while(k<n&&x.lv<compMax()&&C.xp>=compPreis(id,x.lv)){C.xp-=compPreis(id,x.lv);x.lv++;k++;}if(k)resGeaendert(s);return k;}
 function compSetzen(s,id){const C=s.dg.comp;if(!C.hat[id])return false;const i=C.eq.indexOf(id);if(i>=0)C.eq.splice(i,1);else{C.eq.push(id);while(C.eq.length>compSlots(s))C.eq.shift();}resGeaendert(s);return true;}
 function compSchutz(s,id){const x=s.dg.comp.hat[id];if(x)x.f=x.f?0:1;}

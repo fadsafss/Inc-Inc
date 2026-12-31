@@ -4,12 +4,12 @@ function yySpieler(s,o={}){
  const anteil=o.anteil||.3;let pack=0;
  const rest=(y,z)=>[0,1].reduce((a,j)=>a+Math.max(0,z-y.geld[j])/yyRate(y,j),0);
  const kaufe=(y,j,z)=>{for(let mehr=true;mehr;){mehr=false;for(let i=0;i<YIN.lokal.length;i++){const q=yyAngebot(y,'up',j,i);if(!q.kann)continue;const vor=rest(y,z);yyKauf(y,'up',j,i);if(rest(y,z)<vor)mehr=true;else{q.a[i]=q.l;y.geld[j]+=q.preis;}}}};
- return t=>{const y=s.yy,z=YIN.ziel[y.rang]||HARMONY.becken.reduce((a,k,i)=>beckenVoll(y,i)||!beckenOffen(y,i)?a:Math.min(a,Math.max(...k.k)),1e40);
+ return t=>{const y=s.yy,z=YIN.ziel[y.rang]||HARMONY.becken.reduce((a,k,i)=>beckenVoll(y,i)||!beckenOffen(y,i)?a:Math.min(a,Math.max(...beckenKosten(y,i))),flussTief(y)?1e44:1e40);
   if(yyBereit(y)){yyRang(s);return true;}
   // Dao Tree: das billigste zuerst, solange es höchstens ein Drittel des Ziels kostet. o.tree=0: ohne
   if(o.tree!==0)for(;;){const n=DAO_TREE.filter(n=>dtFrei(s)&&dtKann(y,n)&&Math.max(...n.k)<=z*.34).sort((a,b)=>Math.max(...a.k)-Math.max(...b.k))[0];if(!n||!dtKauf(s,n.id))break;}
   // Harmony River: das Becken, das am schnellsten voll ist. Profile mit langen Pausen nutzen Auto Fill
-  if(flussFrei(s)){const l=HARMONY.becken.map((_,i)=>i).filter(i=>beckenOffen(y,i)&&!beckenVoll(y,i));if(l.length){const zeit=i=>Math.max(...[0,1].map(j=>Math.max(0,HARMONY.becken[i].k[j]-y.fluss.b[i][j]-y.geld[j])/yyRate(y,j)));l.sort((a,b)=>zeit(a)-zeit(b));if(zeit(l[0])<=0||y.rang>=YIN.ziel.length&&t%600<5)beckenZahle(s,l[0],1);y.fluss.wahl=l[0];if(PROFILE[o.profil]?.von)y.fluss.auto=1;}}
+  if(flussFrei(s)){const l=HARMONY.becken.map((_,i)=>i).filter(i=>beckenOffen(y,i)&&!beckenVoll(y,i));if(l.length){const zeit=i=>Math.max(...[0,1].map(j=>Math.max(0,beckenKosten(y,i)[j]-beckenStand(y,i)[j]-y.geld[j])/yyRate(y,j)));l.sort((a,b)=>zeit(a)-zeit(b));if(zeit(l[0])<=0||y.rang>=YIN.ziel.length&&t%600<5)beckenZahle(s,l[0],1);y.fluss.wahl=l[0];if(PROFILE[o.profil]?.von)y.fluss.auto=1;}}
   for(let j=0;j<2;j++){kaufe(y,j,z);YIN.emp[j].forEach(([k],i)=>{const q=yyAngebot(y,'emp',j,i);if(q.kann&&q.preis<z*.02)yyKauf(y,'emp',j,i);});}
   if(y.rang>=YIN.packs)for(let i=0;i<4;i++){const q=yyAngebot(y,'skill',0,i);if(q.kann&&q.preis<z*.05)yyKauf(y,'skill',0,i);}
   const f=j=>Math.max(0,z-y.geld[j])/yyRate(y,j);

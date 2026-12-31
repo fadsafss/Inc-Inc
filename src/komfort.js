@@ -4,7 +4,11 @@
    Alles läuft einmal je Sekunde Spielzeit, also in jedem Menü und offline gleich. Jede Automatik ist erst freizuschalten und einzeln abschaltbar.
    ========================================================================== */
 /* Feste Stufen von s.ewig. Neue Stufe = neue Zeile, IDs nicht umbenennen. */
-const EWM=[[5,'btn','Button-Automation +33 %'],[10,'fill','Auto Fill'],[20,'baum','Erweiterter Prestige Tree'],[25,'auto','Auto Eternity'],[35,'over','Rune Overcap'],[50,'fuse','Auto Fuse All'],[75,'cond','Auto Condense'],[85,'over2','Rune Overcap ×1,25'],[100,'max','Global Rune Bulk ×1,1']];
+const EWM=[[5,'btn','Button-Automation +33 %'],[10,'fill','Auto Fill'],[20,'baum','Erweiterter Prestige Tree'],[25,'auto','Auto Eternity'],[35,'over','Rune Overcap'],[50,'fuse','Auto Fuse All'],[75,'cond','Auto Condense'],[85,'over2','Rune Overcap ×1,25'],[100,'max','Global Rune Bulk ×1,1'],
+ [110,'aanc','Auto Ancient Level'],[120,'z1','Rune Speed ×1,5',{m:{speed:1.5}}],[125,'aref','Auto Reforge'],[135,'z2','Rune Dust ×5',{m:{dust:5}}],[145,'z3','Rune Overcap ×1,2',{x:{oc:1.2}}],[150,'us3','Weiterer Slot für Unique Runes'],
+ [160,'z4','Rune Bulk ×1,5',{m:{bulk:1.5}}],[165,'arf','Auto Reinforcement'],[170,'z5','Singularity ×2',{m:{sing:2}}],[175,'cs3','Weiterer Slot für Companions'],[185,'z6','Prestige Points ×5',{m:{frost:5}}],[195,'z7','Rune Luck und Speed ×1,5',{m:{luck:1.5,speed:1.5}}],[200,'z8','Global Rune Luck, Speed und Bulk ×1,1',{m:{gluck:1.1,gspeed:1.1,gbulk:1.1}}]];
+/* Stufen über 100 mit Boni laufen über resQuellen (resonanz.js) */
+const ewmZahl=s=>{let n=0;for(const x of EWM)if(s.ewig>=x[0])n++;return n;};
 const EWMI=Object.fromEntries(EWM.map(([n,id])=>[id,n])),EWMAX={gbulk:1.1};
 const ewM=(s,id)=>s.asc>=ETERNITY.ab&&s.ewig>=EWMI[id];
 const autoRate=s=>CFG.autoRate*(ewM(s,'btn')?4/3:1);
@@ -13,8 +17,8 @@ const autoRate=s=>CFG.autoRate*(ewM(s,'btn')?4/3:1);
    fill, ewig, fuse, cond: 1 = an. min: Auto Eternity wartet auf so viel Bulk. cmin: Auto Condense ab so viel Prozent mehr Condensed Dust,
    csafe: höchstens so viel Prozent Verlust bei einem wichtigen Wert, 0 = egal. res: Anteil in Prozent, den Auto Dust (h2), Mine (k2) und Tree (h4) stehen lassen. */
 const EWMIN=[1,2,5,10],CMIN=[5,10,25,50,100],CSAFE=[0,10,25,50],RESERVE=[0,25,50,90],RESID=['h2','k2','h4'];
-const komfortNeu=()=>({fill:0,ewig:0,min:1,fuse:0,cond:0,cmin:25,csafe:25,res:{h2:0,k2:0,h4:0}});
-function komfortLesen(o){const n=komfortNeu();if(!o||typeof o!=='object')return n;for(const k of['fill','ewig','fuse','cond'])n[k]=o[k]?1:0;
+const komfortNeu=()=>({fill:0,ewig:0,min:1,fuse:0,cond:0,ref:0,anc:0,rf:0,cmin:25,csafe:25,res:{h2:0,k2:0,h4:0}});
+function komfortLesen(o){const n=komfortNeu();if(!o||typeof o!=='object')return n;for(const k of['fill','ewig','fuse','cond','ref','anc','rf'])n[k]=o[k]?1:0;
  if(EWMIN.includes(o.min))n.min=o.min;if(CMIN.includes(o.cmin))n.cmin=o.cmin;if(CSAFE.includes(o.csafe))n.csafe=o.csafe;for(const k of RESID)if(o.res&&RESERVE.includes(o.res[k]))n.res[k]=o.res[k];return n;}
 /* Reserven: Ein automatischer Kauf darf nur den Teil ausgeben, der nicht zurückgelegt ist */
 const RESGELD={h2:s=>s.dust,k2:s=>s.credits,h4:s=>s.frost},RESLV={h2:s=>s.dustUp,k2:s=>s.mine.up,h4:s=>s.tree};
@@ -28,7 +32,7 @@ function ewFuellen(s){if(!ewM(s,'fill')||s.chal||ewVoll(s))return false;
   const k=tierMax(s,i);if(k<0)continue;const g=btnGain(s,i,k);if(s.st[i]+g>=p||g>=s.st[i]*3){press(s,i,k);return true;}}
  return false;}
 /* Wartet auf den eingestellten Bulk, kurz vor dem Cap auf entsprechend weniger */
-function ewAuto(s){if(!ewM(s,'auto')||!s.komfort.ewig)return 0;const m=ewMenge(s);return m>0&&m>=Math.min(s.komfort.min,ewZiel()-s.ewig)?ewKauf(s):0;}
+function ewAuto(s){if(!ewM(s,'auto')||!s.komfort.ewig)return 0;const m=ewMenge(s);return m>0&&m>=Math.min(s.komfort.min,ewZiel(s)-s.ewig)?ewKauf(s):0;}
 
 /* ---- Condense: Vorschau und Automatik ---- */
 /* Rechnet einen Condense durch, ohne ihn auszuführen: {g, neu, kopien, stats: [[Schlüssel, Faktor nachher / vorher], ...], schlecht: kleinster Faktor}. */

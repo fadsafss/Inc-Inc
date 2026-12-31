@@ -315,3 +315,14 @@ body:not(.showRanges) #inhalt .rangeOnly{display:none}
 @media(max-width:900px){.dgnav:has(>:nth-child(7)),#kopf .yytabs:has(>:nth-child(7)){grid-template-columns:repeat(4,minmax(0,1fr))!important}.dgnav:has(>:nth-child(7)) button{padding-inline:.15rem;font-size:.95rem}.yytabs:has(>:nth-child(7)) button{font-size:.88rem!important;padding-inline:.1rem!important}}
 #inhalt .uni .rdetail{text-align:left;align-items:center}#inhalt .uni .rdetail>:is(.rboni,.gross,.etaMehr){grid-column:1/-1;width:100%;max-width:none;box-sizing:border-box}
 #inhalt .uni .rboni li{grid-template-columns:minmax(0,1fr) auto}#inhalt .uni .rdetail>dl{grid-column:1/-1}
+
+.sealCap{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem;margin:.6rem 0 1rem}
+.sealCap div{border:1px solid var(--rand);border-radius:.7rem;padding:.4rem .2rem;text-align:center;color:var(--matt);background:#19192a}
+.sealCap .hit{border-color:var(--gold);color:var(--gold)}
+.sealCap b{display:block;font-size:1.35rem}.sealCap small{font-size:.95rem}
+.seals{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,19rem),1fr));gap:.8rem}
+.seal{border-top:3px solid var(--c);margin:0}.seal.hat{background:color-mix(in srgb,var(--c) 12%,#19192a)}
+.seal>p{display:flex;justify-content:space-between;gap:.6rem;margin:.6rem 0 .25rem;font-size:1.08rem}.seal>p b{white-space:nowrap}
+.seal .rboni{margin-top:.7rem}
+.ewliste .dran{outline:1px solid var(--gold)}
+h3.dcz{margin:1.2rem 0 .6rem;text-align:center}h3.dcz span{color:var(--matt)}

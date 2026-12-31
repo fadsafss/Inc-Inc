@@ -110,11 +110,11 @@ function resArt(art,{path,pen,grad,ink,gold,violet,shine}){
 }
 
 /* ---- Mine Reforge ---- */
-function vReforge(){const n=s.res.ref,R=REF[n];
- return`<div class="lateCols res"><section class="pane"><div class="hero">${sym('reforge')}<span>Mine Reforge<strong>${n} / ${REF.length}</strong></span></div>
+function vReforge(){const n=s.res.ref,max=refMax(s),R=n<max?REF[n]:null;
+ return`<div class="lateCols res"><section class="pane"><div class="hero">${sym('reforge')}<span>Mine Reforge<strong>${n} / ${max}</strong></span></div>
  ${R?`${bar('ref')}<button class="gross" data-a="reforge"${refGeht(s)?'':' disabled'}>Reforge · ${kurz(R.c)} MC</button><p class="muted">Setzt nichts zurück</p>`:'<p class="mint">Alle Stufen erreicht</p>'}
  ${n>=GEO[0].ref?`<h3>Besondere Geoden</h3><div class="geoRow">${GEO.map((g,i)=>n<g.ref?'':`<div>${sym('geo_'+g.id)}<b>${kurz(s.res.geo[i])}</b><small style="color:${g.c}">${g.n}</small></div>`).join('')}</div>`:''}</section>
- <section class="pane">${REF.map((r,i)=>i>n?`<div class="milestone">${sym('schloss')}<span>???<small>${kurz(r.c)} MC</small></span></div>`:`<div class="milestone ${i<n?'hit':'next'}">${sym(i<n?'ok':'reforge')}<span>${r.t.join('<br>')}<small>Reforge ${i+1}</small></span></div>`).join('')}</section></div>`;}
+ <section class="pane">${REF.slice(0,max).map((r,i)=>i>n?`<div class="milestone">${sym('schloss')}<span>???<small>${kurz(r.c)} MC</small></span></div>`:`<div class="milestone ${i<n?'hit':'next'}">${sym(i<n?'ok':'reforge')}<span>${r.t.join('<br>')}<small>Reforge ${i+1}</small></span></div>`).join('')}</section></div>`;}
 
 /* ---- Erzvarianten im Ore Index ---- */
 const variMarken=['M10 1L17 9L10 19L3 9Z','M10 0L13 7L20 10L13 13L10 20L7 13L0 10L7 7Z','M12 1L2 12H8L6 19L18 7H12Z','M3 4L10 1L17 4V12L10 19L3 12ZM7 7V11L10 14L13 11V7Z'];
@@ -126,8 +126,8 @@ function variKopf(){if(!variDa(s))return'';const max=ORES.filter(o=>(o.asc||0)<=
  return`<div class="vkopf">${VARI.map((v,i)=>s.res.ref<v.ref?'':`<div class="pane"><b style="color:${v.c}">${v.n}</b><span>${variArten(s,i)} / ${max}</span><small>${KEYTXT[v.key]} ×${mal(1+v.je*variArten(s,i))}</small><small class="muted">1 / ${kurz(1/variChance(s,i))} je Erz</small></div>`).join('')}</div>`;}
 
 /* ---- Unique Runes ---- */
-let uniWahl=null;
-const XTXT={hits:'Treffer je Angriff',kills:'Multi-Kill',skip:'Multi-Stage',index:'Ore Index',egg:'Egg Drop Rate',hatch:'Hatch Speed',cxp:'Companion XP',anc:'Ancient Drop Rate',scrap:'Scrap',tok:'Enchant Stones',vari:'Erzvarianten',geode:'Besondere Geoden',yin:'Yin',yang:'Yang',yl:'Yin- und Yang-Luck',ys:'Yin- und Yang-Speed',cond:'Condensed Dust',oc:'Overcap'};
+let uniWahl=null;const slotReihe=n=>[0,1,2,3].slice(0,Math.max(3,n));
+const XTXT={hits:'Treffer je Angriff',kills:'Multi-Kill',skip:'Multi-Stage',index:'Ore Index',egg:'Egg Drop Rate',hatch:'Hatch Speed',cxp:'Companion XP',anc:'Ancient Drop Rate',scrap:'Scrap',tok:'Enchant Stones',vari:'Erzvarianten',geode:'Besondere Geoden',yin:'Yin',yang:'Yang',yl:'Yin- und Yang-Luck',ys:'Yin- und Yang-Speed',cond:'Condensed Dust',oc:'Overcap',alv:'Ancient Level MAX',clv:'Companion Level MAX',stage:'Stage MAX'};
 /* [Schlüssel, Name, Wert] aller Boni einer Quelle {m, d, x} */
 function resZeilen(b){const l=[];for(const k in b.m||{})l.push([k,KEYTXT[k],'×'+mal(b.m[k])]);for(const k in b.d||{})l.push([k,k in BD_DGN?(BD_DGN[k].startsWith('Dungeon')?'':'Dungeon ')+BD_DGN[k]:k,'×'+mal(b.d[k])]);
  for(const k in b.x||{})if(k!=='tief'&&b.x[k]!==1||XPLUS.includes(k))l.push([k,XTXT[k]||k,k==='index'?'+'+prozent(b.x[k]):XPLUS.includes(k)?'+'+b.x[k]:'×'+mal(b.x[k])]);return l;}
@@ -135,7 +135,7 @@ const resListe=b=>`<ul class="rboni">${resZeilen(b).map(([k,n,w])=>`<li class="c
 /* Bezahlte Rolls je Sekunde, wie bei den Runes: nur solange die ausgewählten Packs rollen */
 const uniZeit=u=>E.rps>0&&s.pools.some(i=>packGeld(s,i)>=POOLS[i].preis[1])?u.x0/E.rps:null;
 function vUnique(){const u=s.res.uni,sl=uniSlots(s);if(!uniWahl)uniWahl=u.eq[0]||UNI[0].id;const w=UNII[uniWahl],hat=!!u.hat[uniWahl],an=u.eq.includes(uniWahl);
- return`<div class="uni"><div class="uniSlots">${[0,1,2].map(i=>{const id=u.eq[i];return i>=sl?`<div class="uslot zu">${sym('schloss')}</div>`:id?`<button class="uslot" style="--c:${UNII[id].c}" data-a="uniWahl" data-v="${id}">${sym('u_'+id)}<b>${UNII[id].n}</b></button>`:'<div class="uslot">Frei</div>';}).join('')}</div>
+ return`<div class="uni"><div class="uniSlots">${slotReihe(sl).map(i=>{const id=u.eq[i];return i>=sl?`<div class="uslot zu">${sym('schloss')}</div>`:id?`<button class="uslot" style="--c:${UNII[id].c}" data-a="uniWahl" data-v="${id}">${sym('u_'+id)}<b>${UNII[id].n}</b></button>`:'<div class="uslot">Frei</div>';}).join('')}</div>
  <div class="unimain"><div class="rgitter">${UNI.map(r=>`<button class="rune${u.hat[r.id]?'':' zu'}" style="--c:${r.c}" data-a="uniWahl" data-v="${r.id}" aria-pressed="${uniWahl===r.id}">${u.hat[r.id]?sym('u_'+r.id,'gem'):sym('frage','gem')}<b>${u.hat[r.id]?r.n:'???'}</b>${u.eq.includes(r.id)?sym('ok','uok'):''}</button>`).join('')}</div>
  <div class="rdetail" style="--c:${w.c}">${hat?sym('u_'+w.id,'gem'):sym('frage','gem')}<h3>${hat?w.n:'???'}</h3><dl>${dz('Aktuelle Chance','1 / '+kurz(w.x0))}${hat?'':dz(`<span tabindex="0" ${tip('eta')}>Ø Zeit bis Drop</span>`,etaZeit(uniZeit(w)),'eta')}</dl>${hat?resListe(w)+`<button class="gross pp" data-a="uniAn" data-v="${w.id}">${an?'Herausnehmen':'Einsetzen'}</button>`:''}</div></div></div>`;}
 
@@ -146,7 +146,7 @@ const cBild=(id,cls='')=>sym('c_'+id,'pix '+cls),eBild=(r,cls='')=>sym('egg'+r,'
 function dgRate(s){const g=s.dg;if(g.ar)return 0;const f=farmSumme(g);return f.kills>0?f.kills*(dgW(s).kills||1):0;}
 function vComp(){const g=s.dg,C=g.comp,sl=compSlots(s),hs=hatchSlots(s);if(!compWahl||!C.hat[compWahl])compWahl=C.eq[0]||Object.keys(C.hat)[0]||null;
  const eggs=C.egg.some(n=>n)||C.slot.some(x=>x)||C.eN.some(n=>n);
- return`<div class="dgkampf gleich comp"><section class="pane"><div class="cteam">${[0,1,2].map(i=>{const id=C.eq[i];return i>=sl?`<div class="cslot zu">${sym('schloss')}</div>`:id?`<button class="cslot" style="--r:${EGG[COMPI[id].r].c}" data-a="compWahl" data-v="${id}">${cBild(id)}<small>Lv. ${C.hat[id].lv}</small></button>`:'<div class="cslot">Frei</div>';}).join('')}</div>
+ return`<div class="dgkampf gleich comp"><section class="pane"><div class="cteam">${slotReihe(sl).map(i=>{const id=C.eq[i];return i>=sl?`<div class="cslot zu">${sym('schloss')}</div>`:id?`<button class="cslot" style="--r:${EGG[COMPI[id].r].c}" data-a="compWahl" data-v="${id}">${cBild(id)}<small>Lv. ${C.hat[id].lv}</small></button>`:'<div class="cslot">Frei</div>';}).join('')}</div>
  <h3>Eggs</h3>${eggs?`<div class="ceggs">${EGG.map((e,r)=>C.eN[r]||C.egg[r]?`<button class="ditem" style="--r:${e.c}" data-a="eggLegen" data-v="${r}"${C.egg[r]&&C.slot.slice(0,hs).some(x=>!x)?'':' disabled'} aria-label="${e.n} Egg ausbrüten">${eBild(r)}<small>${kurz(C.egg[r])}</small></button>`:'').join('')}</div>`:`<div class="cleer">${eBild(0)}<p class="muted">Eggs fallen im Dungeon</p></div>`}
  <div class="cbrut">${[0,1,2].map(i=>{const x=C.slot[i];if(i>=hs)return`<div class="cbz zu">${sym('schloss','mini')}<small>Hatch-Slot ${i+1}</small></div>`;return x?`<div class="cbz" style="--r:${EGG[x.r].c}">${eBild(x.r,x.k/eggKills(x.r)>.75?'wackel':'')}<div>${breit('hatch:'+i,`${kurz(Math.min(x.k,eggKills(x.r)))} / ${kurz(eggKills(x.r))} Siege`)}</div><button class="klein" data-a="eggRaus" data-v="${i}" aria-label="Egg herausnehmen, der Fortschritt geht verloren">✕</button></div>`:'<div class="cbz leer"><small>Leer</small></div>';}).join('')}</div>
  ${mi(s,'chA')?`<div class="fuseTitle"><h3>Auto Hatch</h3>${wk('chAuto',C.auto?'':'1',C.auto?'An':'Aus',C.auto,' class="klein"')}</div>${mi(s,'chW')?`<div class="wahl">${EGG.map((e,r)=>`<button style="color:${e.c}" data-a="chArt" data-v="${r}" aria-pressed="${!!C.an[r]}">${e.n}</button>`).join('')}</div><div class="wahl"><small>Zuerst</small>${wk('chFolge',1,'Seltenste',C.folge)}${wk('chFolge',0,'Häufigste',!C.folge)}</div>`:''}`:''}</section>
@@ -154,8 +154,8 @@ function vComp(){const g=s.dg,C=g.comp,sl=compSlots(s),hs=hatchSlots(s);if(!comp
  ${compWahl?compDetail(compWahl):''}
  <dl class="fliste dgwerte">${dgZeile('Companion XP',kurz(C.xp))}</dl><div class="wahl"><button data-a="compAlle"${COMP.some(c=>C.hat[c.id]&&C.hat[c.id].n&&!C.hat[c.id].f&&!c.u)?'':' disabled'}>Alle Duplikate in XP</button></div>
  ${mi(s,'cav')?`<div class="wahl"><small>Duplikate von selbst in XP bis</small>${wk('compAv',0,'Aus',!C.av)}${EGG.map((e,r)=>`<button style="color:${e.c}" data-a="compAv" data-v="${r+1}" aria-pressed="${C.av===r+1}">${e.n}</button>`).join('')}</div>`:''}</section></div>`;}
-function compDetail(id){const C=s.dg.comp,c=COMPI[id],x=C.hat[id],voll=x.lv>=CLV.max,j=compWerte(c,x.lv),n=compWerte(c,Math.min(CLV.max,x.lv+1)),p=voll?0:compPreis(id,x.lv),an=C.eq.includes(id),a=resZeilen(j),b=resZeilen(n);
- return`<div class="cdetail dgdetail" style="--r:${EGG[c.r].c}"><div class="ditemkopf">${cBild(id)}<div><h3>${c.n}</h3><p>${EGG[c.r].n}${c.u?', Unique':''}, Level ${x.lv} / ${CLV.max}</p></div></div>
+function compDetail(id){const C=s.dg.comp,c=COMPI[id],x=C.hat[id],voll=x.lv>=compMax(),j=compWerte(c,x.lv),n=compWerte(c,Math.min(compMax(),x.lv+1)),p=voll?0:compPreis(id,x.lv),an=C.eq.includes(id),a=resZeilen(j),b=resZeilen(n);
+ return`<div class="cdetail dgdetail" style="--r:${EGG[c.r].c}"><div class="ditemkopf">${cBild(id)}<div><h3>${c.n}</h3><p>${EGG[c.r].n}${c.u?', Unique':''}, Level ${x.lv} / ${compMax()}</p></div></div>
  <dl class="fliste dgwerte">${a.map(([k,t,w],i)=>dgZeile(t,w,!voll&&b[i][2]!==w?` <i class="mint">→ ${b[i][2]}</i>`:'')).join('')}</dl>
  <div class="wahl"><button data-a="compAn" data-v="${id}">${an?'Ablegen':'Mitnehmen'}</button><button data-a="compLv" data-v="${id}"${!voll&&C.xp>=p?'':' disabled'}>${voll?'Level MAX':`Level auf <small>${kurz(p)} XP</small>`}</button>${c.u?'':`<button data-a="compXP" data-v="${id}"${x.n&&!x.f?'':' disabled'}>Duplikate in XP${x.n?` <small>+${kurz(Math.round(compXPWert(id)*x.n))}</small>`:''}</button><button data-a="compFest" data-v="${id}" aria-pressed="${!!x.f}">${x.f?'Geschützt':'Schützen'}</button>`}</div></div>`;}
 
@@ -170,13 +170,13 @@ function vReinforce(it){if(!rfDa(s)||!behaeltE(it))return'';const r=it.rf||0,vol
 let dcLauf=null,dcNr=0,dcZeiger=false,dcVor=null;
 const DCTXT={balance:['Halte den Punkt im hellen Feld',['Yin','Yang']],flow:['Führe den Punkt ins Ziel und halte ihn dort',['Yin','Halten','Yang']],mirror:['Merken und wiederholen',['Yin','Yang']],control:['Sei beim Ablauf im Ziel',['Yin','Yang']]};
 const dcOffenTab=()=>tab==='yin'&&yyPage===6&&!offen&&!document.hidden;
-const daoName=i=>'Dao '+(YIN.ziel.length+1+i);
+const daoName=i=>i<DAOCH.length?'Dao '+(YIN.ziel.length+1+i):'Zenith '+(i-DAOCH.length+1),daoWas=i=>DAOCH[i%DAOCH.length];
 function vDaoCh(){const d=s.res.dao,r=dcLauf;if(r&&!r.ende){const[t,k]=DCTXT[r.art];
-  return`<div class="yy"><div class="yycard dcspiel"><h2>${daoName(r.i)} · ${DAOCH[r.i].n}</h2><p>${t}</p><div class="dcfeld" data-eigen="dc${dcNr}-${r.k}"></div>
+  return`<div class="yy"><div class="yycard dcspiel"><h2>${daoName(r.i)} · ${daoWas(r.i).n}</h2><p>${t}</p><div class="dcfeld" data-eigen="dc${dcNr}-${r.k}"></div>
   <div class="dcknopf n${k.length}">${k.map((n,j)=>{const a=k.length===3?[0,2,1][j]:j;return`<button class="gross s${a}" data-a="dcT" data-dc="${a}" data-v="${a}">${n}</button>`;}).join('')}</div><button class="klein" data-a="dcAb">Abbrechen</button></div></div>`;}
  return`<div class="yy">${r?`<div class="yycard dcende"><h2>${r.ende===1?`${daoName(r.i)} geschafft`:'Nicht geschafft'}</h2>${r.ende===1?'':`<button class="klein" data-a="dcStart" data-v="${r.i}">Nochmal</button>`}</div>`:''}
  <div class="dcliste">${DAOCH.map((c,i)=>{const hat=i<d.n,frei=daoFrei(s,i);return`<section class="yycard${hat?' hat':frei?' jetzt':' zu'}"><h2>${daoName(i)}${hat||frei?` <span>${c.n}</span>`:''}</h2>${hat||frei?`<div class="dcboni">${resZeilen(c).map(([,n,w])=>`<div><span>${n}</span><strong>${w}</strong></div>`).join('')}</div>`:sym('schloss')}
- ${hat?`<small>Beste Zeit ${dur(d.b[i])}</small>`:d.v[i]?`<small>${d.v[i]} ${d.v[i]===1?'Versuch':'Versuche'}</small>`:''}${hat||frei?`<button class="klein" data-a="dcStart" data-v="${i}">${hat?'Nochmal':'Starten'}</button>`:''}</section>`;}).join('')}</div></div>`;}
+ ${hat?`<small>Beste Zeit ${dur(d.b[i])}</small>`:d.v[i]?`<small>${d.v[i]} ${d.v[i]===1?'Versuch':'Versuche'}</small>`:''}${hat||frei?`<button class="klein" data-a="dcStart" data-v="${i}">${hat?'Nochmal':'Starten'}</button>`:''}</section>`;}).join('')}</div>${zenDa(s)&&d.n>=DAOCH.length?`<h3 class="dcz">Zenith Challenges <span>${d.m} / ${DAOCH.length}</span></h3><div class="dcliste">${DAOCH.map((c,j)=>{const i=j+DAOCH.length,hat=j<d.m,frei=daoFrei(s,i);return`<section class="yycard${hat?' hat':frei?' jetzt':' zu'}"><h2>${c.n}</h2>${hat||frei?'':sym('schloss')}${hat?`<small>Beste Zeit ${dur(d.b[i])}</small>`:d.v[i]?`<small>${d.v[i]} ${d.v[i]===1?'Versuch':'Versuche'}</small>`:''}${hat||frei?`<button class="klein" data-a="dcStart" data-v="${i}">${hat?'Nochmal':'Starten'}</button>`:''}</section>`;}).join('')}</div>`:''}</div>`;}
 /* Anzeige des Versuchs, einmal je Bild. Baut das Feld neu, wenn render() es geleert hat. */
 function dcBild(ms){const r=dcLauf;if(!r||r.ende)return;if(!dcOffenTab()){r.pause=.8;return;}
  // Nach einer Pause und zu Beginn läuft kurz nichts, damit niemand überrascht wird
@@ -198,17 +198,23 @@ for(const n of['pointerup','pointercancel'])addEventListener(n,()=>setTimeout(()
 document.addEventListener('keydown',e=>{const a={ArrowLeft:0,ArrowRight:1,ArrowDown:2,ArrowUp:2}[e.key];if(a===undefined||!dcLauf||dcLauf.ende||!dcOffenTab())return;e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)dcEingabe(a);});
 
 /* ---- Ziele, Marken, Meldungen ---- */
-/* Nächstes Ziel ab Ascension 8. Vor Ascension 9 ihre am wenigsten erfüllte Bedingung, danach reihum, was noch offen ist. */
+/* Nächstes Ziel ab Ascension 8. Vor Ascension 9 ihre am wenigsten erfüllte Bedingung, danach Siegel und Eternity im Wechsel, zuletzt reihum, was noch offen ist. */
+/* Der Wert, der bei der nächsten Eternity am weitesten fehlt, gemessen in Größenordnungen */
+function ewFehlt(s){let b=null,f=0;for(const w of ETERNITY.werte){const p=ewPreis(w,s.ewig),d=Math.log10(p/(1+ewHat(s,w.k)));if(d>f){f=d;b=w;}}return b;}
+/* Das offene Siegel mit dem meisten Fortschritt samt seiner schwächsten Bedingung */
+function siegelNah(s){let b=null,m=-1;for(const z of SIEGEL){if(siegelHat(s,z.id))continue;const x=siegelStand(s,z).sort((a,b)=>a[3]-b[3])[0];if(x[3]>m){m=x[3];b=[z.n,x[1],x[2],x[0]];}}return b;}
 function resZiel(){if(!resDa(s))return null;const a=ASC[s.asc],n=s.res.ref;
  if(!n)return['Mine Reforge 1',s.credits,REF[0].c,'MC'];
  if(s.yy.rang>=YIN.ziel.length&&s.res.dao.n<DAOCH.length&&(!a||s.res.dao.n<3))return[daoName(s.res.dao.n),s.res.dao.n,DAOCH.length,'Dao Challenges'];
+ if(zenDa(s)){const w=ewVoll(s)?null:ewFehlt(s);if(w)return[`${ETERNITY.n} ${s.ewig+1}: ${ewName(w.k)}`,ewHat(s,w.k),ewPreis(w,s.ewig),''];if(!a||siegelZahl(s)<a.siegel){const x=siegelNah(s);if(x)return x;}}
  if(a)return null;
- const l=[];if(n<REF.length)l.push(['Mine Reforge '+(n+1),s.credits,REF[n].c,'MC']);if(s.dg.rb<RB.max)l.push(['Dungeon Rebirth '+(s.dg.rb+1),s.dg.max,rbStage(s.dg),'Stage']);
+ const l=[];if(n<refMax(s))l.push(['Mine Reforge '+(n+1),s.credits,REF[n].c,'MC']);if(s.dg.rb<RB.max)l.push(['Dungeon Rebirth '+(s.dg.rb+1),s.dg.max,rbStage(s.dg),'Stage']);
  const c=compZahl(s.dg),u=uniZahl(s),e=INDEXKEYS.length?VARI.reduce((x,_,i)=>x+variArten(s,i),0):0;if(u<UNI.length)l.push(['Unique Runes',u,UNI.length,'Runen']);if(c<COMP.length)l.push(['Companions',c,COMP.length,'Companions']);if(e<ORES.length*VARI.length)l.push(['Erzvarianten',e,ORES.length*VARI.length,'Funde']);
- const lv=compLevelSumme(s.dg);if(!l.length&&lv<COMP.length*CLV.max)l.push(['Companion Level',lv,COMP.length*CLV.max,'Level']);return l[0]||null;}
+ const lv=compLevelSumme(s.dg);if(!l.length&&lv<COMP.length*compMax())l.push(['Companion Level',lv,COMP.length*compMax(),'Level']);return l[0]||null;}
 function resEvent(e){
  if(e.k==='vari'){if(e.neu&&(e.i>1||s.mine.at===s.mine.d))toastSammel('vari',`${VARI[e.i].n} ${ORES[e.o].n} gefunden`,e.i);else if(e.i===3)toastSammel('vari',`${VARI[e.i].n} ${ORES[e.o].n}`,e.i);}
  else if(e.k==='geo2')toastSammel('geo2',`${GEO[e.i].n} geöffnet`,e.i);
+ else if(e.k==='siegel')toast(`${SIEGELI[e.id].n} erreicht`);
  else if(e.k==='uni')toast(`Unique Rune: ${UNII[e.id].n}`);
  else if(e.k==='egg'){if(e.r>=3||s.dg.comp.eN.reduce((a,b)=>a+b,0)<4)toastSammel('egg',`${EGG[e.r].n} Egg gefunden`,e.r);}
  else if(e.k==='comp'){if(e.neu)toastSammel('comp',`${COMPI[e.id].n} ist geschlüpft`,COMPI[e.id].r);}
@@ -238,6 +244,6 @@ function logErze(){const r=s.res,z=ORES.map((o,k)=>[o,k]).filter(([,k])=>VARI.so
 function logComp(){const C=s.dg.comp;return`<div class="lateCols"><section class="pane"><div class="dgscroll"><table class="erzt"><thead><tr><th>Egg</th><th>Chance je Loot-Roll</th><th>Gefunden</th><th>Geschlüpft</th><th>Siege</th></tr></thead><tbody>${EGG.map((e,r)=>`<tr><td style="color:${e.c}">${e.n}</td><td>1 / ${kurz(1/eggChance(s,r))}</td><td>${kurz(C.eN[r])}</td><td>${kurz(C.hN[r])}</td><td>${kurz(eggKills(r))}</td></tr>`).join('')}</tbody></table></div></section>
  <section class="pane">${logListe([['Stage',s.dg.stufe],['Loot-Rolls je Sieg',kommaZ(ancVersuche(s))],['Companions',`${compZahl(s.dg)} / ${COMP.length}`],['Level insgesamt',compLevelSumme(s.dg)],['Companion XP erhalten',kurz(C.xpG)],['Siege im Hatch',kurz(C.k)]])}</section></div>`;}
 function logUni(){const u=s.res.uni;return`<section class="pane">${logListe([['Bezahlte Rolls',kurz(u.rolls)],['Je Sekunde beim Rollen',kurz(E.rps)],['Gefunden',`${uniZahl(s)} / ${UNI.length}`]])}<div class="dgscroll"><table class="erzt"><thead><tr><th>Rune</th><th>Chance</th><th>Ø Zeit bis Drop</th><th>Gefunden</th></tr></thead><tbody>${UNI.map(r=>`<tr><td style="color:${u.hat[r.id]?r.c:''}">${u.hat[r.id]?r.n:'???'}</td><td>1 / ${kurz(r.x0)}</td><td>${u.hat[r.id]?'–':etaZeit(uniZeit(r))}</td><td>${u.hat[r.id]?dur(u.hat[r.id]):'–'}</td></tr>`).join('')}</tbody></table></div><p class="muted">Rune Luck wirkt hier nicht. Mehrere offene Packs zählen einmal.</p></section>`;}
-function logDao(){const d=s.res.dao;return`<section class="pane"><div class="dgscroll"><table class="erzt"><thead><tr><th>Dao</th><th>Versuche</th><th>Beste Zeit</th><th>Zeit insgesamt</th></tr></thead><tbody>${DAOCH.map((c,i)=>i>d.n?'':`<tr><td>${daoName(i)} · ${c.n}</td><td>${d.v[i]}</td><td>${d.b[i]?dur(d.b[i]):'–'}</td><td>${dur(d.z[i])}</td></tr>`).join('')}</tbody></table></div></section>`;}
+function logDao(){const d=s.res.dao;return`<section class="pane"><div class="dgscroll"><table class="erzt"><thead><tr><th>Dao</th><th>Versuche</th><th>Beste Zeit</th><th>Zeit insgesamt</th></tr></thead><tbody>${[...DAOCH,...DAOCH].map((c,i)=>(i<DAOCH.length?i>d.n:!d.v[i])?'':`<tr><td>${daoName(i)} · ${c.n}</td><td>${d.v[i]}</td><td>${d.b[i]?dur(d.b[i]):'–'}</td><td>${dur(d.z[i])}</td></tr>`).join('')}</tbody></table></div></section>`;}
 const logReinforce=()=>rfDa(s)?`<section class="pane"><h3>Reinforcement</h3>${logListe([['Stufen gekauft',s.dg.rfS.n],['Enchant Stones ausgegeben',kurz(s.dg.rfS.tok)],['Getragen',`${rfSumme(s)} / ${SLOTS.length*RF.max}`]])}</section>`:'';
 const logRueck=()=>s.res&&s.res.rueck.length?`<section class="pane"><h3>Rückkehr zur Bestmarke</h3>${logListe(s.res.rueck.slice(-10).reverse().map(([r,t])=>[`Rebirth ${r}`,dur(t)]))}</section>`:'';

@@ -38,6 +38,7 @@ function spaetArt(art,{path,pen,oval,pos,spin,grad,ink,gold,teal,violet,star,shi
  /* Eternal Flow: Strömung in zwei Farben */
  art.flow=path('M24 2L41 9 47 26 36 43 24 47 10 42 2 25 8 9Z','#1d2340',violet,2)+pen('M8 20Q16 10 24 18T41 17',ink,8)+pen('M8 20Q16 10 24 18T41 17',violet,5)+pen('M8 32Q16 22 24 30T41 29',ink,8)+pen('M8 32Q16 22 24 30T41 29',gold,5)+path('M34 10L44 16 35 23Z',violet,ink)+path('M34 22L44 28 35 35Z',gold,ink)+shine(13,13,4);
  art.ewig=path('M24 1L34 12 45 24 34 36 24 47 14 36 3 24 14 12Z','#322546',perle,2)+pen(loop,ink,9)+pen(loop,perle,5.8)+pen('M15 33C23 29 25 16 33 15','#fffceb',2)+shine(24,7,5)+shine(24,40,4);
+ art.siegel=path('M24 2L31 8 40 8 41 17 46 24 41 31 40 40 31 41 24 46 17 41 8 40 7 31 2 24 7 17 8 8 17 8Z',gold,ink,2)+oval(24,24,13,13,'#2b2145',ink,2)+path('M24 13L27 21 35 24 27 27 24 35 21 27 13 24 21 21Z',perle,ink,1.4)+shine(14,13,4);
  art.dao=path('M9 43L20 32 19 24 6 16 19 19 24 5 29 19 42 16 29 26 28 32 39 43 25 38 24 46 21 38Z',perle,ink)+[0,1,2].map(i=>pos(path('M24 8Q5 23 24 36Q43 23 24 8Z',[teal,violet,gold][i],ink,2),[10,24,38][i],[20,12,20][i],.73)).join('')+shine(24,24,5);
  art.yin=oval(24,24,20,20,violet,ink,2)+path('M29 9A16 16 0 1 0 39 29A13 13 0 0 1 29 9Z','#efe4ff',ink,1.4);
  art.yang=Array.from({length:8},(_,i)=>spin(pen('M24 3V9','#ffd76b',4),45*i)).join('')+oval(24,24,12.5,12.5,gold,ink,2)+shine(20,20,3);
@@ -70,7 +71,7 @@ function tippDao(id){const n=DAOTI[id],y=s.yy,hat=!!y.tree[id];
 
 /* ---- Harmony River (Reiter unter Yin & Yang) ---- */
 let beckenWahl=null;
-const beckenAnteil=(y,i,j)=>Math.min(1,y.fluss.b[i][j]/HARMONY.becken[i].k[j]);
+const beckenAnteil=(y,i,j)=>Math.min(1,beckenStand(y,i)[j]/beckenKosten(y,i)[j]);
 function flussBild(y,i){
  const a=beckenAnteil(y,i,0),b=beckenAnteil(y,i,1);
  return `<svg class="bassin" viewBox="0 0 170 86" aria-hidden="true">
@@ -87,21 +88,28 @@ function flussBild(y,i){
  <path d="M85 57L94 65 85 76 76 65Z" fill="${a===1&&b===1?'#70fbd5':'#b8c2db'}" stroke="#191d31" stroke-width="2"/>
  </svg>`;
 }
-function yyFluss(){const y=s.yy,v=flussBoni(y),L=HARMONY.becken;let w=beckenWahl;if(!L[w])w=L.findIndex((_,i)=>!v.voll[i]);if(w<0)w=0;
- const B=L[w],offen=beckenOffen(y,w),voll=v.voll[w],f=y.fluss,fuell=(i,gross)=>[0,1].map(j=>`<span class="fuell side${j}"><i style="transform:scaleX(${beckenAnteil(y,i,j).toFixed(4)})"></i>${gross?`<em>${yyNames[j]} ${kurz(f.b[i][j])} / ${kurz(L[i].k[j])}</em>`:''}</span>`).join('');
- return`<div class="yy fluss"><div class="flusskopf"><svg viewBox="0 0 800 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34Q100 8 200 32T400 32T600 32T800 28V60H0Z"/><path class="z" d="M0 46Q100 24 200 44T400 44T600 44T800 40V60H0Z"/></svg><b>${v.n} / ${L.length} voll</b><span class="side0">Yin ${kurz(y.geld[0])}</span><span class="side1">Yang ${kurz(y.geld[1])}</span></div>
- <div class="yygrid flussg"><section class="becken">${L.map((b,i)=>{const o=beckenOffen(y,i),x=v.voll[i];return`<button class="klein${x?' voll':o?'':' zu'}" data-a="yy" data-v="becken:${i}" aria-pressed="${w===i}"><b>${x?sym('ok','mini'):o?sym(['yin','yang','klee','blitz','dust','menu-Mine','dcoin','dr_warlord','sing','trans','steine','dao','power','fluss'][i],'mini'):sym('schloss','mini')}${b.n}</b><small>${dtBonus(b.m).join('<br>')}</small>${o||x?fuell(i):`<small class="ab">Ab ${b.ab} vollen</small>`}</button>`;}).join('')}</section>
+function yyFluss(){const y=s.yy,v=flussBoni(y),L=HARMONY.becken,tief=flussTief(y),ist=tief?v.tief:v.voll,zahl=tief?v.nt:v.n;let w=beckenWahl;if(!L[w])w=L.findIndex((_,i)=>!ist[i]);if(w<0)w=0;
+ const B=L[w],offen=beckenOffen(y,w),voll=ist[w],f=y.fluss,fuell=(i,gross)=>[0,1].map(j=>`<span class="fuell side${j}"><i style="transform:scaleX(${beckenAnteil(y,i,j).toFixed(4)})"></i>${gross?`<em>${yyNames[j]} ${kurz(beckenStand(y,i)[j])} / ${kurz(beckenKosten(y,i)[j])}</em>`:''}</span>`).join('');
+ return`<div class="yy fluss"><div class="flusskopf"><svg viewBox="0 0 800 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34Q100 8 200 32T400 32T600 32T800 28V60H0Z"/><path class="z" d="M0 46Q100 24 200 44T400 44T600 44T800 40V60H0Z"/></svg><b>${tief?'Stufe 2 · ':''}${zahl} / ${L.length} voll</b><span class="side0">Yin ${kurz(y.geld[0])}</span><span class="side1">Yang ${kurz(y.geld[1])}</span></div>
+ <div class="yygrid flussg"><section class="becken">${L.map((b,i)=>{const o=beckenOffen(y,i),x=ist[i];return`<button class="klein${x?' voll':o?'':' zu'}" data-a="yy" data-v="becken:${i}" aria-pressed="${w===i}"><b>${x?sym('ok','mini'):o?sym(['yin','yang','klee','blitz','dust','menu-Mine','dcoin','dr_warlord','sing','trans','steine','dao','power','fluss'][i],'mini'):sym('schloss','mini')}${b.n}</b><small>${dtBonus(b.m).join('<br>')}</small>${o||x?fuell(i):`<small class="ab">Ab ${b.ab} vollen</small>`}</button>`;}).join('')}</section>
  <section class="yycard beckend">${flussBild(y,w)}<h2>${B.n}</h2><strong>${dtBonus(B.m).join('<br>')}</strong>${fuell(w,true)}
- ${voll?'<b class="mint">Voll, Bonus aktiv</b>':offen?`<div class="wahl"><small>Einzahlen</small>${HARMONY.teile.map(t=>yyBtn('zahl:'+t,t===1?'Alles':prozent(t),false,![0,1].some(j=>y.geld[j]>0&&f.b[w][j]<B.k[j]))).join('')}</div>`:`<p class="muted">Ab ${B.ab} vollen Becken, noch ${B.ab-v.n}</p>`}
- <hr><div class="wahl fauto"><small>Auto Fill, Anteil der Produktion</small>${HARMONY.auto.map(a=>yyBtn('fauto:'+a,a?prozent(a):'Aus',f.auto===a)).join('')}</div>${f.auto?`<small>${v.n<L.length?`Füllt ${L[f.wahl].n}: +${kurz(flussRate(y,0))} Yin/s, +${kurz(flussRate(y,1))} Yang/s`:'Alles voll'}</small>`:''}</section></div></div>`;}
+ ${voll?'<b class="mint">Voll, Bonus aktiv</b>':offen?`<div class="wahl"><small>Einzahlen</small>${HARMONY.teile.map(t=>yyBtn('zahl:'+t,t===1?'Alles':prozent(t),false,![0,1].some(j=>y.geld[j]>0&&beckenStand(y,w)[j]<beckenKosten(y,w)[j]))).join('')}</div>`:`<p class="muted">Ab ${B.ab} vollen Becken, noch ${B.ab-zahl}</p>`}
+ <hr><div class="wahl fauto"><small>Auto Fill, Anteil der Produktion</small>${HARMONY.auto.map(a=>yyBtn('fauto:'+a,a?prozent(a):'Aus',f.auto===a)).join('')}</div>${f.auto?`<small>${zahl<L.length?`Füllt ${L[f.wahl].n}: +${kurz(flussRate(y,0))} Yin/s, +${kurz(flussRate(y,1))} Yang/s`:'Alles voll'}</small>`:''}</section></div></div>`;}
 
 /* ---- Eternity (unter den Buttons) ---- */
 const ewBild=k=>typeof k==='number'?STATBILD(k):k;
-function vEwig(){if(s.asc<ETERNITY.ab)return'';const n=s.ewig,m=ewMenge(s),ende=ewVoll(s),best=ewBezahlbar(s);
- return`<section class="ewig c7"><div class="ewkopf">${sym('ewig')}<div><h3>${ETERNITY.n} <b>${kurz(n)}</b>${n===ETERNITY.cap?' <em class="ewmax">MAX</em>':''}</h3><p>Gewinn der 7 Werte ×${mal(ewFaktor(n))}${ende?'':` <span>→ ×${mal(ewFaktor(n+Math.max(1,m)))}</span>`}</p></div>
+function vEwig(){if(s.asc<ETERNITY.ab)return'';const n=s.ewig,m=ewMenge(s),ende=ewVoll(s),best=ewBezahlbar(s),dran=ende?null:ewFehlt(s),mehr=ende&&zenDa(s)&&n<ZEN.cap[ZEN.cap.length-1];
+ return`<section class="ewig c7"><div class="ewkopf">${sym('ewig')}<div><h3>${ETERNITY.n} <b>${kurz(n)}</b>${n===ewCap(s)?' <em class="ewmax">MAX</em>':''}</h3><p>Gewinn der 7 Werte ×${mal(ewFaktor(n))}${ende?'':` <span>→ ×${mal(ewFaktor(n+Math.max(1,m)))}</span>`}</p></div>
  <button class="gross" data-a="ewig"${m?'':' disabled'}>${ende?'MAX':`+${kurz(Math.max(1,m))} ${ETERNITY.n}`}</button></div>
- <div class="ewliste">${ETERNITY.werte.map((w,i)=>{const p=ewPreis(w,n),ok=ewHat(s,w.k)>=p*(1-1e-9);return`<div class="${ok?'ok':''}">${sym(ewBild(w.k),'mini')}<span>${ewName(w.k)}</span><b>${kurz(ewHat(s,w.k))} / ${ende?'–':kurz(p)}</b>${w.weg===true?'':`<small>${w.weg?'nur Preis':'bleibt'}</small>`}${bar('ew:'+i)}</div>`;}).join('')}</div>
- <p class="ewbulk"><b>${ETERNITY.werte.filter(w=>ewHat(s,w.k)>=ewPreis(w,n)*(1-1e-9)).length} / ${ETERNITY.werte.length} erfüllt</b> · ${ende?`${ETERNITY.n} MAX${n>ETERNITY.cap?`, ${kurz(n)} / ${ETERNITY.cap} bleibt erhalten`:''}`:n<ETERNITY.bulkAb?`Bulk ab ${ETERNITY.bulkAb} ${ETERNITY.n}`:`Bezahlbar ${kurz(best)}, Bulk gibt ${kurz(m)}`}</p>${vEwMeil()}</section>`;}
+ <div class="ewliste">${ETERNITY.werte.map((w,i)=>{const p=ewPreis(w,n),ok=ewHat(s,w.k)>=p*(1-1e-9);return`<div class="${ok?'ok':w===dran?'dran':''}">${sym(ewBild(w.k),'mini')}<span>${ewName(w.k)}</span><b>${kurz(ewHat(s,w.k))} / ${ende?'–':kurz(p)}</b>${w.weg===true?'':`<small>${w.weg?'nur Preis':'bleibt'}</small>`}${bar('ew:'+i)}</div>`;}).join('')}</div>
+ <p class="ewbulk"><b>${ETERNITY.werte.filter(w=>ewHat(s,w.k)>=ewPreis(w,n)*(1-1e-9)).length} / ${ETERNITY.werte.length} erfüllt</b> · ${mehr?`Bis ${ETERNITY.n} ${ZEN.cap[Math.min(ZEN.cap.length-1,siegelZahl(s)+1)]} mit dem nächsten Siegel`:ende?`${ETERNITY.n} MAX${n>ewCap(s)?`, ${kurz(n)} / ${ewCap(s)} bleibt erhalten`:''}`:dran?`Es fehlt ${ewName(dran.k)}`:n<ETERNITY.bulkAb?`Bulk ab ${ETERNITY.bulkAb} ${ETERNITY.n}`:`Bezahlbar ${kurz(best)}, Bulk gibt ${kurz(m)}`}</p>${vEwMeil()}</section>`;}
+/* ---- Zenith Seals (Reiter unter Ascension) ---- */
+const sealBoni=z=>`<ul class="rboni">${resZeilen(z).map(([k,n,w])=>`<li><b>${n}</b><span>${w}</span><small></small></li>`).join('')}</ul>`;
+function sealPage(){const n=siegelZahl(s);
+ return`<div class="fuseTitle"><h3>Zenith Seals</h3><span>${n} / ${SIEGEL.length}</span></div>
+ <div class="sealCap">${ZEN.cap.map((c,i)=>`<div class="${n>=i?'hit':''}"><b>${c}</b><small>${i?i+(i>1?' Seals':' Seal'):ETERNITY.n}</small></div>`).join('')}</div>
+ <div class="seals">${SIEGEL.map(z=>{const hat=siegelHat(s,z.id);return`<section class="pane seal${hat?' hat':''}" style="--c:${z.c}"><div class="trialTitle">${sym(z.b)}<h3>${z.n}</h3>${hat?sym('ok','mini'):''}</div>
+ ${hat?'':siegelStand(s,z).map(([t,h,soll,q],i)=>`<p><span>${t}</span><b>${kurz(Math.floor(h))} / ${kurz(soll)}</b></p>${bar(`sieg:${z.id}:${i}`)}`).join('')}${sealBoni(z)}</section>`;}).join('')}</div>`;}
 const SPAETACT={
  dao(d,el){if(zeiger==='touch'&&(!tippAn||tippAn.el!==el||!tippAn.touch)){tippZeig(el,true);return;}if(dtKauf(s,d.v))toast(`${DAOTI[d.v].n} gekauft`);},
  ewig(){const m=ewKauf(s);if(m)toast(`+${kurz(m)} ${ETERNITY.n}: alle Werte davor ×${mal(ewFaktor(s.ewig))}`);},

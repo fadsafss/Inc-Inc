@@ -15,10 +15,10 @@ const ancProz=k=>DSTAT[k].p&&['md','mf','mh','am'].includes(k)?' %':'';
 /* Chance je Wert beim Reroll: hängt nur davon ab, ob ein Wert schon zweimal da ist. Unterscheiden sich die Slots, steht die Spanne da. */
 function ancChancen(it){const l=it.s.map((_,i)=>ancMoeglich(it.t,it.s.filter((_,j)=>j!==i)));
  return AKEYS[it.t].map(k=>{const c=l.map(m=>m.includes(k)?1/m.length:0),a=Math.min(...c),b=Math.max(...c);return[k,a===b?prozent(a):`${prozent(a)} bis ${prozent(b)}`];});}
-function ancDetail(it){const g=s.dg,an=dgTraegt(s,it.id),sl=DTYP[it.t].slot,voll=it.al>=ANC.max,nx=Math.min(ANC.max,it.al+1),k0=ancGrund(it.t),bis=ancBezahlbar(g,it),z10=Math.min(ANC.max,it.al+10),zu=!!g.ar;
+function ancDetail(it){const g=s.dg,an=dgTraegt(s,it.id),sl=DTYP[it.t].slot,voll=it.al>=ancMax(),nx=Math.min(ancMax(),it.al+1),k0=ancGrund(it.t),bis=ancBezahlbar(g,it),z10=Math.min(ancMax(),it.al+10),zu=!!g.ar;
  const zelle=(k,a,b)=>`<td><b>${statText(k,a)}</b></td>${voll?'':`<td class="mint">${statText(k,b)}</td>`}`;
  const lv=(n,z,t)=>`<button data-a="ancLv" data-v="${it.id}" data-k="${n}"${!zu&&z>it.al&&ancKosten(it.al,z)<=g.scrap?'':' disabled'}>${t}<small>${z>it.al?scrapText(ancKosten(it.al,z)):'–'}</small></button>`;
- return`<div class="ditemkopf anc" style="--r:${ANC.c}">${gearIcon(it)}<div><h3>${itemName(it)}</h3><p>Level ${it.al} / ${ANC.max}, ${it.s.length} Slots</p><p>Score <b>${kurz(iScore(it))}</b>${an?', ausgerüstet':''}</p></div></div>
+ return`<div class="ditemkopf anc" style="--r:${ANC.c}">${gearIcon(it)}<div><h3>${itemName(it)}</h3><p>Level ${it.al} / ${ancMax()}, ${it.s.length} Slots</p><p>Score <b>${kurz(iScore(it))}</b>${an?', ausgerüstet':''}</p></div></div>
  <dl class="fliste dgwerte dgsell">${dgZeile('Scrap',kurz(Math.floor(g.scrap)))}${dgZeile('Reroll je Slot',scrapText(ANC.roll))}</dl>
  <div class="dgscroll"><table class="erzt anct"><thead><tr><th></th><th>Lv. ${it.al}</th>${voll?'':`<th>Lv. ${nx}</th>`}<th></th></tr></thead><tbody><tr class="da"><td>${DSTAT[k0].n}${ancProz(k0)}<small>Grundwert</small></td>${zelle(k0,ancGrundWert(it),ancGrundWert(it,nx))}<td></td></tr>
  ${it.s.map(([k,q],i)=>`<tr><td>${DSTAT[k].n}${ancProz(k)}<small>${prozent(q)}</small></td>${zelle(k,ancSlotWert(it,i),ancSlotWert(it,i,nx))}<td><button class="klein" data-a="ancRoll" data-v="${it.id}" data-k="${i}"${!zu&&g.scrap>=ANC.roll?'':' disabled'}>Reroll</button></td></tr>`).join('')}</tbody></table></div>
@@ -64,7 +64,7 @@ const condStats=v=>v.stats.length?`<dl class="fliste dgwerte">${v.stats.sort((a,
 /* Overcap, das ein Condense verbraucht: stärkste zuerst */
 const condOver=()=>ocStaerke(s)?Object.keys(s.runes).map(id=>[id,overcap(s,runeDef(id))]).filter(x=>x[1]>1.0005).sort((a,b)=>b[1]-a[1]):[];
 /* Nächstes Ziel nach Ascension 8 */
-function spaetZiel(){const r=resZiel();if(r)return r;const g=s.dg,x=EWM.find(x=>s.ewig<x[0]);return!ancDa(g)?['Dungeon Rebirth '+RB.neu,g.rb,RB.neu,'Rebirths']:!g.ancS.n&&!g.anc.length?['Erstes Ancient Item',0,1,'Drops']:x?[x[2],s.ewig,x[0],ETERNITY.n]:g.rb<RB.max?['Dungeon Rebirth '+(g.rb+1),g.max,rbStage(g),'Stage']:null;}
+function spaetZiel(){const r=resZiel();if(r)return r;const g=s.dg,x=EWM.find(x=>s.ewig<x[0]&&x[0]<=ewCap(s));return!ancDa(g)?['Dungeon Rebirth '+RB.neu,g.rb,RB.neu,'Rebirths']:!g.ancS.n&&!g.anc.length?['Erstes Ancient Item',0,1,'Drops']:x?[x[2],s.ewig,x[0],ETERNITY.n]:g.rb<RB.max?['Dungeon Rebirth '+(g.rb+1),g.max,rbStage(g),'Stage']:null;}
 
 const ANCACT={
  ancItem(d){ancWahl=+d.v;if(innerWidth<=900)setTimeout(()=>$('.dgdetail')?.scrollIntoView({block:'nearest'}));},
@@ -80,6 +80,6 @@ const ANCACT={
  aaAn(d){s.dg.aa.an=d.v?1:0;s.dg.aa.t=1e9;},aaTakt(d){if(AATAKT.includes(+d.v))s.dg.aa.takt=+d.v;},aaBesser(d){s.dg.aa.besser=d.v?1:0;},
  eaaAn(d){const a=s.dg.eaa;a.an=d.v?1:0;if(d.v)a.n=0;},eaaZiel(d){s.dg.eaa.ziel=+d.v;},eaaLim(d){s.dg.eaa.lim=+d.v;s.dg.eaa.n=0;},eaaRes(d){s.dg.eaa.res=+d.v;},
  auSchwer(d){if(Object.hasOwn(AUSCHWER,d.v))s.dg.au.schwer=d.v;},
- ko(d){if(['fill','ewig','fuse','cond'].includes(d.v))s.komfort[d.v]=s.komfort[d.v]?0:1;},koW(d){const[k,x]=d.v.split(':');s.komfort[k]=+x;},koRes(d){const[k,x]=d.v.split(':');s.komfort.res[k]=+x;}
+ ko(d){if(['fill','ewig','fuse','cond','ref','anc','rf'].includes(d.v))s.komfort[d.v]=s.komfort[d.v]?0:1;},koW(d){const[k,x]=d.v.split(':');s.komfort[k]=+x;},koRes(d){const[k,x]=d.v.split(':');s.komfort.res[k]=+x;}
 };
 document.addEventListener('change',e=>{const c=e.target.dataset&&e.target.dataset.c;if(c==='ancSort')ancSort=e.target.value;else if(c==='ancTyp')ancTyp=e.target.value;else return;ancWahl=null;render();});

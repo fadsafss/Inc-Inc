@@ -202,7 +202,24 @@ const TREE=[
  {id:'w1',n:'Auto Arena',d:'Spielt die Arena von selbst',asc:8,ew:20,c:2e155,r:'k1'},
  {id:'w2',n:'Auto Enchant All',d:'Verzaubert alles, was du trägst',asc:8,ew:25,c:3e156,r:'w1'},
  {id:'w3',n:'Reserves',d:'Auto Dust, Mine und Tree lassen einen Teil stehen',asc:8,ew:30,c:1.5e157,r:'w2'},
- {id:'w4',n:'Smart Upgrades',d:'Schwerpunkt für Auto Upgrade im Dungeon',asc:8,ew:40,c:1.5e158,r:'w3'}
+ {id:'w4',n:'Smart Upgrades',d:'Schwerpunkt für Auto Upgrade im Dungeon',asc:8,ew:40,c:1.5e158,r:'w3'},
+ /* Zenith ab Ascension 9. x und d: Sonderwerte und Dungeon wie in resonanz.js. Preise aus erspielten Ständen, siehe ZENITH-BALANCING.md */
+ {id:'n1',n:'Rising Bulk',d:'Rune Bulk ×2',asc:9,c:5e171,r:'q5',m:{bulk:2}},
+ {id:'n2',n:'Prestige Zenith',d:'Prestige Points ×3',asc:9,c:1.5e172,r:'v3',m:{frost:3}},
+ {id:'n3',n:'Golden Veins',d:'Mining Credits ×3',asc:9,c:3e172,r:'u4',m:{credit:3}},
+ {id:'n4',n:'War Economy',d:'Dungeon Damage und Health ×10',asc:9,c:8e172,r:'w4',dg:{dmg:10,hp:10}},
+ {id:'n5',n:'Dense Singularity',d:'Singularity ×2',asc:9,ew:105,c:4e173,r:'n1',m:{sing:2}},
+ {id:'n6',n:'Deep Current',d:'Yin und Yang Production ×2',asc:9,ew:110,c:1.5e174,r:'n2',x:{yin:2,yang:2}},
+ {id:'n7',n:'Brood Care',d:'Hatching und Companion XP ×1,5',asc:9,ew:110,c:3e174,r:'n4',x:{hatch:1.5,cxp:1.5}},
+ {id:'n8',n:'Careful Condense',d:'Condense lässt den halben Overcap stehen',asc:9,ew:120,c:1e175,r:'n5'},
+ {id:'n9',n:'Hidden Geodes',d:'Besondere Geoden ×3',asc:9,ew:115,c:6e174,r:'n3',x:{geode:3}},
+ {id:'n10',n:'Swift Hands',d:'Rune Speed ×2',asc:9,ew:130,c:1.5e176,r:'n8',m:{speed:2}},
+ {id:'n11',n:'Transcendent Zenith',d:'Transcendence ×100',asc:9,ew:130,c:5e175,r:'n6',m:{trans:100}},
+ {id:'n12',n:'Scrap Smelter',d:'Scrap und Enchant Stones ×2',asc:9,ew:130,c:3e175,r:'n7',x:{scrap:2,tok:2}},
+ {id:'n13',n:'Rich Variants',d:'Erzvarianten ×2',asc:9,ew:140,c:8e176,r:'n9',x:{vari:2}},
+ {id:'n14',n:'Endless Overcap',d:'Rune Overcap ×1,2',asc:9,ew:155,c:5e177,r:'n10',x:{oc:1.2}},
+ {id:'n15',n:'Eternal Buttons',d:'Multiplier bis Evolution ×100',asc:9,ew:155,c:2e177,r:'n11',m:{mult:100,rebirth:100,super:100,evo:100}},
+ {id:'n16',n:'Final Fusion',d:'Singularity ×2',asc:9,ew:175,c:1e179,r:'n14',m:{sing:2}}
 ];
 /* Alles, was von selbst läuft, in der Reihenfolge der Settings. Schlüssel = Tree-Upgrade.
    Abgeschaltete stehen in s.autoAus. Challenges, Events und Achievements bleiben absichtlich Handarbeit. Eternity, Fusion und Condense: komfort.js. */
@@ -280,6 +297,7 @@ const WEATHER=[
    weich: Diese Ascension setzt im Hauptspiel nichts zurück außer dem Zähler der verdienten Prestige Points für die nächste.
    stage, dao: Stage im Dungeon und Dao-Rang statt der Tiefe. dg: dauerhafte Faktoren im Dungeon. dgReset: der Dungeon-Lauf beginnt neu (dgAscReset).
    runeeff stärkt nur den Teil eines Runen-Buffs über ×1. Eine weitere Zeile genügt für die nächste Ascension. */
+const ZENZIEL=4; // so viele der sieben Siegel verlangt Ascension 10
 const ASC=[
  {n:'Evolution',pp:2e10,tiefe:18,boni:{cash:5,mult:3,rebirth:2,frost:2,luck:3,speed:1.25,bulk:1.5,dmg:3,credit:1.5},
   neu:['Neuer Wert: Evolution','Volcanic Runes','Neue Erze und Mine bis Tiefe 100','Neue Prestige-Upgrades und Auto Mine','Neue Rune Upgrades']},
@@ -297,8 +315,10 @@ const ASC=[
   neu:['Dungeon Rebirth','Relic Runes ab dem ersten Dungeon Rebirth','Zwei neue seltene Runen in jedem Pack','Der Dungeon läuft weiter, nichts wird zurückgesetzt']},
  {n:'Eternity',weich:true,rb:20,dao:20,runen:true,pp:1e135,boni:{},
   neu:['Neuer Wert: Eternity','Rune Fusion geht über Stufe 10 hinaus','Mine Reforge und Erzvarianten','Companions','Unique Runes','Dao Challenges','Nichts wird zurückgesetzt']},
- {n:'Confluence',weich:true,ewig:100,rb:40,ref:7,dao:23,pp:1.5e171,boni:{frost:3,luck:2,credit:3,dust:2},dg:{dmg:3,hp:3},x:{oc:1.25,anc:1.5,vari:1.5,hatch:1.25},
-  neu:['Dritter Slot für Companions','Weiterer Slot für Unique Runes','Rune Overcap ×1,25','Ancient Drops, Erzvarianten ×1,5 und Hatching ×1,25','Nichts wird zurückgesetzt']}
+ {n:'Confluence',weich:true,ewig:100,rb:40,ref:7,dao:23,pp:1.5e171,boni:{frost:3,luck:2,credit:3,dust:2},dg:{dmg:3,hp:3},x:{oc:1.25,anc:1.5,vari:1.5,hatch:1.25,alv:50,clv:10,stage:1000},
+  neu:['Dritter Slot für Companions','Weiterer Slot für Unique Runes','Rune Overcap ×1,25','Ancient Drops, Erzvarianten ×1,5 und Hatching ×1,25','Zenith Seals und Eternity über 100 hinaus','Neue Prestige-Upgrades','Nichts wird zurückgesetzt']},
+ {n:'Zenith',weich:true,ewig:200,siegel:ZENZIEL,boni:{frost:10,luck:3,bulk:2,credit:5,sing:3},dg:{dmg:10,hp:10},x:{oc:1.25,anc:1.5,vari:1.5,hatch:1.5},
+  neu:['Rune Overcap ×1,25','Ancient Drops, Erzvarianten und Hatching ×1,5','Nichts wird zurückgesetzt']}
 ];
 /* Ab dieser Ascension behält ein Ascension-Reset seltene Runen. Welche: POOLS[].halten oder h:true/false an der Rune */
 const RETENTION={ab:3};
@@ -359,7 +379,7 @@ const U={
    max, presses, rolls, winters, frostTot, wcaught, life, index, dg, disc, ach und chalDone gelten für immer, alles andere setzt eine Ascension zurück. */
 /* FV: Format von Spielstand, Code und Datei. SV: innerer Aufbau. Beide steigen, sobald eine ältere Fassung den Stand nicht mehr vollständig versteht:
    Fassungen bis SV 3 lehnen v 2 beim Import ab, statt neue Teile still wegzuwerfen. */
-const FV=2,SV=8;
+const FV=2,SV=9;
 /* Ziele vor SV 5: Prestige Points je Ascension und Yin/Yang je Dao. Wer sie schon erreicht hatte, behält das beim Laden, auch wenn das Ziel jetzt höher liegt. */
 const ZIEL4={pp:[2e5,5e11,1e16,1e20,5e20,1e32],dao:[2500,1.6e6,8.4e9,8.1e10,4e11,3.4e14,2e15,1.4e16,1.3e19,6.2e19,3.6e20,3.9e23,2.1e24,8.7e24,3.8e25,3e28,1e29,4.8e29,2.6e30,1.6e31]};
 function ziele4(n){const a=ASC[n.asc],y=n.yy;if(a&&n.ascPP>=ZIEL4.pp[n.asc])n.ascPP=Math.max(n.ascPP,a.pp);
@@ -578,7 +598,7 @@ function newState(){return{yy:yyNeu(),v:FV,sv:SV,mode:'stats',t:0,last:Date.now(
  mine:{d:1,at:1,q:0,ores:ORES.map(()=>0),up:{},grid:[],geo:0,broken:0,tgt:null},credits:0,index:{},dg:dgNeuStand(),
  dust:0,dustUp:{},disc:{},ach:{},life:{copies:0,ores:0,geo:0,credits:0,dust:0,depth:0,maxed:0},
  ewig:0,komfort:komfortNeu(),neu:{},asc:0,ascFrei:0,zielV:ZIELV,zielAlt:0,ascPP:0,ascT:0,trans:0,transTot:0,transAn:0,sing:0,fusion:{},chal:null,chalDone:{},autoAus:{},mineAuto:{ziel:'',idx:0},cond:0,condDust:0,condN:0,
- wth:null,wNext:CFG.weatherFirst,wcaught:0,zeit:zeitNeu(0),rz:rollsNeu(0),res:resNeu()};}
+ wth:null,wNext:CFG.weatherFirst,wcaught:0,zeit:zeitNeu(0),rz:rollsNeu(0),res:resNeu(),zen:zenNeu()};}
 
 /* Sieht das nach einem Spielstand aus? (Import und Start) */
 const zuNeu=o=>!!o&&typeof o==='object'&&(o.v>FV||o.sv>SV);
@@ -633,7 +653,7 @@ function mergeState(o){
  m.ores=ORES.map((_,i)=>zahl(m.ores[i]));m.geo=zahl(m.geo);
  if(!o.index)n.index={...m.ores.map(Math.floor)}; // vor dem Ore Index: mit dem beginnen, was der Stand noch weiß
  n.index=stufen(n.index,k=>(k==='s'||/^\d+$/.test(k)&&!!ORES[k])&&ZMAX);
- n.res=resLesen(o.res);n.yy=yyLesen(o.yy);if(!(o.sv>=5))ziele4(n);n.dg=dgMerge(n.dg,o.dg);neuLesen(n);m.broken=zahl(m.broken);
+ n.res=resLesen(o.res);n.zen=zenLesen(o.zen);n.yy=yyLesen(o.yy);if(!(o.sv>=5))ziele4(n);n.dg=dgMerge(n.dg,o.dg);neuLesen(n);m.broken=zahl(m.broken);
  m.d=ganz(m.d,1,CFG.tiefeMax[CFG.tiefeMax.length-1]);m.at=ganz(m.at,1,m.d);m.q=Math.min(zahl(m.q),quota(m.d));m.grid=wandPruef(m.grid);m.tgt=null;
  {const z=(o.zielV>=1?ZIEL7:ZIEL6)[n.asc];const erfuellt=o.zielV>=1&&n.zielAlt===n.asc+1||!(o.zielV>=ZIELV)&&!!z&&n.ascPP>=z[0]&&m.d>=z[1];n.zielAlt=z&&erfuellt?n.asc+1:0;n.zielV=ZIELV;}
  if(alt){ // Erze werden zu Mining Credits, die Lebenszeit-Werte starten mit dem, was der alte Stand noch weiß
@@ -787,10 +807,10 @@ function gibPP(s,g){s.frost=plus(s.frost,g);s.frostTot=plus(s.frostTot,g);s.ascP
 function winter(s){const g=frostGain(s);if(g<1)return 0;gibPP(s,g);s.winters++;s.fastWinter=Math.min(s.fastWinter,s.runT);resetRun(s);return g;}
 const treeDa=(s,n)=>(n.asc||0)<=s.asc&&(n.ew||0)<=s.ewig,treeOffen=(s,n)=>treeDa(s,n)&&(!n.r||!!s.tree[n.r]);
 const treeKauf=(s,n)=>treeOffen(s,n)&&(s.tree[n.id]||0)<(n.max||1)&&s.frost>=lvCost(n,s.tree[n.id]||0);
-function buyTree(s,id){const n=TREE.find(n=>n.id===id),l=s.tree[id]||0;if(!n||!treeKauf(s,n))return false;s.frost-=lvCost(n,l);s.tree[id]=l+1;E=compute(s);return true;}
+function buyTree(s,id){const n=TREE.find(n=>n.id===id),l=s.tree[id]||0;if(!n||!treeKauf(s,n))return false;s.frost-=lvCost(n,l);s.tree[id]=l+1;if(n.x||n.dg)resVer++;E=compute(s);return true;}
 /* Ascension */
-function ascFordert(s){const a=ascZiel(s);if(!a)return[];if(a.weich&&!a.tiefe)return[...(a.ewig?[{n:ETERNITY.n,k:ETERNITY.n,hat:s.ewig,soll:a.ewig,ok:s.ewig>=a.ewig}]:[]),...(a.ref?[{n:'Mine Reforge',k:'Reforge',hat:s.res.ref,soll:a.ref,ok:s.res.ref>=a.ref}]:[]),...(a.stage?[{n:'Stage im Dungeon',k:'Stage',hat:s.dg.max,soll:a.stage,ok:s.dg.max>=a.stage}]:[]),
- ...(a.rb?[{n:'Dungeon Rebirths',k:'Rebirths',hat:s.dg.rb,soll:a.rb,ok:s.dg.rb>=a.rb}]:[]),...(a.runen?[{n:'Neue Runen entdeckt',k:'Neue Runen',hat:neuZahl(s),soll:NEUE.length,ok:neuZahl(s)>=NEUE.length}]:[]),...(a.dao?[{n:'Dao-Rang',k:'Dao',hat:daoRang(s),soll:a.dao,ok:daoRang(s)>=a.dao}]:[]),{n:'Prestige Points in dieser Ascension',k:'PP verdient',hat:s.ascPP,soll:a.pp,ok:s.ascPP>=a.pp}];const frei=s.asc===0&&s.ascFrei;
+function ascFordert(s){const a=ascZiel(s);if(!a)return[];if(a.weich&&!a.tiefe)return[...(a.ewig?[{n:ETERNITY.n,k:ETERNITY.n,hat:s.ewig,soll:a.ewig,ok:s.ewig>=a.ewig}]:[]),...(a.siegel?[{n:'Zenith Seals',k:'Seals',hat:siegelZahl(s),soll:a.siegel,ok:siegelZahl(s)>=a.siegel}]:[]),...(a.ref?[{n:'Mine Reforge',k:'Reforge',hat:s.res.ref,soll:a.ref,ok:s.res.ref>=a.ref}]:[]),...(a.stage?[{n:'Stage im Dungeon',k:'Stage',hat:s.dg.max,soll:a.stage,ok:s.dg.max>=a.stage}]:[]),
+ ...(a.rb?[{n:'Dungeon Rebirths',k:'Rebirths',hat:s.dg.rb,soll:a.rb,ok:s.dg.rb>=a.rb}]:[]),...(a.runen?[{n:'Neue Runen entdeckt',k:'Neue Runen',hat:neuZahl(s),soll:NEUE.length,ok:neuZahl(s)>=NEUE.length}]:[]),...(a.dao?[{n:'Dao-Rang',k:'Dao',hat:daoRang(s),soll:a.dao,ok:daoRang(s)>=a.dao}]:[]),...(a.pp?[{n:'Prestige Points in dieser Ascension',k:'PP verdient',hat:s.ascPP,soll:a.pp,ok:s.ascPP>=a.pp}]:[])];const frei=s.asc===0&&s.ascFrei;
  return[['Prestige Points in dieser Ascension',s.ascPP,a.pp,'PP verdient'],['Tiefe der Mine',U.mine(s)?s.mine.d:0,a.tiefe,'Minentiefe']].map(([n,hat,soll,k])=>({n,k,hat,soll,ok:!!frei||hat>=soll}));}
 const ascBereit=s=>!!ASC[s.asc]&&ascFordert(s).every(f=>f.ok);
 /* Setzt alles unterhalb der Ascension zurück. Nur was hier steht, geht verloren. Behaltene Runen geben keinen Dust. */
@@ -1032,7 +1052,7 @@ function step(s,dt,out){
  if(autoLaeuft(s,'h4'))autoKaeufe(dt,s,TREE,s.tree,mitReserve(s,'h4',treeKauf),buyTree);
  if(s.chal){const c=CHAL.find(c=>c.id===s.chal.id);if(s.st[0]>=chalZiel(s,c)){s.chalDone[c.id]=(s.chalDone[c.id]||0)+1;chalEnde(s);if(out)out.push({k:'chal',id:c.id});}}
  if(rollt){s.acc+=E.rps*dt;const n=Math.floor(s.acc);s.acc-=n;kaufRunen(s,n,E.luck,out);}
- if(s.asc>=ETERNITY.ab)komfortStep(s,dt,out);
+ if(s.asc>=ETERNITY.ab){komfortStep(s,dt,out);zenithStep(s,dt,out);}
  if(U.mine(s)){s.life.depth=Math.max(s.life.depth,s.mine.d);mineStep(s,dt,out);}
  if(U.dungeon(s))for(let t=dt;t>1e-9;t-=1)dgStep(s,Math.min(1,t),out); // Kämpfe und Dungeon-Automatik immer im Sekundentakt
  if(s.wth){s.wth.left-=dt;if(s.wth.left<=0)s.wth=null;}

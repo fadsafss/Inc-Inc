@@ -59,7 +59,7 @@ function dtHaupt(s,fn){const v=dtBoni(s.yy);for(const[k,f,n]of v.haupt)fn(k,f,n)
 /* ---- Harmony River ----
    Behälter ("Harmony Basins") am Fluss. ab: so viele volle Behälter braucht es, k [Yin, Yang], m Boni (dg = im Dungeon).
    s.yy.fluss: b = eingezahlt je Behälter [Yin, Yang], wahl = gewählter Behälter, auto = Anteil der Produktion für Auto Fill (0 = aus). */
-const HARMONY={ab:20,name:'Harmony Basin',teile:[.1,.25,.5,1],auto:[0,.1,.25,.5,1],becken:[
+const HARMONY={ab:20,name:'Harmony Basin',teile:[.1,.25,.5,1],auto:[0,.1,.25,.5,1],tief:1e4,becken:[
  {n:'Moonlit Spring',ab:0,k:[1.3e38,1.3e38],m:{yin:1.5}},
  {n:'Sunlit Spring',ab:0,k:[1.8e38,1.8e38],m:{yang:1.5}},
  {n:'Lucky Pool',ab:0,k:[4.8e38,1.6e38],m:{gluck:1.25}},
@@ -74,20 +74,25 @@ const HARMONY={ab:20,name:'Harmony Basin',teile:[.1,.25,.5,1],auto:[0,.1,.25,.5,
  {n:'Twin Lake',ab:9,k:[3.2e40,3.2e40],m:{beide:2}},
  {n:'Mirror Lake',ab:9,k:[6.3e40,7e39],m:{geff:1.1}},
  {n:'Sea of Harmony',ab:12,k:[1.2e41,1.2e41],m:{all:3,gluck:1.25,gspeed:1.25}}]};
-const flussNeu=()=>({b:HARMONY.becken.map(()=>[0,0]),wahl:0,auto:0});
+/* Zweite Ausbaustufe ab Ascension 9 (fluss.t = 1), sobald alle Becken voll sind: Jedes Becken lässt sich noch einmal füllen, für tief-mal so viel, und gibt seinen Bonus ein zweites Mal.
+   Bis dahin gilt überall die erste Stufe. beckenKosten, beckenStand, beckenVoll und beckenOffen meinen immer die gerade laufende. */
+const flussNeu=()=>({b:HARMONY.becken.map(()=>[0,0]),d:HARMONY.becken.map(()=>[0,0]),t:0,wahl:0,auto:0});
 const flussFrei=s=>s.asc>=YIN.ab&&s.yy.rang>=HARMONY.ab;
-const beckenVoll=(y,i)=>{const b=y.fluss.b[i],k=HARMONY.becken[i].k;return b[0]>=k[0]&&b[1]>=k[1];};
+const vollRoh=(y,i,t)=>{const b=(t?y.fluss.d:y.fluss.b)[i],k=HARMONY.becken[i].k,f=t?HARMONY.tief:1;return b[0]>=k[0]*f&&b[1]>=k[1]*f;};
+const flussTief=y=>!!y.fluss.t&&flussBoni(y).n>=HARMONY.becken.length;
+const beckenKosten=(y,i)=>flussTief(y)?HARMONY.becken[i].k.map(v=>v*HARMONY.tief):HARMONY.becken[i].k,beckenStand=(y,i)=>(flussTief(y)?y.fluss.d:y.fluss.b)[i];
+const beckenVoll=(y,i)=>vollRoh(y,i,flussTief(y));
 let flM={k:null};
 /* Volle Behälter und ihre Boni, gemerkt je Zahl und Lage der vollen */
 function flussBoni(y){
  if(flM.k===y.fluss&&!flM.neu)return flM.v;
- const v={n:0,voll:[],yin:1,yang:1,beide:1,geff:1,haupt:[],dg:[]};
- HARMONY.becken.forEach((b,i)=>{if(!(v.voll[i]=beckenVoll(y,i)))return;v.n++;for(const k in b.m)if(k==='dg')for(const d in b.m.dg)v.dg.push([d,b.m.dg[d],b.n]);else if(k==='geff')v.geff*=b.m[k];else if(DTHAUPT(k))v.haupt.push([k,b.m[k],b.n]);else v[k]*=b.m[k];});
+ const v={n:0,nt:0,voll:[],tief:[],yin:1,yang:1,beide:1,geff:1,haupt:[],dg:[]};
+ for(const t of[0,1])HARMONY.becken.forEach((b,i)=>{if(!((t?v.tief:v.voll)[i]=vollRoh(y,i,t)))return;if(t)v.nt++;else v.n++;for(const k in b.m)if(k==='dg')for(const d in b.m.dg)v.dg.push([d,b.m.dg[d],b.n]);else if(k==='geff')v.geff*=b.m[k];else if(DTHAUPT(k))v.haupt.push([k,b.m[k],b.n]);else v[k]*=b.m[k];});
  flM={k:y.fluss,neu:false,v};return v;}
-const beckenOffen=(y,i)=>y.rang>=HARMONY.ab&&!!HARMONY.becken[i]&&flussBoni(y).n>=HARMONY.becken[i].ab;
+const beckenOffen=(y,i)=>y.rang>=HARMONY.ab&&!!HARMONY.becken[i]&&(flussTief(y)?flussBoni(y).nt:flussBoni(y).n)>=HARMONY.becken[i].ab;
 /* Legt höchstens das Fehlende ein und gibt zurück, was geflossen ist. Ein Rest unter einem Billionstel gilt als voll, damit Rundung nie aufhält. */
 function beckenEin(s,i,menge){const y=s.yy,out=[0,0];if(!flussFrei(s)||!beckenOffen(y,i)||beckenVoll(y,i))return out;
- const b=y.fluss.b[i],k=HARMONY.becken[i].k;
+ const b=beckenStand(y,i),k=beckenKosten(y,i);
  for(const j of[0,1]){const m=Math.max(0,Math.min(k[j]-b[j],menge[j],y.geld[j]));if(!(m>0))continue;y.geld[j]=Math.max(0,y.geld[j]-m);b[j]+=m;if(k[j]-b[j]<=k[j]*1e-12)b[j]=k[j];out[j]=m;}
  if(beckenVoll(y,i)){flM.neu=true;dgNeu();E=compute(s);}
  return out;}
@@ -103,5 +108,6 @@ function spaetLesen(y,o){
  y.tree={};if(y.rang>=DAO_TREE_AB&&o.tree&&typeof o.tree==='object')for(let mehr=true;mehr;){mehr=false;for(const n of DAO_TREE)if(o.tree[n.id]&&!y.tree[n.id]&&dtOffen(y,n)){y.tree[n.id]=1;mehr=true;}}
  y.fluss=flussNeu();const f=o.fluss;if(y.rang>=HARMONY.ab&&f&&typeof f==='object'){
   y.fluss.b=HARMONY.becken.map((k,i)=>[0,1].map(j=>{const v=f.b?.[i]?.[j];return Number.isFinite(v)&&v>0?Math.min(v,k.k[j]):0;}));
+  y.fluss.t=f.t?1:0;if(f.t)y.fluss.d=HARMONY.becken.map((k,i)=>[0,1].map(j=>{const v=f.d?.[i]?.[j];return Number.isFinite(v)&&v>0?Math.min(v,k.k[j]*HARMONY.tief):0;}));
   if(HARMONY.becken[f.wahl])y.fluss.wahl=f.wahl;if(HARMONY.auto.includes(f.auto))y.fluss.auto=f.auto;}
  y.wechsel=o.wechsel?1:0;y.wZeit=Number.isFinite(o.wZeit)?Math.min(300,Math.max(0,o.wZeit)):0;}

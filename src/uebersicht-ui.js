@@ -8,6 +8,9 @@ const AUTOLISTE=()=>{const g=s.dg,y=s.yy,dg=U.dungeon(s),yy=s.asc>=YIN.ab,k=s.ko
  {gr:ETERNITY.n,n:'Auto Eternity',b:'ewig',da:ewM(s,'auto'),an:k.ewig,a:'ko',v:'ewig',z:'Ab +'+k.min},
  {gr:ETERNITY.n,n:'Auto Fuse All',b:'fuse',da:ewM(s,'fuse'),an:k.fuse,a:'ko',v:'fuse'},
  {gr:ETERNITY.n,n:'Auto Condense',b:'dust',da:ewM(s,'cond'),an:k.cond,a:'ko',v:'cond',z:`Ab +${k.cmin} %`},
+ {gr:'Mine',n:'Auto Reforge',b:'reforge',da:ewM(s,'aref'),an:k.ref,a:'ko',v:'ref'},
+ {gr:'Dungeon',n:'Auto Ancient Level',b:'brust_2',da:ewM(s,'aanc'),an:k.anc,a:'ko',v:'anc'},
+ {gr:'Dungeon',n:'Auto Reinforcement',b:'ench',da:ewM(s,'arf'),an:k.rf,a:'ko',v:'rf'},
  {gr:'Mine',n:'Auto Drill',b:'bohrer',da:s.mine.up.drill>0,an:!s.autoAus.drill,a:'autoD'},
  {gr:'Mine',n:'Ore-Index-Ziele',b:'index',da:mi(s,'midx'),an:s.mineAuto.idx,a:'mIdx'},
  {gr:'Mine',n:'Erz farmen',b:'orex',da:mi(s,'mfarm')&&!!s.mineAuto.ziel,an:1,a:'mFarm',v:s.mineAuto.ziel,z:s.mineAuto.ziel&&indexName(s.mineAuto.ziel)},
@@ -62,7 +65,7 @@ const ABW=[
 /* Fortschritt: [Name, Wert, Art] mit Art 'zu' = vorher → nachher, 'plus' = Zuwachs */
 const ABWF=[
  ['Runen gerollt',s=>s.rolls,'plus'],['Tiefe der Mine',s=>s.life.depth,'zu'],['Dungeon-Siege',s=>s.dg.life.kills,'plus'],['Höchste Stage',s=>dgRek(s.dg),'zu'],['Dungeon Rebirth',s=>s.dg.rb,'zu'],['Ancient Drops',s=>s.dg.ancS.n,'plus'],[ETERNITY.n,s=>s.ewig,'zu'],
- ['Chests gefunden',s=>s.dg.life.chests,'plus'],['Permanente Chest-Funde',s=>PERM.reduce((a,p)=>a+permZahl(s.dg,p.id),0),'plus'],['Dao',s=>s.asc>=YIN.ab?s.yy.rang:0,'zu'],['Volle '+HARMONY.name+'s',s=>s.asc>=YIN.ab&&s.yy.rang>=HARMONY.ab?flussBoni(s.yy).n:0,'plus'],
+ ['Chests gefunden',s=>s.dg.life.chests,'plus'],['Permanente Chest-Funde',s=>PERM.reduce((a,p)=>a+permZahl(s.dg,p.id),0),'plus'],['Dao',s=>s.asc>=YIN.ab?s.yy.rang:0,'zu'],['Volle '+HARMONY.name+'s',s=>s.asc>=YIN.ab&&s.yy.rang>=HARMONY.ab?flussBoni(s.yy).n+flussBoni(s.yy).nt:0,'plus'],['Zenith Seals',s=>siegelZahl(s),'zu'],
  ['Erzvarianten',s=>variSumme(s),'plus'],['Besondere Geoden',s=>s.res.geo.reduce((a,b)=>a+b,0),'plus'],['Eggs',s=>s.dg.comp.eN.reduce((a,b)=>a+b,0),'plus'],['Geschlüpft',s=>s.dg.comp.hN.reduce((a,b)=>a+b,0),'plus'],['Neue Companions',s=>compZahl(s.dg),'plus'],['Unique Runes',s=>uniZahl(s),'plus']];
 const abwStand=()=>({w:ABW.map(x=>[x[2](s),x[3]?x[3](s):0]),f:ABWF.map(x=>x[1](s)),disc:{...s.disc},runes:{...s.runes}});
 const ganz=x=>x<1e6?x.toLocaleString('de-DE'):kurz(x);

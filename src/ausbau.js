@@ -283,7 +283,7 @@ function ausbauMerge(n,g,roh){
  const z=(v,d=0)=>typeof v==='number'&&v>=0?Math.min(Math.floor(v),1e15):d;
  if(roh&&roh.best){for(const k of['c','v'])n.best[k]=n.best[k].map((_,i)=>z(g.best&&g.best[k]&&g.best[k][i]));}else bestSchaetzen(n);bestRechne(n.best);
  if(g.au)n.au={an:g.au.an?1:0,aus:an(g.au.aus,DUPI),schwer:Object.hasOwn(AUSCHWER,g.au.schwer||'')?g.au.schwer:''};if(g.al)n.al={an:g.al.an?1:0,ant:DAUTO.ant.includes(g.al.ant)?g.al.ant:25,topf:typeof g.al.topf==='number'&&g.al.topf>=0?Math.min(g.al.topf,n.coins):0};
- n.rb=Math.min(RB.max,z(g.rb));n.rbBis=RBBIS.includes(g.rbBis)?g.rbBis:RB.neu;n.autoRb=g.autoRb&&autoRbFrei(n)?1:0;n.rek=Math.min(DCFG.stMax,z(g.rek));n.tok=z(g.tok);n.tokG=z(g.tokG);n.eN=z(g.eN);n.eStat=n.eStat.map((_,i)=>z(g.eStat&&g.eStat[i]));
+ n.rb=Math.min(RB.max,z(g.rb));n.rbBis=RBBIS.includes(g.rbBis)?g.rbBis:RB.neu;n.autoRb=g.autoRb&&autoRbFrei(n)?1:0;n.rek=Math.min(DCFG.stEnde,z(g.rek));n.tok=z(g.tok);n.tokG=z(g.tokG);n.eN=z(g.eN);n.eStat=n.eStat.map((_,i)=>z(g.eStat&&g.eStat[i]));
  for(const t in ENCH)for(let r=ENCH_WEG+1;r<=ERARX.length;r++){for(let q=0;q<=RF.max;q++){const k=eKey(t,r,q),x=z(g.sto&&g.sto[k]);if(x)n.sto[k]=x;}}
  if(g.rfS)n.rfS={n:z(g.rfS.n),tok:z(g.rfS.tok)};
  if(g.ea)n.ea={an:0,id:0,ziel:Math.min(eMax(n),Math.max(2,z(g.ea.ziel,5))),lim:z(g.ea.lim,100),n:0};dgKomfortLesen(n,g);}
@@ -301,7 +301,7 @@ const condPlus=s=>Math.max(0,condAus(s.condDust+s.dust*yySpezial(s,'cond'))-s.co
 const condFehlt=s=>(COND.start*Math.pow(s.cond+1,1/COND.exp)-s.condDust)/yySpezial(s,'cond');
 const condGeht=s=>s.asc>=COND.ab&&condPlus(s)>=1;
 /* Was Condense von den Kopien übrig lässt: jede Rune höchstens bis zu ihrem regulären Cap samt Rune Capacity. Kein regulärer Buff geht dabei verloren. */
-const condRunen=s=>{const r={};for(const id in s.runes)r[id]=Math.min(s.runes[id],runeCap(s,id));return r;};
+const condRunen=s=>{const r={},h=!!s.tree.n8;for(const id in s.runes){const n=s.runes[id],c=runeCap(s,id);r[id]=n<=c?n:h?Math.min(n,Math.floor(c*Math.sqrt(n/c))):c;}return r;}; // Careful Condense (n8) lässt die Hälfte vom Overcap stehen, er wächst mit dem Logarithmus
 /* Verbraucht den jetzigen Dust und die Kopien über dem Cap. Der Dust dieser Kopien ist schon beim Roll geflossen, die Kopien selbst zahlen deshalb nichts mehr aus.
    Fusionen, Rune Upgrades, Entdeckungen und Statistiken bleiben. Wiederholen ohne neuen Dust bringt nichts, weil cond nur an der Summe hängt. */
 function condense(s){if(!condGeht(s))return 0;const g=condPlus(s);s.condDust=plus(s.condDust,s.dust*yySpezial(s,'cond'));s.cond=plus(s.cond,g);s.condN++;s.dust=0;s.runes=condRunen(s);E=compute(s);return g;}

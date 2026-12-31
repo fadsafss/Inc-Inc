@@ -9,14 +9,16 @@
    basis: Stärke des Grundwerts, f: Spanne der Slot-Würfe, beides im Maß von DRAR (Divine 2,8 bis 3,8).
    plus: Damage, Defense und Health rechnen mit so vielen Stages mehr, so viel wie ein voll aufgewertetes Divine Item. grund und slot: Zuschlag je Level, slot2: Zuschlag je Level ab dem Meilenstein 50. meil: [Level, Text, Faktor Grundwert, Faktor Slots]
    preis: Scrap je Level = c × g^(Level−1), roll: Scrap je Reroll, weg: Scrap für ein verschrottetes Ancient Item, zurueck: Anteil des ausgegebenen Scraps */
-const ANC={n:'Ancient',r:7,c:'#3fcfbe',max:100,chance:1/40000,slots:[[3,.5],[4,.3],[5,.15],[6,.05]],doppelt:2,basis:4.5,f:[2.8,3.8],plus:25,grund:.04,slot:.01,slot2:.02,
- meil:[[10,'Grundwert ×1,5',1.5,1],[25,'Slots ×1,25',1,1.25],[50,'Slots wachsen doppelt so schnell',1,1],[75,'Grundwert ×1,5',1.5,1],[100,'Grundwert ×2, Slots ×1,5',2,1.5]],
+const ANC={n:'Ancient',r:7,c:'#3fcfbe',max:100,ende:150,chance:1/40000,slots:[[3,.5],[4,.3],[5,.15],[6,.05]],doppelt:2,basis:4.5,f:[2.8,3.8],plus:25,grund:.04,slot:.01,slot2:.02,
+ meil:[[10,'Grundwert ×1,5',1.5,1],[25,'Slots ×1,25',1,1.25],[50,'Slots wachsen doppelt so schnell',1,1],[75,'Grundwert ×1,5',1.5,1],[100,'Grundwert ×2, Slots ×1,5',2,1.5],[125,'Grundwert ×3',3,1],[150,'Slots ×1,5',1,1.5]],
  preis:{c:6e5,g:1.04},roll:4e6,weg:1e7,zurueck:.5};
 /* Mögliche Werte je Art mit ihrer Stärke. Alle sind gleich wahrscheinlich, jeder kommt höchstens ANC.doppelt-mal auf ein Item.
    Beginnt mit den Werten der normalen Items (DTYP) und ergänzt nur, was zur Art passt. */
 const APOOL=Object.fromEntries(Object.keys(DTYP).map(t=>[t,{...DTYP[t].st}]));
 APOOL.helm.mf=.8;APOOL.stiefel.co=1;Object.assign(APOOL.ring,{co:1,rs:1});Object.assign(APOOL.amulett,{cd:.7,rs:1});
 const AKEYS=Object.fromEntries(Object.keys(APOOL).map(t=>[t,Object.keys(APOOL[t])]));
+/* Höchstes Level: 100, ab Ascension 9 150 (RX.alv). ende: Grenze beim Laden */
+const ancMax=()=>ANC.max+RX.alv;
 const ancGrund=t=>DTYP[t].fest[0]; // verlässlicher Grundwert: der Hauptwert der Art
 const istAnc=it=>it.r===ANC.r,ancDa=g=>g.rb>=RB.neu;
 const rarVon=it=>istAnc(it)?ANC:DRAR[it.r];
@@ -36,7 +38,7 @@ function ancItem(s,t,n){const g=s.dg;if(!DTYP[t])t=DARTEN[ziehe(DARTP)];if(!(n>=
  const st=[];while(st.length<n)st.push(ancWurf(s,t,st));return{id:g.nid++,t,r:ANC.r,l0:dgRek(g),u:0,s:st,lock:0,al:1,inv:0};}
 /* Prüfung beim Laden. Die Slot-Zahl folgt aus der Liste und ändert sich nie. */
 function ancPruef(it,rek){if(!it||!Object.hasOwn(DTYP,it.t)||!Array.isArray(it.s))return null;const l=[];for(const x of it.s)if(Array.isArray(x)&&Object.hasOwn(APOOL[it.t],x[0])&&x[1]>=0&&x[1]<=1&&l.length<6&&l.filter(y=>y[0]===x[0]).length<ANC.doppelt)l.push([x[0],x[1]]);
- return l.length?{id:Number.isSafeInteger(it.id)&&it.id>0?it.id:0,t:it.t,r:ANC.r,l0:rek,u:0,s:l,lock:0,al:Math.min(ANC.max,Math.max(1,Math.floor(it.al)||1)),inv:typeof it.inv==='number'&&it.inv>0?Math.min(it.inv,ZMAX):0,...ePruef(it)}:null;}
+ return l.length?{id:Number.isSafeInteger(it.id)&&it.id>0?it.id:0,t:it.t,r:ANC.r,l0:rek,u:0,s:l,lock:0,al:Math.min(ANC.ende,Math.max(1,Math.floor(it.al)||1)),inv:typeof it.inv==='number'&&it.inv>0?Math.min(it.inv,ZMAX):0,...ePruef(it)}:null;}
 /* Nach einem neuen Stage-Rekord wachsen alle Ancient Items mit */
 function ancSync(g){if(!g.anc.length)return;const l=dgRek(g);if(g.anc[0].l0===l&&g.anc[g.anc.length-1].l0===l)return;for(const it of g.anc)it.l0=l;dgNeu();}
 
@@ -73,10 +75,10 @@ function ancScrap(s,id){const g=s.dg,it=g.anc.find(i=>i.id===id);if(!it||!ancFre
 const ancPreis=al=>glatt(ANC.preis.c*Math.pow(ANC.preis.g,al-1));
 const ancPreisS=[0];
 /* Summe von Level a bis b */
-function ancKosten(a,b){while(ancPreisS.length<ANC.max)ancPreisS.push(ancPreisS[ancPreisS.length-1]+ancPreis(ancPreisS.length));return ancPreisS[b-1]-ancPreisS[a-1];}
-const ancBezahlbar=(g,it)=>{let b=it.al;while(b<ANC.max&&ancKosten(it.al,b+1)<=g.scrap)b++;return b;};
+function ancKosten(a,b){while(ancPreisS.length<ANC.ende)ancPreisS.push(ancPreisS[ancPreisS.length-1]+ancPreis(ancPreisS.length));return ancPreisS[b-1]-ancPreisS[a-1];}
+const ancBezahlbar=(g,it)=>{let b=it.al;while(b<ancMax()&&ancKosten(it.al,b+1)<=g.scrap)b++;return b;};
 /* Kauft bis zu n Level, aber nur, was ganz bezahlt ist. n = 10 kauft weniger, wenn Level 100 näher liegt. */
-function ancLevel(s,id,n){const g=s.dg,it=g.anc.find(i=>i.id===id);if(!it||g.ar||!(n>0))return 0;const z=n===Infinity?ancBezahlbar(g,it):Math.min(ANC.max,it.al+n),c=ancKosten(it.al,z);if(z<=it.al||c>g.scrap)return 0;
+function ancLevel(s,id,n){const g=s.dg,it=g.anc.find(i=>i.id===id);if(!it||g.ar||!(n>0))return 0;const z=n===Infinity?ancBezahlbar(g,it):Math.min(ancMax(),it.al+n),c=ancKosten(it.al,z);if(z<=it.al||c>g.scrap)return 0;
  const m=z-it.al;g.scrap-=c;g.ancS.aus=plus(g.ancS.aus,c);it.inv=plus(it.inv,c);it.al=z;g.ancS.lv=Math.max(g.ancS.lv,z);ancNeu(s);return m;}
 /* Würfelt genau einen Slot neu. Level, Slot-Zahl, andere Slots, Enchantment und Art bleiben. */
 function ancReroll(s,id,i){const g=s.dg,it=g.anc.find(x=>x.id===id);if(!it||g.ar||!it.s[i]||g.scrap<ANC.roll)return null;const l=it.s.slice();l[i]=ancWurf(s,it.t,it.s.filter((_,j)=>j!==i));
