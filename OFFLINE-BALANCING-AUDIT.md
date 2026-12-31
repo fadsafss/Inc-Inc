@@ -22,9 +22,9 @@ Der im Auftrag genannte Spielstand (Evolution 2,75e54 → 1,94e84) lag nicht vor
 | | Rune Dust | −0,10 ± 0,13 | +0,05 ± 0,09 |
 | | Rolls | −0,03 ± 0,05 | +0,03 ± 0,04 |
 | | Coins | +0,17 ± 0,73 | −0,58 ± 0,76 |
-| Eternity 50 | Prestige Points | −0,01 ± 0,03 | @PP@ |
-| | Evolution | **+1,32 ± 0,11** | @EVO@ |
-| | Eternity | beide 100 | @EW@ |
+| Eternity 50 | Prestige Points | −0,01 ± 0,03 | +0,02 ± 0,07 |
+| | Evolution | **+1,32 ± 0,11** | +0,21 ± 0,40 |
+| | Eternity | beide 100 | 69,9 und 69,5 |
 | Button-Werte aus Ascension 7 | Prestige Points | nicht gemessen | +0,20 ± 0,13 |
 
 Vor der Korrektur war also nur der Teil messbar zu stark, der an Resets hängt: Evolution und Super Rebirth lagen offline um den Faktor 21 höher. Alles andere war gleich.
@@ -71,17 +71,19 @@ Startstände erspielt bis Ascension 8. 30 neue Seeds, aktiver Bot, Stunden ab As
 
 | Punkt | Ziel | Mittel | Median | P10 | P90 | Min | Max | Std | offen |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| **Ascension 9** | 12–18 | 13,3 | **13,2** | 9,4 | 17,0 | 8,1 | 18,6 | 2,6 | 0 |
-| Eternity 10 | 0,5–1 | – | 0,55 | 0,30 | 0,82 | – | – | – | 0 |
-| Eternity 50 | – | – | 1,7 | 1,3 | 2,7 | – | – | – | 0 |
-| Eternity 100 | 4–7 | 4,0 | **3,9** | 2,9 | 5,2 | 1,8 | 6,7 | 1,1 | 0 |
-| Rebirth 40 | – | 4,0 | 4,1 | 3,6 | 4,2 | 3,0 | 4,6 | 0,3 | 0 |
-| Reforge 5 | 4–6 | 5,3 | 5,1 | 4,4 | 6,5 | 3,4 | 7,9 | 1,0 | 0 |
-| Reforge 7 | 8–12 | 9,8 | 9,9 | 7,7 | 11,9 | 6,0 | 13,5 | 1,9 | 2 |
+| **Ascension 9** | 12–18 | 13,7 | **13,6** | 10,4 | 16,7 | 9,2 | 18,2 | 2,5 | 0 |
+| Eternity 10 | 0,5–1 | – | 0,49 | 0,30 | 0,85 | – | – | – | 0 |
+| Eternity 50 | – | – | 1,9 | 1,0 | 2,6 | – | – | – | 0 |
+| Eternity 100 | 4–7 | 3,9 | **3,7** | 2,4 | 5,3 | 2,3 | 7,2 | 1,2 | 0 |
+| Rebirth 40 | – | 4,0 | 4,1 | 3,6 | 4,4 | 2,9 | 4,5 | 0,3 | 0 |
+| Reforge 5 | 4–6 | 5,2 | 4,9 | 4,1 | 6,8 | 3,7 | 8,7 | 1,2 | 0 |
+| Reforge 7 | 8–12 | 10,1 | 9,4 | 7,7 | 14,0 | 6,2 | 15,5 | 2,4 | 1 |
 | Reforge 10 (8 Läufe) | 25–40 | 28,2 | 28,4 | 15,7 | 38,5 | 15,7 | 38,5 | – | 0 |
-| erste Unique Rune | – | 0,45 | 0,43 | 0,22 | 0,83 | 0,05 | 1,1 | 0,2 | 0 |
+| erste Unique Rune | – | 0,47 | 0,43 | 0,14 | 0,95 | 0,06 | 1,2 | 0,3 | 0 |
 
-Engpass vor Ascension 9: 28-mal Prestige Points, 2-mal Reforge 7. Eternity 100 liegt knapp unter dem Ziel. Das ist gewollt, siehe Wand oben. Reforge 10 und der normale Bot (10 Läufe, Ascension 9 im Median nach 13,8 h) sind mit dem verworfenen Eternity-Preis gemessen.
+Engpass vor Ascension 9: 29-mal Prestige Points, 1-mal Reforge 7. Eternity 100 liegt etwas unter dem Ziel. Das ist gewollt, siehe Wand oben. Neun der 30 Seeds liegen unter 12 h, zwei über 18 h. Reforge 10 und der normale Bot (10 Läufe, Ascension 9 im Median nach 13,8 h) sind mit dem verworfenen Eternity-Preis gemessen.
+
+Die Tabelle enthält bereits die kürzere Respawn-Zeit von 0,05 s, die während des Audits auf main dazukam. Die 30 Läufe davor (andere Seeds, 0,25 s) ergaben für Ascension 9 im Median 13,2 h und für Eternity 100 3,9 h. Bis Ascension 7 sind zwölf Läufe mit gleichen Seeds in beiden Fassungen auf die Sekunde gleich. Der Offline-Vergleich, die Einzelwirkungen und die Leistung sind mit 0,25 s gemessen.
 
 **Start bis Ascension 8**, je 15 Läufe mit gleichen Seeds, Mittelwerte in Stunden:
 
@@ -91,7 +93,7 @@ Engpass vor Ascension 9: 28-mal Prestige Points, 2-mal Reforge 7. Eternity 100 l
 | Ascension 5 → 6 | 2–3 | 2,26 | 2,35 |
 | Ascension 6 → 7 | 3,5–4 | 3,23 | 3,27 |
 
-Ascension 7 → 8 kam in zwei kompletten Läufen auf 8,7 und 7,6 h, Ziel rund 10 h. Der Bot liegt überall etwas unter den Wunschzeiten, ein Mensch ist eher langsamer. Deshalb blieb die Phase bis Ascension 8 unverändert.
+Ascension 7 → 8 dauert in zwölf Läufen im Mittel 8,1 h (6,9 bis 9,2), Ziel rund 10 h. Der Bot liegt überall etwas unter den Wunschzeiten, ein Mensch ist eher langsamer. Deshalb blieb die Phase bis Ascension 8 unverändert.
 
 ## Offline-Modelle
 
@@ -102,12 +104,12 @@ Nur simuliert, nichts davon ist im Spiel. 10 h offline, je 10 Läufe, Median der
 | wirksame Zeit | 10 h | 8 h | 7 h | 7,5 h |
 | Ascension 7 | 103,59 | 103,36 | 103,21 | 103,28 |
 | Ascension 8 | 144,77 | 144,36 | 144,19 | 144,28 |
-| Eternity 50 | 163,24 | 163,03 | 162,87 | 162,96 |
+| Eternity 50 (alter Preisversuch) | 163,24 | 163,03 | 162,87 | 162,96 |
 | Rebirth 30 | 167,14 | 166,97 | 166,86 | 166,91 |
 | kurz vor Ascension 9 | 171,58 | 171,41 | 171,32 | 171,37 |
 | nach Ascension 9 | 173,83 | 173,67 | 173,59 | 173,63 |
 
-Die Modelle sind über die wirksame Zeit gerechnet: Der Eternity-50-Stand lief dabei noch mit dem verworfenen Preis. Selbst das strengste Modell kostet nur 0,2 bis 0,6 Größenordnungen, weil der Fortschritt mit der Zeit immer flacher wird. Es hätte den gemeldeten Sprung nicht verhindert.
+Die Modelle sind über die wirksame Zeit gerechnet: . Selbst das strengste Modell kostet nur 0,2 bis 0,6 Größenordnungen, weil der Fortschritt mit der Zeit immer flacher wird. Es hätte den gemeldeten Sprung nicht verhindert.
 
 **Vorschlag E:** bei 100 % bleiben. Soll Offline trotzdem schwächer sein, ist eine Obergrenze (heute 12 h) wirksamer und verständlicher als ein Prozentsatz.
 
@@ -157,7 +159,7 @@ Offline rechnet weiter in weiten Schritten, nur die Button-Automationen laufen i
 
 ## Tests
 
-453 Tests, alle bestanden in beiden Browser-Läufen (beide sind hier Chromium), dazu der Neuladen-Test und der Rundgang in drei Größen ohne Fehler. Neu sind Tests für Softcap, Startwerte, Eternity-Preise und Offline. Geändert wurde ein Test: „Ancient: Offline mit Drops“ nutzt einen festen Seed, weil er sonst in etwa 3 % der Fälle durch reinen Zufall scheiterte. Der Zeittest über 12 h offline reißt sein Limit, wenn nebenbei Simulationen laufen, ohne Nebenlast besteht er.
+455 Tests, alle bestanden in beiden Browser-Läufen (beide sind hier Chromium), dazu der Neuladen-Test und der Rundgang in drei Größen ohne Fehler. Neu sind Tests für Softcap, Startwerte, Eternity-Preise und Offline. Geändert wurde ein Test: „Ancient: Offline mit Drops“ nutzt einen festen Seed, weil er sonst in etwa 3 % der Fälle durch reinen Zufall scheiterte. Der Zeittest über 12 h offline reißt sein Limit, wenn nebenbei Simulationen laufen, ohne Nebenlast besteht er.
 
 ## Vor Ascension 10
 
