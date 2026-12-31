@@ -1,5 +1,7 @@
 # Resonance: Messwerte und Balancing
 
+**Teilweise überholt seit 31.12.2026:** Eternity-Preise, Ascension 9 und Reforge 5 und 10 sind neu eingestellt. Aktuelle Zeiten stehen in [OFFLINE-BALANCING-AUDIT.md](OFFLINE-BALANCING-AUDIT.md).
+
 Stand 30.12.2026. Enthält Spoiler. Regeln in [RESONANCE-UPDATE.md](RESONANCE-UPDATE.md). Alle Zeiten sind Stunden im Bot, ein Mensch ist eher langsamer. Der Nutzer hat das Balancing am 30.12.2026 freigegeben („Balancing passt so“). Danach wurden die restlichen geplanten Läufe gekürzt, siehe Umfang.
 
 ## Umfang

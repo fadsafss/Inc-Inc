@@ -439,7 +439,7 @@ Einzahlen geht in Teilen, eingezahltes bleibt beim Becken. Auto Fill nimmt 10 bi
 
 | Wert | 1. Einheit | ×/Einheit bis 10 | ×/Einheit danach | ab Einheit 60 | beim Kauf |
 | --- | --- | --- | --- | --- | --- |
-| Singularity | 1e23 | 2 | 2,1 | 1,98 | bleibt |
+| Singularity | 1e23 | 2,6 (seit 31.12.2026, vorher 2) | 2,13 (2,1) | 2,09 (1,98) | bleibt |
 | Transcendence | 1e73 | 2,2 | 2,3 | gleich | nur der Preis geht ab |
 | Evolution | 2e83 | 4 | 3,9 | gleich | auf 0 |
 | Super Rebirth | 1e93 | 4 | 3,9 | gleich | auf 0 |
