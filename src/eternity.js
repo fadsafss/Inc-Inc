@@ -8,10 +8,12 @@
    'preis' = nur der Preis geht ab (Transcendence ist auch Währung der Void Runes), false = wird nur verlangt.
    max: Cash stößt zuerst an die Zahlengrenze des Spiels (1e300). Sein Preis bleibt deshalb bei max stehen, die übrigen Werte steigen weiter.
    knick: Ab etwa Einheit 21 steht Cash an der Grenze. Der Multiplier wächst dann je Einheit nur noch um ×2, mit ×3,9 im Preis war bei 95 Schluss.
-   Singularity wächst dort ebenfalls kaum schneller als ×2. Deshalb steigen beide Preise ab knick langsamer (f3), der von Rebirth etwas.
+   Deshalb steigt sein Preis ab knick langsamer (f3), der von Rebirth etwas.
+   Singularity gibt das Tempo vor. Ihr Preis muss je Einheit etwas mehr als ×2 steigen, denn jede Einheit verdoppelt auch ihren Gewinn: Mit ×2, ×2,1 und ×1,98 lief
+   Eternity 100 nach 1,2 h von selbst durch, gewollt sind 4 bis 7 h. Messwerte in OFFLINE-BALANCING-AUDIT.md
    Singularity entsteht nur durch Fusion. Sie wird deshalb nicht verbraucht, und ab Ascension 8 geht Fusion über Stufe 10 hinaus weiter. */
 const ETERNITY={ab:8,n:'Eternity',basis:2,bulkAb:10,bulkExp:.64,bulkPlus:.72,cap:100,knick:60,grenze:1e290,
- werte:[{k:'sing',erst:1e23,f:2,f2:2.1,f3:1.98,weg:false},{k:'trans',erst:1e73,f:2.2,f2:2.3,weg:'preis'},
+ werte:[{k:'sing',erst:1e23,f:2.6,f2:2.16,f3:2.14,weg:false},{k:'trans',erst:1e73,f:2.2,f2:2.3,weg:'preis'},
   {k:4,erst:2e83,f:4,f2:3.9,weg:true},{k:3,erst:1e93,f:4,f2:3.9,weg:true},{k:2,erst:1e101,f:4,f2:3.9,f3:3.4,weg:true},{k:1,erst:1e152,f:4,f2:3.9,f3:2,weg:true},{k:0,erst:1e273,f:7,f2:3,weg:true,max:1e290}]};
 const ewName=k=>typeof k==='number'?STATS[k].n:KEYTXT[k];
 const ewHat=(s,k)=>typeof k==='number'?s.st[k]:s[k];
@@ -33,6 +35,6 @@ const ewMenge=s=>ewBulk(ewBezahlbar(s),s.ewig,s.tree.v3?ETERNITY.bulkPlus:ETERNI
 /* Bezahlt wird genau, was es gibt */
 function ewKauf(s){const m=ewMenge(s);if(m<1)return 0;
  for(const w of ETERNITY.werte){if(!w.weg)continue;const z=w.weg===true?0:Math.max(0,ewHat(s,w.k)-ewSumme(w,s.ewig,m));if(typeof w.k==='number')s.st[w.k]=z;else s[w.k]=z;}
- s.ewig+=m;s.presses++;s.runT=0;E=compute(s);return m;}
+ s.ewig+=m;s.presses++;s.runT=0;knopfT=knopfC=0;E=compute(s);return m;}
 const ewFaktor=n=>Math.pow(ETERNITY.basis,n);
 function ewBoni(s,fn){if(!(s.ewig>0))return;const f=ewFaktor(s.ewig);for(const w of ETERNITY.werte)fn(typeof w.k==='number'?STATS[w.k].key:w.k,f,ETERNITY.n);}

@@ -10,7 +10,7 @@
 function etaHaupt(s,id){const d=runeDef(id),fest=id==='secret';if(d.ex.weg)return null;const p=fest?s.pools[0]:+id.split('_')[0],i=POOLS[p].preis[0];
  return{p:rollChance(d,E.luck),b:1,takt:E.rps,preis:fest?0:POOLS[p].preis[1],bulk:E.bulk,geld:packGeld(s,p),prod:statEinnahme(s,i),an:s.mode==='runes'&&(fest||s.pools.includes(p))&&!packWartet(s,p),n:s.runes[id]||0,cap:runeCap(s,id),dust:true,w:packWaehrung(p)};}
 /* Cash läuft immer, die anderen Werte nur mit ihrer Automation. Was von Hand dazukommt, lässt sich nicht vorhersagen, Transcendence aus der Mine auch nicht. */
-function statEinnahme(s,i){if(typeof i!=='number')return null;if(!i)return cashRate(s);if(!U.auto(s,i))return null;const k=tierMax(s,i);return k<0?0:CFG.autoRate*btnGain(s,i,k);}
+function statEinnahme(s,i){if(typeof i!=='number')return null;if(!i)return cashRate(s);if(!U.auto(s,i))return null;const k=tierMax(s,i);return k<0?0:autoRate(s)*btnGain(s,i,k);}
 function etaDungeon(s,pack,i){const g=s.dg,P=DPACK[pack],r=P.runen[i],b=drWert(g,'bulk');
  return{p:drChancen(g,drWert(g,'luck'),P.runen)[i],b,takt:drSpeed(g),preis:P.kosten,bulk:b,geld:g.gems,prod:null,an:!!g.rollt&&dgPack(g)===P&&g.gems>=P.kosten,n:g.runen[r.id]||0,cap:r.cap,dust:false,w:'Gems'};}
 function etaYin(s,j,i){const y=s.yy,d=yyDaten(y);
