@@ -4862,28 +4862,77 @@ const PIX={
  whale:['1d3a7a 3f73d6 9cc7ff fff2b0','.......4/.....4.4/......4./...22222/.2222222/22222222/22622222/22242222/25555555/.2555555/2.255555/22..2222'],
  leviathan:['0d4a56 1f93a0 7fe9e0 ffb35c','4......./.4..4.4./.44.4444/..422222/..222222/4.226622/44222222/.4222232/..223535/..222222/4.225353/44.22222/.4..1222'],
  guardian:['13454f 209b96 70f3cc cb7844','....4444/...42222/..422222/..426622/..442222/...44244/.3344444/33424422/32.44255/32.44225/3..42222/...44.44/...22.22/..444.44']};
-const EGGPIX=['......33/.....332/....3322/...33222/..332222/..322222/..322222/..222222/..122222/..112222/...11222/.....111',
- '......33/.....332/....3322/...32442/..322442/..322222/..222222/..242222/..122244/..112244/...11222/.....111',
- '......33/.....332/....3322/...32222/..342422/..424242/..222222/..342424/..424242/..112222/...11222/.....111',
- '......33/.....332/....3324/...33244/..322244/..322444/..222244/..222444/..122244/..112224/...11222/.....111',
- '......33/.....334/....3344/...32444/..322244/..442222/..444222/..442222/..122244/..112444/...11244/.....114',
- '......44/.....342/....3422/...34224/..342244/..422444/..422444/..342244/..134224/..113422/...11342/.....144',
- '......55/.....354/....3542/...35442/..354224/..542254/..542254/..354224/..135442/..113542/...11354/.....155'];
-function pixelArt(farben,raster){const F=farben.split(' '),fa={1:F[0],2:F[1],3:F[2],4:F[3],5:'ffffff',6:'120d1c',0:'120d1c'},z=raster.split('/').map(l=>{l=l.padEnd(8,'.').slice(0,8);return'.'+l+[...l].reverse().join('')+'.';}),W=18;
- z.unshift('.'.repeat(W));z.push('.'.repeat(W));const g=z.map(l=>[...l]),H=g.length;
- for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(z[y][x]==='.'&&[[0,1],[1,0],[0,-1],[-1,0]].some(([a,b])=>z[y+a]&&z[y+a][x+b]&&z[y+a][x+b]!=='.'))g[y][x]='0';
- const c=3,ox=(48-W*c)/2,oy=47-H*c,d={};for(let y=0;y<H;y++)for(let x=0;x<W;){const k=g[y][x];if(k==='.'){x++;continue;}let n=1;while(x+n<W&&g[y][x+n]===k)n++;const f=k==='0'?'6':k;d[f]=(d[f]||'')+`M${ox+x*c} ${oy+y*c}h${n*c}v${c}h-${n*c}z`;x+=n;}
- return`<g shape-rendering="crispEdges" transform="translate(24 24) scale(.9) translate(-24 -24)">${Object.entries(d).map(([k,p])=>`<path fill="#${fa[k]}" d="${p}"/>`).join('')}</g>`;}
+// Zweifache Auflösung für Lichtkanten, Schatten und Augenreflexe.
+function pixelArt(farben,raster){
+ const [dark,base,light,accent]=farben.split(' '),mix=hexMix;
+ const palette=['100d1c',dark,base,light,accent,'fffdf3','161222',mix(base,dark,.48),mix(light,base,.48),mix(accent,dark,.42),mix(light,'ffffff',.68)];
+ const rows=raster.split('/').map(l=>{l=l.padEnd(8,'.').slice(0,8);return l+[...l].reverse().join('')});
+ const h=rows.length*2,grid=Array.from({length:h+4},()=>Array(36).fill(null));
+ for(let y=0;y<h;y++)for(let x=0;x<32;x++){
+  const i=x>>1,j=y>>1,v=+rows[j][i];if(!v)continue;
+  const edge=(dx,dy)=>!+rows[j+dy]?.[i+dx];
+  let color=v;
+  if(v===2)color=(x%2&&edge(1,0)||y%2&&edge(0,1)||x>22)?7:(!(y%2)&&edge(0,-1)||x<9)?8:2;
+  if(v===3)color=x>17?8:(!(y%2)&&edge(0,-1))?10:3;
+  if(v===4&&(y%2||x>23))color=9;
+
+  grid[y+2][x+2]=color;
+ }
+ const paths={};
+ // Augen behalten auch in der kleinen Slotansicht einen Lichtpunkt.
+ rows.forEach((row,j)=>[...row].forEach((v,i)=>{
+  if(v!=='6'||i===7||i===8||row[i-1]==='6'||rows[j-1]?.[i]==='6')return;
+  const x=2+i*2,y=2+j*2;
+  for(let a=0;a<3;a++)for(let b=0;b<3;b++)grid[y+b][x+a-(i>8?1:0)]=a===0&&b===0?5:6;
+ }));
+ grid.forEach((row,y)=>row.forEach((v,x)=>{
+  if(v===null){
+   if(![[-1,0],[1,0],[0,1],[0,-1],[-1,-1],[1,1],[1,-1],[-1,1],[0,-2]].some(([a,b])=>grid[y+b]?.[x+a]>0))return;
+   v=0;
+  }
+  row[x]=v;
+ }));
+ grid.forEach((row,y)=>{
+  for(let x=0;x<row.length;){
+   const v=row[x],start=x++;
+   while(x<row.length&&row[x]===v)x++;
+   if(v!==null)paths[v]=(paths[v]||'')+'M'+start+' '+y+'h'+(x-start)+'v1H'+start+'Z';
+  }
+ });
+ return '<g shape-rendering="crispEdges" transform="translate(2 '+(46-(h+4)*1.25)+') scale(1.25)">'+Object.entries(paths).map(([v,d])=>'<path fill="#'+palette[v]+'" d="'+d+'"/>').join('')+'</g>';
+}
+const EGGPIX=[
+ '......33/.....332/....3522/...35222/...32211/..322211/..322222/..322222/..324422/..122422/...12222/....1111',
+ '.....3../.....33./......23/....3322/....3522/...35222/...32222/..322422/..322244/..342224/..324422/..122244/...12222/....1111',
+ '......33/.....352/....3522/...35222/...32224/..322244/..322442/.3424422/.3244224/..322244/..122442/...14422/....1111',
+ '.......4/......45/.....442/..4..322/..44.352/..243222/..123224/.4122245/.4422452/..142245/..124224/...12442/....1111',
+ '.......4/....4.45/....4452/....1444/...35222/...32222/4.322224/54322245/45422452/.4542245/..144224/...14444/....1111',
+ '.......4/....4.44/....4542/...44222/.4.42352/.4433522/..442224/4.322245/44322452/24422412/.2442242/..124424/...12444/....1111',
+ '.....444/....4.../.....444/......../......33/.....352/4...3522/54..3224/55432245/45542451/.4554245/..454224/...14222/....1444'
+];
 const hexMix=(a,b,t)=>[0,2,4].map(i=>Math.round(parseInt(a.slice(i,i+2),16)*(1-t)+parseInt(b.slice(i,i+2),16)*t).toString(16).padStart(2,'0')).join('');
 /* Unique Runes: gleiche Fassung für alle, eigenes Motiv je Rune */
 const UNIBILD={excavation:'M10 16Q24 6 38 16L34 19Q24 13 14 19ZM22 15H26V38H22Z',eternity:'M24 24C14 10 6 20 12 28S22 30 24 24 34 14 38 21 34 34 24 24',dominion:'M9 17L16 24 24 11 32 24 39 17 35 35H13Z',fortune:'M24 23Q14 21 17 12 24 9 24 23 24 9 31 12 34 21 24 23 34 25 31 34 24 37 24 23 24 37 17 34 14 25 24 23',incubation:'M24 9Q37 21 33 32 24 42 15 32 11 21 24 9M16 25L21 21 25 27 32 22',prosperity:'M24 9L29 19 40 20 32 28 34 39 24 33 14 39 16 28 8 20 19 19Z',equilibrium:'M24 9V36M12 17H36M12 17L7 28H17ZM36 17L31 28H41ZM17 38H31',salvage:'M13 12L20 12 24 18 28 12 35 12 30 24 35 36 28 36 24 30 20 36 13 36 18 24Z',resonance:'M24 20V28M18 14V34M30 14V34M12 19V29M36 19V29',reliquary:'M14 20H34V37H14ZM12 20Q24 6 36 20ZM22 25H26V31H22Z',ascendant:'M24 8L36 22H29V30H19V22H12ZM17 34H31M20 39H28'};
 function resArt(art,{path,pen,grad,ink,gold,violet,shine}){
  for(const id in PIX)art['c_'+id]=pixelArt(...PIX[id]);
- EGG.forEach((e,i)=>{const c=e.c.slice(1);art['egg'+i]=pixelArt([hexMix(c,'10081c',.5),c,hexMix(c,'ffffff',.55),i>4?'fff1bd':hexMix(c,'10081c',.35)].join(' '),EGGPIX[i]);});
+ EGG.forEach((e,i)=>{const c=e.c.slice(1);art['egg'+i]=pixelArt([hexMix(c,'10081c',.5),c,hexMix(c,'ffffff',.55),['746077','ccff92','dbfcff','ffd6fd','fff4a8','ffc55a','ffdc83'][i]].join(' '),EGGPIX[i]);});
  for(const u of UNI){const c=u.c.slice(1),p=grad('uni'+u.id,'ffffff '+c+' '+hexMix(c,'10081c',.6)),linie=['eternity','equilibrium','resonance','incubation'].includes(u.id);
-  art['u_'+u.id]=path('M24 1L35 5 45 15 47 27 40 40 24 47 8 40 1 27 3 15 13 5Z',p,ink,2)+path('M24 5L34 8 42 17 43 27 37 37 24 43 11 37 5 27 6 17 14 8Z','#141127','#ffffffb0',1.2)+
-   (linie?pen(UNIBILD[u.id],ink,6)+pen(UNIBILD[u.id],p,3.4):path(UNIBILD[u.id],p,ink,1.6))+shine(37,9,4);}
- GEO.forEach((g,i)=>{const c=g.c.slice(1),p=grad('geo'+i,'ffffff '+c+' '+hexMix(c,'10081c',.6));art['geo_'+g.id]=path('M3 34L7 16 20 4 38 9 46 25 41 39 26 46 9 43Z',grad('gs'+i,hexMix(c,'20182c',.45)+' 2b2236'),ink,2)+path('M11 33L14 18 23 10 36 15 40 27 35 36 24 40Z','#120d1c')+path('M17 35L15 22 21 16 25 34ZM23 36L25 14 32 18 31 34ZM32 34L34 21 38 27 36 34Z',p,ink,1.2)+shine(33,11,3+i);});
+  art['u_'+u.id]=path('M24 1L35 5 45 15 47 27 40 40 24 47 8 40 1 27 3 15 13 5Z',p,ink,2)+path('M3 15L14 12L24 1L20 13L1 27ZM24 47L29 37L45 15L40 40Z','#17132c88')+
+   path('M13 5L24 1L14 13L3 15ZM24 47L40 40L35 35Z','#fff9')+
+   path('M24 6L37 12L42 25L36 37L24 42L12 37L6 25L11 12Z',grad('core'+u.id,hexMix(c,'171028',.56)+' 110e20'),ink,1.7)+
+   '<g transform="translate(24 24) scale(.86) translate(-24 -24)">'+
+   (linie?pen(UNIBILD[u.id],ink,6)+pen(UNIBILD[u.id],p,3.4):path(UNIBILD[u.id],p,ink,1.6))+"</g>"+shine(37,9,4);}
+ GEO.forEach((g,i)=>{
+  const c=g.c.slice(1),lit='#'+hexMix(c,'ffffff',.68),shade='#'+hexMix(c,'170f29',.66);
+  const shard=(x,y,r,k)=>'<g transform="translate('+x+' '+y+') rotate('+r+') scale('+k+')">'+
+   path('M0 0L-6 -5V-20L0 -29L6 -20V-5Z',g.c,ink,2)+path('M0 -28L5 -20L0 -17L-5 -20Z',lit)+
+   path('M0 -17L5 -20V-6L0 -2Z',shade)+path('M-5 -19L-3 -18V-8L-5 -6Z','#ffffff')+'</g>';
+  const clusters=[[[23,36,-25,.85],[23,36,21,1.05]],[[22,36,-41,.87],[26,36,41,.87],[24,35,0,1.12]],[[21,36,-53,.69],[29,36,53,.69],[20,35,-24,.98],[30,35,24,.98],[25,34,0,1.09]]];
+  art['geo_'+g.id]=path('M3 32L9 16L25 10L40 17L46 33L37 43L20 47L7 41Z',shade,ink,2)+clusters[i].map(a=>shard(...a)).join('')+
+   path('M3 30L13 26L21 34L31 31L40 24L46 32L37 43L20 47L7 41Z','#302c44',ink,2)+
+   path('M4 31L13 27L21 35L13 34L8 40ZM22 35L31 32L40 25L37 35L29 37L21 45Z','#736e89')+
+   pen('M14 28L21 35L31 32L39 26',lit,2)+shine(36,12,4);
+ });
  art.reforge=path('M8 30H40L36 36H30V41H36V46H12V41H18V36H12Z',grad('amb','dfe8f2 8b97ab 3b4358'),ink,2)+path('M24 3L29 14 25 13 27 24H21L23 13 19 14Z',gold,ink,1.6)+shine(37,14,4);
  art.companion=art.c_fox;
 }
@@ -4896,7 +4945,8 @@ function vReforge(){const n=s.res.ref,R=REF[n];
  <section class="pane">${REF.map((r,i)=>i>n?`<div class="milestone">${sym('schloss')}<span>???<small>${kurz(r.c)} MC</small></span></div>`:`<div class="milestone ${i<n?'hit':'next'}">${sym(i<n?'ok':'reforge')}<span>${r.t.join('<br>')}<small>Reforge ${i+1}</small></span></div>`).join('')}</section></div>`;}
 
 /* ---- Erzvarianten im Ore Index ---- */
-const variBild=(k,i,cls='')=>`<span class="vbild v${i} ${cls}">${erz(k)}</span>`;
+const variMarken=['M10 1L17 9L10 19L3 9Z','M10 0L13 7L20 10L13 13L10 20L7 13L0 10L7 7Z','M12 1L2 12H8L6 19L18 7H12Z','M3 4L10 1L17 4V12L10 19L3 12ZM7 7V11L10 14L13 11V7Z'];
+const variBild=(k,i,cls='')=>`<span class="vbild v${i} ${cls}">${erz(k)}<svg aria-hidden="true" viewBox="-2 -2 24 24" style="position:absolute;bottom:0;right:0;width:42%;height:42%;pointer-events:none"><path d="${variMarken[i]}" fill="${VARI[i].c}" fill-rule="evenodd" stroke="#120e20" stroke-width="2"/></svg></span>`;
 const variDa=s=>resDa(s)&&s.res.ref>=VARI[0].ref;
 /* Vier kleine Felder je Karte, noch nicht freigeschaltete Varianten fehlen */
 function variLeiste(k){if(k==='s'||!variDa(s))return'';return`<div class="vleiste">${VARI.map((v,i)=>{const n=s.res.erz[i][k];return s.res.ref<v.ref&&!n?'':`<span class="${n?'':'leer'}" title="${v.n}${n?'':': noch nicht gefunden'}">${variBild(k,i)}<small style="color:${n?v.c:''}">${n?kurz(n):v.n}</small></span>`;}).join('')}</div>`;}
