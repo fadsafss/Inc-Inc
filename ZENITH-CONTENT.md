@@ -17,11 +17,11 @@ Reiter „Seals“ im Ascension-Menü. Ein Siegel kommt von selbst, sobald alle 
 | Siegel | Bedingung | Bonus |
 |---|---|---|
 | Forge Seal | Mine Reforge 11 | Mining Credits ×5, Prestige Points ×2, Erzvarianten ×1,5 |
-| Equilibrium Seal | Zenith Challenges 5 und Tiefe Becken 8 | Rune Speed ×1,25, Yin ×1,5, Yang ×1,5 |
+| Equilibrium Seal | Zenith Challenges 5 und Tiefe Becken 5 | Rune Speed ×1,25, Yin ×1,5, Yang ×1,5 |
 | Conquest Seal | Dungeon Rebirth 41 und Stage 6.000 | Rune Speed ×1,5, Dungeon Damage ×10, Dungeon Health ×10 |
 | River Seal | Tiefe Becken 14 | Transcendence ×10, Rune Bulk ×1,5 |
-| Companion Seal | Companions 20 und Companion Level 430 | Rune Luck ×1,5, Hatching ×1,5, Companion XP ×1,5 |
-| Ancient Seal | Ancient Level, beste 8 Items 1.150 und Reinforcement, getragen 35 | Rune Bulk ×1,25, Scrap ×2, Ancient Drops ×1,5 |
+| Companion Seal | Companions 20 und Companion Level 400 | Rune Luck ×1,5, Hatching ×1,5, Companion XP ×1,5 |
+| Ancient Seal | Ancient Level, beste 8 Items 1.050 und Reinforcement, getragen 35 | Rune Bulk ×1,25, Scrap ×2, Ancient Drops ×1,5 |
 | Constellation Seal | Fusion-Stufen 2.230 und Condensed Dust 1e43 | Singularity ×2, Rune Overcap ×1,1 |
 
 ## Eternity 100 bis 200
