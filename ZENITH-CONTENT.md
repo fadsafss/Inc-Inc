@@ -14,7 +14,15 @@ Zenith füllt den Abschnitt zwischen Ascension 9 und 10. Es gibt keinen neuen Ha
 
 Reiter „Seals“ im Ascension-Menü. Ein Siegel kommt von selbst, sobald alle seine Bedingungen zugleich erfüllt sind, auch offline, und bleibt für immer.
 
-SIEGELTABELLE
+| Siegel | Bedingung | Bonus |
+|---|---|---|
+| Forge Seal | Mine Reforge 11 | Mining Credits ×5, Prestige Points ×2, Erzvarianten ×1,5 |
+| Equilibrium Seal | Zenith Challenges 5 und Tiefe Becken 8 | Rune Speed ×1,25, Yin ×1,5, Yang ×1,5 |
+| Conquest Seal | Dungeon Rebirth 41 und Stage 6.000 | Rune Speed ×1,5, Dungeon Damage ×10, Dungeon Health ×10 |
+| River Seal | Tiefe Becken 14 | Transcendence ×10, Rune Bulk ×1,5 |
+| Companion Seal | Companions 20 und Companion Level 430 | Rune Luck ×1,5, Hatching ×1,5, Companion XP ×1,5 |
+| Ancient Seal | Ancient Level, beste 8 Items 1.150 und Reinforcement, getragen 35 | Rune Bulk ×1,25, Scrap ×2, Ancient Drops ×1,5 |
+| Constellation Seal | Fusion-Stufen 2.230 und Condensed Dust 1e43 | Singularity ×2, Rune Overcap ×1,1 |
 
 ## Eternity 100 bis 200
 
@@ -22,13 +30,44 @@ SIEGELTABELLE
 - Das Eternity-Feld nennt und umrandet den Wert, der am weitesten fehlt.
 - Milestones:
 
-MEILENTABELLE
+| Eternity | Wirkung |
+|---|---|
+| 110 | Auto Ancient Level |
+| 120 | Rune Speed ×1,5 |
+| 125 | Auto Reforge |
+| 135 | Rune Dust ×5 |
+| 145 | Rune Overcap ×1,1 |
+| 150 | Weiterer Slot für Unique Runes |
+| 160 | Rune Bulk ×1,5 |
+| 165 | Auto Reinforcement |
+| 170 | Singularity ×2 |
+| 175 | Weiterer Slot für Companions |
+| 185 | Prestige Points ×5 |
+| 195 | Rune Luck und Speed ×1,5 |
+| 200 | Global Rune Luck, Speed und Bulk ×1,1 |
 
 ## Prestige Tree
 
 16 neue Knoten, sichtbar ab Ascension 9, teils zusätzlich ab einer Zahl Eternity:
 
-BAUMTABELLE
+| Knoten | Wirkung | Ab Eternity | Preis (PP) |
+|---|---|---|---|
+| Rising Bulk | Rune Bulk ×2 | – | 5e171 |
+| Prestige Zenith | Prestige Points ×3 | – | 1,5e172 |
+| Golden Veins | Mining Credits ×3 | – | 3e172 |
+| War Economy | Dungeon Damage und Health ×10 | – | 8e172 |
+| Dense Singularity | Singularity ×2 | 105 | 4e173 |
+| Deep Current | Yin und Yang Production ×2 | 110 | 1,5e174 |
+| Brood Care | Hatching und Companion XP ×1,5 | 110 | 3e174 |
+| Careful Condense | Condense lässt den halben Overcap stehen | 120 | 1e175 |
+| Hidden Geodes | Besondere Geoden ×3 | 115 | 6e174 |
+| Swift Hands | Rune Speed ×2 | 130 | 1,5e176 |
+| Transcendent Zenith | Transcendence ×100 | 130 | 5e175 |
+| Scrap Smelter | Scrap und Enchant Stones ×2 | 130 | 3e175 |
+| Rich Variants | Erzvarianten ×2 | 140 | 8e176 |
+| Endless Overcap | Rune Overcap ×1,1 | 155 | 5e177 |
+| Eternal Buttons | Multiplier bis Evolution ×100 | 155 | 2e177 |
+| Final Fusion | Singularity ×2 | 175 | 1e179 |
 
 Alle fünf Basic Packs zugleich zu rollen gibt es schon seit Ancient Awakening („Quintuple Runes“ ab Eternity 45). Zenith baut dafür nichts Zweites.
 
