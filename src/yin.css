@@ -329,3 +329,4 @@ h3.dcz{margin:1.2rem 0 .6rem;text-align:center}h3.dcz span{color:var(--matt)}
 .uniSlots.vier,.cteam.vier{grid-template-columns:repeat(4,1fr)}
 .seal .rboni li{grid-template-columns:minmax(0,1fr) auto}.seal .rboni small{display:none}
 @media(max-width:340px){#inhalt .dg>.reiter{gap:.25rem}#inhalt .dg>.reiter button{padding:.4rem .15rem;font-size:.92rem}}
+@media(max-width:400px){#inhalt .rrechts .werte{gap:.2rem .5rem;letter-spacing:-.01em}#inhalt .rrechts .werte b{font-size:.92em}}
