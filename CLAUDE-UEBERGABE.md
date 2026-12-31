@@ -25,8 +25,8 @@ Das Spiel läuft bereits. Lies diese Übergabe, dann CLAUDE.md, AGENTS.md und di
 | Zweck | Stand beim letzten Spielupdate |
 |---|---|
 | Repository | [fadsafss/Inc-Inc](https://github.com/fadsafss/Inc-Inc) |
-| Entwicklung | [rune-rework-balancing](https://github.com/fadsafss/Inc-Inc/tree/rune-rework-balancing), Spielcommit [287fde7](https://github.com/fadsafss/Inc-Inc/commit/287fde7) |
-| Auslieferung | [main](https://github.com/fadsafss/Inc-Inc/tree/main), Spielcommit [43c6554](https://github.com/fadsafss/Inc-Inc/commit/43c6554) |
+| Entwicklung | [rune-rework-balancing](https://github.com/fadsafss/Inc-Inc/tree/rune-rework-balancing), Spielcommit [9cb4ffd](https://github.com/fadsafss/Inc-Inc/commit/9cb4ffd) |
+| Auslieferung | [main](https://github.com/fadsafss/Inc-Inc/tree/main), Spielcommit [1ea00b5](https://github.com/fadsafss/Inc-Inc/commit/1ea00b5) |
 | Spielen | [neu.html](https://fadsafss.github.io/Inc-Inc/neu.html) · [Hauptfassung](https://fadsafss.github.io/Inc-Inc/) |
 
 Die beiden Commits markieren den Spielcode. Spätere Doku-Commits sind normal. Immer mit dem neuesten Zweig arbeiten. Alte Protokolle enthalten inzwischen überholte Angaben zu Stage 1.000 für A6, kostenpflichtigem Enchantment-Transfer, 50/50 erst ab Dao 10 und einer rein lokalen neu.html.
