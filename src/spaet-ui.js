@@ -38,6 +38,51 @@ function spaetArt(art,{path,pen,oval,pos,spin,grad,ink,gold,teal,violet,star,shi
  /* Eternal Flow: Strömung in zwei Farben */
  art.flow=path('M24 2L41 9 47 26 36 43 24 47 10 42 2 25 8 9Z','#1d2340',violet,2)+pen('M8 20Q16 10 24 18T41 17',ink,8)+pen('M8 20Q16 10 24 18T41 17',violet,5)+pen('M8 32Q16 22 24 30T41 29',ink,8)+pen('M8 32Q16 22 24 30T41 29',gold,5)+path('M34 10L44 16 35 23Z',violet,ink)+path('M34 22L44 28 35 35Z',gold,ink)+shine(13,13,4);
  art.ewig=path('M24 1L34 12 45 24 34 36 24 47 14 36 3 24 14 12Z','#322546',perle,2)+pen(loop,ink,9)+pen(loop,perle,5.8)+pen('M15 33C23 29 25 16 33 15','#fffceb',2)+shine(24,7,5)+shine(24,40,4);
+ // Siegel: dunkles Emaille, nach Abschluss mit vergoldeter Fassung.
+ const motive={
+  forge:'M10 19H38L33 25H28V31L33 35H16L21 31V25Q14 25 10 19ZM18 15H30',
+  balance:'M24 13V34M18 35H30M13 18H35M15 18L10 28H20ZM33 18L28 28H38Z',
+  conquest:'M15 34L32 17M28 15L36 12L33 21M13 25L22 34M14 14L32 33M27 34L35 26',
+  river:'M12 19Q18 13 24 19T36 19M11 25Q17 19 24 25T37 25M14 31Q18 26 24 31T34 31',
+  companion:'M15 30Q24 14 33 30Q35 36 24 33Q13 36 15 30ZM13 21V23M20 15V18M28 15V18M35 21V23',
+  ancient:'M11 18L18 13Q24 22 30 13L37 18L33 24L31 23V32L24 36L17 32V23L15 24ZM24 23V29',
+  constellation:'M13 28L19 15L34 21L29 34L13 28L34 21M18 15H20M12 28H14M33 21H35M28 34H30'
+ };
+ for(const z of SIEGEL){
+  const tone=grad('zs'+z.id,'ffffff '+z.c.slice(1)+' 342840');
+  for(const won of [0,1]){
+   const edge=won?gold:tone;
+   art['seal_'+z.id+won]=path('M24 1L39 6L47 20L43 36L24 47L5 36L1 20L9 6Z',edge,ink,2)+
+    path('M24 6L37 10L42 21L39 33L24 41L9 33L6 21L11 10Z','#1b192f',ink,2)+
+    oval(24,23,16,16,z.c+'32',z.c,1)+pen(motive[z.id],ink,5.6)+pen(motive[z.id],won?'#fff5cf':z.c,3)+
+    (won?shine(38,9,6)+path('M18 41L24 36L30 41L24 46Z',gold,ink,1.3):'');
+  }
+ }
+ // Dieselben Kennfarben wie die Zweige im Spiel, je ein eigenständiges Piktogramm.
+ const zenMotive=[
+  ['76e1cc','M7 32L24 41L41 32M7 24L24 33L41 24M7 16L24 6L41 16L24 25Z'],
+  ['d597ff','M6 17L16 23L24 8L32 23L42 17L37 34H11ZM13 40H35'],
+  ['ffbd51','M8 32L11 16L27 7L42 23L36 38L17 41ZM27 8L21 21L29 26L17 40'],
+  ['ff7986','M24 6L39 12V24Q39 35 24 42Q9 35 9 24V12ZM16 23H32M24 15V31'],
+  ['b397ff','M9 29C1 39 15 40 29 31S47 10 36 14M12 26A13 13 0 1 1 24 37M20 24L24 19L28 24L24 29Z'],
+  ['5edbcc','M7 18Q15 6 24 17T41 17M7 27Q15 15 24 26T41 26M17 33L24 40L31 33'],
+  ['ffcd82','M13 29Q13 17 24 7Q35 17 35 29Q24 36 13 29ZM5 28L12 37L24 41L36 37L43 28'],
+  ['ce90ff','M6 8L17 19M7 19H17V9M42 8L31 19M41 19H31V9M24 22L33 31L24 42L15 31Z'],
+  ['72cfff','M6 26L13 35L24 41L36 36L42 25M15 25L17 13L24 6L32 14L33 24L24 34ZM24 7V33'],
+  ['67ead4','M5 15H17M3 23H12M6 31H15M31 7L17 27H28L22 41L42 19H30Z'],
+  ['8adeff','M10 36L24 22L38 36M10 24L24 10L38 24M24 27V42'],
+  ['ff9668','M6 19H42M10 20L15 39H33L38 20M24 6V12M12 9L15 13M36 9L33 13M21 27L24 31L27 27'],
+  ['f5d875','M5 31L11 20L18 31L11 40ZM19 19L26 6L34 19L26 29ZM29 32L36 22L43 32L36 41Z'],
+  ['e0acff','M6 23C6 5 19 14 24 23S42 41 42 23S29 5 24 23S6 41 6 23ZM16 41H32'],
+  ['80baff','M8 27V34Q24 46 40 34V27M8 27Q24 15 40 27Q24 39 8 27ZM15 15L24 6L33 15M24 8V23'],
+  ['ffd77b','M24 4L29 18L43 24L29 29L24 44L19 29L5 24L19 18ZM9 9L12 12M39 9L36 12M9 39L12 36M39 39L36 36']
+ ];
+ zenMotive.forEach(([c,d],i)=>{
+  const gem=grad('zt'+i,'ffffff '+c+' '+hexMix(c,'271733',.32));
+  art['zen'+(i+1)]=pen(d,ink,8)+pen(d,gem,4.3);
+ });
+ art.zenTrial=path('M3 11L16 19L24 3L32 19L45 11L36 35L24 45L12 35Z',gold,ink,2)+
+  path('M24 13L33 25L24 39L15 25Z',violet,ink,2)+shine(24,25,6);
  art.siegel=path('M24 2L31 8 40 8 41 17 46 24 41 31 40 40 31 41 24 46 17 41 8 40 7 31 2 24 7 17 8 8 17 8Z',gold,ink,2)+oval(24,24,13,13,'#2b2145',ink,2)+path('M24 13L27 21 35 24 27 27 24 35 21 27 13 24 21 21Z',perle,ink,1.4)+shine(14,13,4);
  art.dao=path('M9 43L20 32 19 24 6 16 19 19 24 5 29 19 42 16 29 26 28 32 39 43 25 38 24 46 21 38Z',perle,ink)+[0,1,2].map(i=>pos(path('M24 8Q5 23 24 36Q43 23 24 8Z',[teal,violet,gold][i],ink,2),[10,24,38][i],[20,12,20][i],.73)).join('')+shine(24,24,5);
  art.yin=oval(24,24,20,20,violet,ink,2)+path('M29 9A16 16 0 1 0 39 29A13 13 0 0 1 29 9Z','#efe4ff',ink,1.4);
@@ -86,6 +131,10 @@ function flussBild(y,i){
  <path d="M85 3L97 23 85 43 73 23Z" fill="#58dcca" stroke="#171629" stroke-width="2"/>
  <path d="M85 5V24L75 23Z" fill="#eaffff"/><path d="M85 40V24L95 23Z" fill="#267888"/>
  <path d="M85 57L94 65 85 76 76 65Z" fill="${a===1&&b===1?'#70fbd5':'#b8c2db'}" stroke="#191d31" stroke-width="2"/>
+ ${flussTief(y)?`<g stroke="${a===1&&b===1?'#ffdf95':'#83cbd5'}" fill="none" stroke-width="3">
+ <path d="M12 47L29 69L64 77M158 47L141 69L106 77M19 54L39 66L61 70M151 54L131 66L109 70"/>
+ <path d="M68 64L76 56L85 65L94 56L102 64L85 81Z" fill="#211935"/>
+ ${a===1&&b===1?'<path fill="#fff1bc" d="M85 62L90 68L85 75L80 68ZM53 11L56 20L65 23L56 26L53 35L50 26L41 23L50 20ZM117 11L120 20L129 23L120 26L117 35L114 26L105 23L114 20Z"/>':''}</g>`:''}
  </svg>`;
 }
 function yyFluss(){const y=s.yy,v=flussBoni(y),L=HARMONY.becken,tief=flussTief(y),ist=tief?v.tief:v.voll,zahl=tief?v.nt:v.n;let w=beckenWahl;if(!L[w])w=L.findIndex((_,i)=>!ist[i]);if(w<0)w=0;
@@ -108,7 +157,7 @@ const sealBoni=z=>`<ul class="rboni">${resZeilen(z).map(([k,n,w])=>`<li><b>${n}<
 function sealPage(){const n=siegelZahl(s);
  return`<div class="fuseTitle"><h3>Zenith Seals</h3><span>${n} / ${SIEGEL.length}</span></div>
  <div class="sealCap">${ZEN.cap.map((c,i)=>`<div class="${n>=i?'hit':''}"><b>${c}</b><small>${i?i+(i>1?' Seals':' Seal'):ETERNITY.n}</small></div>`).join('')}</div>
- <div class="seals">${SIEGEL.map(z=>{const hat=siegelHat(s,z.id);return`<section class="pane seal${hat?' hat':''}" style="--c:${z.c}"><div class="trialTitle">${sym(z.b)}<h3>${z.n}</h3>${hat?sym('ok','mini'):''}</div>
+ <div class="seals">${SIEGEL.map(z=>{const hat=siegelHat(s,z.id);return`<section class="pane seal${hat?' hat':''}" style="--c:${z.c}"><div class="trialTitle">${sym('seal_'+z.id+Number(!!hat))}<h3>${z.n}</h3>${hat?sym('ok','mini'):''}</div>
  ${hat?'':siegelStand(s,z).map(([t,h,soll,q],i)=>`<p><span>${t}</span><b>${kurz(Math.floor(h))} / ${kurz(soll)}</b></p>${bar(`sieg:${z.id}:${i}`)}`).join('')}${sealBoni(z)}</section>`;}).join('')}</div>`;}
 const SPAETACT={
  dao(d,el){if(zeiger==='touch'&&(!tippAn||tippAn.el!==el||!tippAn.touch)){tippZeig(el,true);return;}if(dtKauf(s,d.v))toast(`${DAOTI[d.v].n} gekauft`);},

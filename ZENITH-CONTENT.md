@@ -107,12 +107,8 @@ Alle fünf Basic Packs zugleich zu rollen gibt es schon seit Ancient Awakening (
 
 **Regel für neue Boni:** Alles läuft über `resQuellen` in `src/resonanz.js` und steht damit von selbst im Stat Breakdown. Nach jeder Änderung `resGeaendert(s)`.
 
-## Grafiken für ChatGPT
+## Zenith-Grafiken
 
-Platzhalter, die schon funktionieren und nur ersetzt werden müssen:
+Die sieben Siegel haben je eine offene und eine vergoldete Fassung. In spaet-ui.js erzeugt spaetArt die Motive seal_<id>0 und seal_<id>1 sowie zen1 bis zen16 für die Tree-Knoten. Die Zuordnung steht in BAUMBILD. zenTrial kennzeichnet die Zenith Challenges in Liste und Spiel. Die zweite Flussstufe trägt eine doppelte Fassung und bei vollständiger Füllung goldene Sterne.
 
-- **Siegel-Icon** `art.siegel` in `src/spaet-ui.js`, benutzt im Reiter und in der Ascension-Leiste. Schöner wären sieben eigene Siegel (Schmiede, Gleichgewicht, Eroberung, Fluss, Begleiter, Ancient, Sternbild), jeweils offen und erreicht. Im Code das Feld `b` in `SIEGEL`.
-- **Tree-Knoten n1 bis n16** nutzen vorhandene Bilder, Zuordnung in `BAUMBILD` in `src/ui.js`.
-- **Zweite Flussstufe:** eigenes Aussehen für ein doppelt gefülltes Becken.
-- **Zenith Challenges:** Kennzeichen, das sie von den normalen unterscheidet.
-- **Ancient Items ab Level 125 und 150:** eigener Rahmen wäre möglich.
+Optional offen bleiben eigene Ancient-Rahmen bei Level 125 und 150.
